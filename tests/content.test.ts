@@ -1,0 +1,65 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { CONDITIONS, MUSCLES, TESTS } from '../src/data';
+import { PLACE, PLACES } from '../src/data/places';
+import { MOVES, SIGNS, WHENS } from '../src/data/vocab';
+import { EMOTIONS } from '../src/data/emotions';
+import { TECHNIQUES } from '../src/data/techniques';
+import { ZONES } from '../src/data/zones';
+import { ROUTINES } from '../src/data/routines';
+import { GATES } from '../src/data/gates';
+import { JOINTS } from '../src/data/joints';
+import { SOMATICS } from '../src/data/somatics';
+import { GEAR, GEAR_FOR, GEAR_NEVER } from '../src/data/gear';
+
+const PARTS = new Set((JSON.parse(readFileSync(new URL('../public/model/body.json', import.meta.url), 'utf8')) as { parts: [string][] }).parts.map((x) => x[0]));
+const P = JSON.parse(readFileSync(new URL('../public/model/points.json', import.meta.url), 'utf8')) as { punkty: Record<string, { m: string }>; kosci: Record<string, unknown>; strefy: Record<string, unknown> };
+const has = (o: Record<string, unknown>, id: string) => `${id}.R` in o;
+const ids = (l: { id: string }[]) => new Set(l.map((x) => x.id));
+const moves = ids(MOVES), whens = ids(WHENS), signs = ids(SIGNS), tests = ids(TESTS), zones = ids(ZONES);
+const uniq = (l: { id: string }[]) => expect(l.length, 'powtórzone id: ' + l.map((x) => x.id).filter((x, i, a) => a.indexOf(x) !== i).join()).toBe(ids(l).size);
+const missing = (l: string[] | undefined, ok: (s: string) => boolean) => (l ?? []).filter((x) => !ok(x));
+
+describe('treść', () => {
+  it('identyfikatory są unikalne', () => { [MUSCLES, CONDITIONS, TESTS, PLACES, EMOTIONS, TECHNIQUES, ZONES, ROUTINES, GATES].forEach(uniq); });
+  it.each(MUSCLES.map((m) => [m.id, m] as const))('mięsień %s', (_, m) => {
+    expect(m.points.length).toBeGreaterThan(0);
+    for (const p of m.points) { expect(has(P.punkty, p.id), p.id).toBe(true); expect(P.punkty[`${p.id}.R`]!.m.split('.')[0], p.id).toBe(m.id); expect(missing(p.refers, (x) => x in PLACE), p.id).toEqual([]); }
+    expect(missing(m.find.flatMap((f) => (f.on ? [f.on] : [])), (x) => has(P.kosci, x))).toEqual([]);
+    expect(missing(m.zones, (x) => has(P.strefy, x))).toEqual([]);
+    expect(m.sec).toBeGreaterThan(9); expect(m.done.length).toBeGreaterThan(1); expect(m.find.length).toBeGreaterThan(1);
+  });
+  it.each(CONDITIONS.map((c) => [c.id, c] as const))('problem %s', (_, c) => {
+    expect(missing(Object.keys(c.places), (x) => x in PLACE)).toEqual([]);
+    expect(missing(c.moves, (x) => moves.has(x))).toEqual([]); expect(missing(c.when, (x) => whens.has(x))).toEqual([]); expect(missing(c.signs, (x) => signs.has(x))).toEqual([]);
+    expect(missing(Object.keys(c.tests ?? {}), (x) => tests.has(x))).toEqual([]);
+    expect(missing(c.hands, (x) => has(P.punkty, x))).toEqual([]);
+    if (c.massage === 'nie') expect(c.hands).toEqual([]); else expect(c.hands.length).toBeGreaterThan(0);
+    if (c.urgency === 'teraz' || c.urgency === 'dzis') expect(c.massage, 'pilne nie dostaje masażu').toBe('nie');
+    expect(c.now.length).toBeGreaterThan(0);
+    if (c.urgency === 'sam') expect(c.fix.length, 'brakuje: co to naprawi na dłużej').toBeGreaterThan(0);
+    // Ujemny domowy test nie może zdejmować podejrzenia czegoś groźnego.
+    if (c.urgency !== 'sam') for (const [t, [, neg]] of Object.entries(c.tests ?? {})) expect(neg, `${t} nie może odejmować`).toBeGreaterThanOrEqual(0);
+  });
+  it.each(TESTS.map((t) => [t.id, t] as const))('test %s', (_, t) => { expect(t.focus in PLACE, t.focus).toBe(true); expect(t.how.length).toBeGreaterThan(0); });
+  it.each(EMOTIONS.map((e) => [e.id, e] as const))('emocja %s', (_, e) => {
+    expect(missing([...e.felt, ...e.muscle, ...e.tradition, ...(e.cool ?? []), ...e.steps.map((s) => s.place)], (x) => x in PLACE)).toEqual([]); expect(e.steps.length).toBeGreaterThan(1);
+  });
+  it.each(TECHNIQUES.map((t) => [t.id, t] as const))('technika %s', (_, t) => { expect(has(P.punkty, t.demo.point), t.demo.point).toBe(true); });
+  it.each(ROUTINES.map((r) => [r.id, r] as const))('rozluźnianie %s', (_, r) => { expect(missing(r.steps.map((s) => s.point), (x) => has(P.punkty, x))).toEqual([]); });
+  it('sprzęt wskazuje istniejące mięśnie', () => {
+    uniq(GEAR); const mus = ids(MUSCLES), gear = ids(GEAR); if (!mus.size) return;
+    expect([...Object.keys(GEAR_FOR), ...Object.keys(GEAR_NEVER)].filter((m) => !mus.has(m))).toEqual([]);
+    for (const [m, l] of Object.entries(GEAR_FOR)) { expect(missing(l.map((x) => x.gear), (x) => gear.has(x)), m).toEqual([]); }
+    // Na szyi z przodu i przy żuchwie nie ma miejsca dla pistoletu, baniek ani noży.
+    for (const m of ['scm', 'scaleni', 'suboccipitales', 'psoas', 'popliteus']) expect((GEAR_FOR[m] ?? []).filter((x) => ['pistolet', 'banki', 'noze', 'walek'].includes(x.gear)).map((x) => x.gear), m).toEqual([]);
+  });
+  it.each(JOINTS.map((j) => [j.id, j] as const))('staw %s', (_, j) => {
+    expect(j.place in PLACE).toBe(true); for (const b of [j.hold, j.move]) expect(PARTS.has(`${b}.R`) || PARTS.has(b), b).toBe(true);
+    if (CONDITIONS.length) expect(missing(j.conditions, (x) => CONDITIONS.some((c) => c.id === x))).toEqual([]);
+    expect(Math.hypot(...j.glide)).toBeGreaterThan(0.5); expect(j.stop.length).toBeGreaterThan(0);
+    if (['kark', 'szyja-bok', 'podstawa-czaszki', 'szyja-przod'].includes(j.place)) expect(j.who, 'szyja: nigdy na drugiej osobie').not.toBe('para');
+  });
+  it('metody somatyczne mają unikalne id', () => { uniq(SOMATICS); });
+  it('strefy mają opis i odwrotnie', () => { if (ZONES.length) { expect([...zones].filter((z) => !has(P.strefy, z))).toEqual([]); expect(Object.keys(P.strefy).filter((k) => k.endsWith('.R') && !zones.has(k.slice(0, -2)))).toEqual([]); } });
+});

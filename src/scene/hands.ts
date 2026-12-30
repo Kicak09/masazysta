@@ -1,0 +1,60 @@
+import * as THREE from 'three';
+import type { Grip } from '../types';
+import type { BodyData, HandRig } from './body';
+import { handMaterial } from './materials';
+
+const D = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+/** Kąty stawów w stopniach: [zgięcie, odwiedzenie w płaszczyźnie dłoni, skręt]. Model wyjściowy ma palce lekko zgięte. */
+type Bend = Record<string, [number, number?, number?]>;
+const four = (a: number, b: number, c: number, fan = 0): Bend => Object.fromEntries(['wskazujacy', 'srodkowy', 'serdeczny', 'maly'].flatMap((f, i) => [[f + 1, [a, (1.2 - i) * -fan]], [f + 2, [b]], [f + 3, [c]]])) as Bend;
+interface PoseDef {
+  bend: Bend;
+  /** Który punkt dłoni dotyka ciała i na jakiej kości siedzi; dwa punkty = środek między nimi. */
+  pad: string[]; on: string[];
+  /** Kierunek nacisku: mieszanka normalnej opuszki (1-k) i osi przedramienia (k). */
+  k: number; normal?: [number, number, number]; r: number; deep: number; reach?: string;
+}
+export const POSES: Record<Exclude<Grip, 'kciuki' | 'kolyska'>, PoseDef> = {
+  kciuk: { bend: { ...four(52, 46, 22), kciuk1: [-8, -34, 0], kciuk2: [-10], kciuk3: [-14], dlon: [-6] }, pad: ['kciuk'], on: ['kciuk3'], k: 0.52, r: 0.02, deep: 1 },
+  opuszki: { bend: { ...four(14, 2, -8), kciuk1: [0, -16], kciuk2: [4], dlon: [-4] }, pad: ['srodkowy'], on: ['srodkowy3'], k: 0.42, r: 0.03, deep: 0.85 },
+  szczypta: { bend: { ...four(44, 12, 0), serdeczny1: [58], serdeczny2: [30], maly1: [64], maly2: [36], kciuk1: [16, -12], kciuk2: [2], kciuk3: [4], dlon: [-14] }, pad: ['kciuk', 'wskazujacy'], on: ['kciuk3', 'wskazujacy3'], k: 0.75, r: 0.026, deep: 0.35, normal: [0, 1, 0.35] },
+  dlon: { bend: { ...four(-9, -26, -22, 3), kciuk1: [-6, -26], dlon: [-34] }, pad: ['srodek'], on: ['dlon'], k: 0, r: 0.052, deep: 0.45, normal: [0, 0, 1] },
+  nasada: { bend: { ...four(-12, -18, -16, 3), kciuk1: [-10, -26], dlon: [-52] }, pad: ['nasada'], on: ['dlon'], k: 0.12, r: 0.04, deep: 0.8, normal: [0, -0.1, 1] },
+  piesc: { bend: { ...four(66, 58, 26), kciuk1: [20, 6], kciuk2: [18], kciuk3: [24], dlon: [6] }, pad: ['knykcie'], on: ['srodkowy1'], k: 0.7, r: 0.036, deep: 0.9, normal: [0, 1, -0.2] },
+  przedramie: { bend: { ...four(12, 8, 4), dlon: [6] }, pad: ['przedramie'], on: ['przedramie'], k: 0, r: 0.05, deep: 0.75, normal: [-1, 0, 0] },
+  lokiec: { bend: { przedramie: [96], ...four(34, 26, 14), dlon: [8] }, pad: ['lokiec'], on: ['przedramie'], k: 0.8, r: 0.024, deep: 1, normal: [0, -0.8, -0.6], reach: 'ramie' },
+};
+/** Jedna dłoń z kośćmi. Lewa powstaje z odbicia prawej. */
+export class Hand {
+  readonly root = new THREE.Group(); readonly mat = handMaterial();
+  private bones: THREE.Bone[]; private rig: HandRig; private idx: Record<string, number>; private mesh: THREE.SkinnedMesh; private hold = new THREE.Group();
+  constructor(b: BodyData, readonly left: boolean) {
+    const h = b.hand; this.rig = h.rig; this.idx = Object.fromEntries(h.rig.names.map((n, i) => [n, i]));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(h.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(h.nor, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(h.wi, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(h.ww, 4, true)); g.setIndex(new THREE.BufferAttribute(h.idx, 1));
+    this.bones = h.rig.names.map((n) => { const o = new THREE.Bone(); o.name = n; return o; });
+    h.rig.parent.forEach((p, i) => { const at = V(...(h.rig.head[i] as [number, number, number])); if (p >= 0) { at.sub(V(...(h.rig.head[p] as [number, number, number]))); this.bones[p]!.add(this.bones[i]!); } this.bones[i]!.position.copy(at); });
+    this.mesh = new THREE.SkinnedMesh(g, this.mat); this.mesh.add(this.bones[0]!); this.mesh.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(this.bones)); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.receiveShadow = true;
+    this.hold.add(this.mesh); if (left) this.hold.scale.x = -1; this.root.add(this.hold);
+  }
+  /** Ustawia palce i dłoń tak, żeby wskazany punkt dotykał `at`, naciskał w stronę `d`, a przedramię szło w stronę `from`. */
+  place(p: PoseDef, at: THREE.Vector3, d: THREE.Vector3, from: THREE.Vector3): void {
+    this.bones.forEach((b, i) => {
+      const [f = 0, a = 0, t = 0] = p.bend[b.name] ?? [0]; const ax = V(...(this.rig.axis[i] as [number, number, number])), dir = V(...(this.rig.tail[i] as [number, number, number])).sub(V(...(this.rig.head[i] as [number, number, number]))).normalize();
+      b.quaternion.setFromAxisAngle(V(0, 0, 1), a * D).multiply(new THREE.Quaternion().setFromAxisAngle(ax, f * D)).multiply(new THREE.Quaternion().setFromAxisAngle(dir, t * D));
+    });
+    this.root.position.set(0, 0, 0); this.root.quaternion.identity(); this.root.updateMatrixWorld(true);
+    const inv = this.mesh.matrixWorld.clone().invert(); const m = (n: string) => inv.clone().multiply(this.bones[this.idx[n]!]!.matrixWorld);
+    const local = (n: string, on: string) => { const i = this.idx[on]!; return V(...(this.rig.pads[n] as [number, number, number])).sub(V(...(this.rig.head[i] as [number, number, number]))).applyMatrix4(m(on)); };
+    const pads = p.pad.map((n, i) => local(n, p.on[i]!)); const c = pads.reduce((s, v) => s.add(v), V()).multiplyScalar(1 / pads.length);
+    const far = p.reach === 'ramie' ? V(...(this.rig.tail[0] as [number, number, number])).sub(V(...(this.rig.head[0] as [number, number, number]))).applyMatrix4(m('ramie')) : V().applyMatrix4(m('przedramie')); const e = far.sub(c).normalize();
+    const bone = p.on[p.on.length - 1]!, bi = this.idx[bone]!; let n: THREE.Vector3;
+    if (p.normal) n = V(...p.normal).normalize().transformDirection(m(bone === 'przedramie' ? 'przedramie' : 'dlon'));
+    else { const ax = V(...(this.rig.axis[bi] as [number, number, number])), dir = V(...(this.rig.tail[bi] as [number, number, number])).sub(V(...(this.rig.head[bi] as [number, number, number]))).normalize(); n = ax.cross(dir).normalize().transformDirection(m(bone)); }
+    const f = n.multiplyScalar(1 - p.k).addScaledVector(e, -p.k).normalize(); let s = e.clone().addScaledVector(f, -e.dot(f)); if (s.lengthSq() < 1e-4) s = V(0, -1, 0).addScaledVector(f, f.y); s.normalize();
+    if (this.left) for (const v of [c, f, s]) v.x *= -1;
+    const g = from.clone().addScaledVector(d, -from.dot(d)); if (g.lengthSq() < 1e-4) g.set(0, -1, 0).addScaledVector(d, d.y); g.normalize();
+    const A = new THREE.Matrix4().makeBasis(f, s, f.clone().cross(s)), B = new THREE.Matrix4().makeBasis(d, g, d.clone().cross(g)); this.root.quaternion.setFromRotationMatrix(B.multiply(A.transpose()));
+    this.root.position.copy(at).sub(c.applyQuaternion(this.root.quaternion));
+  }
+  set fade(a: number) { (this.mat.userData.fade as { value: number }).value = a; this.root.visible = a > 0.01; }
+}

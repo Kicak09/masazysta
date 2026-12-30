@@ -97,7 +97,7 @@ export const GEAR: Gear[] = [
     stop: ['Świeży uraz, stłuczenie, naderwanie lub skręcenie: przez pierwsze 2–3 doby bez ciepła.', 'Gorące, spuchnięte miejsce, stan zapalny, gorączka, rana.', LYDKA, 'Słabsze czucie, na przykład przy cukrzycy. Nie zasypiaj z okładem: niska temperatura działająca długo też parzy.'],
     buy: ['Kompres żelowy ciepło–zimno, około 10 × 26 cm lub większy, z pokrowcem.', 'Jeśli termofor, to nowy, z pokrowcem. Nie zalewaj go wrzątkiem i wymień, gdy guma parcieje.'],
     price: 'Kompres około 17–39 zł, termofor około 15–31 zł (oferty z wyszukiwarki, grudzień 2026).',
-    ev: 'A', evNote: 'W porównaniu różnych metod ciepła i zimna gorący okład był najlepszy na zakwasy do 48 godzin, ale badania były słabej jakości. Przy świeżym bólu krzyża pas rozgrzewający daje małą, krótką ulgę.',
+    ev: 'B', evNote: 'W porównaniu różnych metod ciepła i zimna gorący okład był najlepszy na zakwasy do 48 godzin, ale badania były słabej jakości. Przy świeżym bólu krzyża pas rozgrzewający daje małą, krótką ulgę.',
   },
   {
     id: 'pistolet', name: 'Pistolet do masażu', aka: 'masażer perkusyjny, massage gun',
@@ -161,24 +161,24 @@ export const GEAR: Gear[] = [
     stop: ['Swędzenie, pęcherze, pieczenie: zdejmij od razu.', 'Palce sinieją, drętwieją lub są zimne: taśma jest za ciasna.', 'Uszkodzona skóra i uczulenie na plaster.'],
     buy: ['Sztywna taśma bawełniana około 3,8 cm i miękki podkład.', 'Elastyczną 5 cm × 5 m wybierz najtańszą, jeśli po prostu ją lubisz.'],
     price: 'Elastyczna około 10–30 zł za rolkę (grudzień 2026). Dla sztywnej nie znaleziono wiarygodnego przedziału.',
-    ev: 'A', evNote: 'Sztywna taśma pod stopą zmniejszyła ból pierwszych kroków o 12 mm na 100 bardziej niż udawana. Przy rzepce ulga bywa natychmiastowa, ale przegląd Cochrane uznał te dowody za zbyt słabe. Kolorowa na zakwasy dawała mniej niż 1 punkt na 10 po 2–3 dobach.',
+    ev: 'A', evNote: 'Sztywna taśma pod stopą zmniejszyła ból pierwszych kroków o 12 mm na 100 bardziej niż zabieg udawany. Przy rzepce ulga bywa natychmiastowa, ale przegląd Cochrane uznał te dowody za zbyt słabe. Kolorowa na zakwasy dawała mniej niż 1 punkt na 10 po 2–3 dobach.',
   },
   {
     id: 'kompresja', name: 'Ucisk: skarpety, nogawki, buty, guma', aka: 'kompresja, presoterapia, FlossBand',
-    short: 'Skarpety mogą trochę zmniejszyć bolesność po długim biegu. Buty pneumatyczne i guma nie są warte ceny.',
+    short: 'Skarpety bywają przyjemne po długim biegu, ale pewnej ulgi w zakwasach nie potwierdzono. Buty pneumatyczne i guma nie są warte ceny.',
     verdict: 'opcja', why: 'Jeśli coś, to skarpety. Buty dają mało za setki albo tysiące złotych, a guma FlossBand w badaniach nie zmniejszała bólu.',
-    good: ['Skarpety na łydki po maratonie lub długim wybieganiu.'],
+    good: ['Skarpety na łydki po maratonie lub długim wybieganiu, jeśli lubisz ucisk.'],
     steps: [
       'Załóż skarpety po treningu, równo, bez fałd pod kolanem.',
       'Noś je, dopóki jest wygodnie, i zdejmij na noc.',
       'Porównaj dwa podobne treningi, raz ze skarpetami, raz bez. Bez różnicy szkoda pieniędzy.',
     ],
     dose: 'W praktyce kilka godzin po długim wysiłku. Buty w badaniach: 20–30 minut przy około 80 mmHg.',
-    done: 'Następnego dnia nogi są mniej obolałe. Na wynik sportowy nie licz.',
+    done: 'W skarpetach jest wygodniej, a następnego dnia nogi bolą mniej niż bez nich. Na wynik sportowy nie licz.',
     stop: [LYDKA, 'Drętwienie, sine lub zimne palce: zdejmij od razu.', 'Choroba tętnic nóg, cukrzyca z gorszym czuciem, rany: tylko po rozmowie z lekarzem.', 'Gumy nie owijaj na szyi ani tułowiu. Na nodze zdejmij ją przy pierwszym drętwieniu.'],
     buy: ['Skarpety dobierz do obwodu łydki, a nie tylko do rozmiaru buta.', 'Buty pneumatyczne najpierw wypróbuj w gabinecie lub klubie.', 'Gumy FlossBand nie kupuj z myślą o bólu.'],
     price: 'Skarpety około 70–280 zł, guma około 33 zł, buty od około 430 do ponad 4000 zł (oferty z wyszukiwarki, grudzień 2026).',
-    ev: 'A', evNote: 'Po maratonie skarpety uciskowe zmniejszyły bolesność po dobie w porównaniu z udawanymi, ale siła i badania krwi się nie różniły. Buty: efekt na bolesność od znikomego do umiarkowanego (17 badań). Guma: znikomy wzrost zakresu ruchu, bez wpływu na ból (20 badań).',
+    ev: 'B', evNote: 'U 24 maratończyków legginsy uciskowe noszone przez trzy doby zmniejszyły bolesność po dobie bardziej niż zabieg udawany, ale siła i badania krwi się nie różniły. Nowszy przegląd 9 badań (158 osób) nie potwierdził pewnej ulgi. Buty: efekt na bolesność od znikomego do umiarkowanego (17 badań). Guma: znikomy wzrost zakresu ruchu, bez wpływu na ból (20 badań).',
   },
   {
     id: 'orbita', name: 'Masażer wibracyjny lub orbitalny', aka: 'domowy masażer ręczny, starszy „masażer”',
@@ -391,7 +391,7 @@ export const GEAR_FOR: Record<string, GearUse[]> = {
   ],
   // Plecy
   longissimus: [
-    u('pilka', 60, 'Stań tyłem do ściany, dwie sklejone piłki tenisowe po obu stronach kręgosłupa. Ugnij kolana i przetocz się powoli w górę i w dół. Na ostatnich żebrach nie dociskaj. Pistolet zostaw na nogi.'),
+    u('pilka', 30, 'Stań tyłem do ściany, dwie sklejone miękkie piłki po obu stronach kręgosłupa, między łopatkami albo tuż nad miednicą. Ugnij kolana i przetocz się o kilka centymetrów. Na ostatnich żebrach i w talii nie pracuj. Pistolet zostaw na nogi.'),
     u('cieplo', 900, 'Kompres w ręczniku wzdłuż bolącej strony przez 15 minut, najlepiej przed pracą rękami.'),
     u('olejek', 180, 'Oliwka na całe plecy i długie ruchy dłońmi obok kręgosłupa, nigdy po nim.'),
     u('banki', 300, 'Dwie lub cztery bańki obok kręgosłupa, lekkie ssanie, do 5 minut. Albo jedna na oliwce, powoli wzdłuż mięśnia. Nie na kręgosłupie i nie na ostatnich żebrach.'),
@@ -401,16 +401,16 @@ export const GEAR_FOR: Record<string, GearUse[]> = {
   ],
   iliocostalis: [
     u('cieplo', 900, 'Kompres w ręczniku z boku pleców przez 15 minut.'),
-    u('pilka', 45, 'Miękka piłka przy ścianie, obok kręgosłupa, nad biodrem i poniżej żeber. Nacisk 3/10. Za ostatnimi żebrami leży nerka, więc bez pistoletu i oklepywania.'),
+    u('pilka', 30, 'Miękka piłka przy ścianie, obok kręgosłupa, tuż nad miednicą. Nacisk 3/10. Za ostatnimi żebrami leży nerka, więc bez pistoletu i oklepywania.'),
   ],
   multifidus: [
-    u('pilka', 60, 'Piłka tenisowa przy ścianie, tuż obok kręgosłupa na dole pleców. Lekko oprzyj się i trzymaj, potem powoli pochyl miednicę w przód i w tył.'),
+    u('pilka', 30, 'Miękka piłka przy ścianie, tuż obok kręgosłupa i tuż nad miednicą. Lekko oprzyj się i trzymaj, potem powoli pochyl miednicę w przód i w tył.'),
     u('cieplo', 900, 'Kompres w ręczniku na lędźwie przez 15 minut. Przy świeżym bólu krzyża dawał w badaniach małą, krótką ulgę.'),
     u('tens', 1800, 'Elektrody po obu stronach lędźwi, z odstępem. Pomaga się ruszyć, nie leczy przyczyny.'),
   ],
   'quadratus-lumborum': [
     u('cieplo', 900, 'Kompres w ręczniku na bok lędźwi przez 15 minut, osoba leży na drugim boku z poduszką między kolanami.'),
-    u('pilka', 45, 'Miękka piłka między ścianą a miejscem tuż nad biodrem. Naciskaj w stronę kręgosłupa, nie w górę na żebra. Bez pistoletu, baniek i haka: obok leży nerka.'),
+    u('pilka', 30, 'Miękka piłka między ścianą a miejscem tuż nad biodrem, nacisk 3/10. Naciskaj w stronę kręgosłupa, nie w górę na żebra. Bez pistoletu, baniek i haka: obok leży nerka.'),
   ],
   latissimus: [
     u('walek', 60, 'Połóż się na boku, ręka wyciągnięta nad głowę, wałek dłoń poniżej pachy. Krótkie, wolne ruchy, tułów lekko odchylony do tyłu. W dół pachy nie wchodź.'),
@@ -497,9 +497,9 @@ export const GEAR_FOR: Record<string, GearUse[]> = {
 /** id mięśnia -> dlaczego tu nie wolno używać sprzętu. */
 export const GEAR_NEVER: Record<string, string> = {
   // Szyja i głowa
-  scm: 'Pod mięśniem leżą tętnica i żyła szyjna. Po pistolecie na szyi opisano rozwarstwienie tętnicy i udar. Tylko palce: chwyć mięsień między kciuk a palec wskazujący, odciągnij od tętna, jedna strona naraz.',
-  scaleni: 'Między tymi mięśniami przechodzą nerwy do ręki i tętnica. Żadnego pistoletu, baniek, noży, piłki ani haka. Tylko płaskie opuszki i lekki dotyk, a przy mrowieniu w ręce puść.',
-  suboccipitales: 'Tuż pod czaszką biegnie tętnica kręgowa. Opisano jej rozwarstwienie po pistolecie używanym na karku. Zamiast tego podłóż opuszki pod podstawę czaszki i pozwól głowie opaść. Na sobie najwyżej miękka piłka tenisowa pod głową, bez dociskania i toczenia.',
+  scm: 'Pod mięśniem leżą tętnica i żyła szyjna. Po pistolecie na szyi i po masażu szyi opisano rozwarstwienie tętnicy i udar. Żadnego sprzętu i żadnego uciskania palcami.',
+  scaleni: 'Między tymi mięśniami przechodzą nerwy do ręki i tętnica. Żadnego pistoletu, baniek, noży, piłki ani haka. Palcami też tu nie uciskamy.',
+  suboccipitales: 'Tuż pod czaszką biegnie tętnica kręgowa. Opisano jej rozwarstwienie po pistolecie używanym na karku. Zamiast tego podłóż opuszki pod podstawę czaszki i pozwól głowie opaść. Na sobie najwyżej zwinięty ręcznik pod głową, bez piłki i bez toczenia.',
   splenius: 'To już szyja: blisko są tętnica kręgowa, a z przodu szyjna. Bez pistoletu, baniek, noży i haka. Pracuj opuszkami od tyłu, lekko, a przedtem połóż ciepły okład na kark.',
   'semispinalis-capitis': 'Przez mięsień przechodzi nerw potyliczny, a głębiej biegnie tętnica kręgowa. Bez pistoletu, baniek i noży. Zamiast tego powolny ucisk opuszkami tuż obok kręgosłupa i ciepły okład.',
   occipitalis: 'Pod cienkim mięśniem jest sama czaszka i nerw. Drgania i twarde narzędzia nic tu nie dadzą. Małe, wolne ruchy opuszkami.',
@@ -510,15 +510,15 @@ export const GEAR_NEVER: Record<string, string> = {
   'serratus-anterior': 'Mięsień leży na żebrach, a po jego powierzchni biegnie nerw, który trzyma łopatkę. Po użyciu pistoletu opisano krwawienie w klatce piersiowej. Pracuj płaskimi palcami wzdłuż żeber.',
   'rectus-abdominis': 'Pod spodem są jelita i duże naczynia. Po pistolecie na brzuchu opisano duży krwiak u osoby na lekach przeciwkrzepliwych. Tylko opuszki, lekko, na wydechu.',
   diaphragma: 'Pod brzegiem żeber leżą wątroba, śledziona i żołądek. Żaden sprzęt się tu nie nadaje. Ułóż dłonie na dolnych żebrach i podążaj za oddechem.',
-  psoas: 'Nad mięśniem są jelita i duże tętnice. Piłka, hak, pistolet i bańka naciskają na nie, a nie na mięsień. Zamiast tego rozciągaj przód biodra w wykroku przez 60 sekund, a ucisk zostaw do nauki na żywo.',
+  psoas: 'Nad mięśniem są jelita i duże tętnice. Piłka, hak, pistolet i bańka naciskają na nie, a nie na mięsień. Zamiast tego rozciągaj przód biodra w wykroku przez 60 sekund, a ucisk zostaw fizjoterapeucie.',
   iliacus: 'Leży po wewnętrznej stronie miednicy, tuż obok nerwu i naczyń udowych. Haków i piłek w brzuch nie wkładaj. Miękkie opuszki za krawędzią kości, na wydechu, albo rozciąganie w wykroku.',
   'teres-major': 'Tworzy tylny fałd pachy i twarde narzędzie łatwo zsuwa się z niego w dół pachy, na naczynia i nerwy ręki. Chwyć fałd między kciuk a palce i ściskaj powoli.',
   // Ręka
-  supinator: 'Przez mięsień przechodzi gałąź nerwu promieniowego. Po długim rozcieraniu opisano niedowład dłoni, który mijał około dwa miesiące. Tylko płaskie opuszki, krótko i lekko.',
+  supinator: 'Przez mięsień przechodzi gałąź nerwu promieniowego. Po długim rozcieraniu opisano niedowład dłoni, który minął po około dwóch miesiącach. Żadnego sprzętu i żadnego ucisku w tym miejscu.',
   'pronator-teres': 'Tuż obok zgięcia łokcia, między głowami mięśnia przechodzi nerw pośrodkowy, a obok tętnica. Przytrzymaj miejsce opuszkami przez kilkanaście sekund, bez sprzętu.',
   'adductor-pollicis': 'Mięsień jest cienki, a w głębi przechodzi tętnica. Pistolet trafiłby w kość. Chwyć płetwę między kciuk a palec i trzymaj.',
   // Noga
   sartorius: 'Ten wąski mięsień przykrywa duże naczynia uda i nerw. Wałek, pistolet i noże naciskają prosto na nie. Chwyć go lekko kciukiem i palcami w połowie uda, bez schodzenia do pachwiny.',
-  popliteus: 'W dole pod kolanem płytko leżą nerw i duże naczynia, tu też może kryć się zakrzep. Żadnego sprzętu. Lekkie opuszki od wewnątrz, na tylnym brzegu piszczeli, przy zgiętym kolanie.',
+  popliteus: 'W dole pod kolanem płytko leżą nerw i duże naczynia, tu też może kryć się zakrzep. Żadnego sprzętu i żadnego ucisku palcami. Pracuj na przodzie i tyle uda.',
   'tibialis-posterior': 'Mięsień leży głęboko za kością goleni, razem z nerwem i naczyniami. Sprzęt go nie dosięgnie, a może ucisnąć je albo okostną. Kciuk tuż za brzegiem kości, lekko, 30 sekund.',
 };

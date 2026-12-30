@@ -89,7 +89,7 @@ export function Result({ k, onBack }: { k: Case; onBack: () => void }) {
   const mem = (x: string) => { try { const n = sessionStorage.getItem(`${key}-${x}`); return n === null ? null : +n; } catch { return null; } }; const keep = (x: string, n: number) => { try { sessionStorage.setItem(`${key}-${x}`, String(n)); } catch { /* bez zapamiętania też działa */ } };
   const [before, setBefore] = useState(() => mem('przed')), [after, setAfter] = useState(() => mem('po')), [kept, setKept] = useState(false);
   useEffect(() => { if (!stage || !k.places[0]) return; const q = stage.place(k.places[0], k.side); stage.set({ ...BARE, pose: 'stoi', marks: k.places.map((p) => { const x = stage.place(p, k.side); return { at: x.at, r: x.r * 1.1, color: '#c2362b', a: 0.62, style: 0 as const }; }) }); stage.look({ at: q.at, n: q.n, d: 1.2 }); }, [stage]); // eslint-disable-line
-  const u = v.gate?.urgency ?? (v.kind === 'pilne' || v.kind === 'lekarz' ? (c && c.urgency !== 'sam' ? c.urgency : v.rule[0]?.c.urgency ?? 'tydzien') : null); const urg = u && u !== 'sam' ? URG[u] : null;
+  const u = v.gate?.urgency ?? v.soon ?? (v.kind === 'pilne' || v.kind === 'lekarz' ? (c && c.urgency !== 'sam' ? c.urgency : v.rule[0]?.c.urgency ?? 'tydzien') : null); const urg = u && u !== 'sam' ? URG[u] : null;
   const o = before !== null && after !== null ? outcome(before, after) : null; const joints = c && v.hands ? JOINTS.filter((j) => j.conditions.includes(c.id) && j.who !== 'fizjo') : [];
   const faults = c && k.sport === 'bieganie' && c.urgency === 'sam' ? RUN_FAULTS.filter((f) => f.conditions.includes(c.id)).slice(0, 4) : [];
   const save = () => { dispatch({ t: 'log', e: { id: uid(), at: new Date().toISOString(), kind: 'bol', ref: c?.id ?? v.gate?.id ?? '', title: `${PLACE[k.places[0]!]!.name}${c ? `: ${c.name}` : ''}`, side: PLACE[k.places[0]!]!.mid ? null : k.side, before, after, next: null, note: '' } }); setKept(true); };
@@ -104,6 +104,7 @@ export function Result({ k, onBack }: { k: Case; onBack: () => void }) {
           {!v.gate && c && v.kind !== 'nie-wiem' && <>
             <div><p className="font-semibold text-mute">{v.kind === 'pilne' ? 'To może być' : 'Najbardziej pasuje'}</p><h1 className="text-2xl">{c.name}</h1><p className="text-base text-mute">{c.med}</p><p className="mt-2">{c.what}</p></div>
             <div className="rounded-xl bg-raised p-3"><p className="font-semibold">{FIT[v.fit]}</p>{v.top!.why.length > 0 && <p className="mt-1 text-base">Przemawia za tym: {why(v.top!, k).map((x) => x.charAt(0).toLowerCase() + x.slice(1)).join('; ')}.</p>}<p className="mt-1 text-base">{c.tellApart}</p></div>
+            {v.because && <Note tone="stop" title="Dlaczego bez masażu">{v.because}</Note>}
             {v.rule.length > 0 && <Note tone="stop" title="Tego nie da się tu wykluczyć">{v.rule.map((m) => <p key={m.c.id} className="mt-1"><b>{m.c.name}.</b> {m.c.doctorIf}</p>)}</Note>}
             {v.hands && pts.length > 0 ? <section className="space-y-3"><h2 className="text-xl">{c.massage === 'lekko' ? 'Praca rękami, lekko' : 'Praca rękami'}</h2><p>{c.handsNote}</p>
               <Scale label={`Najpierw zrób ten ruch: ${c.retest.charAt(0).toLowerCase()}${c.retest.slice(1)} Ile boli teraz?`} value={before} onChange={(n) => { setBefore(n); keep('przed', n); setKept(false); }} />

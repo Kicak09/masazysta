@@ -14,12 +14,12 @@ export const EMOTION_FRAME: { t: string; d: string }[] = [
 
 /** Co wiadomo naprawdę. */
 export const EMOTION_TRUTH: string[] = [
-  'Żadne badanie nie pokazało, że konkretna emocja siedzi w konkretnym mięśniu albo w powięzi. Mapa pokazuje, gdzie ludzie zwykle ją czują, a nie gdzie jest zapisana.',
+  'Nie znaleziono badania, które pokazałoby, że konkretna emocja siedzi w konkretnym mięśniu albo w powięzi. Mapa pokazuje, gdzie ludzie zwykle ją czują, a nie gdzie jest zapisana.',
   'Prawdziwe są trzy rzeczy: ludzie z różnych krajów podobnie wskazują, gdzie czują emocje, część mięśni napina się w stresie i zagrożeniu, a dotyk i masaż przeciętnie obniżają lęk i poprawiają nastrój.',
   'Wyładowywanie złości jej nie zmniejsza. Pomaga obniżanie pobudzenia: wolniej, ciszej, dłuższy wydech.',
-  'Dwa podsumowania badań z 2024 roku nie znalazły korzyści z terapii czaszkowo-krzyżowej. Spokojne trzymanie głowy może być przyjemne, ale nikt nie wykazał, że uwalnia z tkanek „energię” dawnych zdarzeń. Nie wykazano też, że powięź sama się „rozwija”: prostsze wyjaśnienie to drobne, nieświadome ruchy mięśni.',
+  'Dwa podsumowania badań z 2024 roku nie znalazły korzyści z terapii czaszkowo-krzyżowej. Spokojne trzymanie głowy może być przyjemne, ale nie znaleziono badania, które pokazałoby, że uwalnia z tkanek „energię” dawnych zdarzeń. Nie wykazano też, że powięź sama się „rozwija”: prostsze wyjaśnienie to drobne, nieświadome ruchy mięśni.',
   'Lepiej krótko i regularnie niż raz a długo. W największym podsumowaniu badań pomagała większa liczba sesji, a nie dłuższa sesja. Typowo było to 20 minut, cztery razy, co dwa, trzy dni.',
-  'W małych badaniach pary, które uczyły się masażu, czuły się lepiej niezależnie od tego, kto masował, a kto leżał. W dużym badaniu 364 par, w których jedna osoba była weteranem, domowy program z masażem nie poprawił jednak bólu, snu ani objawów pourazowych. Praca w domu wspiera, nie leczy.',
+  'W małych badaniach pary, które uczyły się masażu, czuły się lepiej niezależnie od tego, kto masował, a kto leżał. W dużym badaniu weteranów z bólem i objawami pourazowymi (zgłosiły się 364 pary) domowy program z masażem nie zmniejszył jednak ogólnego bólu ani objawów pourazowych i nie poprawił snu. Praca w domu wspiera, nie leczy.',
   'Rozluźnianie nie każdemu służy. U części osób wyciszenie nasila niepokój, zwłaszcza gdy lęk trwa od dawna. Wtedy pomagają otwarte oczy, krótszy dotyk, przerwy i trochę ruchu.',
   'Łzy, drżenie i westchnienia mogą się pojawić i są w porządku. Nie są jednak celem ani dowodem, że praca się udała.',
 ];
@@ -27,19 +27,20 @@ export const EMOTION_TRUTH: string[] = [
 /** Gdzie dzwonić. Numery sprawdzone w grudniu 2026. */
 export const CRISIS: { num: string; name: string; when: string }[] = [
   { num: '112', name: 'Numer alarmowy', when: 'Życie jest zagrożone teraz, także wtedy, gdy ktoś mówi, że chce się zabić i nie jest bezpieczny. Zostań z tą osobą do przyjazdu pomocy.' },
-  { num: '116 123', name: 'Telefon zaufania dla dorosłych', when: 'Dorosła osoba w kryzysie emocjonalnym, która chce z kimś porozmawiać. Całą dobę, codziennie.' },
+  { num: '116 123', name: 'Telefon zaufania dla dorosłych', when: 'Dorosła osoba w kryzysie emocjonalnym, która chce z kimś porozmawiać. Całą dobę, codziennie, bezpłatnie.' },
   { num: '800 70 2222', name: 'Linia wsparcia Fundacji ITAKA', when: 'Dorosła osoba w kryzysie psychicznym albo jej bliscy, którzy nie wiedzą, co robić. Całą dobę, bezpłatnie.' },
-  { num: '116 111', name: 'Telefon zaufania dla dzieci i młodzieży', when: 'Pomocy potrzebuje dziecko albo nastolatek.' },
-  { num: 'CZP', name: 'Centrum Zdrowia Psychicznego', when: 'Potrzebna jest pomoc na miejscu: dla dorosłych, bez skierowania i bezpłatnie. Nie działa jeszcze w każdej okolicy, adresy są na gov.pl/zdrowie.' },
+  { num: '116 111', name: 'Telefon zaufania dla dzieci i młodzieży', when: 'Pomocy potrzebuje dziecko albo nastolatek. Całą dobę, codziennie, bezpłatnie.' },
+  { num: '800 12 12 12', name: 'Dziecięcy Telefon Zaufania Rzecznika Praw Dziecka', when: 'Dziecko jest krzywdzone albo martwi Cię to, co się z nim dzieje. Może zadzwonić także dorosły. Całą dobę, bezpłatnie.' },
+  { num: 'CZP', name: 'Centrum Zdrowia Psychicznego', when: 'Potrzebna jest pomoc na miejscu: dla dorosłych, bez skierowania i bezpłatnie. Nie działa jeszcze w każdej okolicy, a od 2027 roku zmieniają się zasady, więc sprawdź aktualny adres na pacjent.gov.pl lub gov.pl/zdrowie.' },
 ];
 
 /** Gdy kogoś zaleje emocja albo odpłynie. W tej kolejności. */
 export const GROUNDING: string[] = [
   'Zatrzymaj ręce i powiedz o tym: „Zatrzymuję się”.',
-  'Zapytaj, zanim zdejmiesz albo zostawisz dłoń: „Mam zabrać rękę, czy zostawić?”.',
+  'Zapytaj, zanim zdejmiesz albo zostawisz dłoń: „Mam zabrać rękę, czy zostawić?”. Jeśli osoba nie odpowiada, spokojnie zabierz rękę.',
   'Poproś o otwarcie oczu. Pomóż usiąść i postawić obie stopy na podłodze.',
   'Nazwijcie razem pięć rzeczy, które widać w pokoju.',
-  'Podaj wodę i koc.',
+  'Podaj koc, a wodę dopiero wtedy, gdy osoba odpowiada jasno.',
   'Zakończ na dziś pracę rękami, nawet jeśli po chwili jest lepiej.',
   'Zostań obok, dopóki osoba nie odpowiada jasno i spokojnie. Jeśli nie odpowiada, mdleje albo ma ból w klatce piersiowej, dzwoń pod 112.',
 ];
@@ -65,17 +66,17 @@ export const EMOTIONS: Emotion[] = [
     say: ['Zęby osobno, język luźno.', 'Nie musisz nic z tą złością robić.', 'Więcej, mniej, czy tak jest dobrze?'],
     watch: 'Zaciskające się pięści, wstrzymany oddech albo rozdrażnienie Twoim dotykiem: zmniejsz nacisk i zwolnij. Jeśli pobudzenie rośnie, zdejmij dłonie i zróbcie przerwę.',
     done: ['Szczęka opada, zęby się nie stykają.', 'Pojawia się westchnienie albo ziewnięcie.', 'Dłonie robią się cieplejsze i leżą otwarte.', 'Zdarza się śmiech albo przekleństwo, ale napięcie nie rośnie dalej.'],
-    never: 'Nie zachęcaj do bicia poduszki ani krzyku „żeby to wyrzucić”. Przegląd 154 badań pokazał, że wyładowywanie nie zmniejsza złości, a obniżanie pobudzenia tak. Bieg „na złość” też nie jest dobrym pomysłem: ze sprawdzanych aktywności to trucht najczęściej ją podnosił.',
+    never: 'Nie zachęcaj do bicia poduszki ani krzyku „żeby to wyrzucić”. Przegląd 154 badań pokazał, że wyładowywanie nie zmniejsza złości, a obniżanie pobudzenia tak. Nie licz też na bieg „na złość”: ze sprawdzanych aktywności to trucht najczęściej ją podnosił. Biegaj, gdy już opadnie.',
     ev: 'B', evNote: 'Mocny dowód dotyczy uspokajania: wolny oddech, napinanie i puszczanie mięśni oraz wyciszenie wyraźnie zmniejszają złość. Sam masaż obniżał ją w małym badaniu kobiet leczonych z powodu raka piersi, ale nie znaleziono badania, w którym złość była głównym celem. Miejsca wybrano dlatego, że tam ludzie czują złość lub tam mierzono napięcie.',
   },
   {
     id: 'lek', name: 'Lęk, niepokój', short: 'Ścisk w klatce i płytki oddech. Zacznij od dłoni i stóp, daleko od miejsca, w którym ściska.',
     felt: ['klatka', 'mostek', 'ramie-przod', 'czolo'],
-    feltText: 'Lęk najczęściej czuć w klatce piersiowej, a strach w całej górze ciała: w klatce, rękach i głowie.',
+    feltText: 'Lęk i strach najczęściej czuć w klatce piersiowej. Ręce i głowę ludzie zaznaczają rzadziej, a wyniki badań się tu różnią.',
     muscle: ['bark-gora', 'szyja-bok', 'zuchwa', 'oko'],
     muscleText: 'Przy przestrachu najpierw zaciskają się powieki, zaraz potem mięsień z boku szyi (mostkowo-obojczykowo-sutkowy) i żwacz. Przy filmach budzących zagrożenie rosło też napięcie kaptura i dna miednicy. Samo uczucie lęku i zmierzone napięcie nie zawsze idą w parze.',
     tradition: ['pod-zebrami', 'podbrzusze', 'bok-ledzwi', 'oko', 'czolo', 'nadgarstek'],
-    traditionText: 'Tradycje pracy z ciałem wskazują przeponę, mięsień lędźwiowy (psoas) albo oczy, a medycyna chińska nerki. Opowieść o psoasie jako „mięśniu duszy” spopularyzowała książka Liz Koch z 1997 roku, badań za nią nie ma. Akupresura używa punktu między brwiami i punktu na zgięciu nadgarstka od strony małego palca.',
+    traditionText: 'Tradycje pracy z ciałem wskazują przeponę, mięsień lędźwiowy (psoas) albo oczy, a medycyna chińska nerki. Opowieść o psoasie jako „mięśniu duszy” spopularyzowała książka Liz Koch z 1997 roku, badań na jej poparcie nie znaleziono. Akupresura używa punktu między brwiami i punktu na zgięciu nadgarstka od strony małego palca.',
     steps: [
       { t: 'Usiądź z boku, tak żeby osoba Cię widziała, i zapytaj, czy możesz wziąć ją za rękę. Trzymaj pewnie, całą dłonią, bez głaskania i bez rad. Zostań, aż Twój własny oddech zwolni.', place: 'dlon', grip: 'kolyska', motion: 'trzymanie', pose: 'plecy', sec: 60 },
       { t: 'Przejdź do stóp i powiedz o tym. Obejmij obie stopy całymi dłońmi, od podeszwy i od góry. Nie ruszaj się przez pięć oddechów. Dopiero potem na wydechu lekko dociśnij, na wdechu puść.', place: 'sklepienie', grip: 'dlon', motion: 'trzymanie', pose: 'plecy', sec: 90 },
@@ -90,7 +91,7 @@ export const EMOTIONS: Emotion[] = [
     watch: 'Szybszy oddech, mrowienie, zawroty głowy albo gonitwa słów: przestań mówić o oddechu, wróć do stóp i poproś o rozejrzenie się po pokoju. U części osób samo rozluźnianie podnosi lęk, wtedy skończ wcześniej i wstańcie. Ból w klatce albo duszność, która nie mija: 112.',
     done: ['Pojawia się westchnienie, którego nikt nie planował.', 'Stopy robią się ciepłe.', 'Burczy w brzuchu.', 'Osoba mówi wolniej albo milknie i leży ciężej.'],
     never: 'Nie wciskaj palców głęboko w brzuch ani pod żebra w poszukiwaniu „mięśnia strachu”. Dna miednicy nie dotykaj wcale, to praca dla fizjoterapeuty z tą specjalizacją.',
-    ev: 'A', evNote: 'To najlepiej zbadany cel dotyku: w dużych podsumowaniach masaż obniża lęk, a w uogólnionych zaburzeniach lękowych masaż klasyczny wypadł lepiej niż lekki dotyk. W sytuacji zagrożenia pomagało też trzymanie za rękę przez bliską osobę, a przez obcą nie. Akupresura wypadała lepiej niż udawany ucisk, ale badania są małe i niezgodne. Żadne badanie nie pokazało, że przepona albo psoas są lepszym miejscem niż inne.',
+    ev: 'A', evNote: 'To najlepiej zbadany cel dotyku: w dużych podsumowaniach masaż obniża lęk, choć małe badania mogą ten efekt zawyżać. W uogólnionych zaburzeniach lękowych masaż klasyczny wypadł lepiej niż lekki dotyk, ale to jedno małe badanie (47 osób). W sytuacji zagrożenia pomagało też trzymanie za rękę przez bliską osobę, a przez obcą nie. Akupresura wypadała lepiej niż udawany ucisk, ale badania są małe i niezgodne. Nie znaleziono badania, w którym przepona albo psoas byłyby lepszym miejscem niż inne.',
   },
   {
     id: 'napiecie-przed-startem', name: 'Nerwy przed startem', short: 'Serce przyspiesza, dłonie zimne, głowa już na trasie. Krótko i pewnie: uspokoić, ale nie uśpić.',
@@ -133,7 +134,7 @@ export const EMOTIONS: Emotion[] = [
     say: ['Oddaj mi ciężar głowy.', 'Nie musisz jej trzymać.', 'Przez najbliższe dziesięć minut nic od Ciebie nie zależy.'],
     watch: 'Osoba „pomaga” i sama podnosi głowę: połóż ją z powrotem i poczekaj. Drętwienie albo ból strzelający w dół ręki: puść od razu i nie wracaj dziś w to miejsce.',
     done: ['Barki leżą dalej od uszu niż na początku.', 'Głowa robi się ciężka w Twoich dłoniach.', 'Pojawia się westchnienie albo senność.', 'Tkliwe miejsce na kapturze boli mniej przy tym samym nacisku.'],
-    ev: 'B', evNote: 'To, że stres napina barki, jest dobrze zmierzone. Dotyk obniża też napięcie i lęk, a dotyk głowy wypadał lepiej niż dotyk ręki. W badaniu 60 kobiet już 10 minut masażu szyi i głowy albo barków uspokajało pracę serca bardziej niż sam odpoczynek. Nie wiadomo jednak, czy rozluźnienie akurat barków zmniejsza stres bardziej niż masaż gdzie indziej.',
+    ev: 'B', evNote: 'To, że stres napina barki, jest dobrze zmierzone. Dotyk obniża też napięcie i lęk, a dotyk głowy wypadał lepiej niż dotyk ręki. W badaniu 60 kobiet 10 minut masażu szyi i głowy albo barków uspokajało pracę serca bardziej niż sam odpoczynek, ale odprężone czuły się tak samo także te, które tylko odpoczywały. Nie wiadomo jednak, czy rozluźnienie akurat barków zmniejsza stres bardziej niż masaż gdzie indziej.',
   },
   {
     id: 'przeciazenie', name: 'Przytłoczenie, za dużo naraz', short: 'Za dużo bodźców, spraw i pytań. Pomaga mniej: jedno miejsce, jeden pewny nacisk, cisza.',
@@ -154,7 +155,7 @@ export const EMOTIONS: Emotion[] = [
     watch: 'Pod kocem robi się duszno albo osoba chce się wydostać: zdejmij go od razu. Gdy w ciszy niepokój rośnie, otwórzcie oczy i usiądźcie. Puste spojrzenie i odpowiedzi z opóźnieniem to już odrętwienie: przejdź do planu „Bezradność, zamrożenie”.',
     done: ['Oddech zwalnia bez proszenia.', 'Ręce leżą ciężko, palce się rozchylają.', 'Osoba przestaje wyliczać, co jeszcze trzeba zrobić.', 'Potrafi wskazać jedną rzecz na później.'],
     never: 'Nie łącz dotyku z rozmową, muzyką i zapachem naraz. Nie zakrywaj twarzy i nie kładź ciężkiego koca na kimś, kto nie zrzuci go bez pomocy, oraz przy trudnościach z oddychaniem.',
-    ev: 'B', evNote: 'Samego przytłoczenia nikt tak nie badał, przynajmniej nie znaleziono takiej pracy. Plan przenosi inne wyniki: kołdry obciążeniowe umiarkowanie zmniejszały lęk u osób leczonych psychiatrycznie, średni nacisk uspokajał serce, a lekki pobudzał, a dotyk głowy wypadał lepiej niż dotyk rąk i tułowia.',
+    ev: 'C', evNote: 'Nie znaleziono badań dotyku przy przytłoczeniu. Plan przenosi inne wyniki, więc to rozsądna próba, a nie sprawdzona metoda: kołdry obciążeniowe umiarkowanie zmniejszały lęk u osób leczonych psychiatrycznie, średni nacisk uspokajał serce, a lekki pobudzał, a dotyk głowy wypadał lepiej niż dotyk rąk i tułowia.',
   },
   {
     id: 'bezsennosc', name: 'Gonitwa myśli przed snem', short: 'Ciało zmęczone, głowa pracuje dalej. Kartka na jutro, a potem długie, wolne ruchy bez rozmowy.',
@@ -169,14 +170,14 @@ export const EMOTIONS: Emotion[] = [
       { t: 'Kciukami gładź czoło od miejsca między brwiami w górę do linii włosów, na zmianę, około dwóch sekund na ruch. Potem rozsuń je na boki, ku skroniom. Skóra ma się delikatnie przesuwać.', place: 'czolo', grip: 'kciuki', motion: 'wzdluz', pose: 'plecy', sec: 120 },
       { t: 'Obejmij stopę obiema dłońmi. Nasadą dłoni przesuwaj po podeszwie od palców do pięty, pewnie i wolno, pięć sekund na ruch. Potem druga stopa. Przykryj obie kocem.', place: 'sklepienie', grip: 'nasada', motion: 'wzdluz', pose: 'plecy', sec: 180 },
       { t: 'Osoba układa się tak, jak zasypia: na brzuchu albo na boku. Połóż dłonie po obu stronach kręgosłupa na karku i jedź w dół do krzyża około 15 sekund, bokami wróć na górę. Bez olejku można przez koszulkę. Powtarzaj w tym samym rytmie i nic nie mów.', place: 'plecy-srodek', grip: 'dlon', motion: 'wzdluz', pose: 'brzuch', sec: 600 },
-      { t: 'Zostaw jedną dłoń na kości krzyżowej i lekko kołysz ciałem na boki, tam i z powrotem w cztery sekundy. Rób ruch coraz mniejszy, aż zniknie. Odejmij dłoń na wydechu, przykryj osobę i wyjdź bez słowa.', place: 'kosc-krzyzowa', grip: 'dlon', motion: 'trzymanie', pose: 'brzuch', sec: 120 },
+      { t: 'Zostaw jedną dłoń na kości krzyżowej, jeśli przed snem ustaliliście, że to miejsce jest w porządku, i lekko kołysz ciałem na boki, tam i z powrotem w cztery sekundy. Rób ruch coraz mniejszy, aż zniknie. Odejmij dłoń na wydechu, przykryj osobę i wyjdź bez słowa.', place: 'kosc-krzyzowa', grip: 'dlon', motion: 'trzymanie', pose: 'brzuch', sec: 120 },
     ],
-    breath: 'Wolniejszy oddech z dłuższym wydechem, tylko jeśli jest miły. W badaniu 15 minut takiego oddychania co wieczór przez miesiąc poprawiło ocenę snu. Gdy pilnowanie oddechu przeszkadza, odpuśćcie.',
+    breath: 'Wolniejszy oddech z dłuższym wydechem, tylko jeśli jest miły. W badaniu 64 młodych, zdrowych osób 15 minut takiego oddychania co wieczór przez miesiąc poprawiło ocenę snu bardziej niż przeglądanie telefonu. Gdy pilnowanie oddechu przeszkadza, odpuśćcie.',
     say: ['Kartka pamięta za Ciebie.', 'Nie musisz zasnąć, wystarczy, że leżysz.', 'Nie odpowiadaj mi już.'],
     watch: 'Osoba sprawdza godzinę albo złości się, że nie śpi: skończ, niech wstanie i wróci do łóżka, gdy poczuje senność. Bezsenność dłuższa niż trzy miesiące albo głośne chrapanie z przerwami w oddychaniu to sprawa dla lekarza.',
     done: ['Oddech robi się wolny i równy.', 'Drgają palce albo całe ciało.', 'Osoba przestaje odpowiadać.', 'Przestaje zmieniać pozycję.'],
     never: 'Nie budź na koniec pytaniem, czy pomogło. Nie rób w łóżku głębokiego, bolesnego masażu, bo ból rozbudza.',
-    ev: 'B', evNote: 'W małym badaniu domowym (20 osób z objawami bezsenności) jeden masaż relaksacyjny przed snem zwiększył część nocy naprawdę przespaną; porównywano go z masażem pozorowanym i nocą bez masażu. Wolne głaskanie pleców badano głównie w szpitalach, po 3 lub 10 minut, z różnymi wynikami. Lista zadań na jutro skracała zasypianie u 57 młodych osób w laboratorium. Na długą bezsenność najlepiej działa terapia poznawczo-behawioralna (CBT-I).',
+    ev: 'B', evNote: 'W małym badaniu domowym (20 osób z objawami bezsenności) jeden masaż relaksacyjny przed snem zwiększył część nocy naprawdę przespaną; porównywano go z masażem pozorowanym i nocą bez masażu. Wolne głaskanie pleców badano głównie w szpitalach, po 3 lub 10 minut, z różnymi wynikami. Lista zadań na jutro skracała zasypianie w porównaniu z listą rzeczy już zrobionych (57 młodych osób w laboratorium). Na długą bezsenność najlepiej działa terapia poznawczo-behawioralna (CBT-I).',
   },
   {
     id: 'smutek', name: 'Smutek i żałoba', short: 'Ciężkie, „wyłączone” ręce i nogi, ścisk w klatce. Potrzeba ciepła i oparcia, nie głębokiego ucisku.',
@@ -196,8 +197,8 @@ export const EMOTIONS: Emotion[] = [
     say: ['Jest miejsce na łzy i jest miejsce na ciszę.', 'Nie musisz nic mówić.', 'Mogę tu po prostu posiedzieć.'],
     watch: 'Jeśli osoba zapada się w sobie albo mówi, że nic nie ma sensu, przerwij pracę i porozmawiajcie. Przy każdej wzmiance o tym, że nie chce żyć, zapytaj o to wprost, zostań z nią i zadzwońcie: 116 123, 800 70 2222, a przy bezpośrednim zagrożeniu 112.',
     done: ['Ciche łzy, a po nich dłuższy oddech.', 'Długie westchnienia.', 'Ręce robią się cieplejsze i znowu „obecne”.', 'Osoba mówi, że jest trochę lżej, albo że na dziś wystarczy.'],
-    never: 'Nie uciskaj głęboko klatki piersiowej i nie staraj się doprowadzić do płaczu. Płacz nie zawsze przynosi ulgę: w badaniach nastrój bywał po nim najpierw gorszy.',
-    ev: 'B', evNote: 'W 17 badaniach z losowym podziałem masaż zmniejszał objawy obniżonego nastroju, choć ich jakość była średnia. W żałobie zbadano 18 osób, które przez 8 tygodni raz w tygodniu dostawały 25 minut masażu dłoni albo stóp: mówiły o pocieszeniu, odpoczynku i mniejszej pustce. Nie było grupy porównawczej. O pracy na klatce piersiowej badań nie znaleziono.',
+    never: 'Nie uciskaj głęboko klatki piersiowej i nie staraj się doprowadzić do płaczu. Płacz nie zawsze przynosi ulgę: w badaniu 60 osób nastrój tuż po płaczu był gorszy, a lepszy dopiero po półtorej godziny.',
+    ev: 'B', evNote: 'W 17 badaniach z losowym podziałem masaż zmniejszał objawy obniżonego nastroju, choć ich jakość była średnia, a wcześniejszy, ostrzejszy przegląd uznał dowody za zbyt słabe. W żałobie zbadano 18 osób, które przez 8 tygodni raz w tygodniu dostawały 25 minut masażu dłoni albo stóp: mówiły o pocieszeniu, odpoczynku i odzyskiwaniu sił. Nie było grupy porównawczej. O pracy na klatce piersiowej badań nie znaleziono.',
   },
   {
     id: 'wstyd', name: 'Wstyd', short: 'Chęć, żeby się schować. Ważniejsze od miejsca są wybór, ubranie i prawo do „stop”.',
@@ -219,14 +220,14 @@ export const EMOTIONS: Emotion[] = [
     watch: 'Milknięcie, zgadzanie się na wszystko z grzeczności, chowanie twarzy: zdejmij dłonie i zapytaj jeszcze raz. Uprzejme „może być” to nie jest „tak”.',
     done: ['Wraca kontakt wzrokowy.', 'Oddech robi się pełniejszy.', 'Osoba siada wyżej i swobodniej.', 'Osoba sama mówi, czego chce, a czego nie.'],
     never: 'Nie komentuj ciała, wagi, blizn, zapachu ani napięcia („ale masz spięte!”). Na początku nie kładź swoich dłoni na twarzy, brzuchu ani klatce piersiowej.',
-    ev: 'C', evNote: 'Nie znaleziono badań masażu przy wstydzie. Plan opiera się na zasadach bezpiecznego dotyku: zgoda, wybór i przykrycie ciała, bo odsłonięcie i ocenianie mogą wstyd nasilić. Własna dłoń na sercu i brzuchu ma małe badania: 135 studentów próbowało tego przez miesiąc po 20 sekund, a życzliwości do siebie przybyło głównie tym, którzy robili to prawie codziennie.',
+    ev: 'C', evNote: 'Nie znaleziono badań masażu przy wstydzie. Plan opiera się na zasadach bezpiecznego dotyku: zgoda, wybór i przykrycie ciała, bo odsłonięcie i ocenianie mogą wstyd nasilić. Własną dłoń na sercu i brzuchu sprawdzono w badaniu 135 studentów, 20 sekund dziennie przez miesiąc. W całej grupie nie dało to wyraźnej różnicy. Życzliwości do siebie przybyło tylko tym, którzy robili to prawie codziennie.',
   },
   {
     id: 'wstret', name: 'Wstręt, obrzydzenie', short: 'Mdłości, ścisk w brzuchu i gardle. Najpierw sprawdź, czy ciało nie mówi po prostu „nie”.',
     felt: ['brzuch', 'pod-zebrami', 'szyja-przod'],
     feltText: 'Wstręt czuć w brzuchu i w gardle, podobnie jak mdłości.',
     muscle: ['pod-zebrami'],
-    muscleText: 'Chodzi o żołądek, nie o mięśnie, które da się rozmasować. W małym badaniu (25 osób) po leku na mdłości ludzie rzadziej odwracali wzrok od wstrętnych obrazów, ale samo uczucie wstrętu się nie zmieniło.',
+    muscleText: 'Chodzi o żołądek, nie o mięśnie, które da się rozmasować. W małym badaniu (25 osób) lek na mdłości razem z ćwiczeniem patrzenia sprawił, że ludzie rzadziej odwracali wzrok od wstrętnych obrazów, ale samo uczucie wstrętu się nie zmieniło.',
     tradition: ['pod-zebrami'],
     traditionText: 'W omówieniach szkoły Reicha pierścień przepony łączy się z nudnościami i odruchem wymiotnym. Pięć emocji medycyny chińskiej nie obejmuje wstrętu. To przekonania, nie wyniki badań.',
     steps: [
@@ -239,7 +240,7 @@ export const EMOTIONS: Emotion[] = [
     watch: 'Mdłości, odruch wymiotny, bladość: zdejmij dłonie od razu, pomóż usiąść i zostań obok.',
     done: ['Burczenie w brzuchu.', 'Swobodne przełknięcie śliny.', 'Łatwiejszy oddech.', 'Kolor wraca na twarz.'],
     never: 'Nie masuj brzucha, żeby „przepracować” wstręt, i nie przekonuj, że dotyk jest w porządku. Wstręt do dotyku to jasna odpowiedź „nie”.',
-    ev: 'C', evNote: 'Nie ma dowodów, że praca na brzuchu zmienia wstręt. Własna ciepła dłoń i spokój to bezpieczny minimalny plan.',
+    ev: 'C', evNote: 'Nie znaleziono badań, które pokazałyby, że praca na brzuchu zmienia wstręt. Własna ciepła dłoń i spokój to bezpieczny minimalny plan.',
   },
   {
     id: 'samotnosc', name: 'Samotność, potrzeba bliskości', short: 'Brak kogoś obok. Tu liczy się wolny, życzliwy dotyk, a nie punkt.',
@@ -260,7 +261,7 @@ export const EMOTIONS: Emotion[] = [
     say: ['Jestem tu przez całą sesję.', 'Nie musisz nic dawać w zamian.', 'Zostało nam pięć minut, będziemy kończyć powoli.'],
     watch: 'Dotyk zaczyna być odbierany jako erotyczny albo osoba prosi o coraz dłuższe sesje: nazwij to spokojnie, trzymaj się umówionego czasu i swojej roli.',
     done: ['Ciepło w dłoniach.', 'Senność.', 'Ciche łzy bez napięcia.', 'Osobie nie chce się kończyć: to znak, żeby kończyć wolno, a nie przedłużać.'],
-    ev: 'B', evNote: 'W jednym badaniu (84 osoby) wolny dotyk łagodził poczucie odrzucenia lepiej niż szybki, ale na krótko. U par głaskanie przez partnera zwalniało serce osobie głaskanej, bardziej w udanych związkach, a w dni z kłótnią przytulenie szło w parze z lepszym nastrojem. Nie ma badania, które pokazałoby trwały spadek samotności po masażu.',
+    ev: 'B', evNote: 'W jednym badaniu (84 osoby) wolny dotyk łagodził poczucie odrzucenia lepiej niż szybki, ale na krótko. U par głaskanie przez partnera zwalniało serce osobie głaskanej, bardziej w udanych związkach, a w dni z kłótnią przytulenie szło w parze z lepszym nastrojem. W nowszym badaniu 110 osób dotyk partnera poprawiał nastrój bardziej niż dotyk obcej osoby, ale nie różnił się wpływem na serce. Nie znaleziono badania, które pokazałoby trwały spadek samotności po masażu.',
   },
   {
     id: 'bezradnosc', name: 'Bezradność, zamrożenie, odrętwienie', short: 'Ciało jakby nieobecne. Tu nie rozluźniaj: najpierw rozejrzenie się, wybór i mały ruch.',
@@ -279,7 +280,7 @@ export const EMOTIONS: Emotion[] = [
     ],
     breath: 'Bez długich wydechów i zamykania oczu, bo to może pogłębić odpływanie. Zwykły oddech, wzrok na pokoju.',
     say: ['Jestem obok. Powiem Ci, gdzie jesteśmy i jaki jest dzień.', 'Naciśnij, na ile chcesz.', 'Co tu czujesz? Może być nic.'],
-    watch: 'Puste spojrzenie, płaski głos, odpowiedzi z opóźnieniem: przerwij pracę rękami, poproś o nazwanie pięciu rzeczy w pokoju i postawienie stóp na podłodze. Gdy nagle pojawi się silna emocja, zwolnij, nie idź głębiej.',
+    watch: 'Puste spojrzenie, płaski głos, odpowiedzi z opóźnieniem: przerwij pracę rękami, poproś o nazwanie pięciu rzeczy w pokoju i postawienie stóp na podłodze. Gdy nagle pojawi się silna emocja, zwolnij, nie idź głębiej. Nagłe odrętwienie lub słabość jednej strony ciała, opadający kącik ust albo bełkotliwa mowa to nie emocje: dzwoń pod 112. Gdy padnie zdanie o tym, że nie chce się żyć, zostań i dzwońcie pod 116 123, a przy zagrożeniu pod 112.',
     done: ['Mrowienie albo ciepło w rękach i stopach, które wraca z czuciem.', 'Ochota, żeby się poruszyć lub przeciągnąć.', 'Żywszy głos i spojrzenie.', 'Osoba sama coś wybiera albo o coś prosi.'],
     never: 'Nie usypiaj osoby, która już odpływa: bez ciemności, muzyki i długiego nieruchomego trzymania. Omijaj brzuch, gardło, wewnętrzną stronę ud i miednicę.',
     ev: 'C', evNote: 'Nie znaleziono badań pracy z ciałem przy zamrożeniu. Rady o otwartych oczach, stopach na podłodze i nazywaniu rzeczy pochodzą od terapeutów, nie z badań masażu.',
@@ -296,7 +297,7 @@ export const EMOTIONS: Emotion[] = [
       { t: 'Osoba leży na boku albo na plecach. Zapytaj i ujmij bark z dwóch stron: jedna dłoń z przodu, druga z tyłu, na łopatce. Przejmij ciężar ręki tak, żeby nic nie wisiało i nie ciągnęło. Poczekaj, aż przestanie Ci pomagać.', place: 'bark-bok', grip: 'kolyska', motion: 'trzymanie', pose: 'plecy', sec: 90 },
       { t: 'Nie zmieniając chwytu, na wdechu unieś bark odrobinę w stronę ucha i potrzymaj go za tę osobę przez 3–5 oddechów. Potem opuszczaj tak wolno, żeby droga w dół trwała dwa wydechy. Zapytaj, czy powtórzyć.', place: 'bark-gora', grip: 'kolyska', motion: 'trzymanie', pose: 'plecy', sec: 120 },
       { t: 'Podeprzyj rękę pod ramieniem i pod nadgarstkiem i unieś ją parę centymetrów nad stół. Trzymaj, aż poczujesz, że naprawdę spoczywa w Twoich dłoniach. Odłóż ją jak coś kruchego. Potem druga ręka.', place: 'ramie-przod', grip: 'kolyska', motion: 'trzymanie', pose: 'plecy', sec: 120 },
-      { t: 'Na koniec głowa. Usiądź za nią, wsuń dłonie pod potylicę i pozwól jej leżeć w nich całym ciężarem, nisko nad stołem. Nic nie poprawiaj i nie obracaj. Uprzedź, zanim wysuniesz dłonie, jedną po drugiej.', place: 'potylica', grip: 'kolyska', motion: 'trzymanie', pose: 'plecy', sec: 150 },
+      { t: 'Na koniec głowa. Usiądź za nią, wsuń dłonie pod potylicę, oprzyj je na stole i pozwól głowie leżeć w nich całym ciężarem. Nic nie poprawiaj i nie obracaj. Uprzedź, zanim wysuniesz dłonie, jedną po drugiej.', place: 'potylica', grip: 'kolyska', motion: 'trzymanie', pose: 'plecy', sec: 150 },
     ],
     breath: 'Na wdechu unosisz, na wydechu opuszczasz. Osoba nie musi robić nic.',
     say: ['Na chwilę ja to potrzymam.', 'Ty nie musisz.', 'Nie męczę się, wszystko w porządku.'],
@@ -309,7 +310,7 @@ export const EMOTIONS: Emotion[] = [
     felt: ['szyja-przod'],
     feltText: 'Uczucie kuli albo ścisku w gardle. To prawdziwy objaw, a jego przyczyny wciąż są dyskutowane, dlatego najpierw trzeba wykluczyć chorobę.',
     muscle: ['szyja-przod'],
-    muscleText: 'U części osób z gulą zmierzono podwyższone napięcie górnego zwieracza przełyku. Leży on głęboko za krtanią i nie da się go bezpiecznie rozmasować.',
+    muscleText: 'U części osób z gulą zmierzono podwyższone napięcie górnego zwieracza przełyku, ale u wielu jest ono prawidłowe. Leży on głęboko za krtanią i nie da się go bezpiecznie rozmasować.',
     tradition: ['szyja-przod', 'kark', 'klatka'],
     traditionText: 'Szkoła Reicha mówi o połkniętym krzyku i szlochu w szyi, a Lowen o napięciu gardła i klatki, które blokuje czucie.',
     steps: [
@@ -320,10 +321,10 @@ export const EMOTIONS: Emotion[] = [
     ],
     breath: 'Długie „mmm” albo ciche ziewnięcie na wydechu, tylko jeśli jest na to ochota.',
     say: ['Możesz przełknąć, ziewnąć, westchnąć.', 'Nic nie musi wyjść.', 'Zostawiamy gardło w spokoju, zajmujemy się tym, co dookoła.'],
-    watch: 'Zanim zaczniesz, zapytaj o trudność lub ból przy przełykaniu, guzek na szyi, chrypkę, chudnięcie, objaw po jednej stronie albo narastający. Jedno „tak” oznacza lekarza, nie masaż. W trakcie: dławienie, panika, zawroty głowy to sygnał, żeby zdjąć ręce z szyi i pomóc usiąść.',
+    watch: 'Zanim zaczniesz, zapytaj o trudność lub ból przy przełykaniu, guzek na szyi, chrypkę, chudnięcie, objaw po jednej stronie albo narastający. Jedno „tak” oznacza lekarza, nie masaż. Nagła duszność albo puchnięcie języka, ust lub twarzy: dzwoń pod 112. W trakcie: dławienie, panika, zawroty głowy to sygnał, żeby zdjąć ręce z szyi i pomóc usiąść.',
     done: ['Swobodne przełknięcie.', 'Ziewanie.', 'Głos robi się niższy albo pełniejszy.', 'Przychodzą łzy i nikt ich nie zatrzymuje.'],
     never: 'Nigdy nie uciskaj przodu szyi, krtani ani miejsca, gdzie czuć tętno. Opisano pojedyncze przypadki udaru po masażu tętnicy szyjnej, a masaż krtani to technika dla wyszkolonego specjalisty.',
-    ev: 'C', evNote: 'Nie ma badania, które pokazałoby, że masaż karku usuwa gulę z emocji. W małych badaniach pomagała praca z logopedą oraz ćwiczenia szyi, barków i głosu. Pomruk na wydechu ma tylko wstępne dane: u 23 osób dawał niski wskaźnik stresu mierzony na sercu.',
+    ev: 'C', evNote: 'Nie znaleziono badania, które pokazałoby, że masaż karku usuwa gulę z emocji. W małych badaniach pomagała praca z logopedą oraz ćwiczenia szyi, barków i głosu. Pomruk na wydechu ma tylko wstępne dane: u 23 osób dawał niski wskaźnik stresu mierzony na sercu.',
   },
   {
     id: 'trauma', name: 'Pobudzenie po trudnych przeżyciach', short: 'Czujność, łatwe wzdryganie, ciało w alarmie. Dotyk może towarzyszyć terapii, ale jej nie zastąpi.',
@@ -332,7 +333,7 @@ export const EMOTIONS: Emotion[] = [
     muscle: ['bark-gora'],
     muscleText: 'Pod wpływem filmów budzących zagrożenie rośnie napięcie kaptura i dna miednicy. Dna miednicy nie dotykamy, podajemy to tylko jako informację.',
     tradition: ['podbrzusze', 'biodro-przod'],
-    traditionText: 'Metoda TRE tłumaczy drżenie uwalnianiem traumy z mięśnia lędźwiowego (psoas). W badaniach z grupą kontrolną samo drżenie nie dawało przewagi. „Trauma zapisana w ciele” to przenośnia: praca teoretyczna z 2026 roku umieszcza ją w przewidywaniach mózgu, nie w tkankach.',
+    traditionText: 'Metoda TRE tłumaczy drżenie uwalnianiem traumy z mięśnia lędźwiowego (psoas). Małe badania z grupą kontrolną nie pokazały wyraźnej przewagi drżenia. „Trauma zapisana w ciele” to przenośnia: praca teoretyczna z 2026 roku umieszcza ją w przewidywaniach mózgu, nie w tkankach.',
     steps: [
       { t: 'Tylko jeśli osoba jest dziś stabilna i sama tego chce. Leży na plecach albo siedzi, w ubraniu, i widzi drzwi. Poproś, żeby znalazła w ciele jedno miejsce, które jest teraz w porządku, choćby czubek nosa. Będziecie do niego wracać. Potem podejdź od przodu: „Teraz wezmę Twoją prawą dłoń. Tak czy nie?”. Trzymaj ją pewnie i równo, bez głaskania.', place: 'dlon', grip: 'dlon', motion: 'trzymanie', pose: 'plecy', sec: 90 },
       { t: 'Zdejmij ręce i zrób przerwę na trzy oddechy. Zapowiedz następny ruch i połóż dłoń na boku barku, przez ubranie. Ciężka, spokojna dłoń, żadnych niespodzianek. Zapytaj: „Zostawić czy zabrać?”. Po chwili niech osoba wróci uwagą do miejsca, które jest w porządku.', place: 'bark-bok', grip: 'dlon', motion: 'trzymanie', pose: 'plecy', sec: 90 },
@@ -341,10 +342,10 @@ export const EMOTIONS: Emotion[] = [
     ],
     breath: 'Nie steruj oddechem. Jeśli osoba chce, niech patrzy na jeden spokojny punkt i czuje podłogę.',
     say: ['Teraz położę dłoń na prawym barku. Tak czy nie?', 'Mówię Ci wcześniej o każdym ruchu.', 'Kończymy, kiedy powiesz.'],
-    watch: 'Wzdryganie, rozglądanie się, pot, szybki oddech, sztywność: zatrzymaj się i daj przerwę. Napływ wspomnień, brak odpowiedzi albo panika: przerwij i przejdź przez kroki uziemienia. Gdy to wraca, potrzebny jest psychoterapeuta lub psychiatra.',
+    watch: 'Wzdryganie, rozglądanie się, pot, szybki oddech, sztywność: zatrzymaj się i daj przerwę. Napływ wspomnień, brak odpowiedzi albo panika: przerwij i przejdź przez kroki uziemienia. Gdy to wraca, potrzebny jest psychoterapeuta lub psychiatra. Gdy padnie zdanie o tym, że nie chce się żyć, zostań i dzwońcie pod 116 123, a przy zagrożeniu pod 112.',
     done: ['Mniej rozglądania się, wzrok spoczywa.', 'Oddech zwalnia sam.', 'Dłonie i stopy robią się ciepłe.', 'Drżenie, jeśli było, samo mija.'],
-    never: 'Nie wywołuj drżenia ani wspomnień i nie pytaj o szczegóły. Omijaj szyję, klatkę, wewnętrzną stronę ud, miednicę i każde miejsce związane ze zdarzeniem. Nie zaczynaj od wolnego głaskania gołej skóry: części osób po przemocy jest ono bardzo niemiłe.',
-    ev: 'B', evNote: 'W małym badaniu z losowym podziałem (42 weteranów) 24 sesje pracy rękami u specjalnie przeszkolonych terapeutów, dodane do zwykłego leczenia, zmniejszyły objawy. W dużym programie, w którym masażu uczyli się partnerzy w domu (364 pary), objawy pourazowe się nie zmieniły. Dlatego dom to wsparcie obok terapii, a leczenie zostaje u specjalisty.',
+    never: 'Nie wywołuj drżenia ani wspomnień i nie pytaj o szczegóły. Omijaj szyję, klatkę, wewnętrzną stronę ud, miednicę i każde miejsce związane ze zdarzeniem. Nie zaczynaj od wolnego głaskania gołej skóry: osobom z zespołem stresu pourazowego po przemocy bywa ono bardzo niemiłe.',
+    ev: 'C', evNote: 'W małym badaniu z losowym podziałem (42 weteranów) 24 sesje pracy rękami u specjalnie przeszkolonych terapeutów, dodane do zwykłego leczenia, zmniejszyły objawy, ale pół roku później grupy już się wyraźnie nie różniły. W dużym programie, w którym masażu uczyli się partnerzy w domu (zgłosiły się 364 pary), objawy pourazowe się nie zmieniły. Dlatego dom to wsparcie obok terapii, a leczenie zostaje u specjalisty.',
   },
   {
     id: 'radosc', name: 'Radość, otwartość', short: 'Dla porównania: czucie w całym ciele i lekkość. Tak może wyglądać „po”.',
@@ -365,6 +366,6 @@ export const EMOTIONS: Emotion[] = [
     say: ['Gdzie jest teraz najprzyjemniej?', 'Zostańmy tam chwilę.', 'Przeciągnij się tak, jak masz ochotę.'],
     watch: 'Nie wymagaj radości i nie pytaj, czy już jest lepiej. Jeśli osoba czuje się tylko trochę lżej albo zwyczajnie, to wystarczy.',
     done: ['Ręce leżą szeroko, dłonie otwarte.', 'Oddech rusza brzuch i klatkę.', 'Osoba czuje całe ciało, a nie jedno miejsce.', 'Chce się przeciągnąć i wstać.'],
-    ev: 'A', evNote: 'W badaniu z losowym podziałem 20 minut masażu całego ciała poprawiło nastrój i czucie własnego ciała. Wolne głaskanie przedramienia lekko uruchamiało mięsień uśmiechu, a na kursie masażu dla par lepiej czuli się i masowani, i masujący. Nie udowodniono natomiast, że samo „otwieranie klatki” dodaje radości.',
+    ev: 'B', evNote: 'W badaniu 96 zdrowych osób 20 minut masażu całego ciała poprawiło nastrój, podobnie jak 20 minut ćwiczeń. Czy poprawiło też czucie własnego ciała, nie jest pewne, bo opisy tego badania się różnią. Wolne głaskanie przedramienia lekko uruchamiało mięsień uśmiechu, a na kursie masażu dla par lepiej czuli się i masowani, i masujący. Nie udowodniono natomiast, że samo „otwieranie klatki” dodaje radości.',
   },
 ];

@@ -220,7 +220,7 @@ export const TESTS_GORA: Test[] = [
     safety: 'Nie rób testu przy silnym, narastającym bólu, gorączce, wymiotach, w ciąży lub po świeżej operacji. Tętno pod palcem: puść.' },
 ];
 
-const GLOWA_LEKARZ = 'W tym tygodniu: nowy ból głowy po 50. roku życia, zmiana dotychczasowego wzorca, ból od kaszlu lub wysiłku albo zmieniający się po wstaniu i położeniu, nowy ból przy nowotworze lub słabej odporności. Także leki: tryptany, kodeina lub tabletki złożone przez 10 i więcej dni w miesiącu, zwykłe przeciwbólowe przez 15 i więcej. Dziś: ból po uderzeniu w głowę, w ciąży lub po porodzie, bolesne czerwone oko. Od razu 112: ból nagły i najsilniejszy w życiu, gorączka ze sztywnym karkiem, kłopot z mową, widzeniem, siłą lub równowagą.';
+const GLOWA_LEKARZ = 'W tym tygodniu: nowy ból głowy po 50. roku życia, zmiana dotychczasowego wzorca, ból od kaszlu lub wysiłku albo zmieniający się po wstaniu i położeniu, nowy ból przy nowotworze lub słabej odporności. Także leki: tryptany, kodeina lub tabletki złożone przez 10 i więcej dni w miesiącu, zwykłe przeciwbólowe przez 15 i więcej. Dziś: ból po uderzeniu w głowę, w ciąży lub po porodzie, bolesne czerwone oko. Od razu 112: ból nagły i najsilniejszy w życiu, gorączka ze sztywnym karkiem, kłopot z mową, widzeniem, siłą lub równowagą. Gdy głowa boli też innych domowników albo ból mija na dworze, to może być czad: wyjdźcie na zewnątrz i stamtąd dzwońcie pod 112.';
 const BRAK_PRACY = 'Tu nie pracujemy rękami, chodzi o bezpieczeństwo.';
 
 export const CONDITIONS_GORA: Condition[] = [
@@ -643,7 +643,7 @@ export const CONDITIONS_GORA: Condition[] = [
     doctorIf: 'Dziś: trzask lub rozdzieranie w pasze z siniakiem i spadkiem siły, ręka spuchnięta lub sina. Do fizjoterapeuty: brak zmiany po 2–3 tygodniach.' },
   { id: 'g-bark-uraz', name: 'Bark po urazie: trzask, siniak, brak siły', med: 'Podejrzenie zerwania stożka, mięśnia piersiowego, najszerszego lub bicepsa albo zwichnięcia',
     places: { 'bark-bok': 2, 'bark-przod': 2, 'bark-gora': 1, 'bark-tyl': 1, 'pacha-tyl': 2, 'ramie-przod': 2, klatka: 1 },
-    onset: 'nagle', moves: ['reka-w-bok', 'wyciskanie'], when: ['ciagle'], signs: ['trzask', 'siniak', 'slabosc', 'obrzek', 'ucieka'],
+    onset: 'nagle', moves: ['reka-w-bok', 'wyciskanie', 'reka-w-gore', 'reka-za-plecy', 'rzut'], when: ['ciagle'], signs: ['trzask', 'siniak', 'slabosc', 'obrzek', 'ucieka'],
     tests: { 'tg-rotacja-opor': [1, 0], 'tg-luk-bolesny': [1, 0] },
     urgency: 'dzis', massage: 'nie',
     what: 'Pamiętasz moment, coś strzeliło, pojawił się siniak albo ręka nie chce się unieść. Możliwe zerwanie mięśnia lub ścięgna, złamanie albo zwichnięcie. Część takich urazów leczy się najlepiej, gdy trafi do lekarza szybko.',
@@ -909,7 +909,7 @@ export const CONDITIONS_GORA: Condition[] = [
     fix: [],
     retest: 'Nie testuj. Rozstrzyga badanie obrazowe.',
     ev: 'B', evNote: 'Litera dotyczy zalecenia. Wiek, sterydy i uraz podnoszą ryzyko złamania najmocniej wtedy, gdy występują razem.',
-    doctorIf: 'W tym tygodniu, jak najszybciej. Dziś SOR: po poważnym upadku lub wypadku. Od razu 112: osłabienie lub drętwienie nóg, kłopot z oddaniem moczu.' },
+    doctorIf: 'W tym tygodniu, jak najszybciej. Dziś SOR: po upadku lub wypadku, a przy osteoporozie lub sterydach także po zwykłym schyleniu. Od razu 112: nagły rozdzierający ból, omdlenie, osłabienie lub drętwienie nóg, kłopot z oddaniem moczu.' },
   { id: 'g-klatka-pilne', name: 'Ból w klatce, który trzeba sprawdzić od razu', med: 'Możliwy zawał serca, zator płuc lub rozwarstwienie aorty',
     places: { mostek: 3, klatka: 3, 'miedzy-lopatkami': 1, 'bark-przod': 1, 'ramie-przod': 1, zuchwa: 1, 'szyja-przod': 1, 'pod-zebrami': 1, 'bark-gora': 1 },
     spread: ['dlon'], onset: 'nagle', when: ['ciagle', 'noc'], signs: ['promieniuje', 'slabosc', 'mrowienie'],
@@ -1010,7 +1010,7 @@ export const CONDITIONS_GORA: Condition[] = [
     ev: 'C', evNote: 'Nie mamy dowodów, że masaż leczy podrażniony korzeń. Lekka praca może dać chwilę ulgi mięśniom, które się bronią.',
     doctorIf: 'W tym tygodniu do lekarza lub fizjoterapeuty. Dziś SOR: stopa opada albo noga słabnie. Od razu 112 lub SOR: drętwienie krocza, kłopot z oddaniem moczu lub utrzymaniem stolca, objawy w obu nogach.' },
   { id: 'g-ogon', name: 'Drętwe krocze lub kłopot z pęcherzem przy bólu pleców', med: 'Podejrzenie zespołu ogona końskiego',
-    places: { ledzwie: 1, 'kosc-krzyzowa': 2, posladek: 1, 'udo-tyl': 1, 'udo-wewn': 1 },
+    places: { ledzwie: 2, 'kosc-krzyzowa': 2, posladek: 1, 'udo-tyl': 2, 'udo-wewn': 1, 'dolek-krzyzowy': 1, 'posladek-gora': 1, 'bok-ledzwi': 1, 'plecy-srodek': 1, 'guz-kulszowy': 1 },
     when: ['ciagle'], signs: ['slabosc', 'mrowienie', 'obie-strony'],
     tests: { 'tg-krocze': [12, 0] },
     urgency: 'teraz', massage: 'nie',
@@ -1083,5 +1083,5 @@ export const CONDITIONS_GORA: Condition[] = [
     fix: [],
     retest: 'Nie testuj uciskiem. Ocenia lekarz.',
     ev: 'B', evNote: 'Litera dotyczy zalecenia. Brak bólu przy napięciu brzucha jest powodem, żeby szukać przyczyny głębiej.',
-    doctorIf: 'Dziś: ból silny, narastający, z gorączką, wymiotami, żółtą skórą lub w ciąży. Od razu 112: brzuch twardy jak deska, omdlenie, krew, nagły ból jądra albo ból barku po urazie brzucha.' },
+    doctorIf: 'Dziś: ból silny, narastający, z gorączką, wymiotami lub żółtą skórą. Od razu 112 lub SOR: nowy ból przy możliwej ciąży, brzuch twardy jak deska, omdlenie, krew, nagły ból jądra albo ból barku po urazie brzucha.' },
 ];

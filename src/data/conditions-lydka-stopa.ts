@@ -299,7 +299,7 @@ export const CONDITIONS_STOPA: Condition[] = [
     time: 'Zwykle co najmniej 12 tygodni. W badaniu 34 osób po 5 latach wyzdrowiało około 8 na 10, u reszty dolegliwości zostały.',
     retest: 'Pięć wspięć na palce na jednej nodze i uszczypnięcie ścięgna: ból 0–10 przed i po. Najważniejsza jest sztywność następnego ranka.',
     ev: 'B', evNote: 'W jednym badaniu 60 osób mocny ucisk mięśnia łydki przez fizjoterapeutę dał podobny efekt jak ćwiczenia ekscentryczne i szybszą poprawę w 4. tygodniu. Dołożony do ćwiczeń nie dał nic więcej. Najmocniejsze dowody mają ćwiczenia.',
-    doctorIf: 'Trzask lub nagła słabość: dziś. Antybiotyk z grupy fluorochinolonów, na przykład cyprofloksacyna, w ostatnich tygodniach: przestań biegać i idź do lekarza w tym tygodniu. Po 2 tygodniach bez zmiany pokaż to fizjoterapeucie.',
+    doctorIf: 'Trzask lub nagła słabość: dziś. Antybiotyk z grupy fluorochinolonów, na przykład cyprofloksacyna, w ostatnich miesiącach: przestań biegać, nie masuj ścięgna i idź do lekarza w tym tygodniu. Jeśli bierzesz go nadal, zadzwoń dziś. Po 2 tygodniach bez zmiany pokaż to fizjoterapeucie.',
   },
   {
     id: 's-achilles-przyczep', name: 'Przeciążony Achilles przy pięcie', med: 'Tendinopatia przyczepowa ścięgna Achillesa',
@@ -318,7 +318,7 @@ export const CONDITIONS_STOPA: Condition[] = [
     time: 'Licz w tygodniach i miesiącach. Pierwszą ocenę zrób po 2 tygodniach, a trend po 6–12 tygodniach.',
     retest: 'Pięć wspięć na palce z płaskiej podłogi: ból 0–10 przed, po i następnego ranka.',
     ev: 'C', evNote: 'W badaniu 42 sportowców lepszy program zawierał też codzienne rozluźnianie łydki piłką, ale nie wiadomo, ile dało ono samo. Osobnych badań masażu dłońmi nie znaleziono.',
-    doctorIf: 'Ból przy ściskaniu pięty z boków, ból w spoczynku lub w nocy, duży obrzęk albo brak zmiany po 2 tygodniach: lekarz lub fizjoterapeuta w tym tygodniu.',
+    doctorIf: 'Trzask lub nagła słabość: dziś. Antybiotyk z grupy fluorochinolonów w ostatnich miesiącach: przestań biegać, nie masuj ścięgna i idź do lekarza w tym tygodniu. Ból przy ściskaniu pięty z boków, ból w spoczynku lub w nocy, duży obrzęk albo brak zmiany po 2 tygodniach: lekarz lub fizjoterapeuta w tym tygodniu.',
   },
   {
     id: 's-achilles-zerwanie', name: 'Podejrzenie zerwania Achillesa', med: 'Zerwanie ścięgna Achillesa',

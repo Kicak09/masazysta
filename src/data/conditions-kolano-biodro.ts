@@ -723,7 +723,7 @@ export const CONDITIONS_KOLANO: Condition[] = [
     sport: 'Stop dla siłowni i sprintów do badania. Spokojny marsz lub lekki rower, jeśli nie boli.',
     retest: 'Bez testu przed i po.',
     ev: 'B', evNote: 'Podział bólu pachwiny na przywodziciele, zginacz, kanał pachwinowy i staw pochodzi z uzgodnień ekspertów. Badań masażu tu nie ma.',
-    doctorIf: 'W tym tygodniu. Twarda, bolesna wypukłość z wymiotami lub gorączką albo nagły ból jądra: 112.' },
+    doctorIf: 'W tym tygodniu. Ból brzucha, który narasta, przesuwa się w prawy dół albo łączy z gorączką lub wymiotami: SOR dziś. Twarda, bolesna wypukłość, która nie chce się schować, albo nagły ból jądra: 112.' },
 
   // ==================== POŚLADEK, KRZYŻ ====================
   { id: 'k-posladek-przeciazony', name: 'Zmęczony pośladek', med: 'Przeciążenie mięśni pośladkowych',

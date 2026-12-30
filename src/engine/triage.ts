@@ -1,4 +1,4 @@
-import type { Condition, Gate, Group, Onset, Side, Sport, Spread, Test } from '../types';
+import type { Condition, Gate, Group, Onset, Side, Sport, Spread, Test, Urgency } from '../types';
 import { CONDITIONS, POINT_MUSCLE, TEST } from '../data';
 import { GATES } from '../data/gates';
 import { PLACE } from '../data/places';
@@ -14,6 +14,10 @@ export interface Verdict {
   gate: Gate | null; top: Match | null; also: Match[]; rule: Match[]; fit: Fit;
   /** Czy apka pokaże pracę rękami. */
   hands: boolean; reason: string;
+  /** Najpilniejszy termin z problemu na czele i tych, których nie da się wykluczyć. */
+  soon?: Exclude<Urgency, 'sam'>;
+  /** Jedno zdanie: dlaczego apka zamknęła pracę rękami, choć sam problem zwykle na nią pozwala. */
+  because?: string;
 }
 
 const dist = (a: string, b: string) => { const p = PLACE[a]!.at, q = PLACE[b]!.at; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
@@ -44,11 +48,16 @@ export function optionsFor(list: Opt[], k: Case, field: 'moves' | 'when' | 'sign
 }
 
 const grave = (c: Condition) => c.urgency !== 'sam';
+const SOON: Record<Urgency, number> = { teraz: 0, dzis: 1, tydzien: 2, sam: 3 };
+/** Ból klatki od mięśni: praca rękami dopiero po pytaniach o serce. */
+const CHEST = 'g-sciana-klatki', HEART = 'tg-serce';
+/** Ból od nerwu: nowe osłabienie albo objawy w obu nogach to już nie sprawa dla masażu. */
+const NERVE = new Set(['g-rwa', 'k-rwa-kulszowa', 'k-rwa-udowa', 'g-korzen-szyjny', 'k-gruszkowaty']);
 /** Kandydaci warci sprawdzenia: blisko czoła, a groźni z większym marginesem. */
 export function candidates(k: Case): Match[] { const r = rank(k), top = r[0]?.score ?? 0; return r.filter((x, i) => i < 5 && x.score > top - 4 || (grave(x.c) && x.score > top - 5 && x.place >= 1)).slice(0, 9); }
 /** Następny test: ten, który najmocniej rozdziela kandydatów. Najpierw testy wykluczające coś groźnego. */
 export function nextTest(k: Case, max = 4): Test | null {
-  if (Object.keys(k.tests).length >= max) return null; const cs = candidates(k); if (!cs.length) return null; const top = cs[0]!.score; let best: { t: Test; v: number } | null = null;
+  if (Object.keys(k.tests).length >= max) return null; const cs = candidates(k); if (!cs.length) return null; if (cs[0]!.c.id === CHEST && !(HEART in k.tests)) return TEST[HEART]!; const top = cs[0]!.score; let best: { t: Test; v: number } | null = null;
   for (const id of new Set(cs.flatMap((x) => Object.keys(x.c.tests ?? {})))) {
     if (id in k.tests) continue; const t = TEST[id]!; let v = 0; const pos = cs.map((x) => x.score + (x.c.tests?.[id]?.[0] ?? 0)), neg = cs.map((x) => x.score + (x.c.tests?.[id]?.[1] ?? 0)); const lead = (a: number[]) => { const s = [...a].sort((p, q) => q - p); return s[0]! - (s[1] ?? 0); };
     v = lead(pos) + lead(neg); cs.forEach((x) => { const w = x.c.tests?.[id]; if (!w) return; const near = Math.max(0.2, 1 - (top - x.score) / 5); v += near * (w[0] - w[1]) * 0.5; if (grave(x.c)) v += near * w[0] * 0.9; }); if (t.who === 'para') v -= 0.4;
@@ -61,16 +70,23 @@ export function nextTest(k: Case, max = 4): Test | null {
 const TWINS: string[][] = [['g-krzyz', 'k-krzyz-sport'], ['g-rwa', 'k-rwa-kulszowa'], ['g-krzyz-wyprost', 'i-kregoszczelina'], ['k-biodrowo-ledzwiowy', 'i-biodro-tancerza'], ['s-piszczel-zlamanie', 'k-zmeczeniowe-piszczel'], ['s-zakwasy', 'i-zakwasy-gora']];
 const twin = (a: string, b: string) => TWINS.some((t) => t.includes(a) && t.includes(b));
 export function decide(k: Case): Verdict {
-  const gate = gatesFor(k.places).find((g) => k.gates.includes(g.id)) ?? null; const all = rank(k), top = all[0] ?? null, r = all.filter((x) => x === top || !top || !twin(x.c.id, top.c.id)); const none: Verdict = { kind: 'nie-wiem', gate, top: null, also: [], rule: [], fit: 'slabo', hands: false, reason: 'Odpowiedzi nie pasują wyraźnie do niczego, co znam.' };
+  const gate = gatesFor(k.places).filter((g) => k.gates.includes(g.id)).sort((a, b) => SOON[a.urgency] - SOON[b.urgency])[0] ?? null; const all = rank(k), top = all[0] ?? null, r = all.filter((x) => x === top || !top || !twin(x.c.id, top.c.id)); const none: Verdict = { kind: 'nie-wiem', gate, top: null, also: [], rule: [], fit: 'slabo', hands: false, reason: 'Odpowiedzi nie pasują wyraźnie do niczego, co znam.' };
   if (gate) return { ...none, kind: gate.urgency === 'tydzien' ? 'lekarz' : 'pilne', reason: gate.title }; if (!top) return none;
   const lead = top.score - (r[1]?.score ?? 0); const fit: Fit = top.score >= 10 && lead >= 2 ? 'mocno' : top.score >= 7 ? 'dosc' : 'slabo';
   // Groźny problem blisko czoła, którego nic nie potwierdza poza miejscem, nie blokuje pracy; potwierdzony dwiema odpowiedziami już tak.
-  const rule = r.filter((x) => x !== top && grave(x.c) && x.score > top.score - 3 && x.why.length >= 2).slice(0, 3); const block = rule.filter((x) => x.score > top.score - 1.6 && x.why.length >= 2 && (x.c.urgency === 'teraz' || x.c.urgency === 'dzis' || x.c.massage === 'nie'));
+  // Przy skąpych odpowiedziach pilny problem z tego samego miejsca i tak dostaje ostrzeżenie, gdy zgadza się sport albo początek bólu.
+  const signsFor = (x: Match) => x.why.length + (k.sport && x.c.sports?.includes(k.sport) ? 1 : 0) + (k.onset && x.c.onset === k.onset ? 1 : 0);
+  const rule = r.filter((x) => x !== top && grave(x.c) && x.score > top.score - 3 && (x.why.length >= 2 || (x.place >= 2 && x.c.urgency !== 'tydzien' && signsFor(x) >= 2))).slice(0, 3); const block = rule.filter((x) => x.score > top.score - 1.6 && x.why.length >= 2 && (x.c.urgency === 'teraz' || x.c.urgency === 'dzis' || x.c.massage === 'nie'));
   const also = r.filter((x) => x !== top && !rule.includes(x) && x.score > top.score - 3 && x.score > 4).slice(0, 2);
-  if (top.c.urgency === 'teraz' || top.c.urgency === 'dzis') return { kind: 'pilne', gate, top, also, rule, fit, hands: false, reason: top.c.name };
-  if (fit === 'slabo' && top.score < 5.2) return { ...none, top, also, rule };
-  if (top.c.urgency === 'tydzien') return { kind: 'lekarz', gate, top, also, rule, fit, hands: top.c.massage !== 'nie' && !block.length, reason: top.c.name };
-  return { kind: block.length ? 'lekarz' : 'praca', gate, top, also, rule, fit, hands: !block.length && top.c.massage !== 'nie', reason: block.length ? block[0]!.c.name : top.c.name };
+  const soonest = [top, ...block].map((x) => x.c.urgency).sort((a, b) => SOON[a] - SOON[b])[0]!, soon = soonest === 'sam' ? {} : { soon: soonest };
+  const legs = k.signs.includes('obie-strony') && k.signs.some((x) => ['mrowienie', 'slabosc', 'promieniuje'].includes(x)) && groupsOf(k.places).some((x) => ['plecy', 'biodro', 'udo', 'podudzie'].includes(x));
+  if (NERVE.has(top.c.id) && (legs || k.signs.includes('slabosc'))) return { kind: 'pilne', gate, top, also, rule, fit, hands: false, reason: top.c.name, soon: legs ? 'teraz' : 'dzis', because: legs ? 'Mrowienie, słabość lub ból schodzący do obu nóg naraz może znaczyć ucisk wielu nerwów w kręgosłupie. Liczą się godziny.' : 'Nowe osłabienie razem z bólem od nerwu trzeba sprawdzić jeszcze dziś, zanim ktoś zacznie masować.' };
+  if (top.c.urgency === 'teraz' || top.c.urgency === 'dzis') return { kind: 'pilne', gate, top, also, rule, fit, hands: false, reason: top.c.name, ...soon };
+  if (top.c.id === CHEST && k.tests[HEART] !== 'nie') return { kind: 'lekarz', gate, top, also, rule, fit, hands: false, reason: top.c.name, ...soon, ...(k.tests[HEART] === 'tak' ? { soon: 'teraz' as const } : {}), because: k.tests[HEART] === 'tak' ? 'Twoja odpowiedź w teście o serce pasuje do bólu, który idzie z serca lub płuc.' : 'Ból klatki może iść od serca. Bez jasnej odpowiedzi na test o serce nie pokażę pracy na klatce. Cofnij się i odpowiedz.' };
+  // Samo miejsce i sport to za mało, żeby kłaść na kimś ręce.
+  if (fit === 'slabo' && (top.score < 5.2 || !top.why.length)) return { ...none, top, also, rule };
+  if (top.c.urgency === 'tydzien') return { kind: 'lekarz', gate, top, also, rule, fit, hands: top.c.massage !== 'nie' && !block.length, reason: top.c.name, ...soon };
+  return { kind: block.length ? 'lekarz' : 'praca', gate, top, also, rule, fit, hands: !block.length && top.c.massage !== 'nie', reason: block.length ? block[0]!.c.name : top.c.name, ...soon };
 }
 /** Punkty bezpieczne też wtedy, gdy prawdziwy okaże się drugi na liście problem. */
 export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new Set(v.top.c.hands)].filter((p) => !POINT_MUSCLE[p]?.look) : []; }

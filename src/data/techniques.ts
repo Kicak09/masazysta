@@ -21,15 +21,16 @@ export const PRESSURE_SCALE: { v: string; t: string; d: string }[] = [
 
 /** Sygnały, przy których przerywasz, i co wtedy zrobić. */
 export const STOP_SIGNALS: { t: string; d: string }[] = [
+  { t: 'Słowo „stop”', d: 'W każdej formie i bez pytania o powód. Od razu zdejmij ręce.' },
+  { t: 'Podwójne widzenie, bełkotliwa mowa, opadający kącik ust, słabość jednej strony, najgorszy ból głowy w życiu', d: 'Dzwoń pod 112, także wtedy, gdy zaczęło się kilka godzin lub dni po pracy przy szyi. Nie ruszaj i nie „nastawiaj” szyi.' },
+  { t: 'Ból w klatce piersiowej, nagła duszność, omdlenie', d: 'Dzwoń pod 112. Po masażu nogi może to być skrzep, który dotarł do płuc.' },
   { t: 'Ostry ból, prąd, strzelanie', d: 'Puść od razu i przesuń się o co najmniej 2–3 cm. Jeśli wróci, zostaw tę okolicę na dziś.' },
   { t: 'Mrowienie albo drętwienie', d: 'Puść i zmień ułożenie ręki lub nogi. Jeśli nie mija w kilka minut, zakończ. Drętwienie lub osłabienie, które zostaje: lekarz jeszcze dziś.' },
+  { t: 'Nowe osłabienie obu nóg, drętwienie krocza, utrata kontroli nad moczem lub stolcem', d: 'Dzwoń pod 112 albo jedź od razu na SOR.' },
   { t: 'Tętno pod palcem', d: 'Palec leży na naczyniu. Zdejmij nacisk i zmień miejsce.' },
   { t: 'Ból narasta podczas trzymania', d: 'Osoba wstrzymuje oddech albo się napina: zmniejsz nacisk o połowę. Jeśli nie słabnie, przestań.' },
-  { t: 'Bladość, zimny pot, mdłości, zawroty', d: 'Przerwij. Osoba leży płasko, nogi wyżej, rozmawiajcie i poczekajcie, potem wstaje powoli. Jeśli zemdleje i szybko się nie ocknie: 112.' },
-  { t: 'Podwójne widzenie, bełkotliwa mowa, opadający kącik ust, słabość jednej strony, najgorszy ból głowy w życiu', d: 'Dzwoń pod 112, zwłaszcza jeśli to w trakcie lub po pracy przy szyi. Nie ruszaj i nie „nastawiaj” szyi.' },
-  { t: 'Ból w klatce piersiowej, nagła duszność', d: 'Dzwoń pod 112.' },
-  { t: 'Nowe osłabienie ręki lub nogi, utrata kontroli nad moczem lub stolcem', d: 'Dzwoń pod 112 albo jedź na SOR.' },
-  { t: 'Słowo „stop”', d: 'W każdej formie i bez pytania o powód. Od razu zdejmij ręce.' },
+  { t: 'Bladość, zimny pot, mdłości, zawroty', d: 'Przerwij. Osoba leży płasko, nogi wyżej, rozmawiajcie i poczekajcie, potem wstaje powoli. Jeśli zemdleje i szybko się nie ocknie albo boli ją w klatce: 112.' },
+  { t: 'Ból większy niż przed pracą, twardy obrzęk lub ból brzucha po masażu', d: 'Nie masuj ponownie. Twarde, puchnące miejsce, silny ból brzucha lub boku w godzinach po masażu: SOR dziś.' },
 ];
 
 export const TECHNIQUES: Technique[] = [
@@ -66,7 +67,7 @@ export const TECHNIQUES: Technique[] = [
     done: 'Ten sam nacisk boli wyraźnie mniej, promieniowanie znika, palec wchodzi głębiej.',
     stop: 'Ból rośnie, robi się ostry, prądowy albo drętwieje kończyna. Po trzech rundach bez zmiany zostaw to miejsce.',
     myth: 'Nie rozbijasz „węzła”. Tkliwość i ból promieniujący są prawdziwe, ale czym dokładnie jest taki punkt w tkance, naukowcy wciąż się spierają. Nie trzeba też uciskać do białości.',
-    ev: 'A', evNote: 'Ucisk pewnie zmniejsza tkliwość na krótko. W ocenie codziennego bólu wyniki są sprzeczne: przy bólu szyi lepsze niż zabieg udawany, w innym podsumowaniu bez różnicy.',
+    ev: 'B', evNote: 'Ucisk pewnie zmniejsza tkliwość na krótko. W ocenie codziennego bólu wyniki są sprzeczne: przy bólu szyi lepsze niż zabieg udawany, w innym podsumowaniu bez różnicy.',
     demo: { point: 'podgrzebieniowy-1', grip: 'kciuk', motion: 'ucisk', pose: 'brzuch' },
   },
   {
@@ -83,7 +84,7 @@ export const TECHNIQUES: Technique[] = [
     dose: 'Około 4 minut, bez bólu (0–2/10). W badaniach bólu głowy trzymano do 10 minut.',
     done: 'Tkanki pod palcami miękną, głowa robi się cięższa, przychodzi westchnienie.',
     stop: 'Zawroty głowy lub mdłości: puść i skończ na dziś. Zaburzenia widzenia lub mowy, drętwienie twarzy, nagły bardzo silny ból głowy lub szyi: 112.',
-    ev: 'B', evNote: 'Są badania z losowym podziałem przy napięciowym bólu głowy i część z nich wypada dobrze, ale nie ma jednego ustalonego sposobu, a jedno badanie nie wykazało przewagi po 4 tygodniach.',
+    ev: 'B', evNote: 'Przegląd 10 badań przy napięciowym bólu głowy wypadł dobrze dla pracy rękami, ale żaden sposób nie był lepszy od innych. W badaniu 56 osób bóle głowy były po 12 sesjach masażu rzadsze, ale tak samo rzadsze po zabiegu udawanym. Warto spróbować, bez obietnic.',
     demo: { point: 'podpotyliczne-1', grip: 'kolyska', motion: 'trzymanie', pose: 'plecy' },
   },
   {
@@ -135,7 +136,7 @@ export const TECHNIQUES: Technique[] = [
     dose: 'Jedna, dwie pełne rundy na stronę. Ucisk najwyżej 5/10, reszta bez bólu.',
     done: 'Punkt boli mniej, bark leży niżej, a głowa pochyla się swobodniej.',
     stop: 'Mrowienie w ręce, zawroty głowy albo ból, który rośnie z każdą rundą.',
-    ev: 'C', evNote: 'Poszczególne części mają małe badania, a całość sprawdzano na kapturze, ale nie mamy potwierdzonych wyników, że zestaw jest lepszy od samego ucisku. Traktuj to jako praktykę.',
+    ev: 'B', evNote: 'W jednym badaniu 60 osób zestaw na kapturze wypadł lepiej niż samo rozciąganie i podobnie jak chłodzenie z rozciąganiem. Z samym uciskiem go tam nie porównano, więc nie wiadomo, czy daje więcej.',
     demo: { point: 'trapez-1', grip: 'szczypta', motion: 'ucisk', pose: 'plecy' },
   },
   {
@@ -189,7 +190,7 @@ export const TECHNIQUES: Technique[] = [
     done: 'Opór mięknie, a dłonie odpływają od siebie bez dodatkowej siły.',
     stop: 'Pieczenie skóry, narastający ból albo brak zmiany po kilku minutach.',
     myth: 'Dłonie nie roztapiają powięzi. Z obliczeń wynika, że gęste powięzie są na to za mocne, a uczucie puszczania pochodzi najpewniej z układu nerwowego, który obniża napięcie.',
-    ev: 'A', evNote: 'Przy przewlekłym bólu lędźwi efekt jest mały: jedno podsumowanie widzi mniejszy ból, drugie tylko lepszą sprawność. Jedna sesja nie wystarczała.',
+    ev: 'B', evNote: 'Przy przewlekłym bólu lędźwi efekt jest mały: jedno podsumowanie widzi mniejszy ból, drugie tylko lepszą sprawność. Jedna sesja nie wystarczała.',
     demo: { point: 'najdluzszy-ledzwie', grip: 'dlon', motion: 'trzymanie', pose: 'brzuch' },
   },
   {
@@ -243,7 +244,7 @@ export const TECHNIQUES: Technique[] = [
     done: 'Ból w punkcie spada o połowę, a test ruchu wypada lepiej.',
     stop: 'Uszkodzona skóra, zakrzepica, zaburzenia krzepnięcia, długie leczenie sterydami.',
     myth: 'Mówi się, że tarcie przywraca ślizg „zagęszczonej” powięzi. To hipoteza, nie znaleziono dla niej bezpośredniego dowodu u żywych ludzi.',
-    ev: 'A', evNote: 'Nowe podsumowanie badań pokazuje średniej wielkości spadek bólu w porównaniu z innymi zabiegami, ale pewność wyniku oceniono jako bardzo niską, a wyniki badań mocno się różnią. Wiele z nich współtworzyli autorzy metody. Po zabiegu przez kilka dni bywa tkliwo.',
+    ev: 'B', evNote: 'Nowe podsumowanie badań pokazuje średniej wielkości spadek bólu w porównaniu z innymi zabiegami, ale pewność wyniku oceniono jako bardzo niską, a wyniki badań mocno się różnią. Wiele z nich współtworzyli autorzy metody. Po zabiegu przez kilka dni bywa tkliwo.',
     demo: { point: 'posladkowy-sredni-1', grip: 'piesc', motion: 'w-poprzek', pose: 'brzuch' },
   },
   {
@@ -295,10 +296,10 @@ export const TECHNIQUES: Technique[] = [
     ],
     dose: 'Około 5 minut. W małym badaniu przepływ krwi w skórze był po 5 minutach większy niż po 10.',
     done: 'Skóra jest ciepła i zaróżowiona, a osoba mówi, że jest luźniej. Kolor śladu nic nie znaczy.',
-    stop: 'Ból, pęcherze, zawroty głowy. Nie stawiaj na uszkodzonej skórze i przy zaburzeniach krzepnięcia.',
+    stop: 'Ból, pęcherze, zawroty głowy. Nie stawiaj na uszkodzonej skórze, przy zaburzeniach krzepnięcia i przy lekach przeciwkrzepliwych. Baniek z ogniem w domu nie używaj.',
     myth: 'Ciemny ślad to nie „wyciągnięte toksyny”, tylko siniak od podciśnienia. Nie mierzy też, jak bardzo ktoś był spięty.',
     ev: 'B', evNote: 'W porównaniu z udawanymi bańkami korzyść jest bardzo niepewna: w czterech badaniach (243 osoby) wynik nie wykluczał braku efektu. Nie zaleca się baniek jako jedynego leczenia.',
-    demo: { point: 'najszerszy-1', grip: 'dlon', motion: 'trzymanie', pose: 'brzuch' },
+    demo: { point: 'najdluzszy-piersiowy', grip: 'dlon', motion: 'trzymanie', pose: 'brzuch' },
   },
   {
     id: 'przepona', name: 'Rozluźnianie przepony', aka: 'manualna technika przepony',
@@ -388,7 +389,7 @@ export const TECHNIQUES: Technique[] = [
     done: 'Zapisane liczby spadają z tygodnia na tydzień, a głowa obraca się swobodniej.',
     stop: 'Mrowienie w ręce, zawroty głowy albo ból, który rośnie po sesjach. Bez poprawy po kilku tygodniach idź do fizjoterapeuty lub lekarza.',
     myth: 'Korzysta nie tylko osoba na stole: w małym badaniu 19 par samopoczucie poprawiało się podobnie u masujących i masowanych.',
-    ev: 'B', evNote: 'W badaniu z losowym podziałem masaż od przeszkolonej bliskiej osoby zmniejszał ograniczenia po 3 i 6 miesiącach, a ból po 3. Porównano go jednak z czekaniem w kolejce, a ponad połowa par w ogóle nie zaczęła. W innym badaniu par program przez internet, w którym masaż był jedną z części, nie zmienił bólu.',
+    ev: 'B', evNote: 'W badaniu 203 osób masaż szyi od przeszkolonej bliskiej osoby zmniejszał ograniczenia i ból po 3 i 6 miesiącach, ból o około 1 punkt na 10. Porównano go jednak z czekaniem w kolejce, a prawie połowa par nie przyszła na szkolenie. W innym badaniu par program przez internet, w którym masaż był jedną z części, nie zmienił bólu.',
     demo: { point: 'trapez-2', grip: 'dlon', motion: 'ugniatanie', pose: 'brzuch' },
   },
   {
@@ -424,7 +425,7 @@ export const TECHNIQUES: Technique[] = [
     dose: '3–4 powtórzenia na nogę, 1–2 razy w tygodniu. Napięcie lekkie, około jednej piątej siły. Ciągnięcie najwyżej 4/10.',
     done: 'Noga idzie wyżej przy tym samym uczuciu ciągnięcia, a skłon w przód jest swobodniejszy.',
     stop: 'Prąd lub drętwienie w nodze, ostry ból tuż pod pośladkiem, skurcz. Nie rozciągaj świeżo naderwanego mięśnia.',
-    myth: 'Nie trzeba pchać z całej siły. W jednym badaniu napięcie na 20% dało prawie tyle samo co na 100%, w innym najlepiej wypadło około 60%.',
+    myth: 'Nie trzeba pchać z całej siły. W jednym badaniu napięcie na 20% dało prawie tyle samo co na 100%, w innym 60% i 100% wypadły lepiej niż 20%. Zacznij lekko, bo to bezpieczniejsze.',
     ev: 'A', evNote: 'Zakres ruchu rośnie wyraźnie w porównaniu z brakiem ćwiczeń. Regularne zwykłe, statyczne rozciąganie daje podobny wynik, więc wybierz to, co lubicie.',
     demo: { point: 'prosty-uda-2', grip: 'dlon', motion: 'trzymanie', pose: 'plecy' },
   },
@@ -443,7 +444,7 @@ export const TECHNIQUES: Technique[] = [
     done: 'Nudności, ból lub napięcie słabną, a miejsce pod kciukiem przestaje być tkliwe.',
     stop: 'Uszkodzona skóra, siniaki, drętwienie. W ciąży nie uciskaj fałdu przy kciuku ani miejsca nad kostką bez zgody położnej lub lekarza. Przy lekach przeciwkrzepliwych najpierw zapytaj lekarza.',
     myth: 'Dokładne miejsce może znaczyć mniej, niż mówi tradycja: w części badań opaska udawana pomagała prawie tak samo. Istnienia kanałów energii nie wykazano.',
-    ev: 'A', evNote: 'Przy bólu krzyża przewaga nad zwykłą opieką była mała. Sen poprawiał się bardziej niż po zabiegu udawanym. Wśród 221 kobiet z bólem miesiączkowym różnica była mała po trzech cyklach i większa po sześciu. Nudności badano głównie po operacjach, przy chorobie lokomocyjnej wyniki są sprzeczne.',
+    ev: 'B', evNote: 'Przy bólu krzyża przewaga nad zwykłą opieką była mała. Sen poprawiał się bardziej niż po zabiegu udawanym. Wśród 221 kobiet z bólem miesiączkowym różnica była mała po trzech cyklach i większa po sześciu. Nudności badano głównie po operacjach, przy chorobie lokomocyjnej wyniki są sprzeczne.',
     demo: { point: 'przywodziciel-kciuka-1', grip: 'szczypta', motion: 'ucisk', pose: 'brzuch' },
   },
   {
@@ -478,9 +479,9 @@ export const TECHNIQUES: Technique[] = [
     ],
     dose: '10–15 minut, kilka razy w tygodniu, 1–3/10.',
     done: 'Brzuch jest miększy, a w kolejnych tygodniach wypróżnienia są częstsze i lżejsze.',
-    stop: 'Nie masuj przy silnym lub nagłym bólu brzucha, gorączce, wymiotach, krwi w stolcu, chorobie zapalnej jelit, w ciąży i przez 6 tygodni po operacji brzucha. Nowe zaparcia z krwią lub chudnięciem: lekarz.',
+    stop: 'Nigdy mocno: po silnym masażu brzucha opisano pęknięcie trzustki i krwotok. Nie masuj przy silnym lub nagłym bólu brzucha, gorączce, wymiotach, krwi w stolcu, chorobie zapalnej jelit, w ciąży i przez 6 tygodni po operacji brzucha. Nowe zaparcia z krwią lub chudnięciem: lekarz.',
     myth: 'To nie jest „ustawianie narządów”. Terapia trzewna, która to obiecuje, nie wykazała działania na ból pleców, a jej badanie rękami jest zawodne.',
-    ev: 'A', evNote: 'Podsumowanie 35 badań (1965 osób) pokazało częstsze wypróżnienia i lepszą jakość życia, a działania niepożądane były rzadkie i łagodne. Dobrych jakościowo badań wciąż jest mało.',
+    ev: 'A', evNote: 'Podsumowanie 35 badań (1965 osób) pokazało częstsze wypróżnienia i lepszą jakość życia, a działania niepożądane były rzadkie i łagodne. Starszy przegląd zwracał uwagę, że dobrych badań jest mało.',
     demo: { point: 'prosty-brzucha-2', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
   },
   {
@@ -499,7 +500,7 @@ export const TECHNIQUES: Technique[] = [
     done: 'Skłon idzie dalej przy tym samym uczuciu ciągnięcia.',
     stop: 'Prąd, drętwienie lub ból schodzący do stopy przy skłonie. Jedna łydka ciepła, spuchnięta i bolesna: lekarz jeszcze dziś.',
     myth: 'Tylną linię widać w badaniach anatomicznych, dla przedniej powierzchownej dowodów nie znaleziono. To nie znaczy, że ciągniesz za taśmę: rozciąganie nóg poprawiało ruch szyi, ale nie tylko w kierunku linii. Najpewniej na chwilę rośnie tolerancja na rozciąganie.',
-    ev: 'B', evNote: 'Praca na jednym odcinku tylnej linii od razu zwiększała gibkość w innym (15 badań, efekt średni). Najlepiej wypadło rozciąganie, samo rolowanie nie dało pewnego wyniku. Wpływ na ból i trwałość sprawdzono tylko w kilku małych badaniach.',
+    ev: 'B', evNote: 'Praca na jednym odcinku tylnej linii od razu zwiększała gibkość w innym (15 badań, efekt średni). Działały praca rękami i rozciąganie, samo rolowanie nie dało pewnego wyniku. Wpływ na ból i trwałość sprawdzono tylko w kilku małych badaniach.',
     demo: { point: 'zginacz-krotki-palcow-1', grip: 'kciuki', motion: 'wzdluz', pose: 'brzuch' },
   },
   {
@@ -597,25 +598,25 @@ export const TECHNIQUES: Technique[] = [
   },
 ];
 
-/** Krótkie oceny metod, od najlepiej uzasadnionych. Litera mówi o rodzaju dowodów, nie o wielkości efektu. Metody stawowe są w joints.ts. */
+/** Krótkie oceny metod, od najlepiej uzasadnionych. Litera mówi o rodzaju i pewności dowodów, nie o wielkości efektu. Metody stawowe są w joints.ts. */
 export const METHOD_VERDICTS: { name: string; verdict: 'warto' | 'mozna' | 'odpusc'; why: string; ev: Ev }[] = [
   { name: 'Masaż klasyczny, relaksacyjny', verdict: 'warto', ev: 'A', why: 'Przy przewlekłym bólu lędźwi godzina tygodniowo przez 10 tygodni pomogła tak samo jak masaż „strukturalny”, a poprawę widać było jeszcze po pół roku.' },
   { name: 'Masaż po wysiłku', verdict: 'warto', ev: 'A', why: 'Zmniejsza bolesność mięśni, najbardziej po około 48 godzinach. Nie poprawia wyników sportowych.' },
-  { name: 'Ucisk punktu spustowego razem z rozciąganiem', verdict: 'warto', ev: 'A', why: 'W małych badaniach pomagał przy bólu karku i pięty bardziej niż sam ruch albo samo rozciąganie. Da się robić w domu.' },
+  { name: 'Ucisk punktu spustowego razem z rozciąganiem', verdict: 'warto', ev: 'B', why: 'W małych badaniach pomagał przy bólu karku i pięty bardziej niż sam ruch albo samo rozciąganie. Da się robić w domu.' },
   { name: 'Napnij i rozciągnij (PNF)', verdict: 'warto', ev: 'A', why: 'Zwiększa zakres ruchu tak samo dobrze jak regularne zwykłe rozciąganie. Na ból to za mało.' },
   { name: 'Technika Alexandra', verdict: 'warto', ev: 'A', why: 'Lekcje z nauczycielem zmniejszały ból pleców i szyi jeszcze po roku. To nauka codziennego ruchu, a nie masaż.' },
-  { name: 'Akupresura', verdict: 'warto', ev: 'A', why: 'Tani automasaż z małą lub średnią korzyścią przy bólu krzyża, śnie i bólu miesiączkowym. Dokładne punkty mogą znaczyć mniej, niż się mówi.' },
+  { name: 'Akupresura', verdict: 'warto', ev: 'B', why: 'Tani automasaż z małą lub średnią korzyścią przy bólu krzyża, śnie i bólu miesiączkowym. Dokładne punkty mogą znaczyć mniej, niż się mówi.' },
   { name: 'Regularny masaż we dwoje', verdict: 'warto', ev: 'B', why: 'W jednym badaniu przeszkoleni bliscy zmniejszyli ból szyi, w innym program dla par bólu nie zmienił. Liczy się systematyczność.' },
-  { name: 'Rozluźnianie podstawy czaszki', verdict: 'warto', ev: 'B', why: 'Łagodne i proste, część badań przy napięciowym bólu głowy wypada dobrze.' },
+  { name: 'Rozluźnianie podstawy czaszki', verdict: 'warto', ev: 'B', why: 'Łagodne i proste. Badania przy napięciowym bólu głowy są sprzeczne, w jednym zabieg udawany pomógł tak samo.' },
   { name: 'Masaż blizny', verdict: 'warto', ev: 'B', why: 'Może zmniejszać ból i swędzenie zagojonej blizny. Na wygląd wpływa niepewnie.' },
-  { name: 'Masaż brzucha przy zaparciach', verdict: 'warto', ev: 'A', why: 'Zwiększa liczbę wypróżnień i rzadko szkodzi, choć wiele badań jest słabych.' },
-  { name: 'Manipulacja powięzi Stecco', verdict: 'mozna', ev: 'A', why: 'Średni spadek bólu w badaniach, ale pewność bardzo niska. Bolesna i tylko u przeszkolonego terapeuty.' },
-  { name: 'Rozluźnianie mięśniowo-powięziowe (MFR)', verdict: 'mozna', ev: 'A', why: 'Mały efekt przy przewlekłym bólu lędźwi. Przyjemne i bezpieczne, ale powięzi nie roztapia.' },
+  { name: 'Masaż brzucha przy zaparciach', verdict: 'warto', ev: 'A', why: 'Zwiększa liczbę wypróżnień i rzadko szkodzi, jeśli jest lekki.' },
+  { name: 'Manipulacja powięzi Stecco', verdict: 'mozna', ev: 'B', why: 'Średni spadek bólu w badaniach, ale pewność bardzo niska. Bolesna i tylko u przeszkolonego terapeuty.' },
+  { name: 'Rozluźnianie mięśniowo-powięziowe (MFR)', verdict: 'mozna', ev: 'B', why: 'Mały efekt przy przewlekłym bólu lędźwi. Przyjemne i bezpieczne, ale powięzi nie roztapia.' },
   { name: 'Suche igłowanie', verdict: 'mozna', ev: 'A', why: 'Może pomóc na szyję w krótkim i średnim czasie. Tylko w gabinecie: opisano zapadnięcie płuca po wkłuciu w okolicy klatki.' },
-  { name: 'Metoda Feldenkraisa', verdict: 'mozna', ev: 'A', why: 'Przy bólu pleców podobna do innych ćwiczeń, u starszych osób poprawia równowagę. Dobra przy lęku przed ruchem.' },
+  { name: 'Metoda Feldenkraisa', verdict: 'mozna', ev: 'B', why: 'Przy bólu pleców podobna do innych ćwiczeń, u starszych osób poprawia równowagę. Dobra przy lęku przed ruchem.' },
   { name: 'Masaż tajski', verdict: 'mozna', ev: 'B', why: 'Krótka ulga jak po masażu klasycznym. Bez chodzenia po plecach, skręcania i strzelania stawami.' },
-  { name: 'Tuina (masaż chiński)', verdict: 'mozna', ev: 'A', why: 'Przy przewlekłym bólu lędźwi wypada lepiej niż porównywane zabiegi, ale pewność jest niska.' },
-  { name: 'Praca wzdłuż linii (Anatomy Trains)', verdict: 'mozna', ev: 'B', why: 'Rozciąganie jednego odcinka na chwilę poprawia gibkość w innym. Na ból są tylko pojedyncze małe badania.' },
+  { name: 'Tuina (masaż chiński)', verdict: 'mozna', ev: 'B', why: 'Przy przewlekłym bólu lędźwi wypada lepiej niż porównywane zabiegi, ale pewność jest niska.' },
+  { name: 'Praca wzdłuż linii (Anatomy Trains)', verdict: 'mozna', ev: 'B', why: 'Rozciąganie albo praca rękami na jednym odcinku na chwilę poprawia gibkość w innym. Na ból są tylko pojedyncze małe badania.' },
   { name: 'Kołysanie, podejście Tragera', verdict: 'mozna', ev: 'B', why: 'Obiecujące, ale tylko małe badania. Łagodne i łatwe do zrobienia w domu.' },
   { name: 'Terapia Bowena', verdict: 'mozna', ev: 'B', why: 'W sześciu małych badaniach ból spadał bardziej niż po zabiegu udawanym, ale wynik jest bardzo niepewny.' },
   { name: 'Rolfing, integracja strukturalna', verdict: 'mozna', ev: 'B', why: 'Nie wiadomo, czy działa: sześć małych badań o bardzo niskiej pewności. Dziesięć sesji to duży koszt.' },

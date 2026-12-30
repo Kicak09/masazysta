@@ -60,6 +60,14 @@ describe('treść', () => {
     expect(Math.hypot(...j.glide)).toBeGreaterThan(0.5); expect(j.stop.length).toBeGreaterThan(0);
     if (['kark', 'szyja-bok', 'podstawa-czaszki', 'szyja-przod'].includes(j.place)) expect(j.who, 'szyja: nigdy na drugiej osobie').not.toBe('para');
   });
+  it('miejsca tylko do obejrzenia: nic nie prowadzi tam do pracy dłońmi', () => {
+    const look = MUSCLES.filter((m) => m.look), pts = new Set(look.flatMap((m) => m.points.map((p) => p.id)));
+    for (const id of ['scm', 'popliteus']) expect(look.map((m) => m.id), 'naczynia i nerwy, brak dowodów').toContain(id);
+    expect(CONDITIONS.flatMap((c) => c.hands.filter((p) => pts.has(p)).map((p) => `${c.id}: ${p}`))).toEqual([]);
+    expect(TECHNIQUES.filter((t) => pts.has(t.demo.point)).map((t) => t.id)).toEqual([]);
+    expect(ROUTINES.flatMap((r) => r.steps.filter((s) => pts.has(s.point)).map((s) => `${r.id}: ${s.point}`))).toEqual([]);
+    expect(look.filter((m) => GEAR_FOR[m.id]?.length).map((m) => m.id)).toEqual([]);
+  });
   it('metody somatyczne mają unikalne id', () => { uniq(SOMATICS); });
   it('strefy mają opis i odwrotnie', () => { if (ZONES.length) { expect([...zones].filter((z) => !has(P.strefy, z))).toEqual([]); expect(Object.keys(P.strefy).filter((k) => k.endsWith('.R') && !zones.has(k.slice(0, -2)))).toEqual([]); } });
 });

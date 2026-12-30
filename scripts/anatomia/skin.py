@@ -1,5 +1,5 @@
 """Skóra: jedna gładka powłoka z siatki FMA7163. Dokłada uszy i zamknięte powieki, usuwa narządy płciowe,
-buduje bieliznę. Praca na siatce objętościowej, potem marching cubes."""
+wygładza miednicę. Praca na siatce objętościowej, potem marching cubes."""
 import os, numpy as np, trimesh, fast_simplification as fs
 from scipy import ndimage as nd
 from skimage.measure import marching_cubes
@@ -54,22 +54,32 @@ def main():
     g[b] = w & ~cut
     lab, n = nd.label(g); g = lab == (np.argmax(np.bincount(lab.ravel())[1:]) + 1)
     np.save(OUT + '/../solid.npy', np.packbits(g)); 
+    mesh(g)
+
+def mesh(g):
+    """Jedna bryła: gładkie jak manekin, bez narządów i bez bielizny."""
+    z = np.load(os.environ['SKIN0']); ev, ef = read(NAME['ear']); g = shorts(g)
     s = nd.gaussian_filter(g.astype(np.float32), 1.1)
     v, f, _, _ = marching_cubes(s, 0.5); v = v * H + LO; f = f[:, ::-1]; print('mc', len(f))
     # dociśnięcie do oryginału: promień z zewnątrz do środka
     from stage1 import vnormal
     v = taubin(v, f, 6); n = vnormal(v, f); src = trimesh.util.concatenate([trimesh.Trimesh(z['v'], z['f'], process=False), trimesh.Trimesh(ev, ef, process=False)])
     r = RayMeshIntersector(src); loc, ri, _ = r.intersects_location(v + n * 3, -n, multiple_hits=False); d = np.zeros(len(v)); d[ri] = ((loc - v[ri]) * n[ri]).sum(1)
-    eye = (np.abs(np.abs(v[:, 0]) - 28) < 20) & (np.abs(v[:, 2] - 1527) < 17) & (v[:, 1] < -140); gr = (np.abs(v[:, 0]) < 75) & (v[:, 2] > 680) & (v[:, 2] < 910) & (v[:, 1] < -60)
+    eye = (np.abs(np.abs(v[:, 0]) - 28) < 20) & (np.abs(v[:, 2] - 1527) < 17) & (v[:, 1] < -140); gr = (np.abs(v[:, 0]) < 178) & (v[:, 2] > 680) & (v[:, 2] < 962)
     d[(np.abs(d) > 2.6) | eye | gr] = 0
     from scipy.sparse import coo_matrix, diags
     e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); W = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(v),) * 2).tocsr(); W = diags(1 / np.maximum(np.asarray(W.sum(1)).ravel(), 1)) @ W
     for _ in range(3): d = .5 * d + .5 * (W @ d)
-    v = taubin(v + n * d[:, None], f, 4); np.savez(OUT + '/../skin_mc.npz', v=v, f=f)
-    shorts(g)
+    v = taubin(v + n * d[:, None], f, 4)
+    # manekin: gładkie krocze i klatka piersiowa bez brodawek
+    m = np.zeros(len(v))
+    for s_ in (-1, 1): m = np.maximum(m, np.clip(1.6 - np.linalg.norm((v - np.array([s_ * 88, -190, 1262])) / np.array([1, 1.6, 1]), axis=1) / 15, 0, 1))
+    k = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1); m = np.maximum(m, k(v[:, 2], 685, 715) * k(-v[:, 2], -945, -905) * k(-np.abs(v[:, 0]), -120, -80) * k(-v[:, 1], 55, 85))
+    for _ in range(90): v += (m * .6)[:, None] * (W @ v - v)
+    np.savez(OUT + '/../skin_mc.npz', v=v, f=f)
 
 def shorts(g):
-    """Bielizna: gładka, odsunięta od skóry, z przodu mostkuje usunięty obszar."""
+    """Wygładza miednicę jak u manekina: z przodu membrana między udami, bez narządów."""
     b = box((-215, 215), (LO[1], HI[1]), (640, 985)); E = 16; ay = np.concatenate([ax[1][b[1]], ax[1][b[1]][-1] + H * np.arange(1, E + 1)])
     X, Y, Z = np.meshgrid(ax[0][b[0]], ay, ax[2][b[2]], indexing='ij'); w = np.pad(g[b], ((0, 0), (0, E), (0, 0))) & (np.abs(X) < 172)
     def close(q, r): q = np.pad(q, 34); q = nd.distance_transform_edt(~q) < r / H; return (nd.distance_transform_edt(q) > r / H)[34:-34, 34:-34, 34:-34]
@@ -84,10 +94,9 @@ def shorts(g):
     sm = nd.gaussian_filter(cl.astype(np.float32), 5.5) > .47; sm |= w
     sd = nd.gaussian_filter((nd.distance_transform_edt(~sm) - nd.distance_transform_edt(sm)) * H, 3.0)
     top = 945 + 10 * np.cos(np.clip((Y + 100) / 130, -1, 1) * np.pi / 2); leg = 700 + np.clip((np.abs(X) - 10) / 150, 0, 1) * 34
-    sd = np.maximum(sd - 3.4, np.maximum(Z - top, leg - Z)); sd = np.where(np.abs(X) > 170, 9, sd)
-    v, f, _, _ = marching_cubes(np.pad(sd, 1, constant_values=9.).astype(np.float32), 0.0); v = (v - 1) * H + np.array([ax[k][b[k].start] for k in range(3)])
-    m = trimesh.Trimesh(v, f[:, ::-1]); m = max(m.split(only_watertight=False), key=lambda q: len(q.faces)); np.savez(OUT + '/../shorts_mc.npz', v=m.vertices, f=m.faces); print('bielizna', len(m.faces))
+    e = np.clip(np.minimum(top - Z, Z - leg) / 16, 0, 1); e = e * e * (3 - 2 * e); cover = (sd - .4 * e + 1.6 * (1 - e) < 0) & (Z < top) & (Z > leg) & (np.abs(X) < 171)
+    g = g.copy(); g[b] |= cover[:, :w.shape[1] - E]; return g
 if __name__ == '__main__':
     import sys
-    if 'bielizna' in sys.argv: shorts(np.unpackbits(np.load(OUT + '/../solid.npy'))[:N.prod()].reshape(N).astype(bool))
+    if 'szybko' in sys.argv: mesh(np.unpackbits(np.load(OUT + '/../solid.npy'))[:N.prod()].reshape(N).astype(bool))
     else: main()

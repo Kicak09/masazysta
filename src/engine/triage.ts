@@ -1,0 +1,81 @@
+import type { Condition, Gate, Group, Onset, Side, Sport, Spread, Test } from '../types';
+import { CONDITIONS, TEST } from '../data';
+import { GATES } from '../data/gates';
+import { PLACE } from '../data/places';
+import type { Opt } from '../data/vocab';
+
+/** Odpowiedzi z wywiadu. Puste pole znaczy „nie wiem” i niczego nie odejmuje. */
+export interface Case { sport: Sport | null; side: Side; places: string[]; spread: Spread | null; onset: Onset | null; moves: string[]; when: string[]; signs: string[]; gates: string[]; tests: Record<string, 'tak' | 'nie' | 'nie-wiem'> }
+export const newCase = (p: Partial<Case> = {}): Case => ({ sport: null, side: 'R', places: [], spread: null, onset: null, moves: [], when: [], signs: [], gates: [], tests: {}, ...p });
+export interface Match { c: Condition; score: number; why: string[]; place: number }
+export type Fit = 'mocno' | 'dosc' | 'slabo';
+export interface Verdict {
+  kind: 'pilne' | 'lekarz' | 'praca' | 'nie-wiem';
+  gate: Gate | null; top: Match | null; also: Match[]; rule: Match[]; fit: Fit;
+  /** Czy apka pokaże pracę rękami. */
+  hands: boolean; reason: string;
+}
+
+const dist = (a: string, b: string) => { const p = PLACE[a]!.at, q = PLACE[b]!.at; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+/** Trafienie w miejsce: 1–3 z reguły, a sąsiednie miejsce (ludzie wskazują niedokładnie) liczy się za połowę. */
+export function placeWeight(c: Condition, places: string[]): number {
+  let best = 0; for (const p of places) { best = Math.max(best, c.places[p] ?? 0); if (!c.places[p]) for (const [q, w] of Object.entries(c.places)) if (PLACE[q]!.group === PLACE[p]!.group || dist(p, q) < 45) { const d = dist(p, q); if (d < 60) best = Math.max(best, w * 0.45); } } return best;
+}
+const hit = (have: string[] | undefined, said: string[]) => said.filter((x) => have?.includes(x));
+
+export function score(c: Condition, k: Case): Match | null {
+  const place = placeWeight(c, k.places); if (!place) return null; let s = place * 1.6; const why: string[] = [];
+  const m = hit(c.moves, k.moves), w = hit(c.when, k.when), g = hit(c.signs, k.signs);
+  s += Math.min(6, m.length * 2) - Math.min(1.5, (k.moves.length - m.length) * 0.4); s += Math.min(4, w.length * 2) - Math.min(1, (k.when.length - w.length) * 0.4); s += Math.min(5, g.length * 2) - Math.min(1.5, (k.signs.length - g.length) * 0.5);
+  why.push(...m.map((x) => `m:${x}`), ...w.map((x) => `w:${x}`), ...g.map((x) => `s:${x}`));
+  if (k.spread && c.spread) s += c.spread.includes(k.spread) ? 1.2 : -1; if (k.onset && c.onset) s += c.onset === k.onset ? 1 : -2.2; if (k.sport && c.sports) s += c.sports.includes(k.sport) ? 1 : -0.8;
+  for (const [t, r] of Object.entries(k.tests)) { const v = c.tests?.[t]; if (!v || r === 'nie-wiem') continue; s += r === 'tak' ? v[0] : v[1]; if ((r === 'tak' ? v[0] : v[1]) > 0) why.push(`t:${t}`); }
+  if (c.key && !c.key.some((x) => k.signs.includes(x) || k.tests[x] === 'tak')) s -= 3.5;
+  return { c, score: Math.round(s * 10) / 10, why, place };
+}
+export const rank = (k: Case, all = CONDITIONS): Match[] => all.map((c) => score(c, k)).filter((x): x is Match => !!x).sort((a, b) => b.score - a.score);
+
+export const groupsOf = (places: string[]): Group[] => [...new Set(places.map((p) => PLACE[p]!.group))];
+export function gatesFor(places: string[]): Gate[] { const g = groupsOf(places); return GATES.filter((x) => (x.groups === 'all' || x.groups.some((y) => g.includes(y))) && (!x.places || x.places.some((p) => places.includes(p)))); }
+/** Tylko te odpowiedzi, które mają sens dla tego miejsca i sportu. Najpierw te, które coś rozróżniają. */
+export function optionsFor(list: Opt[], k: Case, field: 'moves' | 'when' | 'signs'): Opt[] {
+  const g = groupsOf(k.places), near = rank({ ...newCase(), places: k.places, sport: k.sport }); const use = (id: string) => near.reduce((n, x) => n + (x.c[field]?.includes(id) ? x.place : 0), 0);
+  return list.filter((o) => (o.groups === 'all' || o.groups.some((x) => g.includes(x))) && (!o.sports || !k.sport || o.sports.includes(k.sport)) && (!o.sports || !!k.sport)).map((o) => ({ o, n: use(o.id) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).map((x) => x.o);
+}
+
+const grave = (c: Condition) => c.urgency !== 'sam';
+/** Kandydaci warci sprawdzenia: blisko czoła, a groźni z większym marginesem. */
+export function candidates(k: Case): Match[] { const r = rank(k), top = r[0]?.score ?? 0; return r.filter((x, i) => i < 5 && x.score > top - 4 || (grave(x.c) && x.score > top - 5 && x.place >= 1)).slice(0, 9); }
+/** Następny test: ten, który najmocniej rozdziela kandydatów. Najpierw testy wykluczające coś groźnego. */
+export function nextTest(k: Case, max = 4): Test | null {
+  if (Object.keys(k.tests).length >= max) return null; const cs = candidates(k); if (!cs.length) return null; const top = cs[0]!.score; let best: { t: Test; v: number } | null = null;
+  for (const id of new Set(cs.flatMap((x) => Object.keys(x.c.tests ?? {})))) {
+    if (id in k.tests) continue; const t = TEST[id]!; let v = 0; const pos = cs.map((x) => x.score + (x.c.tests?.[id]?.[0] ?? 0)), neg = cs.map((x) => x.score + (x.c.tests?.[id]?.[1] ?? 0)); const lead = (a: number[]) => { const s = [...a].sort((p, q) => q - p); return s[0]! - (s[1] ?? 0); };
+    v = lead(pos) + lead(neg); cs.forEach((x) => { const w = x.c.tests?.[id]; if (!w) return; const near = Math.max(0.2, 1 - (top - x.score) / 5); v += near * (w[0] - w[1]) * 0.5; if (grave(x.c)) v += near * w[0] * 0.9; }); if (t.who === 'para') v -= 0.4;
+    if (!best || v > best.v) best = { t, v };
+  }
+  return best && best.v > 1.2 ? best.t : null;
+}
+
+export function decide(k: Case): Verdict {
+  const gate = gatesFor(k.places).find((g) => k.gates.includes(g.id)) ?? null; const r = rank(k), top = r[0] ?? null; const none: Verdict = { kind: 'nie-wiem', gate, top: null, also: [], rule: [], fit: 'slabo', hands: false, reason: 'Odpowiedzi nie pasują wyraźnie do niczego, co znam.' };
+  if (gate) return { ...none, kind: gate.urgency === 'tydzien' ? 'lekarz' : 'pilne', reason: gate.title }; if (!top) return none;
+  const lead = top.score - (r[1]?.score ?? 0); const fit: Fit = top.score >= 10 && lead >= 2 ? 'mocno' : top.score >= 7 ? 'dosc' : 'slabo';
+  // Groźny problem blisko czoła, którego nic nie potwierdza poza miejscem, nie blokuje pracy; potwierdzony dwiema odpowiedziami już tak.
+  const rule = r.filter((x) => x !== top && grave(x.c) && x.score > top.score - 3 && x.why.length >= 2).slice(0, 3); const block = rule.filter((x) => x.score > top.score - 1.6 && x.why.length >= 2 && (x.c.urgency === 'teraz' || x.c.urgency === 'dzis' || x.c.massage === 'nie'));
+  const also = r.filter((x) => x !== top && !rule.includes(x) && x.score > top.score - 3 && x.score > 4).slice(0, 2);
+  if (top.c.urgency === 'teraz' || top.c.urgency === 'dzis') return { kind: 'pilne', gate, top, also, rule, fit, hands: false, reason: top.c.name };
+  if (fit === 'slabo' && top.score < 5.2) return { ...none, top, also, rule };
+  if (top.c.urgency === 'tydzien') return { kind: 'lekarz', gate, top, also, rule, fit, hands: top.c.massage !== 'nie' && !block.length, reason: top.c.name };
+  return { kind: block.length ? 'lekarz' : 'praca', gate, top, also, rule, fit, hands: !block.length && top.c.massage !== 'nie', reason: block.length ? block[0]!.c.name : top.c.name };
+}
+/** Punkty bezpieczne też wtedy, gdy prawdziwy okaże się drugi na liście problem. */
+export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new Set(v.top.c.hands)] : []; }
+
+/** Ocena po pracy: ten sam ruch, ból 0–10 przed i po. */
+export function outcome(before: number, after: number): { id: 'lepiej' | 'bez-zmian' | 'gorzej' | 'brak'; title: string; text: string } {
+  const d = before - after; if (before === 0) return { id: 'brak', title: 'Nie ma czego porównać', text: 'Ruch nie bolał przed pracą. Wybierz inny ruch, który odtwarza ból.' };
+  if (d >= 2) return { id: 'lepiej', title: 'Działa', text: `Ból spadł o ${d} ${d < 5 ? 'punkty' : 'punktów'}. Skończ na dziś, powtórz jutro albo pojutrze. Ulga po masażu zwykle jest krótka, więc zajrzyj do „Co to naprawi na dłużej”.` };
+  if (d >= 0) return { id: 'bez-zmian', title: 'Bez wyraźnej zmiany', text: 'Spróbuj jeszcze jednego miejsca z planu. Jeśli też nic nie zmieni, skończ: więcej nacisku nie pomoże.' };
+  return { id: 'gorzej', title: 'Gorzej, przerwij', text: 'Nie pracuj dziś więcej w tym miejscu. Jeśli ból nie wróci do poprzedniego poziomu w 24 godziny, pokaż to fizjoterapeucie.' };
+}

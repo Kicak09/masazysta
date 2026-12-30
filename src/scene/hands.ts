@@ -6,7 +6,7 @@ import { handMaterial } from './materials';
 const D = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** Kąty stawów w stopniach: [zgięcie, odwiedzenie w płaszczyźnie dłoni, skręt]. Model wyjściowy ma palce lekko zgięte. */
 type Bend = Record<string, [number, number?, number?]>;
-const four = (a: number, b: number, c: number, fan = 0): Bend => Object.fromEntries(['wskazujacy', 'srodkowy', 'serdeczny', 'maly'].flatMap((f, i) => [[f + 1, [a, (1.2 - i) * -fan]], [f + 2, [b]], [f + 3, [c]]])) as Bend;
+const four = (a: number, b: number, c: number, fan = -5): Bend => Object.fromEntries(['wskazujacy', 'srodkowy', 'serdeczny', 'maly'].flatMap((f, i) => [[f + 1, [a, (1.2 - i) * -fan]], [f + 2, [b]], [f + 3, [c]]])) as Bend;
 interface PoseDef {
   bend: Bend;
   /** Który punkt dłoni dotyka ciała i na jakiej kości siedzi; dwa punkty = środek między nimi. */
@@ -16,10 +16,10 @@ interface PoseDef {
 }
 export const POSES: Record<Exclude<Grip, 'kciuki' | 'kolyska'>, PoseDef> = {
   kciuk: { bend: { ...four(52, 46, 22), kciuk1: [-8, -34, 0], kciuk2: [-10], kciuk3: [-14], dlon: [-6] }, pad: ['kciuk'], on: ['kciuk3'], k: 0.52, r: 0.02, deep: 1 },
-  opuszki: { bend: { ...four(14, 2, -8), kciuk1: [0, -16], kciuk2: [4], dlon: [-4] }, pad: ['srodkowy'], on: ['srodkowy3'], k: 0.42, r: 0.03, deep: 0.85 },
+  opuszki: { bend: { ...four(26, 4, -8), kciuk1: [4, 4], kciuk2: [6], dlon: [-10] }, pad: ['srodkowy'], on: ['srodkowy3'], k: 0.42, r: 0.03, deep: 0.85 },
   szczypta: { bend: { ...four(44, 12, 0), serdeczny1: [58], serdeczny2: [30], maly1: [64], maly2: [36], kciuk1: [16, -12], kciuk2: [2], kciuk3: [4], dlon: [-14] }, pad: ['kciuk', 'wskazujacy'], on: ['kciuk3', 'wskazujacy3'], k: 0.75, r: 0.026, deep: 0.35, normal: [0, 1, 0.35] },
-  dlon: { bend: { ...four(-9, -26, -22, 3), kciuk1: [-6, -26], dlon: [-34] }, pad: ['srodek'], on: ['dlon'], k: 0, r: 0.052, deep: 0.45, normal: [0, 0, 1] },
-  nasada: { bend: { ...four(-12, -18, -16, 3), kciuk1: [-10, -26], dlon: [-52] }, pad: ['nasada'], on: ['dlon'], k: 0.12, r: 0.04, deep: 0.8, normal: [0, -0.1, 1] },
+  dlon: { bend: { ...four(-7, -24, -22, -2), kciuk1: [-6, -26], dlon: [-34] }, pad: ['srodek'], on: ['dlon'], k: 0, r: 0.052, deep: 0.45, normal: [0, 0, 1] },
+  nasada: { bend: { ...four(-10, -16, -16, -2), kciuk1: [-10, -26], dlon: [-52] }, pad: ['nasada'], on: ['dlon'], k: 0.12, r: 0.04, deep: 0.8, normal: [0, -0.1, 1] },
   piesc: { bend: { ...four(66, 58, 26), kciuk1: [20, 6], kciuk2: [18], kciuk3: [24], dlon: [6] }, pad: ['knykcie'], on: ['srodkowy1'], k: 0.7, r: 0.036, deep: 0.9, normal: [0, 1, -0.2] },
   przedramie: { bend: { ...four(12, 8, 4), dlon: [6] }, pad: ['przedramie'], on: ['przedramie'], k: 0, r: 0.05, deep: 0.75, normal: [-1, 0, 0] },
   lokiec: { bend: { przedramie: [96], ...four(34, 26, 14), dlon: [8] }, pad: ['lokiec'], on: ['przedramie'], k: 0.8, r: 0.024, deep: 1, normal: [0, -0.8, -0.6], reach: 'ramie' },

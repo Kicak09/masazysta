@@ -8,4 +8,3 @@ s.meshing_decimation_quadric_edge_collapse(targetfacenum=62000,qualityweight=Tru
 import trimesh
 m=max(trimesh.Trimesh(m.vertex_matrix(),m.face_matrix(),process=False).split(only_watertight=False),key=lambda k:len(k.faces))  # bez wewnętrznych pustek (zatoki, gardło)
 np.savez(D+'skin_d.npz',v=np.array(m.vertices),f=np.array(m.faces))
-b=np.load(D+'shorts_mc.npz'); w,g=fs.simplify(b['v'].astype(np.float32),b['f'].astype(np.int32),target_count=6000,agg=4); np.savez(D+'shorts_d.npz',v=w,f=g)

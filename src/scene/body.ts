@@ -7,7 +7,7 @@ interface Meta { q: number; lo: number[]; raw: number; toc: Record<string, [numb
 export interface HandRig { names: string[]; parent: number[]; head: number[][]; tail: number[][]; axis: number[][]; pads: Record<string, number[]> }
 export interface PointPos { m: string; s: [number, number, number]; q: [number, number, number]; d: [number, number, number]; g: number; nad: string[] }
 export interface Marks { punkty: Record<string, PointPos>; kosci: Record<string, { s: [number, number, number]; d: [number, number, number] }>; strefy: Record<string, { c: [number, number, number]; r: number }> }
-export interface Chunk { pos: Float32Array; nor: Float32Array; idx: Uint32Array; part: Uint16Array; u?: Float32Array; t?: Uint8Array; col?: Uint8Array }
+export interface Chunk { pos: Float32Array; nor: Float32Array; idx: Uint32Array; part: Uint16Array; u?: Float32Array; t?: Uint8Array; ao?: Uint8Array; col?: Uint8Array }
 export interface BodyData { parts: Part[]; index: Map<string, number>; skin: Chunk; muscle: Chunk; bone: Chunk; vessel: Chunk; hand: { pos: Float32Array; nor: Float32Array; idx: Uint32Array; wi: Uint8Array; ww: Uint8Array; rig: HandRig }; marks: Marks }
 
 /** Milimetry atlasu (x lewo+, y tył+, z góra+) na metry sceny (x lewo+, y głowa+, z przód+). */
@@ -35,7 +35,7 @@ export function decode(meta: Meta, marks: Marks, raw: Uint8Array): BodyData {
   const total: Record<string, { v: number; f: number }> = {}; for (const [, k, , v, f] of meta.parts) { const t = (total[kindOf(k)] ??= { v: 0, f: 0 }); t.v += v; t.f += f; }
   const mk = (k: string): Chunk => { const t = total[k]!; return { pos: new Float32Array(t.v * 3), nor: new Float32Array(t.v * 3), idx: new Uint32Array(t.f * 3), part: new Uint16Array(t.v) }; };
   const out: Record<string, Chunk> = { skin: mk('skin'), muscle: mk('muscle'), bone: mk('bone'), vessel: mk('vessel'), hand: mk('hand') }; const at: Record<string, { v: number; f: number }> = { skin: { v: 0, f: 0 }, muscle: { v: 0, f: 0 }, bone: { v: 0, f: 0 }, vessel: { v: 0, f: 0 }, hand: { v: 0, f: 0 } };
-  out.skin!.col = new Uint8Array(total.skin!.v * 3); out.muscle!.u = new Float32Array(total.muscle!.v); out.muscle!.t = new Uint8Array(total.muscle!.v); let wi = new Uint8Array(0), ww = new Uint8Array(0);
+  out.skin!.col = new Uint8Array(total.skin!.v * 3); out.muscle!.u = new Float32Array(total.muscle!.v); out.muscle!.t = new Uint8Array(total.muscle!.v); out.muscle!.ao = new Uint8Array(total.muscle!.v); out.bone!.ao = new Uint8Array(total.bone!.v); let wi = new Uint8Array(0), ww = new Uint8Array(0);
   meta.parts.forEach(([id, kind, layer, nv, nf], pi) => {
     const k = kindOf(kind), c = out[k]!, a = at[k]!; const d = [u16('p', nv), u16('p', nv), u16('p', nv)]; const q = [0, 0, 0], b = a.v * 3;
     for (let i = 0; i < nv; i++) {
@@ -47,6 +47,7 @@ export function decode(meta: Meta, marks: Marks, raw: Uint8Array): BodyData {
     }
     const code = u16('i', nf * 3); let hw = 0; for (let i = 0; i < nf * 3; i++) { const idx = hw - code[i]!; c.idx[a.f * 3 + i] = idx + a.v; if (idx === hw) hw++; }
     if (kind === 'muscle') { const du = u16('u', nv); let u = 0; for (let i = 0; i < nv; i++) { u = (u + zz(du[i]!)) & 65535; c.u![a.v + i] = u / 10000; } c.t!.set(u8('t', nv), a.v); }
+    if (c.ao) { const e = u8('a', nv); let s = 0; for (let i = 0; i < nv; i++) { s = (s + e[i]!) & 255; c.ao[a.v + i] = s; } }
     if (kind === 'skin') for (let j = 0; j < 3; j++) { const e = u8('c', nv); let s = 0; for (let i = 0; i < nv; i++) { s = (s + e[i]!) & 255; c.col![(a.v + i) * 3 + j] = s; } }
     if (kind === 'hand') { const A = u8('w', nv * 4), W = u8('w', nv * 4, true); wi = new Uint8Array(nv * 4); ww = new Uint8Array(nv * 4); for (let i = 0; i < nv; i++) for (let j = 0; j < 4; j++) { wi[i * 4 + j] = A[j * nv + i]!; ww[i * 4 + j] = W[j * nv + i]!; } }
     parts.push({ id, kind, layer, v0: a.v, v: nv, f0: a.f, f: nf }); index.set(id, pi); a.v += nv; a.f += nf;

@@ -56,6 +56,8 @@ export interface Condition {
   sports?: Sport[];
   /** Wynik testu -> punkty. [dodatni, ujemny], np. [3, -2]. Nigdy nie wykluczaj groźnego problemu ujemnym testem. */
   tests?: Record<string, [number, number]>;
+  /** Objawy lub testy, bez których problem jest mało prawdopodobny. Bez żadnego z nich spada na liście, ale zostaje do sprawdzenia testem. */
+  key?: string[];
   urgency: Urgency;
   /** Czy wolno pracować rękami. */
   massage: 'tak' | 'lekko' | 'nie';

@@ -115,13 +115,10 @@ def landmarks():
 
 class Body:
     def __init__(s, D0):
-        a, b = np.load(D0 + '/skin_d.npz'), np.load(D0 + '/shorts_d.npz'); s.skin = Mesh(a['v'], a['f']); s.short = Mesh(b['v'], b['f'])
+        a = np.load(D0 + '/skin_d.npz'); s.skin = Mesh(a['v'], a['f'])
     def out(s, p, d):
-        """Skóra (albo bielizna na niej) nad punktem p, idąc przeciwnie do nacisku."""
-        d = np.array(d, float); d /= np.linalg.norm(d); o = np.array(p, float) + d * 4; t, l, n = s.skin.hits(o, -d)
-        if not len(t): return None
-        k = 0; t2, l2, _ = s.short.hits(o, -d); q = l[k]; j = np.where((t2 > t[k] - 8) & (t2 < t[k] + 20))[0] if len(t2) else []
-        return l2[j[-1]] if len(j) else q
+        """Skóra nad punktem p, idąc przeciwnie do nacisku."""
+        d = np.array(d, float); d /= np.linalg.norm(d); t, l, n = s.skin.hits(np.array(p, float) + d * 4, -d); return l[0] if len(t) else None
 
 def main():
     from manifest import MUSCLES, BONES, VESSELS

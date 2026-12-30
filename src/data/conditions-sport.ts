@@ -157,7 +157,7 @@ export const CONDITIONS_SPORT: Condition[] = [
     spread: ['miesien', 'dlon'], onset: 'stopniowo',
     moves: ['przysiad', 'schody-dol', 'schody-gora', 'wstawanie', 'podciaganie', 'wyciskanie', 'dzwiganie', 'reka-w-gore', 'kazdy-krok'], when: ['ciagle', 'po', 'noc'], signs: ['obrzek', 'slabosc', 'obie-strony'],
     sports: ['silownia', 'walka', 'wspinaczka', 'wiosla', 'gory', 'narty', 'skoki', 'pilka', 'taniec', 'bieganie', 'rower', 'plywanie'],
-    tests: { 'ti-mocz': [6, 0] },
+    tests: { 'ti-mocz': [6, 0] }, key: ['obrzek', 'slabosc', 'ti-mocz'],
     urgency: 'dzis', massage: 'nie',
     what: 'Po treningu dużo cięższym niż zwykle albo zupełnie nowym włókna mięśnia mogą się rozpadać, a ich zawartość trafia do krwi. To nie są zwykłe zakwasy i trzeba zbadać krew jeszcze dzisiaj.',
     tellApart: 'Zwykłe zakwasy są rozlane i podobne po obu stronach, najmocniejsze między 24. a 72. godziną, potem słabną. Tu ból jest dużo silniejszy, mięsień puchnie i słabnie, a mocz bywa ciemny jak cola. Jasny mocz niczego nie wyklucza.',

@@ -1,10 +1,308 @@
 import type { RunDistance, RunFault, Shoe, ShoeType } from '../types';
-export const RUN_TRUTH: string[] = [];
-export const RUN_BASICS: { t: string; d: string }[] = [];
-export const RUN_FAULTS: RunFault[] = [];
-export const RUN_DISTANCES: RunDistance[] = [];
-export const SHOE_TYPES: ShoeType[] = [];
-export const SHOES: Shoe[] = [];
+
+/** Jak biegać: technika, dystanse, buty. Źródła, liczby i sprzeczności: docs/research/15. */
+
+export const RUN_TRUTH: string[] = [
+  'Nie ma jednej poprawnej techniki. Zmieniaj krok wtedy, gdy coś boli albo wraca, a nie dlatego, że ktoś w sieci biega ładniej.',
+  '180 kroków na minutę to nie norma. Dwudziestu zawodników na mistrzostwach świata na 100 km miało od 155 do 203.',
+  'Lądowanie na pięcie nie jest błędem. Na początku długich biegów robi tak około 79% ludzi, a dalej na trasie jeszcze więcej.',
+  'Zmiana techniki nie usuwa obciążenia, tylko je przenosi. Lżej ma kolano, ciężej łydka i Achilles, albo odwrotnie.',
+  'Najlepiej opisany sygnał ostrzegawczy to jeden zbyt długi bieg. U 5205 osób bieg dłuższy o ponad 10% od najdłuższego z ostatnich 30 dni wiązał się z częstszymi urazami.',
+  'Żaden rodzaj buta nie chroni pewnie przed urazem. Przegląd 12 badań, ponad 11 tysięcy osób, nie wskazał zwycięzcy.',
+  'Nauka lżejszego kroku dała raz dużo mniej urazów (16% zamiast 38% w rok), ale u początkujących, na bieżni z czujnikami siły. Sama rada z telefonu to nie to samo.',
+  'Ból w pachwinie przy lądowaniu, ból jednego punktu kości, ból nocny albo utykanie to nie sprawa techniki ani butów. Przerwij bieganie i idź do lekarza.',
+];
+
+export const RUN_BASICS: { t: string; d: string }[] = [
+  { t: 'Sylwetka', d: 'Biegnij wysoko, z lekkim pochyleniem całego ciała, tak jakby ktoś ciągnął Cię za mostek. Nie łam się w pasie i nie odchylaj do tyłu. Duże pochylenie kosztuje więcej sił: w badaniu 16 osób o około 8% więcej niż bieg prawie prosto.' },
+  { t: 'Liczba kroków na minutę', d: 'To, co zegarek nazywa kadencją. Policz kroki obu nóg przez 30 sekund spokojnego biegu i pomnóż przez dwa. Nie goń za cudzą liczbą: gdy boli kolano albo bok biodra, spróbuj o 5% więcej niż teraz, przy tym samym tempie.' },
+  { t: 'Gdzie ląduje stopa', d: 'Ważniejsze od tego, czym lądujesz, jest to, jak daleko przed biodrami. Stopa ma schodzić na ziemię blisko pod ciałem, przy lekko ugiętym kolanie. Pięta, środek czy przód stopy: zostaw to, co masz, jeśli nic nie boli.' },
+  { t: 'Ręce', d: 'Łokcie zgięte, dłonie luźne, ruch z barku do przodu i do tyłu. Ręce pomagają trzymać równowagę: bieg bez ich pracy kosztował w małych badaniach od 3 do 13% więcej energii. Nie trzeba nic poprawiać, wystarczy ich nie usztywniać.' },
+  { t: 'Oddech', d: 'Oddychaj, jak wygodnie, nosem i ustami. Nie ma dowodu, że jeden rytm jest najlepszy dla wszystkich. Gdy kłuje w boku, zwolnij, wydychaj dłużej i zmień rytm oddechu względem kroków: to rada z praktyki, nie z badań.' },
+  { t: 'Wysiłek', d: 'Na spokojnym biegu mówisz pełnymi zdaniami. Jeśli urywasz po kilku słowach, to już nie jest spokojny bieg. Ten prosty test zgadza się z pomiarami w laboratorium na tyle dobrze, że wystarcza w amatorskim bieganiu.' },
+  { t: 'Rozgrzewka', d: 'Zacznij od 5 do 10 minut marszu i wolnego truchtu. Przed szybkim bieganiem dodaj wymachy nóg i 3 lub 4 krótkie przyspieszenia. To przygotowuje do tempa, ale nie wiadomo, czy zmniejsza liczbę urazów.' },
+  { t: 'Siła bioder i tułowia', d: 'Ćwiczenia bioder i brzucha przed biegiem, pod okiem fizjoterapeuty, dały początkującym o około jedną trzecią mniej urazów. Dziesięć minut samodzielnie, trzy razy w tygodniu przed maratonem, nie dało żadnej różnicy. Rób je, ale starannie i regularnie, nie na odhaczenie.' },
+  { t: 'Ból w biegu', d: 'Do 2/10 i rano bez śladu: biegnij. Od 3 do 5/10: skróć, zwolnij, omiń zbiegi. Powyżej 5/10, przy utykaniu albo gdy ból trzyma dłużej niż dobę: przerwij. Granice są umowne, ale pilnowanie obciążenia według bólu pomagało na ból kolana tak samo jak dołożenie ćwiczeń albo nauki kroku.' },
+];
+
+export const RUN_FAULTS: RunFault[] = [
+  {
+    id: 'nadkrok', name: 'Stopa ląduje daleko przed ciałem',
+    see: 'Nagraj bieg z boku, telefon na wysokości bioder, w zwolnionym tempie. Zatrzymaj w chwili zetknięcia z ziemią: stopa jest wyraźnie przed kolanem, a noga prawie prosta.',
+    why: 'Taka noga działa jak hamulec. Kolano dostaje większe siły, a mięsień obok piszczeli musi mocno opuszczać stopę.',
+    loads: ['rzepka', 'golen-przod', 'golen-kosc'], conditions: ['k-rzepkowo-udowy', 's-piszczelowy-przedni', 's-mtss'],
+    fix: ['Skróć krok, a tempo zostaw takie samo.', 'Policz kroki na minutę i dodaj 5%, z metronomem w telefonie.', 'Ćwicz to 1 minutę co 5 minut spokojnego biegu, dopiero potem dłużej.', 'Nagraj się znowu po dwóch tygodniach, z tego samego miejsca.'],
+    cue: 'Stawiaj stopę pod sobą.', trade: 'Krótszy krok to więcej kroków i trochę więcej pracy łydek, a na początku także uczucie większego wysiłku.',
+    ev: 'B', evNote: 'Pomiary w laboratorium (45 osób i kolejne badania) zgodnie łączą odległość stopy od ciała z hamowaniem i siłami w kolanie. Nie ma badania, które pokazałoby, że samo poprawienie tego zmniejsza liczbę urazów. Długość ćwiczeń to praktyka.',
+  },
+  {
+    id: 'rzadki-krok', name: 'Długie, rzadkie kroki',
+    see: 'Policz kroki przez 30 sekund. Na nagraniu widać duże podskoki: głowa wyraźnie unosi się i opada.',
+    why: 'Im rzadszy krok przy tym samym tempie, tym dłuższy lot i twardsze lądowanie. Kolano pochłania więcej, a biodro mocniej ucieka do środka.',
+    loads: ['rzepka', 'biodro-bok', 'kolano-bok'], conditions: ['k-rzepkowo-udowy', 'k-itb', 'k-kretarz'],
+    fix: ['Dodaj 5% kroków przy tym samym tempie, na przykład 168 zamiast 160.', 'Użyj metronomu albo muzyki o takim rytmie.', 'Zacznij od krótkich odcinków na płaskim, zwiększaj co kilka biegów.', 'Gdy biodro nadal boli, spróbuj bliżej 10%, ale nie więcej.'],
+    cue: 'Krótko, lekko, często.', trade: 'Łydka i Achilles mogą na początku pracować więcej, a przy 10% większość osób czuje większy wysiłek.',
+    ev: 'B', evNote: 'Przegląd 37 badań: gęstszy krok zmniejsza obciążenie kolana i biodra albo go nie zmienia. O urazach mówią tylko dwie małe prace, na ból rzepki, więc zapobieganie pozostaje nieudowodnione. Sposób wprowadzania to praktyka.',
+  },
+  {
+    id: 'opadajaca-miednica', name: 'Miednica opada na jedną stronę',
+    see: 'Nagraj bieg od tyłu, w obcisłych spodenkach. Gdy stoisz na jednej nodze, biodro po drugiej stronie wyraźnie opada, a kolano ucieka do środka.',
+    why: 'Bok biodra nie utrzymuje miednicy. Ścięgna przy kostce biodra i pasmo na boku uda są mocniej napięte przy każdym kroku.',
+    loads: ['biodro-bok', 'kolano-bok', 'rzepka'], conditions: ['k-kretarz', 'k-itb', 'k-rzepkowo-udowy', 's-mtss'],
+    fix: ['Biegnij z myślą o równych biodrach, najlepiej przed lustrem na bieżni.', 'Dodaj 5 do 10% kroków na minutę: to też trochę zmniejsza uciekanie biodra.', 'Dwa razy w tygodniu ćwicz bok biodra: odwodzenie nogi, stanie na jednej nodze, przysiad na jednej nodze.', 'Nie oceniaj po jednym kroku: obejrzyj co najmniej dziesięć.'],
+    cue: 'Kieszenie na równej wysokości.', trade: 'Mocniej popracuje góra pośladka, więc przez kilka dni może być obolała.',
+    ev: 'B', evNote: 'U 72 biegających osób z urazem miednica opadała bardziej niż u 36 zdrowych, ale nie wiadomo, co było pierwsze. Nauka przed lustrem zmniejszyła ból rzepki w dwóch próbach po 10 osób, bez grup kontrolnych. Same ćwiczenia siły zwykle nie zmieniają ruchu miednicy.',
+  },
+  {
+    id: 'krok-po-linii', name: 'Stopy lądują na jednej linii albo krzyżują się',
+    see: 'Nagraj bieg od tyłu na bieżni albo wzdłuż linii na drodze. Obie stopy trafiają w linię lub ją przekraczają, kolana prawie się ocierają.',
+    why: 'Wąski krok mocniej napina pasmo na boku uda i zwiększa naprężenia w piszczeli.',
+    loads: ['kolano-bok', 'golen-brzeg', 'biodro-bok'], conditions: ['k-itb', 's-mtss', 'k-kretarz'],
+    fix: ['Biegnij tak, by linia na drodze była między stopami, bez dotykania jej.', 'Poszerz krok tylko o szerokość dwóch lub trzech palców.', 'Ćwicz odcinkami po 1 minucie, aż przestanie to wymagać uwagi.'],
+    cue: 'Dwie szyny, nie jedna lina.', trade: 'Szerszy krok kosztuje więcej energii i może zmęczyć środek uda. Dlatego poszerzaj tylko odrobinę.',
+    ev: 'B', evNote: 'Dwa badania po 15 osób, liczone na modelach komputerowych: szerszy krok to mniej naprężeń w paśmie i w piszczeli. Nikt nie sprawdził, czy poszerzenie kroku leczy ból.',
+  },
+  {
+    id: 'glosne-ladowanie', name: 'Głośne, twarde lądowanie',
+    see: 'Nagraj dźwięk na równej drodze, bez muzyki. Słychać klapanie lub tupanie, często z jednej strony głośniej.',
+    why: 'Stopa uderza szybko i sztywno. Siła narasta gwałtownie, więc więcej trafia w kość, piętę i kolano.',
+    loads: ['golen-kosc', 'pieta-spod', 'rzepka'], conditions: ['s-mtss', 's-pieta', 'k-rzepkowo-udowy'],
+    fix: ['Przez 1 minutę biegnij tak cicho, jak umiesz, potem 2 minuty normalnie. Powtórz 5 razy.', 'Uginaj kolano miękko, zamiast wspinać się na palce.', 'Porównuj tylko siebie ze sobą, w tych samych butach i na tej samej drodze.'],
+    cue: 'Biegnij, jakby ktoś spał za ścianą.', trade: 'Wiele osób cicho ląduje bardziej z przodu stopy, więc rośnie praca łydki i Achillesa.',
+    ev: 'B', evNote: 'Dwa badania (14 i 26 osób): prośba o cichy bieg od razu zmniejszała siłę uderzenia. Głośność nie nadaje się do porównywania ludzi między sobą. Twardość uderzenia słabo przewiduje urazy.',
+  },
+  {
+    id: 'pochylenie', name: 'Odchylanie się do tyłu albo łamanie w pasie',
+    see: 'Nagranie z boku: tułów za biodrami albo wyraźnie zgięty w pasie, wzrok wbity w ziemię.',
+    why: 'Tułów z tyłu dokłada pracy kolanom. Mocne pochylenie dokłada jej pośladkom i tyłowi uda i wydłuża krok przed ciałem.',
+    loads: ['rzepka', 'udo-tyl', 'ledzwie'], conditions: ['k-rzepkowo-udowy', 'k-krzyz-sport'],
+    fix: ['Patrz 15 do 20 metrów przed siebie.', 'Pochyl się lekko od kostek, całym ciałem, o kilka stopni.', 'Sprawdź to na lekkim podbiegu, tam pochylenie przychodzi samo.'],
+    cue: 'Mostek nad stopami.', trade: 'Większe pochylenie odciąża kolano kosztem pośladków, tyłu uda i oddechu.',
+    ev: 'B', evNote: 'Badania się różnią: u 24 osób pochylenie o 7 stopni większe zmniejszyło nacisk pod rzepką o 6%, u 19 innych zmiana nie była pewna. Związek z bólem pleców to przypuszczenie, nie wynik badań.',
+  },
+  {
+    id: 'za-szybko', name: 'Spokojne biegi robione za szybko',
+    see: 'Na nagraniu nic nie widać. Powiedz na głos pełne zdanie: jeśli brakuje tchu, jest za szybko. Zegarek pokazuje podobne tempo w każdy dzień tygodnia.',
+    why: 'Szybciej znaczy więcej pracy łydki i większe siły w każdym kroku. Bez lekkich dni tkanki nie zdążą się odbudować.',
+    loads: ['lydka-dol', 'achilles', 'rzepka'], conditions: ['s-plaszczkowaty', 's-achilles-srodek', 'k-rzepkowo-udowy'],
+    fix: ['Większość biegów w tygodniu rób w tempie rozmowy.', 'Szybkie bieganie zostaw na jeden, najwyżej dwa dni.', 'Na podbiegu zwolnij albo idź, zamiast bronić tempa.', 'Licz spokojne biegi w minutach, nie w kilometrach.'],
+    cue: 'Mów pełnymi zdaniami.', trade: 'Wolniej znaczy więcej kroków na ten sam dystans. Dlatego przy bólu kolana skróć też czas, samo zwolnienie może nie wystarczyć.',
+    ev: 'B', evNote: 'To, że większość biegów ma być lekka, wynika z praktyki i małych badań o wynikach, nie o urazach. W dużej próbie dokładanie szybkości i dokładanie kilometrów dało podobnie dużo urazów.',
+  },
+  {
+    id: 'skok-obciazenia', name: 'Za duży skok w jednym biegu',
+    see: 'Nie widać tego na nagraniu, tylko w zegarku. Dzisiejszy bieg jest dłuższy o ponad 10% od najdłuższego z ostatnich 30 dni.',
+    why: 'Kości, ścięgna i mięśnie wytrzymują tyle, do czego niedawno przywykły. Jeden bieg potrafi przekroczyć tę granicę.',
+    loads: ['golen-brzeg', 'stopa-grzbiet', 'achilles', 'rzepka', 'golen-kosc'], conditions: ['s-mtss', 's-piszczel-zlamanie', 's-srodstopie-zlamanie', 'k-zmeczeniowe-szyjka', 'k-rzepkowo-udowy'],
+    fix: ['Przed wyjściem sprawdź najdłuższy bieg z ostatnich 30 dni i dodaj najwyżej 10%.', 'Dołóż dystans albo szybkość albo górki, nigdy dwie rzeczy naraz.', 'Po przerwie licz od nowa, a nie od dawnej formy.', 'Nie nadrabiaj opuszczonych biegów w weekend.'],
+    cue: 'Trochę dalej, nie dużo dalej.', trade: 'Krótsze, częstsze biegi to więcej dni w butach, więc zostaw co najmniej jeden dzień wolny między cięższymi biegami.',
+    ev: 'B', evNote: 'Jedno duże badanie, 5205 osób: przy skoku o 10 do 30% urazy zdarzały się o 64% częściej, a przy ponad dwa razy dłuższym biegu ponad dwa razy częściej. To obserwacja, nie próba z losowaniem. Reguła 10% na tydzień w próbie z 532 osobami nie pomogła.',
+  },
+  {
+    id: 'zbiegi', name: 'Hamowanie na zbiegach',
+    see: 'Nagraj zbieg z boku. Krok się wydłuża, noga ląduje prosta przed ciałem, tułów odchyla się do tyłu.',
+    why: 'Na zbiegu rośnie uderzenie i hamowanie, a najwięcej tej pracy przejmuje kolano i przód uda.',
+    loads: ['rzepka', 'udo-przod', 'kolano-bok', 'golen-przod'], conditions: ['k-rzepkowo-udowy', 'k-itb', 'k-podkolanowy', 's-piszczelowy-przedni', 's-zakwasy'],
+    fix: ['Skróć krok i przyspiesz rytm, nie tempo.', 'Trzymaj tułów prostopadle do drogi, bez odchylania.', 'Zacznij od łagodnych, krótkich zbiegów raz w tygodniu.', 'Gdy boli kolano, zejdź marszem.'],
+    cue: 'Drobno i miękko w dół.', trade: 'Ucieczka na podbiegi odciąża kolano, ale mocniej pracują wtedy łydka, Achilles i piszczel.',
+    ev: 'B', evNote: 'Przeglądy i pomiary zgadzają się co do obciążeń: w dół kolano, w górę Achilles i piszczel. Wcześniejsze łagodne zbiegi zmniejszają zakwasy. Rady o kroku i sylwetce w dół to głównie praktyka, a związek z konkretnym urazem jest słabo zbadany.',
+  },
+  {
+    id: 'pochyle-pobocze', name: 'Ciągle ta sama pochyła strona drogi',
+    see: 'Droga opada ku poboczu, a Ty zawsze biegniesz tą samą stroną. Ból jest tylko w jednej nodze.',
+    why: 'Jedna stopa wciąż ląduje wyżej, druga niżej. Kostka, kolano i biodro pracują wtedy krzywo przez tysiące kroków.',
+    loads: ['kolano-bok', 'biodro-bok', 'kostka-zewn-tyl', 'kostka-wewn-tyl'], conditions: ['k-itb', 'k-kretarz', 's-strzalkowe'],
+    fix: ['Wybierz płaską ścieżkę, chodnik albo park.', 'Jeśli musisz biec poboczem, skróć ten odcinek, ale nie zmieniaj strony jezdni kosztem bezpieczeństwa.', 'Na stadionie zmieniaj kierunek, jeśli wolno.'],
+    cue: 'Szukaj płaskiego.', trade: 'Równy beton to bardzo jednakowe kroki. Mieszaj nawierzchnie, gdy nic nie boli.',
+    ev: 'C', evNote: 'Badania po 11 i 19 osób pokazują, że pochyłość zmienia ustawienie stopy i siły w kostce, kolanie i biodrze. Badania o samym bólu są sprzeczne, więc to rozsądna próba, a nie pewna przyczyna.',
+  },
+  {
+    id: 'zmiana-butow', name: 'Nagła zmiana butów',
+    see: 'Ból pojawił się w ciągu kilku tygodni od nowej pary, zwłaszcza gdy ma inny spadek pięty, płytkę albo cienką podeszwę.',
+    why: 'Inny but inaczej dzieli pracę między stopę, łydkę, kolano i biodro. Tkanki potrzebują czasu, żeby się do tego przyzwyczaić.',
+    loads: ['stopa-grzbiet', 'achilles', 'lydka-dol', 'przodostopie'], conditions: ['s-srodstopie-zlamanie', 's-achilles-srodek', 's-plaszczkowaty', 's-metatarsalgia'],
+    fix: ['Wróć na dwa tygodnie do pary, w której nic nie bolało.', 'Nową wprowadzaj krótkimi, spokojnymi biegami na zmianę ze starą.', 'Nie zwiększaj w tym czasie dystansu ani tempa.', 'Przy bólu jednej kości stopy przerwij bieganie i idź do lekarza.'],
+    cue: 'Nowe buty, stary plan.', trade: 'Dwie pary na zmianę to też dwa różne obciążenia, więc zapisuj, w której biegasz.',
+    ev: 'B', evNote: 'U 99 osób urazów było więcej wokół chwili zmiany butów, ale autorzy zaznaczają, że mógł za tym stać trening. Najmocniejszy dowód dotyczy butów minimalistycznych: po 10 tygodniach obrzęk kości stopy narósł u 10 z 19 osób.',
+  },
+  {
+    id: 'przodostopie', name: 'Bieganie na siłę na palcach',
+    see: 'Nagranie z boku: pięta nie dotyka ziemi albo dotyka na chwilę, a krok wygląda na skradanie. Łydki bolą po każdym biegu.',
+    why: 'Lądowanie z przodu odciąża kolano, ale tę pracę przejmuje łydka, Achilles, rozcięgno pod stopą i kości śródstopia.',
+    loads: ['achilles', 'lydka-dol', 'lydka-wewn', 'przodostopie', 'stopa-grzbiet'], conditions: ['s-achilles-srodek', 's-plaszczkowaty', 's-lydka-naderwanie', 's-metatarsalgia', 's-srodstopie-zlamanie'],
+    fix: ['Jeśli kolana nie bolą, wróć do swojego naturalnego lądowania.', 'Pozwól pięcie dotknąć ziemi przy każdym kroku.', 'Gdy chcesz odciążyć kolano, zacznij od gęstszego kroku, nie od palców.', 'Zmianę lądowania rób z fizjoterapeutą, przez wiele tygodni.'],
+    cue: 'Pięta też może dotknąć ziemi.', trade: 'Powrót na piętę oddaje pracę kolanu, więc przy bolącej rzepce rób to stopniowo.',
+    ev: 'A', evNote: 'Przegląd 53 badań: przesunięcie pracy z kolana na kostkę i łydkę jest dobrze opisane, a związku z urazami nie da się ustalić. Autorzy nie zalecają zmiany osobom bez urazu.',
+  },
+];
+
+export const RUN_DISTANCES: RunDistance[] = [
+  {
+    id: 'spokojny', name: 'Spokojny bieg', pace: 'Tempo pełnych zdań. Jeśli trzeba, przeplataj marszem.',
+    form: ['Nic nie poprawiaj na siłę, biegnij luźno.', 'Krok ma być krótki, bo tempo jest wolne.', 'To najlepszy dzień na 1 lub 2 minuty ćwiczenia jednego hasła, na przykład „stopa pod sobą”.'],
+    shoe: 'Wygodny but do codziennego biegania. Dwie różne pary na zmianę mają sens: w jednym badaniu wiązało się to z mniejszą liczbą urazów.',
+    mistakes: ['Ściganie się z zegarkiem albo z drugą osobą.', 'Ta sama trasa, to samo tempo, te same buty codziennie.', 'Dokładanie kilometrów, bo „przecież to lekko”.'],
+    build: 'Zacznij od czasu, na przykład 30 minut. Wydłużaj jeden bieg naraz o najwyżej 10% względem najdłuższego z ostatniego miesiąca.', ev: 'B',
+    evNote: 'Test mowy dobrze oddaje lekki wysiłek. Przewaga dużej ilości lekkiego biegania dotyczy wyników i pochodzi z małych badań. Dane o dwóch parach butów pochodzą z obserwacji 264 osób.',
+  },
+  {
+    id: 'dlugi', name: 'Długi bieg', pace: 'Tempo pełnych zdań do samego końca.',
+    form: ['Pierwsze 10 minut wolniej, niż masz ochotę.', 'Co 20 minut sprawdź: barki, ręce, krótki krok.', 'Gdy krok się sypie, przejdź do marszu na minutę.'],
+    shoe: 'But, w którym nic nie bolało na średnim dystansie. Długi bieg nie jest miejscem na testowanie nowej pary.',
+    mistakes: ['Dodanie kilku kilometrów, bo dobrze się biegnie.', 'Długi bieg na zbiegach i w nowych butach jednocześnie.', 'Robienie z niego zawodów.'],
+    build: 'Najwyżej 10% więcej niż najdłuższy bieg z ostatnich 30 dni. Co trzeci lub czwarty tydzień skróć go.', ev: 'B',
+    evNote: 'Próg 10% na jeden bieg pochodzi z dużej obserwacji. Lżejszy tydzień co jakiś czas to praktyka trenerów, bez dobrych badań.',
+  },
+  {
+    id: 'interwaly', name: 'Sprinty i interwały', pace: 'Szybko, ale z zapasem: około 8 lub 9 na 10. Przerwy tak długie, by następny odcinek wyszedł równie dobrze.',
+    form: ['Rozgrzej się co najmniej 10 minut i zrób 3 lub 4 przyspieszenia.', 'Rozpędzaj się stopniowo przez kilka sekund, bez zrywu.', 'Biegnij wysoko, ręce pracują mocniej niż zwykle.', 'Hamuj długo i miękko, nie w dwóch krokach.'],
+    shoe: 'Lżejszy but treningowy wystarczy. But z płytką zostaw na wybrane treningi i starty, po stopniowym wprowadzeniu.',
+    mistakes: ['Pełny sprint po miesiącach samego truchtu. Tak łatwo o naderwany tył uda.', 'Szybki trening w dniu, w którym boli łydka albo Achilles.', 'Dwa mocne dni pod rząd.'],
+    build: 'Na początek raz w tygodniu 5 minut w rytmie: 30 sekund wolno, 20 średnio, 10 szybko. Potem 2 minuty przerwy i drugi raz. Dojdź do trzech lub czterech takich bloków.', ev: 'B',
+    evNote: 'Rytm 30, 20, 10 poprawił czas na 5 km w trzech badaniach (18, 160 i 19 osób), a bieg na mniej niż maksimum dał taki sam zysk. Dawka sprintu chroniąca tył uda nie jest ustalona.',
+  },
+  {
+    id: '5km', name: '5 km', pace: 'Mocno, ale równo. Pierwszy kilometr ma wydawać się za łatwy.',
+    form: ['Trzymaj rytm kroków, gdy zaczyna być ciężko.', 'Rozluźnij barki i dłonie na każdym kilometrze.', 'Na finiszu przyspiesz rytmem, nie długością kroku.'],
+    shoe: 'Codzienny but wystarczy. Lżejszy daje niewielki zysk i nie jest potrzebny.',
+    mistakes: ['Start tempem sprintu.', 'Bieg na zawody bez rozgrzewki.', 'Pierwsze zawody w butach prosto z pudełka.'],
+    build: 'Biegaj trzy razy w tygodniu, w tym raz szybciej. Marsz z biegiem przez pierwsze tygodnie jest w porządku.', ev: 'B',
+    evNote: 'Trening szybkości poprawia 5 km w małych badaniach. Układ „trzy razy w tygodniu” i rady o tempie pochodzą z praktyki trenerów.',
+  },
+  {
+    id: '10km', name: '10 km', pace: 'Wysiłek, przy którym powiesz kilka słów, nie całe zdanie.',
+    form: ['Do połowy biegnij oszczędnie, bez wyprzedzania zygzakiem.', 'Po 7 km sprawdź krok: czy stopa nadal ląduje pod Tobą?', 'Na zbiegach skracaj krok.'],
+    shoe: 'But, w którym masz za sobą co najmniej kilka biegów po 6 do 8 km bez bólu.',
+    mistakes: ['Skok z 5 na 10 km w jednym biegu.', 'Wszystkie treningi w tempie zawodów.', 'Brak spokojnego dnia po mocnym.'],
+    build: 'Wydłużaj najdłuższy bieg po trochu: 5, potem 5,5, potem 6 km. Od 5 do 10 km dojdziesz w około dwa miesiące.', ev: 'B',
+    evNote: 'Zasada małych kroków opiera się na obserwacji 5205 osób, nie na próbie. Tygodnie przygotowań to wyliczenie z tej zasady, nie wynik badania.',
+  },
+  {
+    id: 'polmaraton', name: 'Półmaraton', pace: 'Do 15 km prawie wygodnie, dopiero potem mocniej.',
+    form: ['Licz na zmęczenie: krok się skraca, a stopa dłużej zostaje na ziemi. To normalne.', 'Nie walcz o wydłużanie kroku, pilnuj rytmu.', 'Pij i jedz tak, jak na treningu.'],
+    shoe: 'Wygodny, sprawdzony but z amortyzacją. Biegnij w parze, w której robisz długie biegi.',
+    mistakes: ['Jeden długi bieg w miesiącu i nic pomiędzy.', 'Nowe buty na start.', 'Mocny trening w ostatnich dniach przed biegiem.'],
+    build: 'W badaniu 556 osób szybciej kończyli ci, którzy biegali ponad 32 km w tygodniu i mieli za sobą bieg ponad 21 km. Do ukończenia wystarcza zwykle mniej, ale to wiedza trenerów.', ev: 'B',
+    evNote: 'Dane o kilometrach pochodzą z obserwacji i mówią o wyniku, nie o bezpieczeństwie. Większe przygotowanie nie wiązało się tam z częstszymi urazami.',
+  },
+  {
+    id: 'maraton', name: 'Maraton', pace: 'Pierwsza połowa ma być nudna. Tempo wyraźnie wolniejsze niż w półmaratonie.',
+    form: ['Zaplanuj krótkie marsze od początku, na przykład minutę co 2,5 km, jeśli to pierwszy maraton.', 'Pilnuj luźnych barków i krótkiego kroku po 30 km.', 'Zejdź z trasy, gdy ból zmienia krok albo skupia się w pachwinie lub jednym punkcie kości.'],
+    shoe: 'Para sprawdzona na kilku długich biegach. But z płytką tylko wtedy, gdy masz w nim za sobą tygodnie treningu.',
+    mistakes: ['Za szybka pierwsza dziesiątka.', 'Ostatni długi bieg tydzień przed startem.', 'Debiut w maratonie po kilku miesiącach biegania.'],
+    build: 'W badaniu 441 osób wolniej kończyli ci, którzy biegali poniżej 40 km w tygodniu albo mieli najdłuższy bieg krótszy niż 25 km. Przez ostatnie 3 tygodnie zmniejszaj liczbę kilometrów.', ev: 'B',
+    evNote: 'Przeplatanie marszem sprawdzono na 42 osobach: czas podobny, bólu mięśni mniej. Trzy tygodnie luzowania wiązały się z lepszym czasem u ponad 150 tysięcy osób, ale to dane z zegarków, nie próba.',
+  },
+  {
+    id: 'gory', name: 'Las i górki', pace: 'Według oddechu, nie według zegarka. Strome odcinki idź.',
+    form: ['Pod górę: krótki krok, lekkie pochylenie, mocniejsza praca rąk.', 'W dół: drobne kroki, miękkie kolana, bez odchylania.', 'Patrz kilka metrów przed siebie i wybieraj miejsce na stopę.'],
+    shoe: 'But z wyraźnym bieżnikiem na błoto i kamienie. Na suchej ścieżce wystarczy zwykły.',
+    mistakes: ['Pierwszy długi zbieg po zimie na pełnym gazie.', 'Bieg po korzeniach ze zmęczenia i po ciemku.', 'Tydzień z górkami i z rekordem kilometrów naraz.'],
+    build: 'Licz czas i przewyższenie, nie tylko kilometry. Zacznij od łagodnych zbiegów raz w tygodniu, bo mięśnie szybko się do nich przyzwyczajają.', ev: 'B',
+    evNote: 'Pod górę rośnie praca Achillesa i piszczeli, w dół praca kolana: to dobrze zmierzone. Przeglądy różnią się, czy w terenie najczęściej cierpi stopa, czy kostka.',
+  },
+];
+
+export const SHOE_TYPES: ShoeType[] = [
+  {
+    id: 'treningowy', name: 'Zwykły but treningowy', what: 'Średnia amortyzacja, pięta wyżej od palców o około 8 do 12 mm, bez płytki. Rozsądny pierwszy wybór, choć nie ma dowodu, że jest bezpieczniejszy od innych.',
+    good: ['Większość spokojnych biegów.', 'Pierwsza i jedyna para.', 'Powrót po przerwie.'],
+    care: ['Etykieta „do Twojej stopy” nie daje pewnej ochrony.', 'Twarda wersja może gorzej służyć lżejszym osobom.'],
+    shifts: 'W części badań wyższa pięta dawała więcej pracy kolanu, a mniej łydce i Achillesowi. Różnice są małe.', loads: ['rzepka', 'udo-przod'],
+    how: ['Biegaj naturalnie.', 'Wybierz parę wygodną od pierwszej minuty.'], ev: 'A',
+    evNote: 'Przegląd 12 prób nie znalazł rodzaju buta, który pewnie zmniejsza liczbę urazów, ale jakość dowodów jest niska. Próba z butami o spadku 10, 6 i 0 mm też nie dała różnicy w całej grupie.',
+  },
+  {
+    id: 'amortyzowany', name: 'Gruby, miękki, sprężysty', what: 'Dużo pianki, zwykle ponad 35 mm pod piętą. Miękko pod stopą i wyraźne odbicie. Do tej grupy należą oba Novablasty.',
+    good: ['Spokojne i długie biegi po asfalcie.', 'Osoby, którym twarde buty nie służą.', 'Druga para na zmianę.'],
+    care: ['Miękka, wysoka podeszwa mniej trzyma stopę na zakrętach i nierównym.', 'Odbicie kusi, żeby biec szybciej i dalej niż w planie.', 'Miękki but nie usuwa uderzenia: nogi w odpowiedzi trochę sztywnieją.'],
+    shifts: 'Badania różnią się co do tego, czy uderzenie jest mniejsze. W kilku stopa mocniej skręcała się do środka. Wpływ na kolano i biodro jest mały i niespójny.', loads: ['kostka-wewn-tyl', 'golen-brzeg'],
+    how: ['Biegaj po równym, dopóki nie poznasz pary.', 'Pilnuj tempa rozmowy, choć but zachęca do szybszego.', 'Ląduj spokojnie, nie wciskaj stopy w piankę.'], ev: 'A',
+    evNote: 'W próbie z 848 osobami twardsze buty dały o 52% wyższe ryzyko urazu niż miękkie, w innej z 247 osobami nie było różnicy. Badania o grubości podeszwy trwały minuty i mierzyły ruch, a nie ból.',
+  },
+  {
+    id: 'stabilizujacy', name: 'Stabilizujący', what: 'Ma twardszą wstawkę, szerszą podstawę albo wyższe boki, które mają ograniczać skręcanie stopy do środka.',
+    good: ['Osoby z wyraźnie płaską, zapadającą się stopą, które lubią takie prowadzenie.', 'Gdy w miękkich butach czujesz chwianie.'],
+    care: ['Płaska stopa sama w sobie nie jest wskazaniem, jeśli nic nie boli.', 'Zbyt mocne podparcie może uwierać pod łukiem.'],
+    shifts: 'Mniejszy ruch stopy do środka. Nie ustalono, co przez to pracuje mocniej.', loads: [],
+    how: ['Przebiegnij się w sklepie w obu wersjach i wybierz wygodniejszą.', 'Jeśli przesiadasz się z neutralnych, rób to stopniowo.'], ev: 'B',
+    evNote: 'W jednej próbie z 372 osobami urazów było mniej, ale korzyść widać było tylko u 94 osób z płaską stopą. Trzy próby w wojsku: dobieranie buta do kształtu stopy nic nie dało.',
+  },
+  {
+    id: 'startowy-plytka', name: 'Startowy z płytką', what: 'Lekka, gruba, bardzo sprężysta pianka i sztywna płytka, często z karbonu. Zrobiony do ścigania.',
+    good: ['Zawody i wybrane szybkie treningi.', 'Osoby, które biegają regularnie od dawna.'],
+    care: ['Ból na szczycie łuku stopy lub z przodu kostki: przerwij i idź do lekarza, to może być złamanie zmęczeniowe.', 'Nie rób w nich wszystkich biegów.', 'Nie debiutuj w nich na zawodach.'],
+    shifts: 'Mniej zginają się palce i kostka, a siły w środku stopy rozkładają się inaczej.', loads: ['punkt-n', 'stopa-grzbiet', 'przodostopie', 'achilles'],
+    how: ['Zacznij od kilku krótkich odcinków w tygodniu.', 'Zwiększaj przez wiele tygodni, na zmianę ze zwykłą parą.', 'Ląduj blisko pod sobą, but i tak popycha do przodu.'], ev: 'B',
+    evNote: 'Dają około 2 do 3% oszczędności energii. Co do urazów badania są sprzeczne, a autorzy obu stron mieli związki z producentami. Ostrzeżenie o kości łódkowatej pochodzi z opisu pięciu osób. Tempo wprowadzania to rada ekspertów.',
+  },
+  {
+    id: 'minimalistyczny', name: 'Minimalistyczny, płaski', what: 'Cienka, giętka podeszwa, mały albo żaden spadek pięty, mało amortyzacji.',
+    good: ['Krótkie odcinki i ćwiczenia stóp.', 'Osoby, które biegają tak od lat.'],
+    care: ['Nie przechodź na nie z dnia na dzień.', 'Cięższe osoby częściej miały w nich urazy.', 'Ból jednej kości stopy: przerwij bieganie i idź do lekarza.'],
+    shifts: 'Kolano ma lżej, a łydka, Achilles i kości śródstopia dużo ciężej.', loads: ['lydka-dol', 'achilles', 'stopa-grzbiet', 'przodostopie'],
+    how: ['Zacznij od marszu i kilku minut truchtu.', 'Zwiększaj przez miesiące, nie przez tygodnie.', 'Nie biegaj w nich długich dystansów.'], ev: 'A',
+    evNote: 'Po 10 tygodniach stopniowej zmiany obrzęk kości stopy narósł u 10 z 19 osób. W próbie z 61 osobami ból był większy, zwłaszcza powyżej 35 km w tygodniu, a różnica w liczbie urazów niepewna.',
+  },
+  {
+    id: 'terenowy', name: 'Terenowy', what: 'Głębszy bieżnik, mocniejsza cholewka i osłona palców. Podeszwa bywa twardsza.',
+    good: ['Błoto, kamienie, mokre korzenie.', 'Strome zbiegi.'],
+    care: ['Na asfalcie bieżnik szybko się ściera, a but jest twardszy.', 'Wysoka, miękka podeszwa na nierównym chwieje się bardziej.'],
+    shifts: 'Zależy od modelu, nie da się podać jednej reguły. O obciążeniu bardziej decyduje teren.', loads: ['kostka-zewn', 'udo-przod'],
+    how: ['Skracaj krok na nierównym.', 'Mocno zawiąż but, żeby stopa nie jechała do przodu na zbiegu.'], ev: 'C',
+    evNote: 'Nie znaleziono badań, które pokazałyby, że bieżnik albo wysokość podeszwy zmienia liczbę skręceń. To rady z praktyki.',
+  },
+  {
+    id: 'zuzyty', name: 'Mocno zużyty', what: 'Pianka już nie wraca do kształtu, but stoi krzywo na stole, bieżnik jest starty z jednej strony.',
+    good: ['Spacer, ogród, krótka przebieżka po trawie.'],
+    care: ['Nie rób w nich długich ani szybkich biegów.', 'Zużycia pianki zwykle nie czuć, więc zapisuj kilometry.', 'Nie wyrzucaj buta tylko dlatego, że minął jakiś przebieg.'],
+    shifts: 'Mniej amortyzacji pięty, a przy krzywym starciu stopa ustawia się inaczej.', loads: ['pieta-spod', 'golen-kosc'],
+    how: ['Postaw parę na stole i obejrzyj od tyłu: czy stoi prosto?', 'Kup następną, zanim ta się skończy, i biegaj na zmianę.'], ev: 'B',
+    evNote: 'Po 480 km amortyzacja pięty spadała o 16 do 33%, a 15 badanych osób tego nie czuło. Nie znaleziono badania, które wskazałoby przebieg, od którego rośnie liczba urazów. Granica 500 do 800 km to rada branży.',
+  },
+];
+
+export const SHOES: Shoe[] = [
+  {
+    id: 'novablast-5', name: 'ASICS Novablast 5', type: 'amortyzowany',
+    facts: [
+      { k: 'Premiera', v: 'grudzień 2024' }, { k: 'Masa, męskie US 9', v: '247 do 255 g' }, { k: 'Podeszwa według producenta', v: '41,5 / 33,5 mm' }, { k: 'Podeszwa zmierzona', v: 'pięta 40,9 do 41,8, przód 33,4 do 33,5 mm' },
+      { k: 'Spadek pięty', v: '8 mm podane, 7,4 do 8,2 zmierzone' }, { k: 'Pianka', v: 'FF Blast Max w całej podeszwie' }, { k: 'Spód', v: 'guma AHAR LO' }, { k: 'Rodzaj', v: 'neutralny, bez płytki' },
+    ],
+    text: 'Miękki, sprężysty but na codzienne i długie biegi po asfalcie. Wysoka podeszwa i neutralna budowa znaczą, że stopę prowadzą głównie Twoje mięśnie, nie but. Jeśli dobrze się w nim biega, nie ma powodu go zmieniać.',
+    ev: 'C', evNote: 'Dane techniczne pochodzą od producenta, sklepów i dwóch niezależnych laboratoriów. Żadne badanie nie sprawdzało, jak ten model wpływa na urazy.',
+  },
+  {
+    id: 'novablast-6', name: 'ASICS Novablast 6', type: 'amortyzowany',
+    facts: [
+      { k: 'Premiera', v: 'lipiec 2026' }, { k: 'Masa, męskie US 9', v: '249 do 253 g' }, { k: 'Podeszwa według producenta', v: '41,5 / 33,5 mm' }, { k: 'Podeszwa zmierzona', v: 'pięta 39,2 do 41,9, przód 32,1 do 33,1 mm' },
+      { k: 'Spadek pięty', v: '8 mm podane, 7,1 do 8,8 zmierzone' }, { k: 'Pianka', v: 'FF Blast Max i wstawka FF Turbo Squared pod przodem stopy' }, { k: 'Spód', v: 'ASICSGRIP z przodu, AHAR LO pod piętą' }, { k: 'Rodzaj', v: 'neutralny, bez płytki' },
+    ],
+    text: 'Jeśli po szóstce boli biodro albo kolano, nie da się z góry powiedzieć, że to wina buta. Możliwe są: dłuższe lub szybsze biegi w tym samym czasie (sprężysty przód do tego zachęca), sama zmiana pary, trochę mniejsza stabilność, przez którą bok biodra i kolana ma więcej pracy, inne zużycie obu par albo przypadek. To przypuszczenia, a nie wyniki badań. Sprawdź to porównaniem poniżej, zmieniając tylko buty.',
+    vs: 'Masa, wysokość i spadek pięty są praktycznie takie same jak w piątce, więc nie one tłumaczą różnicy. Nowe są bardziej sprężysta pianka pod przodem stopy i inna guma z przodu. Dwa laboratoria opisują inną piętę: jedno zmierzyło mniejsze odbicie, drugie większe ugięcie. Kilka redakcji testowych ocenia szóstkę jako trochę mniej stabilną, ale pomiary szerokości podeszwy się nie zgadzają.',
+    ev: 'C', evNote: 'Nie znaleziono żadnego badania porównującego piątkę i szóstkę pod kątem bólu, urazów ani sił w biodrze i kolanie. Różnice pochodzą z testów laboratoriów i opinii testujących, czytanych w wyciągach, bez pełnych stron.',
+  },
+];
+
 /** Jak wejść w nową parę i jak uczciwie porównać dwie pary. */
-export const SHOE_SWITCH: string[] = [];
-export const SHOE_COMPARE: string[] = [];
+export const SHOE_SWITCH: string[] = [
+  'Zostaw starą parę i biegaj na zmianę. Nikt nie sprawdził w badaniu, jaki plan przejścia jest najlepszy, więc poniższe kroki to ostrożna praktyka.',
+  'But ma być wygodny od pierwszej minuty. Jeśli uwiera albo chwieje, nie licz, że się rozchodzi.',
+  'Pierwszy bieg: 20 do 30 minut, spokojnie, po płaskim.',
+  'Przez pierwsze dwa tygodnie rób w nowej parze tylko spokojne biegi, najwyżej co drugi bieg.',
+  'W tym czasie nie dokładaj dystansu, szybkości ani górek. Inaczej nie dowiesz się, co zaszkodziło.',
+  'Potem kolejno: dłuższy spokojny bieg, długi bieg, na końcu szybki trening.',
+  'Przy większej zmianie (płytka, cienka podeszwa, dużo niższa pięta) licz na miesiące, nie tygodnie.',
+  'Sprawdzaj następny ranek. Ból 3/10 lub większy albo rosnący z biegu na bieg: wróć do starej pary na dwa tygodnie.',
+];
+
+export const SHOE_COMPARE: string[] = [
+  'Zacznij, gdy ból to najwyżej 2/10. Przy bólu pachwiny na lądowaniu, bólu nocnym, bólu jednego punktu kości albo utykaniu nie rób testu, idź do lekarza.',
+  'Zapisz przebieg obu par i obejrzyj zużycie. Para po 600 km i para po 60 km to nie jest równe porównanie.',
+  'Wybierz jedną płaską trasę, jeden dystans krótszy od Twojego najdłuższego biegu i tempo rozmowy.',
+  'Rzuć monetą, od której pary zacząć, potem biegaj na zmianę. Zrób co najmniej 5 biegów w każdej, bo z dwóch czy trzech nic nie wynika.',
+  'Oceń osobno biodro i kolano od 0 do 10: w trakcie, zaraz po i następnego ranka. Wpisz najwyższą liczbę.',
+  'Zmieniaj tylko buty: ta sama trasa, wkładki, dni przerwy i ćwiczenia. Uważaj na nastawienie: w badaniu te same buty dostawały lepsze oceny, gdy przedstawiono je jako dobrane do danej osoby.',
+  'Przerwij test, gdy ból przekracza 5/10, zmienia krok albo trzyma dłużej niż dobę.',
+  'Jeśli jedna para boli wyraźnie częściej, odstaw ją albo zostaw na krótkie biegi. Jeśli bolą obie, przyjrzyj się obciążeniu, nie butom.',
+];

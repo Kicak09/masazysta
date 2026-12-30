@@ -20,7 +20,15 @@ export const HINT: Record<Motion, string[]> = {
   ugniatanie: ['Unoś mięsień od kości, nie szczyp skóry.', 'Spokojnie i równo, z dłoni do dłoni.', 'Zapytaj: „Więcej czy mniej?”. Na koniec tylko głaszcz.'],
 };
 const BACK: Record<string, { href: string; label: string }> = { boli: { href: '/boli/wynik', label: 'Plan' }, miesnie: { href: '/miesnie', label: 'Mięśnie' } };
-export function Guide({ point, side0, from }: { point: string; side0: Side; from?: string | undefined }) {
+type Way = { point: string; side0: Side; from?: string | undefined };
+export const Guide = (w: Way) => (POINT_MUSCLE[w.point]!.look ? <Look {...w} /> : <Work {...w} />);
+/** Miejsce, którego apka świadomie nie uczy uciskać: samo oglądanie, bez dłoni, minutnika i sprzętu. */
+function Look({ point, side0, from }: Way) {
+  const m = POINT_MUSCLE[point]!, pt = m.points.find((p) => p.id === point)!; const [side, setSide] = useState<Side>(side0); const near = ZONES.filter((z) => m.zones?.includes(z.id));
+  const steps = useMemo<PStep[]>(() => [{ t: 'Tylko do obejrzenia', pose: m.pose, at: point, d: 0.85, view: 'miesnie', label: m.pl, body: <><Note tone="stop" title="Tu nie uczę uciskać">{m.look}</Note><p>{m.feels}</p><p>{pt.refersText}</p>{near.length > 0 && <Fold title="Co leży obok">{near.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</> }], [m, point]); // eslint-disable-line
+  return <Player id={point} title={`${m.pl}: ${pt.name.toLowerCase()}`} sub={<p className="lat text-lg">{m.lat}</p>} steps={steps} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} />;
+}
+function Work({ point, side0, from }: Way) {
   const m = POINT_MUSCLE[point]!, pt = m.points.find((p) => p.id === point)!; const { state, dispatch } = useApp(); const [side, setSide] = useState<Side>(side0); const [before, setBefore] = useState<number | null>(null), [after, setAfter] = useState<number | null>(null), [kept, setKept] = useState(false);
   const zones = ZONES.filter((z) => m.zones?.includes(z.id)); const inTriage = from === 'boli';
   const find = useMemo(() => pathTo(m, point), [m, point]);

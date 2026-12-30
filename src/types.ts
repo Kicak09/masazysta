@@ -34,6 +34,8 @@ export interface Muscle {
   avoid: string; zones?: string[];                           // strefy z points.json (strefy)
   ev: Ev; evNote: string;
   advanced?: boolean;
+  /** Mięsień tylko do obejrzenia: dlaczego apka nie uczy go uciskać i co zrobić zamiast tego. */
+  look?: string;
 }
 
 export type Onset = 'nagle' | 'stopniowo';

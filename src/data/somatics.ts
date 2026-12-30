@@ -12,7 +12,7 @@ export const SOMATICS: Somatic[] = [
       'Zamieniajcie się rolami. Na kursie masażu dla par dobrze robiło i dawanie, i branie.',
     ],
     leave: 'Depresję, napady paniki i każdy stan, który od tygodni utrudnia życie. Masaż może iść obok leczenia, nie zamiast.',
-    who: 'dom', ev: 'A', evNote: 'W podsumowaniu 137 badań dotyk umiarkowanie obniżał lęk i poprawiał nastrój. Wiele badań było małych. Dużego spadku kortyzolu, którym często reklamuje się masaż, nie potwierdzono.',
+    who: 'dom', ev: 'A', evNote: 'W podsumowaniu z 2024 roku (85 badań dorosłych i dzieci) dotyk umiarkowanie obniżał lęk i poprawiał nastrój. Partner sprawdzał się tak samo dobrze jak obca osoba. Wiele badań było małych, więc efekt może być zawyżony. Co do spadku kortyzolu, którym reklamuje się masaż, przeglądy się nie zgadzają: jeden prawie go nie widzi, drugi widzi umiarkowany.',
   },
   {
     id: 'wolny-dotyk', name: 'Wolny, czuły dotyk', origin: 'Badania włókien C-dotykowych w skórze, Szwecja i Wielka Brytania, od lat 90.',
@@ -23,7 +23,7 @@ export const SOMATICS: Somatic[] = [
       'Zapytaj: „Wolniej, szybciej, mocniej?”. Ulubione tempo różni się między ludźmi.',
     ],
     leave: 'Głaskanie osoby po przemocy, której dotyk skóry kojarzy się źle. Tam o dotyku decyduje ona, najlepiej razem ze swoim terapeutą.',
-    who: 'dom', ev: 'B', evNote: 'Dobrze potwierdzone jest to, że wolne tempo jest milsze od szybkiego i zwalnia serce. Łagodziło też poczucie odrzucenia, ale tylko na chwilę. Trwałego wpływu na samotność nie wykazano.',
+    who: 'dom', ev: 'B', evNote: 'Dobrze potwierdzone jest to, że wolne tempo jest milsze od szybkiego i zwalnia serce. Łagodziło też poczucie odrzucenia, ale tylko na chwilę. Badania, które pokazałoby trwały wpływ na samotność, nie znaleziono.',
   },
   {
     id: 'przytulenie', name: 'Przytulenie, dłoń w dłoni, własne ręce', origin: 'Zwykły gest, badany w laboratoriach stresu od początku XXI wieku.',
@@ -46,7 +46,7 @@ export const SOMATICS: Somatic[] = [
       'Ziewnij i przeciągnij się razem z osobą na koniec sesji.',
     ],
     leave: 'Szybkie, głębokie oddychanie „do przełomu”. Może wywołać mrowienie, zawroty głowy i panikę, więc nie rób tego w domu.',
-    who: 'dom', ev: 'A', evNote: 'Ćwiczenia oddechowe lekko obniżały stres w wielu badaniach, a codzienne westchnienia po miesiącu poprawiały nastrój bardziej niż medytacja. Pomruk ma tylko małe, wstępne badania. U części osób pilnowanie oddechu nasila lęk.',
+    who: 'dom', ev: 'A', evNote: 'Ćwiczenia oddechowe lekko obniżały stres w podsumowaniu 12 badań, a codzienne westchnienia po miesiącu poprawiały nastrój bardziej niż medytacja (jedno badanie). Pomruk ma tylko małe, wstępne badania. U części osób pilnowanie oddechu nasila lęk.',
   },
   {
     id: 'napnij-pusc', name: 'Napnij i puść (metoda Jacobsona)', origin: 'Edmund Jacobson, USA, pierwsza połowa XX wieku.',
@@ -79,7 +79,7 @@ export const SOMATICS: Somatic[] = [
       'Na koniec przeciąganie i ziewanie, tak jak rano w łóżku.',
     ],
     leave: 'Ruchy w pełnym zakresie szyi oraz naukę postawy przy bólu: tu przydaje się certyfikowany nauczyciel albo fizjoterapeuta.',
-    who: 'dom', ev: 'B', evNote: 'Technika Alexandra zmniejszała tremę muzyków w czterech małych badaniach. Dla Feldenkraisa brakuje solidnych prób dotyczących lęku i nastroju, a Trager ma jedną małą próbę przy bólach głowy. Kołyszące się łóżka przyspieszały zasypianie, kołysania rękami nikt tak nie sprawdził.',
+    who: 'dom', ev: 'B', evNote: 'Technika Alexandra zmniejszała tremę muzyków w czterech małych badaniach. Dla Feldenkraisa brakuje solidnych prób dotyczących lęku i nastroju, a Trager ma jedną małą próbę przy bólach głowy. Kołyszące się łóżka przyspieszały zasypianie, ale badań kołysania rękami nie znaleziono.',
   },
   {
     id: 'mabt', name: 'MABT: uważność prowadzona dotykiem', origin: 'Cynthia Price, USA, początek XXI wieku.',
@@ -90,7 +90,7 @@ export const SOMATICS: Somatic[] = [
       'Na koniec jedno zdanie: „Co się zmieniło pod dłonią?”.',
     ],
     leave: 'Cały ośmiotygodniowy program, szczególnie przy uzależnieniu i objawach pourazowych.',
-    who: 'terapeuta', ev: 'A', evNote: 'U 187 kobiet leczonych z uzależnienia osiem sesji po 75 minut zmniejszyło nawroty i poprawiło radzenie sobie z emocjami. Nie wiadomo, ile w tym zasługi dotyku. Badania prowadzi głównie zespół autorki.',
+    who: 'terapeuta', ev: 'B', evNote: 'W badaniu 187 kobiet leczonych z uzależnienia ta metoda, dodana do zwykłego leczenia, po pół roku i po roku dała mniej dni z używką niż samo leczenie. Łatwiejsze radzenie sobie z emocjami widać było głównie u tych, które przeszły większość sesji. Nie wiadomo, ile w tym zasługi dotyku. Badania prowadzi głównie zespół autorki.',
   },
   {
     id: 'reich-lowen', name: 'Reich i Lowen: „pancerz” i bioenergetyka', origin: 'Wilhelm Reich, Wiedeń, lata 30. XX wieku; Alexander Lowen, USA, od lat 50.',
@@ -101,7 +101,7 @@ export const SOMATICS: Somatic[] = [
       'Miękkie kolana i luźna szczęka na każdym wydechu.',
     ],
     leave: 'Pozycje „stresowe” trzymane aż do drżenia, mocny ucisk klatki, krzyk i bicie w materac. W niewprawnych rękach takie ćwiczenia bywają używane źle, a wyładowywanie nie zmniejsza złości.',
-    who: 'terapeuta', ev: 'B', evNote: 'Psychoterapia ciała jako cała rodzina metod ma średni efekt w 18 badaniach z losowym podziałem. Ćwiczenia bioenergetyczne w jednym badaniu 128 osób wypadły lepiej niż gimnastyka, ale nikt nie był zaślepiony. Samej mapy pierścieni nikt nie potwierdził, a autorzy przypisują im różne emocje.',
+    who: 'terapeuta', ev: 'B', evNote: 'Psychoterapia ciała jako cała rodzina metod ma średni efekt w 18 badaniach z losowym podziałem. Ćwiczenia bioenergetyczne w jednym badaniu 128 osób wypadły lepiej niż gimnastyka, ale nikt nie był zaślepiony. Nie znaleziono badania, które potwierdzałoby samą mapę pierścieni, a autorzy przypisują im różne emocje.',
   },
   {
     id: 'hakomi', name: 'Hakomi, Bodynamic, Biosynteza', origin: 'Ron Kurtz, USA, lata 70.; Lisbeth Marcher, Dania; David Boadella, Wielka Brytania i Szwajcaria.',
@@ -145,13 +145,13 @@ export const SOMATICS: Somatic[] = [
       'Nie poprawiaj pozycji rękami.',
     ],
     leave: 'Zajęcia przy objawach pourazowych: tylko z instruktorem po szkoleniu w tej metodzie i w porozumieniu z terapeutą.',
-    who: 'terapeuta', ev: 'A', evNote: 'U 131 weteranek po przemocy seksualnej 10 zajęć zmniejszyło objawy PTSD tak samo jak uznana terapia poznawcza, a mniej osób odeszło w trakcie (32% wobec 46%). To jedno duże badanie jednej grupy.',
+    who: 'terapeuta', ev: 'B', evNote: 'U 131 weteranek po przemocy seksualnej 10 zajęć zmniejszyło objawy PTSD podobnie jak uznana terapia poznawcza, a mniej osób odeszło w trakcie (32% wobec 46%). To jedno duże badanie jednej grupy.',
   },
   {
     id: 'rolfing', name: 'Rolfing, integracja strukturalna', origin: 'Ida Rolf, USA, połowa XX wieku. Zwykle seria 10 sesji.',
     idea: 'Wolny, głęboki nacisk na powięź i nauka ustawienia ciała mają dać lżejszą postawę, a przy okazji lepsze samopoczucie.',
     take: [
-      'Bardzo wolne przesuwanie przedramieniem po plecach, obok kręgosłupa, najwyżej 4/10, jeden pas na trzy, cztery oddechy.',
+      'Bardzo wolne przesuwanie przedramieniem po plecach, obok kręgosłupa, najwyżej 4/10, jeden pas na trzy, cztery oddechy. Nie przy osteoporozie.',
       'Poproś o mały ruch pod dłonią, na przykład powolne zgięcie kolana, gdy trzymasz tył uda.',
       'Przed i po: niech osoba stanie boso i powie, jak rozkłada się ciężar na stopach.',
     ],
@@ -164,10 +164,10 @@ export const SOMATICS: Somatic[] = [
     take: [
       'Punkt między brwiami (Yintang): lekki ucisk opuszkiem, 2–3/10, przez pięć oddechów.',
       'Punkt na zgięciu nadgarstka od strony małego palca (Shenmen): tak samo, potem druga ręka.',
-      'Z masażu tajskiego: wolne, kołyszące uciski całą dłonią przez ubranie, od stóp ku biodrom, z pominięciem kolan.',
+      'Z masażu tajskiego: wolne, kołyszące uciski całą dłonią przez ubranie, od stóp ku biodrom, z pominięciem kolan, pachwin i żylaków. Nigdy przy spuchniętej, bolącej łydce.',
     ],
     leave: 'Rozpoznawanie chorób z emocji i odwrotnie. Nie używaj też list w stylu Louise Hay, gdzie każda choroba ma „przyczynę” w uczuciach: nikt ich nie sprawdził, a chorym dokładają winy.',
-    who: 'dom', ev: 'C', evNote: 'Samych map nikt nie potwierdził, a różne kultury rysują je inaczej: dawni Asyryjczycy umieszczali złość w stopach. Osobno zbadano techniki: akupresura obniżała lęk bardziej niż udawany ucisk, zwłaszcza przed zabiegami, a masaż tajski w małych badaniach też go zmniejszał.',
+    who: 'dom', ev: 'C', evNote: 'Nie znaleziono badania, które potwierdzałoby te mapy, a różne kultury rysują je inaczej: dawni Asyryjczycy umieszczali złość w stopach. Osobno zbadano techniki: akupresura w kilku małych badaniach obniżała lęk przed zabiegami bardziej niż udawany ucisk, a masaż tajski w małych badaniach też go zmniejszał.',
   },
   {
     id: 'tre', name: 'TRE: ćwiczenia z drżeniem', origin: 'David Berceli, USA, początek XXI wieku.',
@@ -177,16 +177,16 @@ export const SOMATICS: Somatic[] = [
       'Zwykłe strząśnięcie rąk i nóg po treningu albo po masażu jest bezpieczne i przyjemne.',
     ],
     leave: 'Celowe wywoływanie drżenia u osoby po trudnych przeżyciach, w ciąży, z padaczką albo świeżym urazem.',
-    who: 'terapeuta', ev: 'D', evNote: 'W badaniach z grupą kontrolną drżenie nie dawało przewagi: przy zespole niespokojnych nóg rozmowa w grupie działała tak samo, przy stwardnieniu rozsianym główne wyniki się nie różniły, a próba z PTSD według omówień też nie pokazała korzyści.',
+    who: 'terapeuta', ev: 'D', evNote: 'Badania są bardzo małe. Przy zespole niespokojnych nóg (18 osób) rozmowa w grupie działała tak samo. Przy stwardnieniu rozsianym (28 osób) zmęczenie w prostym porównaniu się nie różniło, a korzyść wyszła dopiero po poprawkach w obliczeniach. Próba z PTSD według omówień nie pokazała przewagi drżenia, ale jej pełnych wyników nie udało się sprawdzić. Nie znaleziono badania, które pokazałoby „wytrząsanie” traumy.',
   },
   {
     id: 'ser-unwinding', name: 'Uwalnianie somatoemocjonalne, „rozwijanie powięzi”, terapia czaszkowo-krzyżowa', origin: 'John Upledger, USA, lata 70. i 80.',
     idea: 'Tkanki mają przechowywać „cysty energii” po dawnych urazach, a lekki dotyk ma pozwolić ciału je uwolnić.',
     take: [
       'Samo spokojne trzymanie głowy albo kości krzyżowej, bo jest przyjemne, bez dorabiania teorii.',
-      'Gdy ręka lub głowa osoby zaczyna się poruszać, podążaj lekko za nią. To najpewniej drobne, nieświadome ruchy mięśni.',
+      'Gdy ręka osoby zaczyna się poruszać, podążaj lekko za nią. To najpewniej drobne, nieświadome ruchy mięśni. Głowy nie prowadź i nie obracaj, tylko ją podpieraj.',
     ],
     leave: 'Nic: za obietnicę uwolnienia traumy z tkanek nie warto płacić. Przy objawach po trudnych przeżyciach wybierz psychoterapeutę.',
-    who: 'terapeuta', ev: 'D', evNote: 'Dwa podsumowania badań z 2024 roku nie wykazały korzyści z terapii czaszkowo-krzyżowej. Nie wykazano też, że powięź potrafi się „rozwijać” ani że przechowuje wspomnienia. Teksty o uwalnianiu emocji pochodzą głównie od twórców metody.',
+    who: 'terapeuta', ev: 'D', evNote: 'Dwa podsumowania badań z 2024 roku nie wykazały korzyści z terapii czaszkowo-krzyżowej. Nie znaleziono też badań, które pokazałyby, że powięź potrafi się „rozwijać” albo przechowuje wspomnienia. Teksty o uwalnianiu emocji pochodzą głównie od twórców metody.',
   },
 ];

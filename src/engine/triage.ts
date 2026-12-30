@@ -1,5 +1,5 @@
 import type { Condition, Gate, Group, Onset, Side, Sport, Spread, Test } from '../types';
-import { CONDITIONS, TEST } from '../data';
+import { CONDITIONS, POINT_MUSCLE, TEST } from '../data';
 import { GATES } from '../data/gates';
 import { PLACE } from '../data/places';
 import type { Opt } from '../data/vocab';
@@ -73,7 +73,7 @@ export function decide(k: Case): Verdict {
   return { kind: block.length ? 'lekarz' : 'praca', gate, top, also, rule, fit, hands: !block.length && top.c.massage !== 'nie', reason: block.length ? block[0]!.c.name : top.c.name };
 }
 /** Punkty bezpieczne też wtedy, gdy prawdziwy okaże się drugi na liście problem. */
-export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new Set(v.top.c.hands)] : []; }
+export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new Set(v.top.c.hands)].filter((p) => !POINT_MUSCLE[p]?.look) : []; }
 
 /** Ocena po pracy: ten sam ruch, ból 0–10 przed i po. */
 export function outcome(before: number, after: number): { id: 'lepiej' | 'bez-zmian' | 'gorzej' | 'brak'; title: string; text: string } {

@@ -1,7 +1,7 @@
 import type { Gear, JointTech } from '../types';
 
 // Źródła i siła dowodów: docs/research/12-mulligan-stawy.md
-const NIE = 'Nie rób tego przy świeżym urazie, gorącym lub mocno spuchniętym stawie, osteoporozie, zapalnej chorobie stawów i bardzo wiotkich stawach.';
+const NIE = 'Nie rób tego przy świeżym urazie, podejrzeniu złamania, gorącym lub mocno spuchniętym stawie, osteoporozie, nowotworze, zapalnej chorobie stawów i bardzo wiotkich stawach. W ciąży i przy lekach rozrzedzających krew najpierw zapytaj lekarza.';
 const NERW = 'Mrowienie, drętwienie albo prąd: puść od razu i zmień ułożenie dłoni lub pasa. Jeśli nie mija po kilku minutach, zakończ.';
 const BOL = 'Ból przy przesunięciu albo w ruchu: puść, zmień kierunek lub siłę. Po 3–4 nieudanych próbach odpuść technikę.';
 
@@ -13,7 +13,7 @@ export const JOINT_RULES: { t: string; d: string }[] = [
   { t: 'Trzymaj przez cały ruch', d: 'Kolejność jest zawsze ta sama: przesuń, utrzymaj, osoba rusza się i wraca, dopiero wtedy puść. Gdy cały ruch jest wolny od bólu, osoba może na końcu sama dołożyć odrobinę nacisku.' },
   { t: 'Lekko i niewiele razy', d: 'Użyj najmniejszej siły, która zmienia ból. Pierwszego dnia zrób 6–10 powtórzeń na ręce lub nodze, a w krzyżu najwyżej 3. Dokładaj dopiero, gdy następnego dnia nie jest gorzej.' },
   { t: 'Utrwal ruchem', d: 'Zaraz po technice zrób ten sam ruch bez pomocy i sprawdź, ile zostało. W badaniach ulga jest zwykle krótka, a dłuższą poprawę dają ćwiczenia i mądre obciążenie. Technika ma ułatwić ćwiczenie, nie zastąpić go.' },
-  { t: 'Szyję innej osoby zostaw fizjoterapeucie', d: 'We dwoje pracujecie na rękach i nogach. Przesuwanie kręgów szyi drugiej osoby, nastawianie z trzaskiem, świeże urazy, niestabilne stawy, osteoporoza i zapalne choroby stawów to praca dla fizjoterapeuty lub lekarza.' },
+  { t: 'Szyję zostaw fizjoterapeucie', d: 'We dwoje pracujecie na rękach i nogach. Własnej szyi też nie ciągnij paskiem ani ręcznikiem, dopóki nie nauczy Cię tego fizjoterapeuta. Przesuwanie kręgów szyi drugiej osoby, nastawianie z trzaskiem, świeże urazy, niestabilne stawy, osteoporoza i zapalne choroby stawów to praca dla fizjoterapeuty lub lekarza.' },
 ];
 
 export const JOINTS: JointTech[] = [
@@ -35,7 +35,7 @@ export const JOINTS: JointTech[] = [
     done: 'Kolano idzie dalej bez bólu już w trakcie techniki, a po zdjęciu pasa zostaje choć część tego zakresu.',
     retest: 'Kolano do ściany: zmierz, jak daleko od ściany mogą stać palce, gdy kolano jej dotyka, a pięta nie odrywa się od podłogi. Porównaj przed i po.',
     stop: [BOL, 'Pierwsze dni po skręceniu, brak możliwości przejścia czterech kroków albo mocno bolesna kość kostki: najpierw lekarz.', 'Szczypanie z przodu kostki wraca przy każdej próbie: nie dociskaj, ten staw potrzebuje badania.', NERW, NIE],
-    ev: 'A', evNote: 'Przegląd z 2025 roku, 10 badań i 419 osób po skręceniu: ból spadł średnio o około 0,7 punktu, a kolano sięgało do ściany z odległości większej o niecały centymetr. Kierunek jest dość pewny, ale efekt mały, a lepszej codziennej sprawności osobny przegląd nie potwierdził. Zalecenia łączą tę technikę z ćwiczeniami. Przy kolanie biegacza ma sens tylko wtedy, gdy kostka jest wyraźnie sztywna.',
+    ev: 'B', evNote: 'Przegląd z 2025 roku, 10 badań i 419 osób po skręceniu: ból spadł średnio o około 0,7 punktu, a kolano sięgało do ściany z odległości większej o niecały centymetr. To zmiana mniejsza niż ta, którą zwykle się odczuwa, a autorzy oceniają pewność wyników jako niską. Przeglądy nie zgadzają się, czy poprawia się codzienna sprawność. Zalecenia łączą tę technikę z ćwiczeniami. Przy kolanie biegacza ma sens tylko wtedy, gdy kostka jest wyraźnie sztywna.',
   },
   {
     id: 'mwm-skok-guma', name: 'Kostka: guma lub pasek, wersja samodzielna', joint: 'staw skokowy', who: 'sam', belt: true, conditions: ['s-skrecenie', 'k-rzepkowo-udowy'],
@@ -54,7 +54,7 @@ export const JOINTS: JointTech[] = [
     done: 'Z przodu kostki jest luźniej, a kolano sięga dalej niż przed serią.',
     retest: 'Kolano do ściany przed i po. Raz w tygodniu zapisz wynik w centymetrach.',
     stop: [BOL, 'Guma, która się zsuwa lub ma pęknięcia: wymień ją, może uderzyć.', 'Pierwsze dni po skręceniu: zacznij od ruchów bez gumy.', NIE],
-    ev: 'B', evNote: 'W badaniu 32 osób ze sztywną kostką ciągnięcie jej paskiem w wykroku przez 3 tygodnie dało więcej niż zwykłe rozciąganie. W innej małej próbie, u osób z niestabilną kostką, samodzielna wersja poprawiła zgięcie lepiej niż ręce terapeuty. Grupy były małe, a o liczbie serii decyduje praktyka.',
+    ev: 'B', evNote: 'W badaniu 32 osób ze sztywną kostką ciągnięcie jej paskiem w wykroku przez 3 tygodnie dało więcej niż zwykłe rozciąganie. W innej małej próbie (18 osób z niestabilną kostką) samodzielna wersja poprawiła zgięcie lepiej niż ręce terapeuty. Używano tam sztywnego paska. Gumy z paskiem nikt nie porównał, przynajmniej nie znaleźliśmy takiej pracy. O liczbie serii decyduje praktyka.',
   },
   {
     id: 'mwm-strzalka', name: 'Kostka: przesunięcie strzałki', joint: 'staw skokowy, koniec strzałki', who: 'para', belt: false, conditions: ['s-skrecenie'],
@@ -74,7 +74,7 @@ export const JOINTS: JointTech[] = [
     done: 'Ruch, który bolał, od razu idzie dalej bez bólu, a stanie na tej nodze jest pewniejsze.',
     retest: 'Ten sam ruch stopy bez Twojej pomocy, potem kilka kroków. Porównaj ból przed i po.',
     stop: [BOL, 'Osoba nie może przejść czterech kroków albo kość kostki boli przy dotyku: do lekarza po zdjęcie.', 'Ból wyżej, między kośćmi goleni, zwłaszcza przy skręcaniu stopy na zewnątrz: możliwe wysokie skręcenie, nie przesuwaj strzałki.', NERW, NIE],
-    ev: 'B', evNote: 'W badaniu 45 piłkarzy amatorów ze świeżym skręceniem ta technika, dodana do zwykłej fizjoterapii, dała na dłużej lepszą sprawność w życiu i sporcie. Plaster po niej nic nie dodał. Przy starej, sztywnej kostce podobna technika nie była lepsza od pozorowanej (75 osób). W badaniach robili to fizjoterapeuci, a początek 4.–5. dnia to nasza ostrożność.',
+    ev: 'B', evNote: 'W badaniu 45 piłkarzy amatorów ze świeżym skręceniem porównano ją z przesuwaniem kości skokowej, wszyscy mieli też zwykłą fizjoterapię. Po 2 tygodniach lepiej wypadła kość skokowa, a po 12 i 52 tygodniach strzałka, ale tylko w ocenie sprawności. Ból zmniejszył się podobnie w obu grupach, a plaster nic nie dodał. Grupy bez żadnej techniki nie było. W próbie z wersją pozorowaną (75 osób) jeden zabieg nic nie zmienił. Robili to fizjoterapeuci, a początek 4.–5. dnia to nasza ostrożność.',
   },
   {
     id: 'mwm-kolano-obrot', name: 'Kolano: obrót goleni', joint: 'staw kolanowy', who: 'para', belt: false, conditions: ['k-kolano-zwyrodnienie', 'k-rzepkowo-udowy'],
@@ -95,27 +95,27 @@ export const JOINTS: JointTech[] = [
     done: 'Kolano zgina się dalej albo z mniejszym bólem już przy pierwszych powtórzeniach, także po puszczeniu.',
     retest: 'Przysiad do krzesła lub wejście na stopień: oceń ból 0–10 przed i po.',
     stop: [BOL, 'Kolano blokuje się, ucieka albo spuchło po urazie: najpierw badanie.', 'Drętwienie z przodu goleni lub na grzbiecie stopy: zabierz dłoń z okolicy strzałki.', 'Sztuczny staw kolanowy: tylko fizjoterapeuta.', NIE],
-    ev: 'A', evNote: 'Zużyte kolano: przegląd z 2026 roku, 23 badania i około 996 osób, pokazuje wyraźnie mniejszy ból i lepszą sprawność, ale na krótko i przy badaniach różnej jakości. W badaniu z wersją pozorowaną (40 osób) ulga trwała co najmniej 2 dni, a kwestionariusz sprawności się nie zmienił. Przy kolanie biegacza dowody są słabsze i podstawą są ćwiczenia.',
+    ev: 'B', evNote: 'Zużyte kolano: przegląd z 2026 roku, 23 badania i około 996 osób, pokazuje mniejszy ból i lepszą sprawność, ale na krótko i przy badaniach różnej jakości. Dotyczy różnych kierunków przesunięcia, nie samego obrotu. W badaniu z wersją pozorowaną (40 osób) po jednym zabiegu ból spadł od razu o około 2 punkty, po 2 dniach zostało z tego około 1 punktu, a kwestionariusz sprawności się nie zmienił. Przy kolanie biegacza dowody są słabsze i podstawą są ćwiczenia.',
   },
   {
     id: 'mwm-kolano-bok', name: 'Kolano: goleń w bok', joint: 'staw kolanowy', who: 'para', belt: false, conditions: ['k-rzepkowo-udowy', 'k-kolano-zwyrodnienie'],
-    short: 'Druga wersja na bolesne zginanie, gdy obrót goleni nie pomaga. Przesuwasz goleń w bok względem uda i sprawdzasz, który kierunek zdejmuje ból.',
-    place: 'gesia-stopka', hold: 'udowa', move: 'piszczel', glide: [-1, 0, 0],
+    short: 'Druga wersja na bolesne zginanie, gdy obrót goleni nie pomaga. Przesuwasz goleń w bok względem uda, najpierw do środka, i sprawdzasz, który kierunek zdejmuje ból.',
+    place: 'szpara-boczna', hold: 'udowa', move: 'piszczel', glide: [1, 0, 0],
     setup: 'Osoba leży na plecach, kolano lekko zgięte, stopa na stole. Stań z boku, po stronie chorego kolana.',
     steps: [
       'Osoba powoli przesuwa piętę do pośladka. Zapamiętaj, gdzie boli.',
-      'Jedną dłoń połóż płasko po zewnętrznej stronie uda, tuż nad kolanem. Drugą po wewnętrznej stronie goleni, tuż pod kolanem.',
-      'Dłoń na udzie stoi w miejscu. Dłonią na goleni przesuń goleń lekko na zewnątrz, równolegle do szpary stawu. Kolano nie ma się wyginać w bok.',
+      'Jedną dłoń połóż płasko po wewnętrznej stronie uda, tuż nad kolanem. Drugą po zewnętrznej stronie goleni, tuż pod kolanem, z przodu wypukłości strzałki, nie na niej. Za nią biegnie nerw.',
+      'Dłoń na udzie stoi w miejscu. Dłonią na goleni przesuń goleń lekko do środka, w stronę drugiej nogi, równolegle do szpary stawu. Kolano nie ma się wyginać w bok.',
       'Trzymaj przesunięcie, a osoba powoli zgina i prostuje kolano bez bólu.',
-      'Teraz zamień dłonie i sprawdź odwrotny kierunek: udo trzymasz od wewnątrz, goleń przesuwasz do środka. Dłoń na goleni leży wtedy przed wypukłością strzałki, nie na niej.',
+      'Nadal boli? Zamień dłonie i sprawdź odwrotny kierunek: udo trzymasz od zewnątrz, a goleń przesuwasz od wewnątrz na zewnątrz.',
       'Zostań przy kierunku, który od razu zmniejsza ból. Jeśli żaden nie pomaga, odpuść.',
     ],
     motion: 'Zginanie i prostowanie kolana z piętą sunącą po stole.',
     dose: 'Pierwszego dnia 6–10 powtórzeń. Gdy pomaga, 3 serie po 10 z minutą przerwy, 2 razy w tygodniu.',
     done: 'Ten sam ruch boli wyraźnie mniej, a przysiad po technice jest głębszy.',
     retest: 'Przysiad lub zejście ze stopnia: oceń ból 0–10 przed i po.',
-    stop: [BOL, 'Kolano po urazie, które ucieka na boki: możliwe uszkodzone więzadło, nie przesuwaj goleni.', NERW, 'Sztuczny staw kolanowy: tylko fizjoterapeuta.', NIE],
-    ev: 'B', evNote: 'Kolano biegacza: u 35 kobiet przesuwanie goleni w wybranym kierunku, razem z ćwiczeniem w domu, działało podobnie jak elastyczne plastry, a trochę lepiej na ból w spoczynku. Zalecenia odradzają samą terapię rękami bez ćwiczeń. Przy zużytym kolanie technika ma więcej badań, ale dotyczą krótkiej ulgi.',
+    stop: [BOL, 'Kolano po urazie, które ucieka na boki: możliwe uszkodzone więzadło, nie przesuwaj goleni.', 'Drętwienie z przodu goleni lub na grzbiecie stopy: zabierz dłoń z okolicy strzałki.', NERW, 'Sztuczny staw kolanowy: tylko fizjoterapeuta.', NIE],
+    ev: 'B', evNote: 'Kierunek dobiera się próbą. W badaniu 40 osób ze zużytym kolanem najczęściej pomagało przesunięcie do środka, dlatego od niego zaczynasz. Kolano biegacza: u 35 kobiet przesuwanie goleni w wybranym kierunku, razem z ćwiczeniem w domu, działało podobnie jak elastyczne plastry, a trochę lepiej na ból w spoczynku. Zalecenia odradzają samą terapię rękami bez ćwiczeń. Badania dotyczą krótkiej ulgi.',
   },
   {
     id: 'mwm-biodro-pas', name: 'Biodro: odciągnięcie pasem', joint: 'staw biodrowy', who: 'para', belt: true, conditions: ['k-biodro-zwyrodnienie', 'k-fai'],
@@ -155,7 +155,7 @@ export const JOINTS: JointTech[] = [
     done: 'Ręka idzie wyżej bez bólu w trakcie techniki i zostaje choć trochę wyżej po puszczeniu.',
     retest: 'Uniesienie ręki przodem i bokiem: porównaj wysokość i ból przed i po.',
     stop: [BOL, 'Bark kiedykolwiek wypadł albo ucieka: nie rób tego, idź do fizjoterapeuty.', 'Po upadku nie da się unieść ręki: do lekarza w tym tygodniu.', NERW, NIE],
-    ev: 'B', evNote: 'Zamrożony bark: przegląd z 2026 roku pokazuje mniejszy ból zaraz po terapii, ale po 2–10 tygodniach przewagi już nie było, a badań z wersją pozorowaną brakowało. Zwykły przeciążony bark: u 69 osób technika nie wypadła pewnie lepiej niż pozorowana. Traktuj ją jako próbę na ulgę przed ćwiczeniami.',
+    ev: 'B', evNote: 'Zamrożony bark: przegląd z 2026 roku pokazuje mniejszy ból zaraz po terapii. Po 2–10 tygodniach przewagi nie wykazano, ale sprawdzało to tylko kilka małych prób, a badań z wersją pozorowaną brakowało. Zwykły przeciążony bark: u 69 osób technika nie wypadła pewnie lepiej niż pozorowana. Traktuj ją jako próbę na ulgę przed ćwiczeniami.',
   },
   {
     id: 'mwm-lokiec', name: 'Łokieć: przedramię w bok, chwyt bez bólu', joint: 'staw łokciowy', who: 'para', belt: false, conditions: ['g-lokiec-tenisisty'],
@@ -176,7 +176,7 @@ export const JOINTS: JointTech[] = [
     done: 'Osoba ściska wyraźnie mocniej, zanim pojawi się ból, i część tego zostaje po puszczeniu.',
     retest: 'Ściśnięcie ręcznika z wyprostowanym łokciem: ile siły (0–10) można dać, zanim zaboli. Porównaj przed i po.',
     stop: [BOL, 'Mrowienie małego lub serdecznego palca: uciskasz nerw łokciowy, przesuń dłoń niżej i do przodu.', 'Opadający nadgarstek lub palce, słabość ręki: do lekarza.', 'Łokieć po urazie, którego nie da się wyprostować: najpierw zdjęcie.', NIE],
-    ev: 'B', evNote: 'Zalecenia fizjoterapeutów z 2022 roku polecają tę technikę na krótką metę: mniej bólu i mocniejszy chwyt. W badaniu 198 osób osiem wizyt z nią i ćwiczeniami po 6 tygodniach pomogło 65%, a samo czekanie 27%. Po roku różnicy już nie było. Przegląd Cochrane z 2024 roku ocenia pewność dowodów jako niską.',
+    ev: 'B', evNote: 'Zalecenia fizjoterapeutów z 2022 roku polecają tę technikę na krótką metę: mniej bólu i mocniejszy chwyt. W badaniu 198 osób osiem wizyt z nią i ćwiczeniami po 6 tygodniach pomogło 65%, a samo czekanie 27%. Po roku różnicy już nie było. Przegląd Cochrane z 2024 roku ocenia pewność dowodów jako niską. Po takiej terapii zdarzał się też przejściowy ból lub siniak.',
   },
   {
     id: 'mwm-lokiec-pas', name: 'Łokieć: wersja z pasem', joint: 'staw łokciowy', who: 'para', belt: true, conditions: ['g-lokiec-tenisisty'],
@@ -224,54 +224,55 @@ export const JOINTS: JointTech[] = [
     ev: 'B', evNote: 'Ból szyi lub środka pleców zgłaszało 70% osób z bólem łokcia od zewnątrz i 16% osób bez niego. Przesunięcie kręgów szyi od razu wzmacniało chwyt w dwóch małych badaniach (15 i 24 osoby). Dołożenie szyi do leczenia łokcia ma umiarkowane dowody na krótki i średni czas, a zalecenia mówią, że można to zrobić, gdy szyja też jest sztywna lub boli.',
   },
   {
-    id: 'snag-c1c2-sam', name: 'Szyja: obrót z ręcznikiem przy bólu głowy', joint: 'górne stawy szyi', who: 'sam', belt: false, conditions: ['g-szyjnopochodny'],
-    short: 'Na ból głowy, który zaczyna się w karku, gdy głowa gorzej obraca się w jedną stronę. Brzeg ręcznika prowadzi górny kręg, a Ty powoli obracasz głowę.',
+    id: 'snag-c1c2-sam', name: 'Szyja: obrót z ręcznikiem przy bólu głowy', joint: 'górne stawy szyi', who: 'fizjo', belt: false, conditions: ['g-szyjnopochodny'],
+    short: 'Na ból głowy, który zaczyna się w karku, gdy głowa gorzej obraca się w jedną stronę. Tej wersji z paskiem uczy fizjoterapeuta. W domu bez nauki zostań przy małych obrotach głowy bez ręcznika.',
     place: 'podstawa-czaszki', hold: 'c2', move: 'c1', glide: [0, -1, 0],
-    setup: 'Tylko gdy lekarz lub fizjoterapeuta potwierdził, że ból głowy idzie z szyi. Za pierwszym razem najlepiej zrób to przy fizjoterapeucie. Usiądź prosto na krześle z oparciem. Połóż brzeg cienkiego ręcznika na karku tuż pod czaszką, powyżej pierwszego dużego wyrostka w linii środkowej.',
+    setup: 'To opis, nie instrukcja. Pasek lub brzeg ręcznika leży blisko dużych tętnic szyi, a domownik nie odróżni bólu głowy z szyi od innych. Dlatego fizjoterapeuta najpierw bada, wyklucza groźne przyczyny i sprawdza, w którą stronę szyja obraca się gorzej. Dopiero potem uczy ruchu i patrzy, jak wychodzi.',
     steps: [
-      'Powoli obróć głowę w obie strony. Ćwiczysz tylko w stronę, w którą idzie mniej.',
-      'Przykład dla obrotu w prawo. Prawą ręką złap koniec, który wychodzi z lewej strony szyi, i poprowadź go przez lewy policzek do przodu.',
-      'Lewą ręką złap drugi koniec i przytrzymaj go nisko, przy prawej stronie klatki piersiowej. Ta ręka tylko kotwiczy ręcznik.',
-      'Prawą ręką pociągnij lekko, poziomo do przodu. Ręcznik opiera się na karku i policzku, nigdy na przodzie ani boku szyi.',
-      'Trzymaj ten lekki ciąg i powoli obróć głowę w prawo, tylko tak daleko, jak idzie swobodnie i bez bólu. Zostań tam 3 sekundy. Nie dociągaj głowy ręcznikiem.',
-      'Wróć do środka i dopiero wtedy poluzuj ręcznik. Przy obrocie w lewo zamień ręce.',
+      'Najpierw bada, czy ból głowy na pewno zaczyna się w szyi. Pomaga w tym test obrotu z głową pochyloną do przodu, który robi terapeuta.',
+      'Układa wąski pasek na karku tuż pod czaszką, na tylnym łuku pierwszego kręgu. To miejsce znajduje palcami. Pasek nie może wejść na przód ani bok szyi.',
+      'Pokazuje, jak jedną ręką kotwiczyć pasek przy klatce piersiowej, a drugą lekko ciągnąć go poziomo do przodu, wzdłuż policzka.',
+      'Osoba powoli obraca głowę w gorszą stronę, tylko tak daleko, jak idzie bez bólu, i zostaje tam 3 sekundy. Pasek prowadzi kręg, a nie dokręca głowę.',
+      'Fizjoterapeuta poprawia ułożenie, aż ruch jest bezbolesny. Potem mówi, czy i jak robić to w domu.',
+      'Co możesz robić bez nauki: siedząc prosto, powoli obracaj głowę w prawo i w lewo, w zakresie bez bólu, bez ręcznika i bez dociągania. Wystarczy 10 obrotów naraz. Gdy ból głowy rośnie, przestań.',
     ],
     motion: 'Powolny obrót głowy w sztywniejszą stronę, bez dociskania na końcu.',
-    dose: '2 powtórzenia, 2 razy dziennie. Tyle wystarczyło w badaniu, więcej nie znaczy lepiej.',
+    dose: 'W badaniu były 2 powtórzenia, 2 razy dziennie. Twoją liczbę ustala fizjoterapeuta.',
     done: 'Głowa obraca się swobodniej, a w kolejnych tygodniach dni z bólem głowy jest mniej.',
-    retest: 'Obrót głowy w obie strony na siedząco przed i po. Przez 4 tygodnie zapisuj dni z bólem głowy.',
+    retest: 'Przez 4 tygodnie zapisuj dni z bólem głowy i to, w którą stronę głowa obraca się gorzej. Weź zapiski na wizytę.',
     stop: [
       'Zawroty głowy, podwójne widzenie, kłopot z mową lub połykaniem, drętwienie twarzy, chwiejny chód albo nagły, nieznany ból głowy lub szyi: przerwij i dzwoń pod 112.',
-      'Ból głowy rośnie w trakcie ruchu albo ręka mrowi: przerwij i wróć do zwykłych, małych obrotów bez ręcznika.',
-      'Nie rób po urazie szyi, przy ostrym kręczu, reumatoidalnym zapaleniu stawów, osteoporozie i bardzo wiotkich stawach.',
-      'Nigdy nie rób tego drugiej osobie.',
+      'Ból głowy rośnie w trakcie ruchu albo ręka mrowi: przerwij i umów wizytę.',
+      'Po urazie szyi, przy ostrym kręczu, reumatoidalnym zapaleniu stawów, osteoporozie i bardzo wiotkich stawach nie ćwicz szyi bez zgody lekarza.',
+      'Nigdy nie ciągnij ręcznikiem szyi drugiej osoby.',
     ],
-    ev: 'B', evNote: 'W badaniu 32 osób ta technika z paskiem, uczona przez fizjoterapeutę, zmniejszyła ból głowy wyraźnie bardziej niż wersja pozorowana, po 4 tygodniach i po roku. To jedna mała próba. Przegląd 8 badań (357 osób) też wypada na korzyść podobnych technik, ale zwykle robił je terapeuta. Jego ręce w jednym badaniu zadziałały od razu lepiej niż wersja samodzielna.',
+    ev: 'B', evNote: 'W jednym badaniu 32 osób ta technika z paskiem, pokazana i sprawdzona w gabinecie, zmniejszyła ból głowy wyraźnie bardziej niż wersja pozorowana, po 4 tygodniach i po roku. Przegląd 8 badań (357 osób) też wypada na korzyść podobnych technik, ale zwykle robił je terapeuta. Zalecenia mówią tylko, że można jej spróbować. Nie znaleźliśmy badania, w którym ktoś uczył się jej bez terapeuty, dlatego nie dajemy jej do domu. Małe obroty bez ręcznika to ostrożne minimum, nie leczenie z badań.',
   },
   {
-    id: 'snag-ledzwie-sam', name: 'Krzyż: skłon z pasem', joint: 'dolne stawy lędźwi', who: 'sam', belt: true, conditions: ['g-krzyz', 'k-krzyz-sport'],
-    short: 'Na zwykły ból krzyża przy pochylaniu. Pas lekko podnosi kręg, a Ty robisz skłon w siadzie.',
+    id: 'snag-ledzwie-sam', name: 'Krzyż: skłon z ręcznikiem', joint: 'dolne stawy lędźwi', who: 'sam', belt: false, conditions: ['g-krzyz', 'k-krzyz-sport'],
+    short: 'Na zwykły ból krzyża przy pochylaniu. Szeroki, złożony ręcznik lekko podpiera krzyż w górę, a Ty robisz skłon w siadzie.',
     place: 'ledzwie', hold: 'l5', move: 'l4', glide: [0, -0.3, 0.95],
-    setup: 'Usiądź na twardym krześle, stopy płasko na podłodze. Przełóż pas lub złożony ręcznik przez krzyż na wysokości, na której boli. Ma leżeć płasko, klamra i węzeł z dala od kręgosłupa. Złap końce po obu stronach brzucha.',
+    setup: 'Usiądź na twardym krześle, stopy płasko na podłodze. Złóż duży ręcznik wzdłuż na szerokość dłoni i przełóż go przez krzyż na wysokości, na której boli. Ma leżeć płasko i miękko, bez węzłów, na mięśniach po obu stronach kręgosłupa. Nie używaj paska ani pasa z klamrą, bo wbija się w wyrostki kręgów. Złap końce po obu stronach brzucha.',
     steps: [
       'Bez ciągnięcia pochyl się powoli do przodu i zapamiętaj, gdzie zaczyna boleć. Wróć.',
-      'Pociągnij oba końce lekko w górę i do przodu, w stronę żeber, jakby pas chciał podnieść kręg.',
+      'Pociągnij oba końce lekko w górę i do przodu, w stronę żeber. Masz czuć szerokie, miękkie podparcie, nie nacisk na kość.',
       'Trzymaj ten sam ciąg i powoli pochyl się w zakresie bez bólu. Łokcie idą razem z tułowiem.',
-      'Wróć do siadu i dopiero wtedy poluzuj pas.',
-      'Dalej boli? Przesuń pas o szerokość palca w górę lub w dół i spróbuj jeszcze raz.',
+      'Wróć do siadu i dopiero wtedy poluzuj ręcznik.',
+      'Dalej boli? Przesuń ręcznik o szerokość palca w górę lub w dół i spróbuj jeszcze raz.',
       'Po trzech próbach bez ulgi odpuść i idź na krótki spacer.',
     ],
     motion: 'Powolny skłon w siadzie i powrót.',
     dose: 'Najwyżej 3 powtórzenia na raz, 1–2 razy dziennie. W krzyżu więcej powtórzeń może podrażnić nerw.',
-    done: 'Skłon idzie dalej lub boli mniej, także bez pasa.',
+    done: 'Skłon idzie dalej lub boli mniej, także bez ręcznika.',
     retest: 'Skłon w staniu: jak nisko sięgają palce i jak mocno boli. Porównaj przed i po.',
     stop: [
       'Ból schodzi niżej w nogę, mrowi stopa albo ból po próbie jest większy: przerwij i nie powtarzaj.',
       'Drętwe krocze, kłopot z moczem lub stolcem, słabnące nogi: natychmiast na SOR.',
       'Ból po upadku, osteoporoza, gorączka, ból budzący w nocy: bez techniki, do lekarza.',
-      'Pas wciska się w wyrostki kręgów: podłóż ręcznik i zmniejsz siłę.',
+      'Ręcznik uciska kość na środku pleców: złóż go szerzej i ciągnij słabiej. Nadal uciska? Odpuść.',
+      'Nowotwór teraz lub w przeszłości, ciąża albo operacja kręgosłupa: najpierw zapytaj lekarza.',
     ],
-    ev: 'C', evNote: 'Badań tej samodzielnej wersji u osób z bólem krzyża nie znaleźliśmy. Dla wersji, którą robi terapeuta, przegląd pokazuje mniejszy ból, ale wyniki bardzo się różnią, a w jednym badaniu dodanie jej do zwykłej fizjoterapii nic nie zmieniło. Potraktuj to jako próbę na ulgę. Ważniejsze są chodzenie i ćwiczenia.',
+    ev: 'C', evNote: 'Badań tej samodzielnej wersji u osób z bólem krzyża nie znaleźliśmy, a u zdrowych studentów nie zwiększyła gibkości bardziej niż wersja pozorowana. Dla wersji, którą robi terapeuta, przegląd 17 badań pokazuje mniejszy ból, ale wyniki bardzo się różnią. W badaniu 55 kobiet jej przewaga nad ciepłem i prądami dotyczyła ruchu i sprawności, a różnica w bólu po pół roku zniknęła. Potraktuj to jako próbę na ulgę. Ważniejsze są chodzenie i ćwiczenia.',
   },
   {
     id: 'mwm-nadgarstek', name: 'Nadgarstek: przesunięcie w bok', joint: 'nadgarstek', who: 'para', belt: false, conditions: ['i-nadgarstek-podpor', 'g-dequervain'],
@@ -300,7 +301,7 @@ export const JOINTS: JointTech[] = [
 export const BELT: Gear = {
   id: 'pas', name: 'Pas do mobilizacji stawów', aka: 'pas Mulligana', short: 'Długi, szeroki pas z klamrą. Pozwala przesuwać kość ciężarem ciała zamiast siłą dłoni.',
   verdict: 'opcja', why: 'Przydaje się przy biodrze i kostce, gdzie same ręce szybko się męczą. Nie leczy lepiej niż dłonie, tylko ułatwia równy ciąg. Zacznij od mocnego paska do jogi, a pas kup, jeśli technika u Was działa.',
-  good: ['Odciąganie biodra w bok przy bolesnym zginaniu.', 'Przesuwanie goleni do przodu przy sztywnej kostce.', 'Przesuwanie przedramienia przy łokciu tenisisty.', 'Lekki skłon z pasem przy zwykłym bólu krzyża.'],
+  good: ['Odciąganie biodra w bok przy bolesnym zginaniu.', 'Przesuwanie goleni do przodu przy sztywnej kostce.', 'Przesuwanie przedramienia przy łokciu tenisisty.'],
   steps: [
     'Zrób pętlę wokół kończyny drugiej osoby, tuż przy stawie, i wokół swoich bioder.',
     'Pod pas włóż złożony ręcznik. Klamrę ustaw w powietrzu, między Wami, nie na skórze.',
@@ -313,16 +314,16 @@ export const BELT: Gear = {
   settings: 'Siła: najmniejsza, która zmienia ból. Kierunek: prostopadle do kończyny, wzdłuż powierzchni stawu.',
   done: 'Bolesny ruch idzie dalej lub mniej boli już przy pierwszych powtórzeniach. Jeśli nie, zmień kąt albo miejsce pasa.',
   stop: [
-    'Nigdy na szyi, w pasze ani w dole pod kolanem.',
+    'Nigdy na szyi, na kręgosłupie, w pasze ani w dole pod kolanem.',
     'Mrowienie, drętwienie, tętno pod pasem lub ból skóry: poluzuj od razu.',
-    'Sztuczny staw, świeży uraz, niestabilny staw, osteoporoza lub zapalenie stawu: bez pasa, najpierw fizjoterapeuta.',
+    'Sztuczny staw, świeży uraz, niestabilny staw, osteoporoza, nowotwór lub zapalenie stawu: bez pasa, najpierw fizjoterapeuta.',
     'Nie na żylaki, rany i siniaki.',
   ],
   buy: [
     'Długość około 2,4 m, tyle ma oryginalny pas. Krótszy może nie objąć Was obojga.',
     'Klamra, którą poluzujesz jedną ręką.',
     'Mocna, nierozciągliwa taśma. Szeroka mniej wrzyna się w skórę.',
-    'Zamiennik: pasek do jogi z metalową klamrą, podłożony ręcznikiem. Przy kostce wystarczy mocna guma oporowa, przy szyi i krzyżu zwykły ręcznik.',
+    'Zamiennik: pasek do jogi z metalową klamrą, podłożony ręcznikiem. Przy kostce wystarczy mocna guma oporowa, a na krzyż bierz sam złożony ręcznik.',
     'Pasek od spodni i cienka linka się nie nadają, bo wrzynają się w skórę.',
   ],
   price: 'Oryginał: około 19 USD w USA, około 53 € w sklepie w Grecji. Polskiej ceny nie znaleźliśmy.',

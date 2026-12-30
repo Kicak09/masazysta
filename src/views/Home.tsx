@@ -38,6 +38,7 @@ export function Home() {
           </> : <>
             <div><h1 className="text-2xl">Gabinet</h1><p className="mt-1 text-mute">Stuknij w ciało, a pokażę, co masz pod palcem i jak z tym pracować.</p></div>
             <a href="#/boli" className="btn btn-main min-h-14 w-full text-lg">Coś boli, sprawdź co robić<Icon name="next" className="size-5" /></a>
+            {state.log[0] && <a href="#/dziennik" className="flex min-h-11 items-center justify-between font-semibold text-main">Ostatnio: {state.log[0].title}<Icon name="next" className="size-5" /></a>}
           </>}
           <div className="flex gap-2" role="radiogroup" aria-label="Pozycja">{POSES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={pose === x.id} className="chip flex-1 justify-center px-2 text-base" onClick={() => setPose(x.id)}>{x.name}</button>)}</div>
           {!p && <div><label className="mb-1.5 block font-semibold" htmlFor="szukaj">Znajdź mięsień</label><input id="szukaj" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="np. pośladkowy, kaptur, soleus" autoComplete="off" />

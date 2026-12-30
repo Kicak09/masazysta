@@ -67,7 +67,9 @@ def skin():
     y, zc, x = v[:, 1], v[:, 2], np.abs(v[:, 0]); line = np.interp(y, [-200, -178, -165, -140, -118, -108, -80, -60, -40, -10, 20], [1606, 1604, 1596, 1580, 1556, 1520, 1545, 1520, 1500, 1484, 1480]); hair = np.clip((zc - line) / 5 + .5, 0, 1) * (zc > 1470) * (hand.query(v)[0] > 100); ear = np.clip(1.6 - np.abs(x - 80) / 8, 0, 1) * (zc < 1545) * (y < -62) * (y > -118); hair *= 1 - (x > 73.5) * (zc < 1548) * (y > -122) * (y < -58)
     mixc(.72 * hair, (92, 72, 62))
     mixc(.5 * g((-28, -172, 1519), (15, 14, 2.2)) + .5 * g((28, -172, 1519), (15, 14, 2.2)), (110, 74, 62))                           # linia rzęs
-    c *= (.42 + .58 * np.clip(occlusion(v, n, trimesh.Trimesh(v, f, process=False), 150), 0, 1) ** .9)[:, None]
+    ao = np.clip(occlusion(v, n, trimesh.Trimesh(v, f, process=False), 150), 0, 1) ** .9
+    st = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1); k = st(-np.abs(v[:, 0]), -135, -75) * st(v[:, 2], 600, 690) * st(-v[:, 2], -900, -820); ao = ao + (np.maximum(ao, .9) - ao) * k     # manekin: bez ciemnego cienia w kroczu
+    c *= (.42 + .58 * ao)[:, None]
     print('skóra', add('skora', 'skin', 0, v, f, c=c))
 
 def tube(p, r, n=8):

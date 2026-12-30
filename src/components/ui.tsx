@@ -40,7 +40,10 @@ export const MOTION: Record<Motion, string> = { ucisk: 'naciśnij i trzymaj', wz
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const czas = (s: number) => (s < 90 ? `${s} s` : `${Math.round(s / 30) / 2} min`.replace('.', ','));
 
-function ding(n = 1) { try { const c = new AudioContext(); for (let i = 0; i < n; i++) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 520 + i * 130; o.connect(g).connect(c.destination); const t = c.currentTime + i * 0.28; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9); o.start(t); o.stop(t + 1); } setTimeout(() => void c.close(), 2200); } catch { /* dźwięk jest dodatkiem */ } if ('vibrate' in navigator) navigator.vibrate(n > 1 ? [120, 90, 120] : 120); }
+let audio: AudioContext | null = null;
+/** Telefony pozwalają na dźwięk tylko po dotknięciu, więc budzimy go przy starcie minutnika. */
+function wake() { try { audio ??= new AudioContext(); if (audio.state === 'suspended') void audio.resume(); } catch { /* dźwięk jest dodatkiem */ } }
+function ding(n = 1) { try { const c = audio; if (!c) throw new Error('bez dźwięku'); for (let i = 0; i < n; i++) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 520 + i * 130; o.connect(g).connect(c.destination); const t = c.currentTime + i * 0.28; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9); o.start(t); o.stop(t + 1); } } catch { /* dźwięk jest dodatkiem */ } if ('vibrate' in navigator) navigator.vibrate(n > 1 ? [120, 90, 120] : 120); }
 /** Minutnik startuje tylko po naciśnięciu, nigdy sam. Liczy według zegara, więc wygaszony ekran go nie psuje. */
 export function Timer({ sec, reps = 1, hint, onDone, onRun }: { sec: number; reps?: number; hint?: string[]; onDone?: () => void; onRun?: (on: boolean) => void }) {
   const { state, dispatch } = useApp(); const [run, setRun] = useState(false), [left, setLeft] = useState(sec), [rep, setRep] = useState(1); const end = useRef(0), sound = useRef(state.sound); sound.current = state.sound;
@@ -51,7 +54,7 @@ export function Timer({ sec, reps = 1, hint, onDone, onRun }: { sec: number; rep
   return (
     <div className="rounded-2xl bg-raised p-3">
       <div className="flex items-center gap-3">
-        <button type="button" className={`btn ${run ? 'btn-quiet' : 'btn-main'} min-h-14 flex-1`} onClick={() => { if (done) { setLeft(sec); setRep(1); setTimeout(() => setRun(true)); } else setRun(!run); }}><Icon name={run ? 'pause' : done ? 'replay' : 'play'} />{run ? 'Pauza' : done ? 'Jeszcze raz' : past > 0 ? 'Wznów' : rep > 1 ? `Powtórzenie ${rep}` : 'Start'}</button>
+        <button type="button" className={`btn ${run ? 'btn-quiet' : 'btn-main'} min-h-14 flex-1`} onClick={() => { wake(); if (done) { setLeft(sec); setRep(1); setTimeout(() => setRun(true)); } else setRun(!run); }}><Icon name={run ? 'pause' : done ? 'replay' : 'play'} />{run ? 'Pauza' : done ? 'Jeszcze raz' : past > 0 ? 'Wznów' : rep > 1 ? `Powtórzenie ${rep}` : 'Start'}</button>
         <div className="text-right"><div className="num text-3xl leading-none font-bold" role="timer">{mmss(Math.ceil(left))}</div>{reps > 1 && <div className="num text-base text-mute">{rep} z {reps}</div>}</div>
         <button type="button" className="hud-btn shadow-none" aria-pressed={state.sound} aria-label="Dźwięk minutnika" onClick={() => dispatch({ t: 'sound' })}><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={state.sound ? 'M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11' : 'M4 10v4h4l5 4V6l-5 4zM17 9.500l5 5M22 9.500l-5 5'} /></svg></button>
       </div>

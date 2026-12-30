@@ -53,7 +53,18 @@ export function decode(meta: Meta, marks: Marks, raw: Uint8Array): BodyData {
     parts.push({ id, kind, layer, v0: a.v, v: nv, f0: a.f, f: nf }); index.set(id, pi); a.v += nv; a.f += nf;
   });
   for (const c of Object.values(out)) normals(c.pos, c.idx, c.nor);
+  soften(out.skin!);
   const h = out.hand!; return { parts, index, skin: out.skin!, muscle: out.muscle!, bone: out.bone!, vessel: out.vessel!, hand: { pos: h.pos, nor: h.nor, idx: h.idx, wi, ww, rig: meta.hand }, marks };
+}
+/** Manekin: ścianka między udami dostaje oświetlenie takie jak uda obok, żeby nie robił się tam ciemny kształt. */
+function soften({ pos: p, nor: n }: Chunk): void {
+  const s = (x: number, a: number, b: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }; const near = (i: number) => s(-Math.abs(p[i]!), -.14, -.07) * s(p[i + 1]!, .6, .68) * s(-p[i + 1]!, -.88, -.8);
+  let z = 0, m = 0; for (let i = 0; i < p.length; i += 3) if (n[i + 1]! < -.6 && near(i) > .5) { z += p[i + 2]!; m++; }
+  if (!m) return; z /= m;
+  for (let i = 0; i < p.length; i += 3) {
+    const k = near(i) * s(p[i + 2]!, z - .02, z + .03) * s(n[i + 2]!, -.35, 0); if (!k || n[i + 1]! >= 0) continue;
+    const down = -n[i + 1]! * k * .85; n[i + 1]! += down; n[i + 2]! += down; const l = Math.hypot(n[i]!, n[i + 1]!, n[i + 2]!) || 1; n[i]! /= l; n[i + 1]! /= l; n[i + 2]! /= l;
+  }
 }
 export function normals(p: Float32Array, idx: Uint32Array, n: Float32Array): void {
   for (let i = 0; i < idx.length; i += 3) {

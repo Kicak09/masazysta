@@ -25,7 +25,7 @@ export function toShow(stage: Stage, s: PStep, view: View, side: Side): Partial<
   const g = s.glide, bones = g ? [g.hold, g.move].map((x) => stage.part(x, side)).filter((x): x is string => !!x) : [];
   const arrows = g && !g.spin ? [{ at: p.s.clone().addScaledVector(p.d, -0.05), dir: p.s.clone().set(side === 'L' ? -g.dir[0] : g.dir[0], g.dir[2], -g.dir[1]).normalize(), color: TEAL }] : [];
   const layer = view === 'skora' || view === 'okno' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4;
-  return { pose: s.pose, layer, window: view === 'okno' && real ? { point: s.at, side } : null, glow: m && (layer || view === 'okno') ? [m] : [], bones, only: view === 'miesnie' && !!m, marks, labels, ring: real ? { point: s.at, side } : null, work: s.hands && view !== 'okno' ? { point: s.at, side, ...s.hands } : null, hands: true, zones: view === 'nerwy', vessels: view === 'nerwy', arrows, tension: 1 };
+  return { pose: s.pose, layer, window: view === 'okno' && real ? { point: s.at, side } : null, glow: m && (layer || view === 'okno') ? [m] : [], bones, only: view === 'miesnie' && !!m, marks, labels, ring: real ? { point: s.at, side } : null, work: s.hands && view !== 'okno' ? { point: s.at, side, ...s.hands } : null, hands: true, zones: view === 'nerwy', vessels: view === 'nerwy', arrows, tension: 1, move: null };
 }
 export function Player({ id, title, sub, steps, end, back, side, onSide, warn }: { id: string; title: string; sub?: ReactNode; steps: PStep[]; end?: ReactNode; back: { href: string; label: string }; side: Side; onSide: (s: Side) => void; warn?: ReactNode }) {
   const { stage } = useStage(); const [i, setI] = useState(0), [pick, setPick] = useState<View | null>(null), [busy, setBusy] = useState(false); useAwake(busy);

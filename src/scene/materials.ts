@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { JOINTS } from '../motion/rig';
 
 export const MAX_C = 4, MAX_M = 24;
 /** Wspólne parametry shaderów: do czterech miejsc nacisku, okno anatomiczne, plamy na skórze, stan struktur. */
@@ -10,11 +11,20 @@ export function makeUniforms(parts: number) {
     uW: { value: new THREE.Vector4() }, uWd: { value: new THREE.Vector4(0, 0, 1, 1) }, // okno: środek, promień; oś, głębokość
     uM: { value: v4(MAX_M) }, uMc: { value: v4(MAX_M) }, uMs: { value: new Float32Array(MAX_M) }, uMn: { value: 0 },
     uState: { value: state }, uFocus: { value: 0 }, uTime: { value: 0 },
+    uB: { value: new Float32Array(BONES * 4) }, uP: { value: new THREE.Vector4() },   // stawy; guzek kostny do podświetlenia (środek, promień)
   };
 }
+const BONES = JOINTS.length * 3;
+/** Poruszanie ciałem: każdy wierzchołek idzie za najwyżej czterema stawami. Włączane definicją RIG, więc nieruchome ekrany nic nie płacą. */
+const RIG_VERT = `
+#ifdef RIG
+attribute vec4 aJ; attribute vec4 aW; uniform vec4 uB[${BONES}];
+void rigged(inout vec3 p, inout vec3 n) { vec4 r0 = vec4(0.), r1 = vec4(0.), r2 = vec4(0.); for (int i = 0; i < 4; i++) { int j = int(aJ[i] + .5) * 3; float w = aW[i]; r0 += uB[j] * w; r1 += uB[j + 1] * w; r2 += uB[j + 2] * w; } vec4 q = vec4(p, 1.); p = vec3(dot(r0, q), dot(r1, q), dot(r2, q)); n = vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)); }
+#endif
+`;
 export type Uniforms = ReturnType<typeof makeUniforms>;
 
-const VERT = `
+const VERT = `${RIG_VERT}
 uniform vec4 uC[${MAX_C}]; uniform vec4 uD[${MAX_C}]; varying vec3 vB;
 `;
 const PUSH = `
@@ -30,7 +40,7 @@ function patch(m: THREE.MeshStandardMaterial, u: Uniforms, vp: string, vb: strin
   const key = vp + vb + fp + fb + keep + after; m.customProgramCacheKey = () => key;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = VERT + vp + '\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvec3 pushed = vec3(0.); { ${PUSH.replaceAll('PUSHED', 'pushed').replaceAll('NORMALED', 'objectNormal').replaceAll('KEEP', keep)} }`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += pushed;').replace('#include <project_vertex>', `#include <project_vertex>\n${vb}`);
+    s.vertexShader = VERT + vp + '\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvec3 pushed = vec3(0.); { ${PUSH.replaceAll('PUSHED', 'pushed').replaceAll('NORMALED', 'objectNormal').replaceAll('KEEP', keep)} }\n#ifdef RIG\nvec3 rp = position + pushed; rigged(rp, objectNormal); pushed = rp - position;\n#endif`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += pushed;').replace('#include <project_vertex>', `#include <project_vertex>\n${vb}`);
     s.fragmentShader = FRAG + fp + '\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${fb}`).replace('#include <opaque_fragment>', `${after}\n#include <opaque_fragment>`);
   };
 }
@@ -41,6 +51,7 @@ export function skinMaterial(u: Uniforms): THREE.MeshStandardMaterial {
     float ww = win(); if (ww < 0.) discard;
     for (int i = 0; i < ${MAX_M}; i++) { if (i >= uMn) break; float k = distance(vB, uM[i].xyz) / uM[i].w; if (k > 1.15) continue; vec3 c = uMc[i].rgb; float a = uMc[i].a;
       if (uMs[i] < .5) diffuseColor.rgb = mix(diffuseColor.rgb, c, a * (1. - smoothstep(.15, 1., k)));
+      else if (uMs[i] > 2.5) diffuseColor.rgb = mix(diffuseColor.rgb, c, a * (1. - smoothstep(.5, 1., k)));
       else if (uMs[i] < 1.5) { float st = smoothstep(.42, .5, abs(fract((vB.x + vB.y + vB.z) * 90.) - .5)); diffuseColor.rgb = mix(diffuseColor.rgb, c, a * (1. - step(1., k)) * (.28 + .5 * st) ); diffuseColor.rgb = mix(diffuseColor.rgb, c, a * smoothstep(.9, .94, k) * (1. - step(1., k))); }
       else { float e = fwidth(k) * 1.2; float ring = smoothstep(.86 - e, .86, k) * (1. - smoothstep(1. - e, 1., k)); diffuseColor.rgb = mix(diffuseColor.rgb, c, a * max(ring, .32 * (1. - step(1., k)))); } }
     if (ww < .0045) diffuseColor.rgb = ww < .0012 ? vec3(.10, .52, .48) : mix(vec3(.97, .86, .62), diffuseColor.rgb, smoothstep(.0036, .0045, ww));`, '1.',
@@ -91,4 +102,9 @@ export function handMaterial(): THREE.MeshStandardMaterial {
       .replace('#include <opaque_fragment>', 'outgoingLight += vec3(.05, .16, .15) * pow(1. - saturate(dot(normalize(vViewPosition), normal)), 2.);\n#include <opaque_fragment>');
   };
   return m;
+}
+/** Cień poruszającego się ciała. */
+export function depthMaterial(u: Uniforms): THREE.MeshDepthMaterial {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); m.defines = { RIG: '' }; m.customProgramCacheKey = () => 'cien-ruchu';
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uB: u.uB }); s.vertexShader = RIG_VERT + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 nn = vec3(0., 1., 0.); rigged(transformed, nn); }'); }; return m;
 }

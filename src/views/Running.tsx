@@ -1,37 +1,77 @@
 import { useMemo, useState } from 'react';
-import type { Side } from '../types';
 import { CONDITION } from '../data';
 import { PLACE } from '../data/places';
 import { RUN_BASICS, RUN_DISTANCES, RUN_FAULTS, RUN_TRUTH, SHOE_COMPARE, SHOE_SWITCH, SHOE_TYPES, SHOES } from '../data/running';
 import { compare, HURT, sum, type Run } from '../engine/buty';
 import { dateText, uid, useApp } from '../hooks/app';
-import { Player, type PStep } from '../components/Player';
-import { Chip, Evidence, Fold, Icon, Items, Note, Page, Row, Scale } from '../components/ui';
+import { Mover, type Variant } from '../components/Mover';
+import { Figure } from '../components/Figure';
+import { DISTANCE_GAIT, FAULT_PAIRS, faultRuns, run, RUN_VIEWS, SHOE_GAIT } from '../motion/run';
+import type { Anchor, Motion } from '../motion/types';
+import { Chip, Evidence, Fold, Icon, Items, Note, Page, Scale } from '../components/ui';
 
 const Card = ({ children }: { children: React.ReactNode }) => <div className="rounded-2xl bg-panel px-4">{children}</div>;
 const KIND: { id: Run['kind']; name: string }[] = [{ id: 'spokojny', name: 'Spokojny' }, { id: 'szybki', name: 'Szybki' }, { id: 'dlugi', name: 'Długi' }, { id: 'teren', name: 'Teren, górki' }];
 const SPOTS = ['kolano-bok', 'rzepka', 'kolano-wewn', 'biodro-bok', 'biodro-przod', 'pachwina', 'golen-brzeg', 'lydka-wewn', 'achilles', 'pieta-spod'].filter((p) => p in PLACE);
 
+const FIG: [number, number, number, number] = [-0.6, -0.09, 1.2, 1.78];
+const Card3D = ({ href, title, move, az, bad }: { href: string; title: string; move: Motion; az?: number; bad?: boolean }) => <a href={`#${href}`} className="flex flex-col rounded-2xl border border-line bg-panel p-3 active:bg-raised"><Figure move={move} {...(az === undefined ? {} : { az })} {...(bad ? { bad } : {})} box={FIG} className="mx-auto h-36 w-auto" /><span className="mt-1.5 text-center leading-tight font-semibold">{title}</span></a>;
+const GOOD_RUN = run('krok:dobrze', {}, 'treningowy', 0), SHOE_RUN = run('buty:lista', {}, 'amortyzowany', 0), FAST = run('dystans:lista', DISTANCE_GAIT['5km'], 'treningowy', 0);
+const azOf = (id: string) => (FAULT_PAIRS[id] ? RUN_VIEWS[FAULT_PAIRS[id]!.view === 3 ? 0 : FAULT_PAIRS[id]!.view]!.view.az : -90);
 export const Running = () => (
-  <Page title="Jak biegać" lead="Technika, dystanse i buty. Bez obietnic, że jeden styl jest dobry dla wszystkich." back="/po">
-    <Card><Row href="/bieganie/buty" title="Moje buty" sub="Zapisuj biegi i sprawdź, w której parze częściej boli" /></Card>
-    <h2 className="mt-7 mb-2 text-xl">Podstawy</h2><Card>{RUN_BASICS.map((b) => <Fold key={b.t} title={b.t}><p>{b.d}</p></Fold>)}</Card>
-    <h2 className="mt-7 mb-1 text-xl">Błędy i co po nich boli</h2><p className="mb-2 text-mute">Zmieniaj jedną rzecz naraz.</p><Card>{RUN_FAULTS.map((f) => <Row key={f.id} href={`/bieganie/${f.id}`} title={f.name} sub={`Mocniej pracują: ${f.loads.map((l) => PLACE[l]!.name.toLowerCase()).slice(0, 3).join(', ')}`} />)}</Card>
-    <h2 className="mt-7 mb-2 text-xl">Dystanse</h2><Card>{RUN_DISTANCES.map((d) => <Fold key={d.id} title={d.name}><div className="space-y-3"><p><b>Tempo.</b> {d.pace}</p><Items list={d.form} /><p><b>Buty.</b> {d.shoe}</p><div><p className="mb-1 font-semibold">Częste błędy</p><Items list={d.mistakes} /></div><p><b>Jak dojść do tego dystansu.</b> {d.build}</p><Evidence ev={d.ev} note={d.evNote} /></div></Fold>)}</Card>
-    <h2 className="mt-7 mb-2 text-xl">Rodzaje butów</h2><Card>{SHOE_TYPES.map((s) => <Fold key={s.id} title={s.name}><div className="space-y-3"><p>{s.what}</p><p><b>Gdzie przenosi pracę.</b> {s.shifts}</p><div><p className="mb-1 font-semibold">Dobre do</p><Items list={s.good} /></div><div><p className="mb-1 font-semibold">Jak w nich biegać</p><Items list={s.how} /></div><Note tone="warn" title="Uważaj"><Items list={s.care} /></Note><Evidence ev={s.ev} note={s.evNote} /></div></Fold>)}</Card>
-    <h2 className="mt-7 mb-2 text-xl">Konkretne modele</h2><Card>{SHOES.map((s) => <Fold key={s.id} title={s.name}><div className="space-y-3"><dl className="grid grid-cols-2 gap-x-4 gap-y-1">{s.facts.map((f) => <div key={f.k} className="contents"><dt className="text-mute">{f.k}</dt><dd className="font-semibold">{f.v}</dd></div>)}</dl><p>{s.text}</p>{s.vs && <Note tone="main" title="Czym się różni">{s.vs}</Note>}<Evidence ev={s.ev} note={s.evNote} /></div></Fold>)}</Card>
-    <h2 className="mt-7 mb-2 text-xl">Nowa para</h2><Card><Fold title="Jak ją wprowadzić"><Items list={SHOE_SWITCH} num /></Fold><Fold title="Jak uczciwie porównać dwie pary"><Items list={SHOE_COMPARE} num /></Fold></Card>
-    <h2 className="mt-7 mb-2 text-xl">Prawda i mity</h2><Card><div className="py-4"><Items list={RUN_TRUTH} /></div></Card>
+  <Page title="Jak biegać" lead="Zobacz ruch, zatrzymaj, obróć. Tekst jest pod spodem dla chętnych." back="/po">
+    <div className="grid grid-cols-2 gap-3">
+      <Card3D href="/bieganie/krok" title="Dobry krok" move={GOOD_RUN} /><Card3D href="/bieganie/dystanse" title="Od sprintu do maratonu" move={FAST} /><Card3D href="/bieganie/w-butach" title="Bieg w różnych butach" move={SHOE_RUN} />
+      <a href="#/bieganie/buty" className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-panel p-3 text-center active:bg-raised"><Icon name="list" className="size-9 text-main" /><span className="leading-tight font-semibold">Moje buty: w której parze częściej boli?</span></a>
+    </div>
+    <h2 className="mt-7 mb-1 text-xl">Zobacz błąd i poprawkę</h2><p className="mb-3 text-mute">Zmieniaj jedną rzecz naraz. Nic nie boli? Nie musisz zmieniać nic.</p>
+    <div className="grid grid-cols-2 gap-3">{RUN_FAULTS.map((f) => { const m = faultRuns(f.id)[0]?.move; return m ? <Card3D key={f.id} href={`/bieganie/${f.id}`} title={f.name} move={m} az={azOf(f.id)} bad /> : <a key={f.id} href={`#/bieganie/${f.id}`} className="flex flex-col rounded-2xl border border-line bg-panel p-3 active:bg-raised"><Bars runs={[5, 6, 5, 7, 6, 11]} className="mx-auto h-32 w-full" /><span className="mt-1.5 text-center leading-tight font-semibold">{f.name}</span></a>; })}</div>
+    <h2 className="mt-7 mb-2 text-xl">Więcej</h2><Card><Fold title="Prawda i mity"><Items list={RUN_TRUTH} /></Fold><Fold title="Nowa para: jak ją wprowadzić"><Items list={SHOE_SWITCH} num /></Fold>{RUN_BASICS.slice(4).map((b) => <Fold key={b.t} title={b.t}><p>{b.d}</p></Fold>)}</Card>
   </Page>
 );
+/** Słupki kolejnych biegów. Kreska to najdłuższy z ostatnich 30 dni plus 10%. */
+function Bars({ runs, className = '' }: { runs: number[]; className?: string }) {
+  const past = runs.slice(0, -1), today = runs[runs.length - 1]!, cap = Math.max(...past) * 1.1, top = Math.max(...runs, cap) * 1.12, w = 100 / runs.length, y = (v: number) => 60 - (v / top) * 56; const over = today > cap + 1e-6;
+  return <svg viewBox="0 0 100 70" className={className} role="img" aria-label={`Najdłuższy bieg z 30 dni ${Math.max(...past)} km, dziś ${today} km, granica ${cap.toFixed(1)} km`}>{runs.map((v, i) => { const last = i === runs.length - 1; return <g key={i}><rect x={i * w + 2} width={w - 4} y={y(v)} height={60 - y(v)} rx="1.5" className={last ? (over ? 'fill-stop' : 'fill-main') : 'fill-main/35'}>{last && <animate attributeName="height" from="0" to={60 - y(v)} dur="0.9s" fill="freeze" />}{last && <animate attributeName="y" from="60" to={y(v)} dur="0.9s" fill="freeze" />}</rect>{last && <text x={i * w + w / 2} y="68" textAnchor="middle" fontSize="6.5" className="fill-ink font-semibold">dziś</text>}</g>; })}<line x1="0" x2="100" y1={y(cap)} y2={y(cap)} strokeWidth="1" strokeDasharray="3 2" className="stroke-ink" /><text x="1" y={y(cap) - 2} fontSize="6.5" className="fill-ink font-semibold">+10%</text></svg>;
+}
+function Jump({ back }: { back: { href: string; label: string } }) {
+  const f = RUN_FAULTS.find((x) => x.id === 'skok-obciazenia')!; const { state } = useApp(); const month = state.runs.filter((r) => Date.now() - Date.parse(r.at) < 30 * 864e5).map((r) => r.km); const [far, setFar] = useState(() => (month.length ? Math.max(...month) : 8)), [plan, setPlan] = useState(() => (month.length ? Math.max(...month) : 8) + 3); const cap = Math.floor(far * 1.1 * 10) / 10, past = [0.6, 0.8, 0.7, 1, 0.75].map((k) => far * k), nice = (n: number) => n.toFixed(1).replace('.0', '').replace('.', ',');
+  const Km = ({ label, v, on }: { label: string; v: number; on: (n: number) => void }) => <label className="block"><span className="flex justify-between font-semibold"><span>{label}</span><span className="num">{nice(v)} km</span></span><input type="range" className="scrub w-full" min={1} max={45} step={0.5} value={v} onChange={(e) => on(Number(e.target.value))} /></label>;
+  return <Page title={f.name} lead="Przesuń suwaki i zobacz, czy dzisiejszy bieg to za duży skok." back={back.href}>
+    <div className="rounded-2xl bg-panel p-4"><Bars runs={[...past, plan]} className="w-full" /><div className="mt-3 space-y-2"><Km label="Najdłuższy bieg z ostatnich 30 dni" v={far} on={setFar} /><Km label="Dziś chcę przebiec" v={plan} on={setPlan} /></div></div>
+    <div className="mt-4"><Note tone={plan > cap ? 'stop' : 'ok'} title={plan > cap ? `Za dużo. Dziś najwyżej ${nice(cap)} km` : 'Mieści się w 10%'}>{plan > cap ? `To o ${Math.round((plan / far - 1) * 100)}% więcej niż Twój najdłuższy bieg w tym miesiącu.` : 'Dodawaj tak dalej, jedną rzecz naraz: albo dystans, albo tempo, albo górki.'}</Note></div>
+    <div className="mt-4 rounded-2xl bg-panel px-4"><Fold title="Co robić"><Items list={f.fix} num /></Fold><Fold title="Dlaczego to boli"><p>{f.why}</p></Fold><Evidence ev={f.ev} note={f.evNote} /></div>
+  </Page>;
+}
+/** Błąd obok poprawki: ten sam bieg, jedna zmieniona rzecz. */
 export function FaultGuide({ id, from }: { id: string; from?: string | undefined }) {
-  const f = RUN_FAULTS.find((x) => x.id === id)!; const [side, setSide] = useState<Side>('R'); const at = f.loads[0] ?? 'rzepka', legs = { pose: 'stoi' as const, at, places: f.loads, d: 1.9 };
-  const steps = useMemo<PStep[]>(() => [
-    { ...legs, t: 'Jak to zauważyć', body: <><p>{f.see}</p><p>{f.why}</p></> },
-    { ...legs, t: 'Co wtedy pracuje mocniej', d: 1.4, body: <><p>Na czerwono: {f.loads.map((l) => PLACE[l]!.name.toLowerCase()).join(', ')}.</p>{f.conditions.length > 0 && <p>Bywa łączone z: {f.conditions.map((c) => CONDITION[c]!.name.toLowerCase()).join(', ')}. To powiązanie, a nie dowód, że właśnie to jest przyczyną.</p>}<a href="#/boli" className="btn btn-quiet">Coś boli, sprawdź</a></> },
-    { ...legs, t: 'Co zmienić', body: <><Items list={f.fix} num /><Note tone="main" title="Hasło na bieg">{f.cue}</Note><Note tone="warn" title="Co zacznie pracować mocniej">{f.trade}</Note><Evidence ev={f.ev} note={f.evNote} /></> },
-  ], [f]); // eslint-disable-line
-  return <Player id={`bieg-${id}`} title={f.name} steps={steps} back={from === 'boli' ? { href: '/boli/wynik', label: 'Plan' } : { href: '/bieganie', label: 'Bieganie' }} side={side} onSide={setSide} />;
+  const f = RUN_FAULTS.find((x) => x.id === id)!, back = from === 'boli' ? { href: '/boli/wynik', label: 'Plan' } : { href: '/bieganie', label: 'Bieganie' }; const pair = useMemo(() => faultRuns(id).map((v): Variant => ({ name: v.name, bad: v.bad, move: v.move, ...(v.bad ? { loads: f.loads } : {}), ...(id === 'za-szybko' ? { say: v.bad ? 'Nie… mogę… mó…wić…' : 'Mogę spokojnie opowiedzieć całą historię.' } : {}) })), [id, f]); const [i, setI] = useState(0);
+  if (!pair.length) return <Jump back={back} />; const bad = pair[i]!.bad;
+  return <Mover id={`bieg-${id}`} title={bad ? f.name : f.cue} back={back} variants={pair} at={i} onAt={setI}>
+    {bad ? <p>Na czerwono to, co dostaje więcej: <b>{f.loads.map((l) => PLACE[l]!.name.toLowerCase()).join(', ')}</b>.</p> : <Items list={f.fix.slice(0, 2)} />}
+    <div><Fold title="Jak sprawdzić to u siebie"><p>{f.see}</p></Fold><Fold title="Co zmienić, krok po kroku"><Items list={f.fix} num /><p className="mt-3"><b>Uważaj:</b> {f.trade}</p></Fold><Fold title="Dlaczego to może boleć"><p>{f.why}</p>{f.conditions.length > 0 && <p className="mt-2">Bywa łączone z: {f.conditions.map((c) => CONDITION[c]!.name.toLowerCase()).join(', ')}. To powiązanie, a nie dowód, że właśnie to jest przyczyną.</p>}<a href="#/boli" className="btn btn-quiet mt-3">Coś boli, sprawdź</a></Fold><Evidence ev={f.ev} note={f.evNote} /></div>
+  </Mover>;
+}
+const HEAD: Anchor = { on: [-0.09, 1.6, 0.06] };
+const STEP: { t: string; short: string; v: Variant }[] = [
+  { t: 'Sylwetka', short: 'Wysoko, cała postać lekko pochylona od kostek. Wzrok 15–20 m przed siebie.', v: { name: 'Sylwetka', move: run('krok:sylwetka', { lean: 7 }, 'treningowy', 0, [{ kind: 'laczy', a: { on: [-0.1, 0.8, 0.07] }, b: HEAD, more: 0.06 }]) } },
+  { t: 'Gdzie ląduje stopa', short: 'Blisko pod sobą, na ugiętym kolanie. Zielona linia to biodro, kółko to miejsce lądowania.', v: { name: 'Stopa', move: run('krok:stopa', { ahead: 0.17, land: 6, tempo: 174 }, 'treningowy', 0, [{ kind: 'pion', at: { on: [-0.175, 0.86, 0.07] } }, { kind: 'slad', side: 'R' }]) } },
+  { t: 'Liczba kroków na minutę', short: 'Krótko, lekko, często. Policz kroki przez 30 s i pomnóż przez dwa.', v: { name: 'Rytm', bpm: 172, move: run('krok:rytm', { tempo: 172, bounce: 0.06 }, 'treningowy', 0, [{ kind: 'slad', side: 'R' }, { kind: 'slad', side: 'L' }]) } },
+  { t: 'Ręce', short: 'Łokcie zgięte, dłonie luźne, ruch z barku w przód i w tył.', v: { name: 'Ręce', move: run('krok:rece', {}, 'treningowy', 2) } },
+];
+export function GoodStep() {
+  const [i, setI] = useState(0), s = STEP[i]!, b = RUN_BASICS.find((x) => x.t === s.t)!; return <Mover id="krok" title={s.t} back={{ href: '/bieganie', label: 'Bieganie' }} variants={STEP.map((x) => x.v)} at={i} onAt={setI}><p>{s.short}</p><div><Fold title="Więcej"><p>{b.d}</p></Fold></div></Mover>;
+}
+const DIST: Variant[] = RUN_DISTANCES.map((d) => ({ name: d.name, move: run(`dystans:${d.id}`, DISTANCE_GAIT[d.id], d.id === 'gory' ? 'terenowy' : 'treningowy', 0) }));
+export function Distances() {
+  const [i, setI] = useState(0), d = RUN_DISTANCES[i]!; return <Mover id="dystanse" title={d.name} back={{ href: '/bieganie', label: 'Bieganie' }} variants={DIST} at={i} onAt={setI} speed={1}><p>{d.pace}</p><div><Fold title="Technika"><Items list={d.form} /></Fold><Fold title="Buty"><p>{d.shoe}</p></Fold><Fold title="Częste błędy"><Items list={d.mistakes} /></Fold><Fold title="Jak dojść do tego dystansu"><p>{d.build}</p></Fold><Evidence ev={d.ev} note={d.evNote} /></div></Mover>;
+}
+const IN_SHOES: Variant[] = [...SHOES.map((s) => ({ id: s.id, name: s.name.replace('ASICS ', '') })), ...SHOE_TYPES.map((s) => ({ id: s.id, name: s.name }))].map((s) => ({ name: s.name, move: run(`buty:${s.id}`, SHOE_GAIT[s.id], s.id, 3) }));
+export function InShoes() {
+  const [i, setI] = useState(0), shoe = SHOES[i], type = SHOE_TYPES[i - SHOES.length]; return <Mover id="w-butach" title={shoe?.name ?? type!.name} back={{ href: '/bieganie', label: 'Bieganie' }} variants={IN_SHOES} at={i} onAt={setI}>
+    {shoe ? <><p>{shoe.text}</p><div>{shoe.vs && <Fold title="Czym różni się od piątki"><p>{shoe.vs}</p></Fold>}<Fold title="Dane"><dl className="grid grid-cols-2 gap-x-4 gap-y-1">{shoe.facts.map((f) => <div key={f.k} className="contents"><dt className="text-mute">{f.k}</dt><dd className="font-semibold">{f.v}</dd></div>)}</dl></Fold><Fold title="Jak uczciwie porównać dwie pary"><Items list={SHOE_COMPARE} num /></Fold><Evidence ev={shoe.ev} note={shoe.evNote} /></div><a className="btn btn-quiet w-full" href="#/bieganie/buty">Zapisuj biegi w obu parach</a></>
+      : <><p>{type!.shifts}</p><div><Fold title="Co to za but i do czego"><p className="mb-2">{type!.what}</p><Items list={type!.good} /></Fold><Fold title="Jak w nim biegać"><Items list={type!.how} /></Fold><Fold title="Na co uważać"><Items list={type!.care} /></Fold><Evidence ev={type!.ev} note={type!.evNote} /></div></>}
+  </Mover>;
 }
 export function Shoes() {
   const { state, dispatch } = useApp(); const { shoes, runs } = state; const [name, setName] = useState(''), [open, setOpen] = useState(false), [shoe, setShoe] = useState<string | null>(null), [km, setKm] = useState(''), [kind, setKind] = useState<Run['kind']>('spokojny'), [pain, setPain] = useState<number | null>(null), [places, setPlaces] = useState<string[]>([]), [sure, setSure] = useState<string | null>(null);

@@ -17,7 +17,7 @@ const planks = () => canvasTex(1024, 1024, (c) => {
 }, 3, 4);
 
 export const TOP = 0.74;                                     // wysokość blatu
-export interface Room { group: THREE.Group; table: THREE.Group; foot: THREE.Group; head: THREE.Object3D; pillow: THREE.Object3D }
+export interface Room { group: THREE.Group; table: THREE.Group; foot: THREE.Group; head: THREE.Object3D; pillow: THREE.Object3D; extras: THREE.Object3D[] }
 /** Jasny gabinet: stół z opuszczaną częścią pod stopy, okno, szafka z ręcznikami, roślina. */
 export function buildRoom(): Room {
   const g = new THREE.Group(); const W = 5, L = 7, H = 2.75;
@@ -43,6 +43,7 @@ export function buildRoom(): Room {
   for (let i = 0; i < 20; i++) { const o = new THREE.Mesh(leaf, lm); o.position.set(-1.75, 0.3 + rnd() * 0.42, -2.95); o.rotation.set(0.25 + rnd() * 0.65, rnd() * 6.28, 0, 'YXZ'); o.scale.setScalar(0.8 + rnd() * 0.7); o.castShadow = true; g.add(o); }
   // Taboret i mata.
   const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.07, 32), std('#4f7a72', 0.6)); seat.position.set(1.35, 0.5, -1.35); const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.42, 12), std('#c8ccca', 0.3, { metalness: 0.8 })); leg.position.set(1.35, 0.26, -1.35); const feet = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.03, 5), dark); feet.position.set(1.35, 0.035, -1.35); [seat, leg, feet].forEach((o) => { o.castShadow = true; g.add(o); });
+  const extras = [cab, seat, ceil, ...g.children.slice(g.children.indexOf(cab) + 1)];
   const rug = new THREE.Mesh(new THREE.CircleGeometry(1.35, 64), std('#dfe3d8', 1)); rug.rotation.x = -Math.PI / 2; rug.position.y = 0.004; rug.scale.set(0.95, 1.2, 1); rug.receiveShadow = true; g.add(rug);
   // Stół.
   const table = new THREE.Group(), pad = std('#5f8a80', 0.62), under = std('#d2ab7c', 0.5); const T = 0.075;
@@ -53,7 +54,7 @@ export function buildRoom(): Room {
   const hg = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelSize: 0.022, bevelThickness: 0.022, bevelSegments: 5, curveSegments: 40 }); hg.rotateX(-Math.PI / 2); const head = new THREE.Mesh(hg, pad); head.position.set(0, TOP - 0.052, -0.765); head.castShadow = head.receiveShadow = true; table.add(head);
   const pillow = box(0.3, 0.062, 0.24, std('#f1ede3', 0.95), 0, TOP + 0.012, -0.72, 0.05); table.add(pillow);
   for (const z of [-0.42, 0.5]) for (const x of [-0.28, 0.28]) { const l = box(0.05, TOP - T - 0.05, 0.05, under, x, (TOP - T - 0.05) / 2, z); table.add(l); } for (const z of [-0.42, 0.5]) table.add(box(0.56, 0.04, 0.03, under, 0, 0.22, z)); table.add(box(0.03, 0.04, 0.92, under, -0.28, 0.22, 0.04), box(0.03, 0.04, 0.92, under, 0.28, 0.22, 0.04)); g.add(table);
-  return { group: g, table, foot, head, pillow };
+  return { group: g, table, foot, head, pillow, extras: [...new Set(extras)] };
 }
 export function makeEnvironment(r: THREE.WebGLRenderer): THREE.Texture {
   const s = new THREE.Scene(); const m = (c: string, i: number) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide });

@@ -2,8 +2,8 @@ import { useRef, useState, type ReactNode } from 'react';
 import { useInsets } from '../hooks/stage';
 
 /** Panel nad sceną. Uchwyt zmienia wysokość: mały, żeby obejrzeć ciało, duży, żeby poczytać. */
-export function Sheet({ children, foot, size = 'mid', id }: { children: ReactNode; foot?: ReactNode; size?: 'mini' | 'mid' | 'true'; id?: string }) {
-  const ref = useRef<HTMLElement>(null); const [own, setOwn] = useState<{ id: string | undefined; s: 'mini' | 'mid' | 'true' } | null>(null); useInsets(ref);
+export function Sheet({ children, foot, size = 'mid', id, top }: { top?: number; children: ReactNode; foot?: ReactNode; size?: 'mini' | 'mid' | 'true'; id?: string }) {
+  const ref = useRef<HTMLElement>(null); const [own, setOwn] = useState<{ id: string | undefined; s: 'mini' | 'mid' | 'true' } | null>(null); useInsets(ref, top);
   const cur = own && own.id === id ? own.s : size; const set = (s: 'mini' | 'mid' | 'true') => setOwn({ id, s }); const y = useRef<number | null>(null);
   return (
     <section ref={ref} className="sheet" data-open={cur}>

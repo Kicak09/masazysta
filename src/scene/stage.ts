@@ -6,13 +6,16 @@ import { EMPTY } from './empty';
 import { boneMaterial, ghostMaterial, makeUniforms, MAX_M, muscleMaterial, skinMaterial, vesselMaterial, type Uniforms } from './materials';
 import { Hand, POSES } from './hands';
 import { buildRoom, makeEnvironment, TOP, type Room } from './room';
+import { Rigged } from './rigged';
+import { Props } from './props';
+import type { Motion as Move, View } from '../motion/types';
 
 const D = Math.PI / 180, SVG = 'http://www.w3.org/2000/svg';
 const smooth = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 export type BodyPose = Pose | 'stoi';
 export type Tone = 'info' | 'stop' | 'ok';
 export interface Insets { bottom: number; right: number; top: number }
-export interface Mark { at: THREE.Vector3; r: number; color: string; a: number; style?: 0 | 1 | 2 }
+export interface Mark { at: THREE.Vector3; r: number; color: string; a: number; style?: 0 | 1 | 2 | 3 }
 export interface Label { at: THREE.Vector3; text: string; tone?: Tone }
 export interface Work { point: string; side: Side; grip: Grip; motion: Motion }
 export interface Arrow { at: THREE.Vector3; dir: THREE.Vector3; color: string }
@@ -24,6 +27,7 @@ export interface Show {
   only: boolean;                                             // reszta mięśni przygaszona
   marks: Mark[]; labels: Label[]; ring: { point: string; side: Side } | null;
   work: Work | null; hands: boolean; zones: boolean; vessels: boolean; arrows: Arrow[]; tension: number;
+  move: Move | null;                                         // ciało w ruchu: bieg, ćwiczenie, ruch sprawdzający
 }
 export { EMPTY };
 /** `away`: strona, z której przychodzi przedramię (układ ciała); kamera staje po drugiej. */
@@ -40,6 +44,7 @@ export class Stage {
   private r: THREE.WebGLRenderer; private world = new THREE.Scene(); private room: Room; private cam = new THREE.PerspectiveCamera(32, 1, 0.02, 30);
   private man = new THREE.Group(); private skin: THREE.Mesh; private ghost: THREE.Mesh; private muscle: THREE.Mesh; private bone: THREE.Mesh; private vessel: THREE.Mesh; private hands: [Hand, Hand]; private ring: THREE.Group; private arrows = new THREE.Group(); private key: THREE.DirectionalLight;
   private poseFrom: { q: THREE.Quaternion; p: THREE.Vector3 } | null = null; private poseK = 1; private footK = 0;
+  private rig: Rigged; private props: Props; private moveT = 0; private moveNext = false; tempo = 1; onPhase: ((k: number) => void) | null = null;
   private contacts: Contact[] = []; private workT = 0; private press: number | null = null; private pressNow = 0;
   private cur: Cam = { t: new THREE.Vector3(0, 0.8, 0), az: 40, el: 32, d: 3 }; private from: Cam | null = null; private goal: Cam = this.cur; private k = 1; private kDur = 1; private home: Look | null = null;
   private inset: Insets = { bottom: 0, right: 0, top: 0 }; private w = 1; private h = 1; private raf = 0; private last = 0; private dirty = true; private frame = 0; private moved = false; private slow = 0; private level = 0; private ratios: number[];
@@ -55,6 +60,7 @@ export class Stage {
     const mesh = (c: Chunk, m: THREE.Material, colors?: Uint8Array) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(c.nor, 3)); g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(c.part), 1)); if (c.u) g.setAttribute('aU', new THREE.BufferAttribute(c.u, 1)); if (c.t) g.setAttribute('aT', new THREE.BufferAttribute(c.t, 1, true)); if (c.ao) g.setAttribute('aO', new THREE.BufferAttribute(c.ao, 1, true)); if (colors) g.setAttribute('color', new THREE.BufferAttribute(colors, 3, true)); g.setIndex(new THREE.BufferAttribute(c.idx, 1)); const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; this.man.add(o); return o; };
     this.skin = mesh(body.skin, skinMaterial(this.u), linear(body.skin.col!)); this.ghost = new THREE.Mesh(this.skin.geometry, ghostMaterial(this.u)); this.ghost.frustumCulled = false; this.ghost.renderOrder = 3; this.man.add(this.ghost); this.muscle = mesh(body.muscle, muscleMaterial(this.u)); this.bone = mesh(body.bone, boneMaterial(this.u));
     const vc = new Uint8Array(body.vessel.part.length * 3); body.vessel.part.forEach((p, i) => { const c = { nerw: [220, 165, 40], tetnica: [165, 22, 18], zyla: [40, 62, 130], nerka: [105, 40, 34] }[body.parts[p]!.kind as 'nerw'] ?? [150, 60, 50]; vc.set(c, i * 3); }); this.vessel = mesh(body.vessel, vesselMaterial(this.u), vc);
+    this.rig = new Rigged(body, this.u, [{ mesh: this.skin, chunk: body.skin }, { mesh: this.ghost, chunk: body.skin }, { mesh: this.muscle, chunk: body.muscle }, { mesh: this.bone, chunk: body.bone }, { mesh: this.vessel, chunk: body.vessel }]); this.props = new Props(body, this.rig); this.man.add(this.props.group);
     this.hands = [new Hand(body, false), new Hand(body, true)]; for (const h of this.hands) { h.fade = 0; this.man.add(h.root); }
     this.ring = targetRing(); this.man.add(this.ring, this.arrows); w.add(this.man);
     const key = (this.key = new THREE.DirectionalLight('#fff6ea', 2.3)); key.position.set(1.7, 3.1, -1.5); key.target.position.set(0, 0.75, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); const s = key.shadow.camera; s.left = -1.25; s.right = 1.25; s.top = 1.35; s.bottom = -1.35; s.near = 0.5; s.far = 6; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.012; key.shadow.radius = 5; w.add(key, key.target);
@@ -65,7 +71,7 @@ export class Stage {
 
   /* ---------- pozycja ciała ---------- */
   private pose(p: BodyPose): { q: THREE.Quaternion; p: THREE.Vector3 } {
-    if (p === 'stoi') return { q: new THREE.Quaternion(), p: new THREE.Vector3(0, 0.013, 0) };
+    if (p === 'stoi') return { q: new THREE.Quaternion(), p: new THREE.Vector3(0, 0.013 + (this.show.move?.lift ?? 0), 0) };
     const m = p === 'plecy' ? new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0)) : new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, -1, 0));
     return { q: new THREE.Quaternion().setFromRotationMatrix(m), p: new THREE.Vector3(0, TOP + (p === 'plecy' ? 0.034 : 0.19), 0.79) };
   }
@@ -81,15 +87,22 @@ export class Stage {
   /* ---------- stan ---------- */
   set(p: Partial<Show>, cut = false): void {
     const was = this.show, now = (this.show = { ...was, ...p });
-    if (now.pose !== was.pose) { this.poseFrom = { q: this.man.quaternion.clone(), p: this.man.position.clone() }; this.poseK = cut || this.calm ? 1 : 0; if (this.poseK === 1) this.stand(); }
+    if (now.pose !== was.pose) { this.poseFrom = { q: this.man.quaternion.clone(), p: this.man.position.clone() }; this.poseK = cut || this.calm || !!now.move ? 1 : 0; if (this.poseK === 1) this.stand(); }
     if (now.work !== was.work || now.hands !== was.hands) this.prepare(now.work, was.work);
+    if (now.move !== was.move) { if (now.move?.id !== was.move?.id) { const same = was.move && now.move && was.move.id.split(':')[0] === now.move.id.split(':')[0]; this.moveT = same ? (this.moveT / was.move!.dur) * now.move!.dur : 0; } this.props.set(now.move?.props); for (const o of this.room.extras) o.visible = !now.move; if ((now.move?.lift ?? 0) !== (was.move?.lift ?? 0) && this.poseK >= 1) this.stand(); }
     if (now.labels !== was.labels) this.setLabels(now.labels);
-    this.state(); this.invalidate();
+    this.state(); if (now.move || was.move) this.moveNext = true; this.invalidate();
   }
   /** Zatrzymuje dłonie w miejscu. Kamera dalej słucha palca, więc można obejrzeć chwyt z każdej strony. */
   paused = false;
   pause(on: boolean): void { this.paused = on; this.invalidate(); }
-  restart(): void { this.workT = 0; this.pressNow = 0; this.invalidate(); }
+  restart(): void { this.workT = 0; this.pressNow = 0; this.moveT = 0; this.invalidate(); }
+  /** Przewija ruch ręcznie do części cyklu 0–1. */
+  scrub(k: number): void { const m = this.show.move; if (!m) return; this.moveT = k * m.dur; this.moveNext = true; this.invalidate(); }
+  private moving(dt: number): boolean {
+    const m = this.show.move; if (!m) { if (this.rig.on) this.rig.set(null); return false; } const go = !this.paused && !this.calm, step = go ? dt * this.tempo : 0; this.moveT = (this.moveT + step) % m.dur; if (step || this.moveNext || !this.rig.on) { const k = this.moveT / m.dur; this.rig.set(m.pose(k)); this.props.step((v) => this.rig.carry(v), (m.belt ?? 0) * step, m.phase ? (s) => m.phase!(k, s) : undefined); this.onPhase?.(k); this.moveNext = false; } return go;
+  }
+  view3(v: View, cut = false): void { this.look({ at: new THREE.Vector3(...v.at), d: v.d, az: v.az, el: v.el }, cut); }
   /** Siła nacisku 0–1 sterowana z zewnątrz (ćwiczenie). null = scena sama pokazuje pracę. */
   setPress(p: number | null): void { this.press = p; this.invalidate(); }
   private state() {
@@ -176,16 +189,16 @@ export class Stage {
     this.raf = 0; const raw = (now - this.last) / 1000, dt = Math.min(Math.max(raw, 0), 0.1); this.last = now; if (this.w < 2 || this.h < 2) return; const busy = this.draw(dt); if (busy && !this.opt.fixed) this.adapt(raw); if (busy || this.dirty) { this.dirty = false; this.raf = requestAnimationFrame(this.loop); }
   }
   private draw(dt: number): boolean {
-    let busy = this.animate(dt); if (this.poseK < 1) { this.poseK = Math.min(1, this.poseK + dt / 1.5); this.stand(); busy = true; }
+    let busy = this.animate(dt); if (this.moving(dt)) busy = true; if (this.poseK < 1) { this.poseK = Math.min(1, this.poseK + dt / 1.5); this.stand(); busy = true; }
     if (this.k < 1 && this.from) { this.k = Math.min(1, this.k + dt / this.kDur); const e = smooth(this.k), a = this.from, b = this.goal, f = (x: number, y: number) => x + (y - x) * e; this.cur = { t: a.t.clone().lerp(b.t, e), az: f(a.az, b.az), el: f(a.el, b.el), d: f(a.d, b.d) }; busy = true; }
     if (this.frame % 2 === 0 || !busy) this.r.shadowMap.needsUpdate = true; this.view(); this.labels(); this.r.render(this.world, this.cam); this.frame++; return busy;
   }
   /** Jedna klatka po `t` sekundach pracy, bez animacji. Do testów obrazu. */
-  still(t = 3): void { this.poseK = 1; this.stand(); this.workT = t; this.pressNow = 1; this.k = 1; this.cur = { ...this.goal, t: this.goal.t.clone() }; this.from = null; this.r.shadowMap.needsUpdate = true; this.animate(0); this.view(); this.labels(); this.r.render(this.world, this.cam); }
+  still(t = 3): void { this.poseK = 1; this.stand(); this.workT = t; this.pressNow = 1; this.k = 1; this.cur = { ...this.goal, t: this.goal.t.clone() }; this.from = null; this.r.shadowMap.needsUpdate = true; this.moveNext = true; this.moving(0); this.animate(0); this.view(); this.labels(); this.r.render(this.world, this.cam); }
   get info() { return { calls: this.r.info.render.calls, triangles: this.r.info.render.triangles, level: this.level }; }
   private view() {
     const c = this.cur, e = c.el * D, a = c.az * D, { w, h } = this, fw = Math.max(80, w - this.inset.right), fh = Math.max(80, h - this.inset.bottom - this.inset.top), af = fw / fh, half = Math.tan(16 * D) * (af < 1.1 ? 1.1 / af : 1);
-    const p = new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(c.d).add(c.t); p.y = Math.max(0.08, Math.min(2.68, p.y)); p.x = Math.max(-2.42, Math.min(2.42, p.x)); p.z = Math.max(-3.35, Math.min(3.4, p.z));
+    const p = new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(c.d).add(c.t); p.y = Math.max(0.08, Math.min(2.68, p.y)); const far = this.show.move ? 2.2 : 0; p.x = Math.max(-2.42 - far, Math.min(2.42 + far, p.x)); p.z = Math.max(-3.35 - far, Math.min(3.4 + far, p.z));
     this.cam.position.copy(p); this.cam.lookAt(c.t); this.cam.fov = (2 * Math.atan((half * h) / fh)) / D; this.cam.aspect = w / h; this.cam.setViewOffset(w, h, this.inset.right / 2, (this.inset.bottom - this.inset.top) / 2, w, h); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(true);
   }
   private adapt(raw: number) { if (raw > 0.5) return; this.slow = raw > 0.042 ? this.slow + 1 : Math.max(0, this.slow - 0.5); if (this.slow > 14 && this.level < 4) { this.level++; this.slow = 0; if (this.level < 4) this.r.setPixelRatio(this.ratios[this.level]!); else { this.r.shadowMap.enabled = false; this.world.traverse((o) => { if (o instanceof THREE.Mesh) (o.material as THREE.Material).needsUpdate = true; }); } } }
@@ -197,7 +210,7 @@ export class Stage {
   }
   private labels() {
     if (!this.pills.length) return; const W = this.w - this.inset.right, H = this.h - this.inset.bottom, boxes: { x: number; y: number; w: number; h: number }[] = [], v = new THREE.Vector3(); this.man.updateMatrixWorld();
-    const live = this.pills.map((p) => { v.copy(p.l.at).applyMatrix4(this.man.matrixWorld).project(this.cam); return { p, x: ((v.x + 1) / 2) * this.w, y: ((1 - v.y) / 2) * this.h, on: v.z < 1 }; });
+    const live = this.pills.map((p) => { v.copy(this.rig.on ? this.rig.carry(p.l.at) : p.l.at).applyMatrix4(this.man.matrixWorld).project(this.cam); return { p, x: ((v.x + 1) / 2) * this.w, y: ((1 - v.y) / 2) * this.h, on: v.z < 1 }; });
     for (const { p, x, y, on } of live.sort((a, b) => a.y - b.y)) {
       const vis = on && x > -30 && x < W + 30 && y > this.inset.top - 30 && y < H + 30; p.el.style.opacity = vis ? '1' : '0'; p.line.style.display = p.dot.style.display = vis ? '' : 'none'; if (!vis) continue; const w = p.el.offsetWidth, h = p.el.offsetHeight, right = x > W * 0.5; let bx = right ? x + 34 : x - 34 - w, by = y - h - 22; bx = Math.max(8, Math.min(W - w - 8, bx)); by = Math.max(this.inset.top + 6, Math.min(H - h - 8, by));
       for (let n = 0; n < 12; n++) { const c = boxes.find((b) => bx < b.x + b.w + 6 && bx + w + 6 > b.x && by < b.y + b.h + 6 && by + h + 6 > b.y); if (!c) break; by = c.y + c.h + 7; } boxes.push({ x: bx, y: by, w, h }); p.el.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;

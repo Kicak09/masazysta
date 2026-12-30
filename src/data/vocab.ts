@@ -8,7 +8,7 @@ export const SPREADS: { id: Spread; name: string }[] = [{ id: 'palec', name: 'Je
 export const ONSETS: { id: Onset; name: string }[] = [{ id: 'nagle', name: 'Nagle, pamiętam moment' }, { id: 'stopniowo', name: 'Stopniowo, samo przyszło' }];
 
 export const MOVES: Opt[] = [
-  o('przysiad', 'Przysiad', ['biodro', 'udo', 'kolano']), o('gleboki-przysiad', 'Najgłębsze zgięcie kolana', ['udo', 'kolano']), o('schody-gora', 'Wchodzenie po schodach', LEG), o('schody-dol', 'Schodzenie po schodach', LEG),
+  o('przysiad', 'Przysiad', ['biodro', 'udo', 'kolano', 'podudzie', 'stopa']), o('gleboki-przysiad', 'Najgłębsze zgięcie kolana', ['biodro', 'udo', 'kolano']), o('schody-gora', 'Wchodzenie po schodach', LEG), o('schody-dol', 'Schodzenie po schodach', LEG),
   o('z-gorki', 'Bieg lub marsz z górki', LEG), o('pod-gorke', 'Bieg lub marsz pod górkę', LEG), o('wybicie', 'Mocne wybicie, sprint', LEG), o('ladowanie', 'Lądowanie, uderzenie stopy o ziemię', LEG.concat('plecy')), o('skok', 'Skoki, nagłe hamowanie', LEG),
   o('skret-kolana', 'Skręt na obciążonej nodze', ['biodro', 'kolano', 'stopa']), o('wyprost-kolana', 'Ostatnie stopnie prostowania kolana', ['kolano']), o('siedzenie', 'Długie siedzenie', ['biodro', 'udo', 'kolano', 'plecy', 'szyja', 'bark']), o('wstawanie', 'Wstawanie z krzesła', ['biodro', 'udo', 'kolano', 'plecy']),
   o('lezenie-bok', 'Leżenie na tym boku', ['biodro', 'bark']), o('stanie-jedna', 'Stanie na tej jednej nodze', ['biodro', 'kolano', 'plecy', 'stopa']), o('unoszenie-kolana', 'Unoszenie kolana', ['biodro', 'udo', 'przod']), o('sciskanie-nog', 'Ściskanie nóg razem', ['biodro', 'udo', 'kolano']), o('na-boki', 'Krok w bok, zmiana kierunku', ['biodro', 'udo', 'kolano', 'stopa']),

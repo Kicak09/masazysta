@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CONDITIONS } from '../src/data';
+import { CONDITIONS, MUSCLES } from '../src/data';
+import { pathTo } from '../src/engine/szukaj';
 import { PLACES } from '../src/data/places';
 import { decide, gatesFor, newCase, nextTest, optionsFor, outcome, rank, type Case } from '../src/engine/triage';
 import { MOVES } from '../src/data/vocab';
@@ -43,5 +44,7 @@ describe('silnik doboru', () => {
     const k = newCase({ sport: 'silownia', places: ['udo-przod'], spread: 'miesien', when: ['po'], moves: ['schody-dol'], signs: ['obie-strony'] }); const asked: string[] = []; let c = k; for (let i = 0; i < 4; i++) { const t = nextTest(c); if (!t) break; asked.push(t.id); c = { ...c, tests: { ...c.tests, [t.id]: 'nie-wiem' } }; } expect(asked).toContain('ti-mocz');
     expect(decide({ ...k, tests: { 'ti-mocz': 'tak' } }).kind).toBe('pilne'); expect(decide({ ...k, signs: ['obie-strony', 'obrzek', 'slabosc'], when: ['po', 'ciagle'] }).hands).toBe(false);
   });
+  it('droga palców pomija punkty, których nikt teraz nie szuka', () => { for (const m of MUSCLES) for (const p of m.points) expect(pathTo(m, p.id).length, p.id).toBeGreaterThan(0); const g = MUSCLES.find((m) => m.id === 'gastrocnemius')!; expect(pathTo(g, 'brzuchaty-1').some((f) => /trzeci/.test(f.t))).toBe(false); });
+  it('ten sam problem nie pojawia się dwa razy', () => { const v = decide(newCase({ sport: 'silownia', places: ['ledzwie'], onset: 'stopniowo', moves: ['dzwiganie', 'sklon', 'siedzenie'] })); const ids = [v.top!.c.id, ...v.also.map((x) => x.c.id)]; expect(ids.includes('g-krzyz') && ids.includes('k-krzyz-sport')).toBe(false); });
   it('ocena po pracy', () => { expect(outcome(6, 3).id).toBe('lepiej'); expect(outcome(6, 5).id).toBe('bez-zmian'); expect(outcome(4, 6).id).toBe('gorzej'); });
 });

@@ -1,0 +1,52 @@
+import { useMemo, useState } from 'react';
+import type { Motion, Side } from '../types';
+import { MUSCLE, POINT_MUSCLE } from '../data';
+import { ZONES } from '../data/zones';
+import { GEAR_FOR, GEAR_NEVER, GEAR } from '../data/gear';
+import { PRESSURE_SCALE } from '../data/techniques';
+import { outcome } from '../engine/triage';
+import { pathTo } from '../engine/szukaj';
+import { useApp, go, uid } from '../hooks/app';
+import { Player, type PStep } from '../components/Player';
+import { Evidence, Fold, Icon, Items, Note, Scale, czas } from '../components/ui';
+import { LAND } from '../data/kosci';
+
+/** Na co czekać w trakcie. Zmienia się razem z minutnikiem. */
+export const HINT: Record<Motion, string[]> = {
+  ucisk: ['Naciskaj na wydechu i stopniowo, aż poczujesz pierwszy opór. Tam się zatrzymaj.', 'Czekaj w miejscu i nie dokładaj siły. Zapytaj: „Ile teraz, od 0 do 10?”.', 'Liczba spada albo tkanka mięknie? Zostań. Rośnie? Zmniejsz nacisk o połowę.', 'Puszczaj tak wolno, jak naciskałeś lub naciskałaś.'],
+  wzdluz: ['Oprzyj się lekko i ruszaj dopiero, gdy tkanka pozwoli.', 'Jedź tak wolno, żeby tkanka nadążała za dłonią. Twarde miejsce? Zatrzymaj się na dwa oddechy.', 'Zapytaj o liczbę. Powyżej 5 na 10 zmniejsz nacisk.'],
+  'w-poprzek': ['Palce i skóra ruszają się razem, bez ślizgania.', 'Krótko i równo, ten sam nacisk.', 'Czułość zwykle maleje po chwili. Rośnie? Przerwij.'],
+  trzymanie: ['Połóż dłoń i nic nie rób. Niech zrobi się ciężka.', 'Poczekaj na głębszy oddech, ciepło albo zmiękczenie.', 'Odejmuj dłoń bardzo wolno.'],
+  ugniatanie: ['Unoś mięsień od kości, nie szczyp skóry.', 'Spokojnie i równo, z dłoni do dłoni.', 'Zapytaj: „Więcej czy mniej?”. Na koniec tylko głaszcz.'],
+};
+const BACK: Record<string, { href: string; label: string }> = { boli: { href: '/boli/wynik', label: 'Plan' }, miesnie: { href: '/miesnie', label: 'Mięśnie' } };
+export function Guide({ point, side0, from }: { point: string; side0: Side; from?: string | undefined }) {
+  const m = POINT_MUSCLE[point]!, pt = m.points.find((p) => p.id === point)!; const { state, dispatch } = useApp(); const [side, setSide] = useState<Side>(side0); const [before, setBefore] = useState<number | null>(null), [after, setAfter] = useState<number | null>(null), [kept, setKept] = useState(false);
+  const zones = ZONES.filter((z) => m.zones?.includes(z.id)); const inTriage = from === 'boli';
+  const find = useMemo(() => pathTo(m, point), [m, point]);
+  const steps = useMemo<PStep[]>(() => [
+    { t: 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, body: <><p>{m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p></> },
+    ...find.map((f, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, d: 0.75, view: f.on ? 'kosci' : 'skora', label: i === find.length - 1 || !f.on ? pt.name : undefined, land: f.on && LAND[f.on] ? { id: f.on, name: LAND[f.on]! } : undefined, body: <p>{f.t}</p> } as PStep)),
+    { t: 'Upewnij się, że to ten', pose: m.pose, at: point, d: 0.8, view: 'miesnie', label: m.pl, body: <p>{m.check}</p> },
+    { t: 'Pracuj', pose: m.pose, at: point, d: 0.7, hands: { grip: m.grip, motion: m.motion }, timer: { sec: m.sec, reps: m.reps, hint: HINT[m.motion] }, body: <p>{m.press}</p>, after: <><Note tone="warn" title="Omijaj">{m.avoid}</Note>
+      <div><Fold title="Ile siły?">{<ul className="space-y-2">{PRESSURE_SCALE.map((p) => <li key={p.v}><b className="num">{p.v}</b> <b>{p.t}.</b> {p.d}</li>)}</ul>}</Fold>{zones.length > 0 && <Fold title="Co leży obok">{zones.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</div></> },
+  ], [m, point]); // eslint-disable-line
+  const uses = GEAR_FOR[m.id] ?? [], never = GEAR_NEVER[m.id]; const o = before !== null && after !== null ? outcome(before, after) : null;
+  const end = (
+    <div className="space-y-4"><h1 className="text-2xl">Po czym poznasz, że puściło</h1><Items list={m.done} />
+      <Note tone="main" title="Sprawdź tym samym ruchem">{m.retest}</Note>
+      {inTriage ? <a className="btn btn-main w-full" href="#/boli/wynik">Wróć do planu i oceń ból</a> : <>
+        <Scale label="Ile bolał ten ruch przed pracą?" value={before} onChange={(n) => { setBefore(n); setKept(false); }} /><Scale label="Ile boli teraz?" value={after} onChange={(n) => { setAfter(n); setKept(false); }} />
+        {o && <Note tone={o.id === 'lepiej' ? 'ok' : o.id === 'gorzej' ? 'stop' : 'warn'} title={o.title}>{o.text}</Note>}
+        {o && <button type="button" className="btn btn-quiet w-full" disabled={kept} onClick={() => { dispatch({ t: 'log', e: { id: uid(), at: new Date().toISOString(), kind: 'miesien', ref: point, title: m.pl, side, before, after, next: null, note: '' } }); setKept(true); }}><Icon name={kept ? 'check' : 'plus'} className="size-5" />{kept ? 'Zapisane w dzienniku' : 'Zapisz w dzienniku'}</button>}</>}
+      <div>
+        {m.points.length > 1 && <Fold title="Inne miejsca w tym mięśniu"><div className="flex flex-wrap gap-2">{m.points.filter((p) => p.id !== point).map((p) => <button key={p.id} type="button" className="chip" onClick={() => go(`/punkt/${p.id}/${side}/${from ?? 'gabinet'}`)}>{p.name}</button>)}</div></Fold>}
+        <Fold title="Gdzie ten punkt lubi promieniować"><p>{pt.refersText}</p></Fold>
+        <Fold title="Zrób to na sobie"><p>{m.self}</p></Fold>
+        <Fold title="Ze sprzętem">{uses.length ? <ul className="space-y-3">{[...uses].sort((a, b) => +state.gear.includes(b.gear) - +state.gear.includes(a.gear)).map((u) => <li key={u.gear}><b>{GEAR.find((g) => g.id === u.gear)?.name}</b>{state.gear.includes(u.gear) && <span className="ml-2 rounded-md bg-main/10 px-1.5 text-sm font-semibold text-main">Masz</span>}<p>{u.how} <span className="text-mute">Czas: {czas(u.sec)}.</span></p></li>)}</ul> : <p>{never ?? 'Na tym mięśniu pracuj tylko dłonią.'}</p>}</Fold>
+        <Evidence ev={m.ev} note={m.evNote} />
+      </div>
+    </div>);
+  return <Player id={point} title={`${m.pl}: ${pt.name.toLowerCase()}`} sub={<p className="lat text-lg">{m.lat}</p>} steps={steps} end={end} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} {...(m.advanced ? { warn: <Note tone="warn" title="Trudniejsze miejsce">Zacznij tu dopiero, gdy pewnie trafiasz w łatwiejsze mięśnie. Naciskaj połową zwykłej siły.</Note> } : {})} />;
+}
+export const muscleExists = (id: string) => id in MUSCLE;

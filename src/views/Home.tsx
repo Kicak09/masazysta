@@ -1,0 +1,54 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { Side } from '../types';
+import type { BodyPose, Picked } from '../scene/stage';
+import { MUSCLE, MUSCLES } from '../data';
+import { base, DELICATE, nazwa } from '../data/nazwy';
+import { useApp, go, dateText } from '../hooks/app';
+import { useStage } from '../hooks/stage';
+import { EMPTY as BARE } from '../scene/empty';
+import { pending } from '../state';
+import { Sheet } from '../components/Sheet';
+import { Icon, Note, Scale } from '../components/ui';
+
+const LAYERS = ['Skóra', 'Mięśnie', 'Głębiej', 'Głęboko', 'Kości'];
+const POSES: { id: BodyPose; name: string }[] = [{ id: 'stoi', name: 'Stoi' }, { id: 'brzuch', name: 'Na brzuchu' }, { id: 'plecy', name: 'Na plecach' }];
+export function Home() {
+  const { state, dispatch } = useApp(); const { stage } = useStage(); const [layer, setLayer] = useState(0), [pose, setPose] = useState<BodyPose>('stoi'), [nerves, setNerves] = useState(false), [p, setP] = useState<Picked | null>(null), [open, setOpen] = useState<string | null>(null), [q, setQ] = useState('');
+  const wait = pending(state);
+  useEffect(() => { if (!stage) return; stage.onPick = (x) => { setP(x); setOpen(x?.part ? base(x.part) : null); }; return () => { stage.onPick = null; }; }, [stage]);
+  const glow = open && p ? p.under.map((x) => x.id).concat(p.part ?? []).find((x) => base(x) === open) ?? null : null;
+  useEffect(() => { if (!stage) return; stage.set({ ...BARE, pose, layer, vessels: nerves && layer > 0, zones: nerves, glow: glow ? [glow] : [], marks: p ? [{ at: p.at, r: 0.012, color: '#0f766e', a: 0.95, style: 2 }] : [] }); }, [stage, pose, layer, nerves, glow, p]);
+  useEffect(() => { if (!stage) return; const at = stage.point('trapez-1', 'R').s.clone(); if (pose === 'stoi') stage.look({ at: at.set(0, 0.92, 0), d: 3.35, az: 22, el: 5 }); else stage.look({ at: at.set(0, 0.95, 0), d: 2.9, az: 35, el: 38 }); }, [stage, pose]);
+  const under = useMemo(() => { const seen = new Set<string>(); return (p?.under ?? []).filter((x) => { const b = base(x.id); if (seen.has(b)) return false; seen.add(b); return true; }); }, [p]);
+  const found = q.trim().length > 1 ? MUSCLES.filter((m) => `${m.pl} ${m.lat}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : []; const side: Side = p && p.at.x > 0 ? 'L' : 'R';
+  return (
+    <>
+      <div className="stage-tools flex flex-col items-start gap-2">
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel/92 p-1 shadow-sm" role="radiogroup" aria-label="Warstwa ciała">{LAYERS.map((l, i) => <button key={l} type="button" role="radio" aria-checked={layer === i} onClick={() => setLayer(i)} className={`min-h-9 shrink-0 rounded-full px-2.5 text-[0.9rem] font-semibold ${layer === i ? 'bg-main text-white' : ''}`}>{l}</button>)}</div>
+      </div>
+      <Tools2 nerves={nerves} onNerves={() => setNerves(!nerves)} />
+      <Sheet id={p ? 'pick' : 'start'}>
+        <div className="space-y-4">
+          {wait && <Note tone="main" title="Jak jest dzisiaj?"><p className="mb-3">{wait.title}, {dateText(wait.at)}: było {wait.before}, po pracy {wait.after}.</p><Scale label="Ile boli dziś ten sam ruch?" value={null} onChange={(n) => dispatch({ t: 'next', id: wait.id, next: n })} /></Note>}
+          {p ? <>
+            <div className="flex items-start justify-between gap-2"><h1 className="text-2xl">Pod palcem, od góry</h1><button type="button" className="hud-btn shadow-none" aria-label="Zamknij" onClick={() => { setP(null); setOpen(null); }}><Icon name="close" className="size-5" /></button></div>
+            <ol className="overflow-hidden rounded-2xl border border-line">{under.map((x) => { const b = base(x.id), m = MUSCLE[b], bad = DELICATE.has(b); return <li key={x.id} className={`border-b border-line last:border-b-0 ${open === b ? 'bg-main/8' : ''}`}>
+              <button type="button" className="flex min-h-13 w-full items-center gap-3 px-3 py-2 text-left" onClick={() => setOpen(open === b ? null : b)}><span className="num w-14 shrink-0 text-base text-mute">{(x.depth / 0.01).toFixed(1).replace('.', ',')} cm</span><span className={`flex-1 font-semibold ${bad ? 'text-stop' : ''}`}>{nazwa(x.id)}{bad && ', nie uciskaj'}</span>{m && <Icon name="down" className={`size-5 text-mute ${open === b ? 'rotate-180' : ''}`} />}</button>
+              {open === b && m && <div className="space-y-3 px-3 pb-3"><p className="lat">{m.lat}</p><p>{m.feels}</p><div className="flex flex-wrap gap-2">{m.points.map((pt) => <a key={pt.id} className="btn btn-main" href={`#/punkt/${pt.id}/${side}/gabinet`}>{m.points.length > 1 ? pt.name : 'Pokaż, jak pracować'}</a>)}</div></div>}</li>; })}{!under.length && <li className="p-3">Tu nie ma nic do pracy. Stuknij obok.</li>}</ol>
+          </> : <>
+            <div><h1 className="text-2xl">Gabinet</h1><p className="mt-1 text-mute">Stuknij w ciało, a pokażę, co masz pod palcem i jak z tym pracować.</p></div>
+            <a href="#/boli" className="btn btn-main min-h-14 w-full text-lg">Coś boli, sprawdź co robić<Icon name="next" className="size-5" /></a>
+          </>}
+          <div className="flex gap-2" role="radiogroup" aria-label="Pozycja">{POSES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={pose === x.id} className="chip flex-1 justify-center px-2 text-base" onClick={() => setPose(x.id)}>{x.name}</button>)}</div>
+          {!p && <div><label className="mb-1.5 block font-semibold" htmlFor="szukaj">Znajdź mięsień</label><input id="szukaj" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="np. pośladkowy, kaptur, soleus" autoComplete="off" />
+            {found.length > 0 && <ul className="mt-2 overflow-hidden rounded-2xl border border-line">{found.map((m) => <li key={m.id} className="border-b border-line last:border-b-0"><button type="button" className="min-h-12 w-full px-3 py-2 text-left" onClick={() => go(`/punkt/${m.points[0]!.id}/R/gabinet`)}><b>{m.pl}</b> <span className="lat">{m.lat}</span></button></li>)}</ul>}{q.trim().length > 1 && !found.length && <p className="mt-2 text-mute">Nie znam takiej nazwy. Spróbuj krócej albo po łacinie.</p>}
+            <a href="#/miesnie" className="mt-2 inline-flex min-h-11 items-center font-semibold text-main">Wszystkie mięśnie</a></div>}
+        </div>
+      </Sheet>
+    </>
+  );
+}
+function Tools2({ nerves, onNerves }: { nerves: boolean; onNerves: () => void }) {
+  return <div className="stage-tools mt-14 flex flex-col items-start gap-2"><button type="button" className="hud-btn" aria-pressed={nerves} onClick={onNerves}><Icon name="warn" className="size-5" />Gdzie nie uciskać</button><Spin /></div>;
+}
+const Spin = () => { const { stage } = useStage(); return <div className="flex gap-2"><button type="button" className="hud-btn" aria-label="Obróć w lewo" onClick={() => stage?.nudge({ az: -45 })}><Icon name="back" className="size-5" /></button><button type="button" className="hud-btn" aria-label="Obróć w prawo" onClick={() => stage?.nudge({ az: 45 })}><Icon name="next" className="size-5" /></button></div>; };

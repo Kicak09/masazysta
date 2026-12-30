@@ -129,3 +129,19 @@ export interface Somatic {
   take: string[]; leave: string;                             // co zostawić terapeucie
   who: 'dom' | 'terapeuta'; ev: Ev; evNote: string;
 }
+
+/* ---------- jak biegać ---------- */
+/** Błąd albo nawyk biegowy: jak go zauważyć, co obciąża i jak zmienić. */
+export interface RunFault {
+  id: string; name: string;
+  see: string;                                               // jak to sprawdzić samemu, np. film telefonem z boku
+  why: string;                                               // co się wtedy dzieje, prostym językiem
+  loads: string[];                                           // id miejsc z places.ts, które dostają więcej
+  conditions: string[];                                      // id z conditions-*.ts, z którymi bywa łączony
+  fix: string[]; cue: string;                                // co zrobić; jedno krótkie hasło do powtarzania w biegu
+  trade: string;                                             // co po zmianie zaczyna pracować mocniej
+  ev: Ev; evNote: string;
+}
+export interface RunDistance { id: string; name: string; pace: string; form: string[]; shoe: string; mistakes: string[]; build: string; ev: Ev; evNote: string }
+export interface ShoeType { id: string; name: string; what: string; good: string[]; care: string[]; shifts: string; loads: string[]; how: string[]; ev: Ev; evNote: string }
+export interface Shoe { id: string; name: string; type: string; facts: { k: string; v: string }[]; text: string; vs?: string; ev: Ev; evNote: string }

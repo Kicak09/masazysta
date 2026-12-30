@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Grip, Motion, Pose, Side } from '../types';
 import { PLACE } from '../data/places';
 import { base, dirToScene, loadBody, nearestSkin, through, toScene, type BodyData, type Chunk } from './body';
+import { EMPTY } from './empty';
 import { boneMaterial, ghostMaterial, makeUniforms, MAX_M, muscleMaterial, skinMaterial, vesselMaterial, type Uniforms } from './materials';
 import { Hand, POSES } from './hands';
 import { buildRoom, makeEnvironment, TOP, type Room } from './room';
@@ -24,7 +25,7 @@ export interface Show {
   marks: Mark[]; labels: Label[]; ring: { point: string; side: Side } | null;
   work: Work | null; hands: boolean; zones: boolean; vessels: boolean; arrows: Arrow[]; tension: number;
 }
-export const EMPTY: Show = { pose: 'plecy', layer: 0, window: null, glow: [], bones: [], only: false, marks: [], labels: [], ring: null, work: null, hands: true, zones: false, vessels: false, arrows: [], tension: 1 };
+export { EMPTY };
 /** `away`: strona, z której przychodzi przedramię (układ ciała); kamera staje po drugiej. */
 export interface Look { at: THREE.Vector3; n?: THREE.Vector3; d: number; az?: number; el?: number; away?: THREE.Vector3 }
 interface Cam { t: THREE.Vector3; az: number; el: number; d: number }
@@ -45,7 +46,7 @@ export class Stage {
   private pointers = new Map<number, { x: number; y: number }>(); private drag = 0; private pinch = 0;
   private svg: SVGSVGElement; private pills: { el: HTMLDivElement; line: SVGLineElement; dot: SVGCircleElement; l: Label }[] = []; private off: (() => void)[] = [];
 
-  static async create(canvas: HTMLCanvasElement, overlay: HTMLElement, o: { fixed?: boolean } = {}): Promise<Stage> { return new Stage(canvas, overlay, await loadBody(), o); }
+  static async create(canvas: HTMLCanvasElement, overlay: HTMLElement, o: { fixed?: boolean } = {}): Promise<Stage> { const st = new Stage(canvas, overlay, await loadBody(), o); const all = [st.skin, st.ghost, st.muscle, st.bone, st.vessel], was = all.map((m) => m.visible); all.forEach((m) => { m.visible = true; }); try { await st.r.compileAsync(st.world, st.cam); } catch { /* skompilują się przy pierwszym użyciu */ } all.forEach((m, i) => { m.visible = was[i]!; }); return st; }
   private constructor(readonly canvas: HTMLCanvasElement, private overlay: HTMLElement, body: BodyData, private opt: { fixed?: boolean }) {
     this.loop = this.loop.bind(this); this.body = body; this.u = makeUniforms(body.parts.length);
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.fixed })); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.02; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false;
@@ -69,8 +70,12 @@ export class Stage {
     return { q: new THREE.Quaternion().setFromRotationMatrix(m), p: new THREE.Vector3(0, TOP + (p === 'plecy' ? 0.034 : 0.19), 0.79) };
   }
   private toWorld(v: THREE.Vector3, p = this.show.pose): THREE.Vector3 { const b = this.pose(p); return v.clone().applyQuaternion(b.q).add(b.p); }
-  point(id: string, side: Side) { const p = this.body.marks.punkty[`${id}.${side}`]; if (!p) throw new Error(`Nie ma punktu ${id}.${side}`); return { m: p.m, s: toScene(p.s), q: toScene(p.q), d: dirToScene(p.d), g: p.g / 1000, over: p.nad }; }
+  point(id: string, side: Side) { const p = this.body.marks.punkty[`${id}.${side}`]; if (!p && PLACE[id]) { const q = this.place(id, side), d = q.n.clone().negate(); return { m: '', s: q.at, q: q.at.clone().addScaledVector(d, 0.012), d, g: 0.012, over: [] as string[] }; } if (!p) throw new Error(`Nie ma punktu ${id}.${side}`); return { m: p.m, s: toScene(p.s), q: toScene(p.q), d: dirToScene(p.d), g: p.g / 1000, over: p.nad }; }
   place(id: string, side: Side): { at: THREE.Vector3; n: THREE.Vector3; r: number } { const p = PLACE[id]!; const q = toScene([side === 'L' && !p.mid ? -p.at[0] : p.at[0], p.at[1], p.at[2]]); return { ...nearestSkin(this.body, q), r: p.r / 1000 }; }
+  /** Id struktury z końcówką strony, jeśli jest parzysta. */
+  part(id: string, side: Side): string | null { return this.body.index.has(`${id}.${side}`) ? `${id}.${side}` : this.body.index.has(id) ? id : null; }
+  hasPoint(id: string): boolean { return !!this.body.marks.punkty[`${id}.R`]; }
+  layerOf(id: string): number { const i = this.body.index.get(id); return i === undefined ? 1 : this.body.parts[i]!.layer; }
   land(id: string, side: Side): THREE.Vector3 { return toScene(this.body.marks.kosci[`${id}.${side}`]!.s); }
 
   /* ---------- stan ---------- */

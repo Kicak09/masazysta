@@ -57,8 +57,11 @@ export function nextTest(k: Case, max = 4): Test | null {
   return best && best.v > 1.2 ? best.t : null;
 }
 
+/** Ten sam problem opisany przez dwa moduły (np. ogólny i sportowy). W wyniku pokazujemy tylko jeden. */
+const TWINS: string[][] = [['g-krzyz', 'k-krzyz-sport'], ['g-rwa', 'k-rwa-kulszowa'], ['g-krzyz-wyprost', 'i-kregoszczelina'], ['k-biodrowo-ledzwiowy', 'i-biodro-tancerza'], ['s-piszczel-zlamanie', 'k-zmeczeniowe-piszczel'], ['s-zakwasy', 'i-zakwasy-gora']];
+const twin = (a: string, b: string) => TWINS.some((t) => t.includes(a) && t.includes(b));
 export function decide(k: Case): Verdict {
-  const gate = gatesFor(k.places).find((g) => k.gates.includes(g.id)) ?? null; const r = rank(k), top = r[0] ?? null; const none: Verdict = { kind: 'nie-wiem', gate, top: null, also: [], rule: [], fit: 'slabo', hands: false, reason: 'Odpowiedzi nie pasują wyraźnie do niczego, co znam.' };
+  const gate = gatesFor(k.places).find((g) => k.gates.includes(g.id)) ?? null; const all = rank(k), top = all[0] ?? null, r = all.filter((x) => x === top || !top || !twin(x.c.id, top.c.id)); const none: Verdict = { kind: 'nie-wiem', gate, top: null, also: [], rule: [], fit: 'slabo', hands: false, reason: 'Odpowiedzi nie pasują wyraźnie do niczego, co znam.' };
   if (gate) return { ...none, kind: gate.urgency === 'tydzien' ? 'lekarz' : 'pilne', reason: gate.title }; if (!top) return none;
   const lead = top.score - (r[1]?.score ?? 0); const fit: Fit = top.score >= 10 && lead >= 2 ? 'mocno' : top.score >= 7 ? 'dosc' : 'slabo';
   // Groźny problem blisko czoła, którego nic nie potwierdza poza miejscem, nie blokuje pracy; potwierdzony dwiema odpowiedziami już tak.

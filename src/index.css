@@ -1,0 +1,69 @@
+@import '@fontsource/schibsted-grotesk/latin-400.css';
+@import '@fontsource/schibsted-grotesk/latin-ext-400.css';
+@import '@fontsource/schibsted-grotesk/latin-600.css';
+@import '@fontsource/schibsted-grotesk/latin-ext-600.css';
+@import '@fontsource/schibsted-grotesk/latin-700.css';
+@import '@fontsource/schibsted-grotesk/latin-ext-700.css';
+@import '@fontsource/newsreader/latin-400-italic.css';
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #eef1ee;
+  --color-panel: #fbfcfa;
+  --color-raised: #e4eae5;
+  --color-line: #c5d0c9;
+  --color-ink: #1b2926;
+  --color-mute: #52615c;
+  --color-main: #0f766e;
+  --color-deep: #0b5650;
+  --color-ok: #1c7347;
+  --color-warn: #8f5200;
+  --color-stop: #b3261e;
+  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-lat: 'Newsreader', Georgia, serif;
+}
+@layer base {
+  html { background: var(--color-bg); color: var(--color-ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { font-weight: 700; line-height: 1.15; text-wrap: balance; letter-spacing: -0.012em; }
+  button, summary, select, input, a { touch-action: manipulation; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-main); outline-offset: 2px; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+@layer components {
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-2 font-semibold leading-tight transition-colors; }
+  .btn-main { @apply bg-main text-white active:bg-deep disabled:bg-raised disabled:text-mute; }
+  .btn-quiet { @apply border border-line bg-panel text-ink active:bg-raised; }
+  .btn-stop { @apply bg-stop text-white; }
+  .field { @apply min-h-12 w-full rounded-xl border border-line bg-panel px-3 text-ink placeholder:text-mute/80; }
+  .chip { @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-1.5 text-left font-semibold leading-tight text-ink; }
+  .chip[aria-pressed='true'], .chip[aria-checked='true'] { @apply border-main bg-main text-white; }
+  .lat { font-family: var(--font-lat); font-style: italic; color: var(--color-mute); }
+  .num { font-variant-numeric: tabular-nums; }
+  .with-nav { --nav: calc(4rem + 1px + env(safe-area-inset-bottom)); --nav-top: 0px; }
+  .no-nav { --nav: 0px; --nav-top: 0px; }
+  @media (min-width: 64rem) { .with-nav { --nav: 0px; --nav-top: 4rem; } }
+  /* Panel: na telefonie od dołu, na szerokim ekranie z prawej. */
+  .sheet { --side: 0; position: fixed; z-index: 10; inset-inline: 0; bottom: var(--nav, 0px); display: flex; flex-direction: column; max-height: 50dvh; background: var(--color-panel); border-top: 1px solid var(--color-line); border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px rgb(20 50 45 / 0.1); }
+  .sheet[data-open='true'] { max-height: 76dvh; }
+  .sheet[data-open='mini'] { max-height: 30dvh; }
+  .sheet-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem 1rem 1rem; }
+  .sheet-foot { flex: none; border-top: 1px solid var(--color-line); padding: 0.6rem 1rem calc(0.6rem + var(--foot-safe, 0px)); }
+  .no-nav .sheet { --foot-safe: env(safe-area-inset-bottom); }
+  .stage-tools { position: fixed; z-index: 9; left: 0.75rem; top: calc(var(--nav-top) + env(safe-area-inset-top) + 0.75rem); right: 0.75rem; pointer-events: none; }
+  .stage-tools > * { pointer-events: auto; }
+  @media (min-width: 64rem), (orientation: landscape) and (max-height: 32rem) {
+    .sheet, .sheet[data-open] { --side: 1; left: auto; right: 0; top: var(--nav-top, 0px); width: min(28rem, 48vw); max-height: none; border-radius: 0; border-top: 0; border-left: 1px solid var(--color-line); }
+    .stage-tools { right: calc(min(28rem, 48vw) + 0.75rem); }
+  }
+  .hud-btn { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-line bg-panel/92 px-3 text-base font-semibold text-ink shadow-sm active:bg-raised; }
+  .hud-btn[aria-pressed='true'] { @apply border-main bg-main text-white; }
+  .pin { position: absolute; left: 0; top: 0; max-width: min(15rem, 50vw); border-radius: 10px; border: 1.5px solid var(--color-main); background: rgb(251 252 250 / 0.95); color: var(--color-ink); padding: 0.2rem 0.55rem; font-weight: 600; font-size: 0.95rem; line-height: 1.2; transition: opacity 0.2s; }
+  .pin-stop { border-color: var(--color-stop); color: var(--color-stop); }
+  .pin-ok { border-color: var(--color-ok); }
+}
+/* Poza warstwą, bo musi wygrać z klasą grid. */
+@media (min-width: 64rem), (orientation: landscape) and (max-height: 32rem) { .sheet .sheet-grab { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

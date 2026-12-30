@@ -10,7 +10,7 @@ def mix(*v): q = np.sum(v, 0).astype(float); return tuple(q / np.linalg.norm(q))
 POINTS = {
     'trapez-1': ('trapezius-gora', (-88, -45, 1370), mix(G, G, T)), 'trapez-2': ('trapezius-gora', (-52, -45, 1405), mix(T, B, G)),
     'trapez-srodek': ('trapezius-srodek', (-42, 0, 1335), T), 'trapez-dol': ('trapezius-dol', (-52, 0, 1235), T),
-    'dzwigacz-1': ('levator-scapulae', (-58, -30, 1372), mix(T, T, G)), 'dzwigacz-2': ('levator-scapulae', (-72, -20, 1350), mix(T, T, G)),
+    'dzwigacz-1': ('levator-scapulae', (-58, -30, 1372), mix(T, T, G)), 'dzwigacz-2': ('levator-scapulae', (-58, -20, 1356), mix(T, T, B, G)),
     'podpotyliczne-1': ('suboccipitales', (-28, -55, 1462), mix(T, T, D)), 'podpotyliczne-2': ('suboccipitales', (-33, -55, 1485), mix(T, T, D)),
     'plat-1': ('splenius', (-44, -50, 1462), mix(T, B)), 'polkolcowy-1': ('semispinalis-capitis', (-17, -40, 1440), T),
     'mos-1': ('scm', (-52, -110, 1440), mix(B, F)), 'mos-2': ('scm', (-40, -120, 1395), mix(B, F)),
@@ -33,19 +33,19 @@ POINTS = {
     'kleb-1': ('thenar', (-300, -140, 788), F), 'przywodziciel-kciuka-1': ('adductor-pollicis', (-283, -140, 758), T),
     'najdluzszy-piersiowy': ('longissimus', (-30, 0, 1130), T), 'najdluzszy-ledzwie': ('longissimus', (-32, 0, 1000), T),
     'biodrowo-zebrowy-1': ('iliocostalis', (-57, 0, 1015), T), 'wielodzielny-1': ('multifidus', (-17, 0, 945), T), 'wielodzielny-2': ('multifidus', (-20, 0, 905), T),
-    'czworoboczny-1': ('quadratus-lumborum', (-62, -42, 1005), mix(T, B)), 'czworoboczny-2': ('quadratus-lumborum', (-64, -45, 960), mix(T, B)),
+    'czworoboczny-1': ('quadratus-lumborum', (-62, -42, 994), mix(T, B)), 'czworoboczny-2': ('quadratus-lumborum', (-64, -45, 978), mix(T, B)),
     'prosty-brzucha-1': ('rectus-abdominis', (-48, -190, 1130), F), 'prosty-brzucha-2': ('rectus-abdominis', (-42, -180, 960), F),
     'przepona-1': ('diaphragma', (-70, -180, 1118), mix(F, D, D)),
-    'ledzwiowy-1': ('psoas', (-52, -150, 975), F), 'biodrowy-1': ('iliacus', (-98, -140, 915), mix(F, F, M)),
-    'posladkowy-wielki-1': ('gluteus-maximus', (-48, 0, 880), T), 'posladkowy-wielki-2': ('gluteus-maximus', (-78, 0, 825), T),
+    'ledzwiowy-1': ('psoas', (-72, -150, 975), mix(F, F, F, F, B)), 'biodrowy-1': ('iliacus', (-98, -140, 915), mix(F, F, M)),
+    'posladkowy-wielki-1': ('gluteus-maximus', (-48, 0, 880), T), 'posladkowy-wielki-2': ('gluteus-maximus', (-105, 0, 850), T),
     'posladkowy-sredni-1': ('gluteus-medius', (-72, 0, 935), T), 'posladkowy-sredni-2': ('gluteus-medius', (-112, -60, 925), mix(T, B)), 'posladkowy-sredni-3': ('gluteus-medius', (-135, -100, 905), B),
     'posladkowy-maly-1': ('gluteus-minimus', (-130, -105, 880), B), 'posladkowy-maly-2': ('gluteus-minimus', (-120, -50, 880), mix(T, B)),
-    'gruszkowaty-1': ('piriformis', (-76, 0, 862), T), 'gruszkowaty-2': ('piriformis', (-98, 0, 842), T),
+    'gruszkowaty-1': ('piriformis', (-76, 0, 862), T), 'gruszkowaty-2': ('piriformis', (-120, 0, 821), T),
     'naprezacz-1': ('tfl', (-135, -130, 875), mix(B, F)),
     'prosty-uda-1': ('rectus-femoris', (-104, -140, 745), F), 'prosty-uda-2': ('rectus-femoris', (-95, -150, 620), F),
     'obszerny-boczny-1': ('vastus-lateralis', (-150, -90, 640), B), 'obszerny-boczny-2': ('vastus-lateralis', (-125, -100, 505), mix(B, F)),
     'obszerny-przysrodkowy-1': ('vastus-medialis', (-55, -120, 475), mix(F, M)), 'obszerny-przysrodkowy-2': ('vastus-medialis', (-58, -120, 520), mix(F, M)),
-    'przywodziciel-1': ('adductores', (-40, -100, 730), mix(F, M)), 'przywodziciel-2': ('adductores', (-38, -60, 640), mix(M, M, F)),
+    'przywodziciel-1': ('adductores', (-35, -175, 730), F), 'przywodziciel-2': ('adductores', (-38, -60, 640), mix(M, M, F)),
     'krawiecki-1': ('sartorius', (-70, -140, 720), F),
     'dwuglowy-uda-1': ('biceps-femoris', (-105, 0, 580), T), 'dwuglowy-uda-2': ('biceps-femoris', (-112, 0, 500), T),
     'polsciegnisty-1': ('semitendinosus', (-56, 0, 600), T), 'polsciegnisty-2': ('semitendinosus', (-58, 0, 520), T),
@@ -53,7 +53,7 @@ POINTS = {
     'brzuchaty-1': ('gastrocnemius', (-58, 0, 320), T), 'brzuchaty-2': ('gastrocnemius', (-100, 0, 320), T), 'brzuchaty-3': ('gastrocnemius', (-58, 0, 280), mix(T, M)),
     'plaszczkowaty-1': ('soleus', (-58, 0, 200), mix(T, M)), 'plaszczkowaty-2': ('soleus', (-112, 0, 330), mix(T, B)),
     'piszczelowy-przedni-1': ('tibialis-anterior', (-98, -100, 300), mix(F, B)), 'piszczelowy-przedni-2': ('tibialis-anterior', (-95, -100, 250), mix(F, B)),
-    'strzalkowy-1': ('fibulares', (-125, -60, 340), B), 'strzalkowy-2': ('fibulares', (-115, -50, 175), mix(B, T)),
+    'strzalkowy-1': ('fibulares', (-125, -60, 298), B), 'strzalkowy-2': ('fibulares', (-115, -50, 175), mix(B, T)),
     'piszczelowy-tylny-1': ('tibialis-posterior', (-58, -50, 200), mix(M, T)),
     'prostownik-palcow-stopy-1': ('extensores-digitorum-pedis', (-115, -90, 270), mix(F, B)),
     'odwodziciel-palucha-1': ('abductor-hallucis', (-55, -90, 25), mix(M, D)), 'zginacz-krotki-palcow-1': ('flexor-digitorum-brevis', (-82, -110, 0), D), 'czworoboczny-podeszwy-1': ('quadratus-plantae', (-78, -75, 0), D),
@@ -99,7 +99,7 @@ def landmarks():
     L = {}
     def lm(i, p, d): L[i] = (np.array(p, float), d)
     lm('c2', ext('c2', (0, 1, 0)), T); lm('c7', ext('c7', (0, 1, 0)), T); lm('th7', ext('th7', (0, 1, 0)), T); lm('l4', ext('l4', (0, 1, 0)), T)
-    lm('potylica', ext('czaszka', (0, 1, -.6), (A, A, (1475, 1560))), T); lm('sutkowaty', ext('czaszka', (-.6, .2, -1), ((-75, -45), (-95, -50), (1470, 1530))), B)
+    lm('potylica', ext('czaszka', (0, 1, -.6), ((-3, 3), A, (1475, 1560))) * [0, 1, 1], T); lm('sutkowaty', ext('czaszka', (-.6, .2, -1), ((-75, -45), (-95, -50), (1470, 1530))), B)
     lm('barkowy', ext('lopatka.R', (-1, 0, .4)), G); lm('kat-gorny', ext('lopatka.R', (.7, .3, 1), ((-95, -59), A, (1320, 1360))), mix(T, G)); lm('kat-dolny', ext('lopatka.R', (0, .1, -1)), T)
     lm('grzebien-lopatki', ext('lopatka.R', (0, 1, .2), ((-125, -100), A, (1300, 1360))), T); lm('brzeg-przysrodkowy', ext('lopatka.R', (1, .2, 0), (A, A, (1250, 1290))), T); lm('kruczy', ext('lopatka.R', (0, -1, .2)), F)
     lm('obojczyk', (-70, -118, 1348), F); lm('mostek', ext('mostek', (0, -1, 0), (A, A, (1240, 1300))), F); lm('mieczykowaty', ext('wyrostek-mieczykowaty', (0, 0, -1)), F)

@@ -518,7 +518,7 @@ export const GEAR_NEVER: Record<string, string> = {
   'pronator-teres': 'Tuż obok zgięcia łokcia, między głowami mięśnia przechodzi nerw pośrodkowy, a obok tętnica. Przytrzymaj miejsce opuszkami przez kilkanaście sekund, bez sprzętu.',
   'adductor-pollicis': 'Mięsień jest cienki, a w głębi przechodzi tętnica. Pistolet trafiłby w kość. Chwyć płetwę między kciuk a palec i trzymaj.',
   // Noga
-  sartorius: 'Ten wąski mięsień przykrywa duże naczynia uda i nerw. Wałek, pistolet i noże naciskają prosto na nie. Chwyć go lekko kciukiem i palcami w połowie uda, bez schodzenia do pachwiny.',
+  sartorius: 'Ten wąski mięsień przykrywa duże naczynia uda i nerw. Żadnego sprzętu i żadnego ucisku palcami. Pracuj na przodzie uda, bardziej z boku.',
   popliteus: 'W dole pod kolanem płytko leżą nerw i duże naczynia, tu też może kryć się zakrzep. Żadnego sprzętu i żadnego ucisku palcami. Pracuj na przodzie i tyle uda.',
   'tibialis-posterior': 'Mięsień leży głęboko za kością goleni, razem z nerwem i naczyniami. Sprzęt go nie dosięgnie, a może ucisnąć je albo okostną. Kciuk tuż za brzegiem kości, lekko, 30 sekund.',
 };

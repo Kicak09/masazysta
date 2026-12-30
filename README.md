@@ -22,7 +22,7 @@ npm install
 npm run dev
 ```
 
-Testy: `npm test`. Przejście całej apki w przeglądarce (wymaga Playwrighta): `npm run build && npm run preview`, a potem `node scripts/e2e.mjs`. Wersja bez service workera: `ARTIFACT=1 npm run build`.
+Testy: `npm test`. Przejście całej apki w przeglądarce (wymaga Playwrighta): `npm run build && npm run preview`, a potem `node scripts/e2e.mjs` (typowe ścieżki) i `node scripts/obchod.mjs` (wszystkie ekrany). Wersja bez service workera: `ARTIFACT=1 npm run build`.
 
 ## Jak to jest zbudowane
 
@@ -32,7 +32,7 @@ Testy: `npm test`. Przejście całej apki w przeglądarce (wymaga Playwrighta): 
 | `src/engine` | dobór problemu i testów, ocena przed i po, porównanie butów |
 | `src/data` | treść: mięśnie, problemy, testy, emocje, techniki, sprzęt, stawy, bieganie |
 | `src/views`, `src/components` | ekrany |
-| `docs/research` | źródła do każdego działu |
+| `docs/research` | źródła do każdego działu; `weryfikacja-*.md` to druga, niezależna kontrola |
 | `scripts/anatomia` | przygotowanie modelu z danych BodyParts3D |
 | `tests` | spójność treści, trafność punktów na modelu, typowe historie bólu |
 

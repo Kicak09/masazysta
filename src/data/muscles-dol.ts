@@ -63,7 +63,7 @@ export const MUSCLES_DOL: Muscle[] = [
     find: [
       { t: 'Znajdź kość pod dołeczkiem nad pośladkiem. To kolec biodrowy tylny.', on: 'kolec-tylny' },
       { t: 'Zejdź od niego dwa palce w dół, na brzeg kości krzyżowej. Tuż obok kości, już w mięśniu, leży punkt pierwszy.', on: 'krzyzowa' },
-      { t: 'Znajdź guz siedzeniowy, czyli kość, na której się siedzi. Punkt drugi leży trzy palce nad nim i trochę na zewnątrz, w grubej części pośladka.', on: 'guz-kulszowy' },
+      { t: 'Znajdź guz siedzeniowy, czyli kość, na której się siedzi. Punkt drugi leży na szerokość dłoni nad nim i trzy palce na zewnątrz, w grubej części pośladka. Bliżej guza biegnie nerw kulszowy, więc tam nie schodź.', on: 'guz-kulszowy' },
     ],
     check: 'Poproś o zgięcie kolana i lekkie uniesienie uda nad stół: pośladek twardnieje pod ręką.',
     press: 'Połóż miękką część przedramienia przy kości krzyżowej i oprzyj na niej ciężar ciała. Jedź powoli, skośnie w dół i na zewnątrz, w stronę kości biodra z boku. Na drugim punkcie zostań przy szerokim kontakcie, bez czubka łokcia, bo głęboko pod nim biegnie nerw kulszowy: tam najwyżej 3/10 i bez długiego trzymania. Na punkcie pierwszym do 5/10.',
@@ -286,10 +286,11 @@ export const MUSCLES_DOL: Muscle[] = [
     sec: 30, reps: 2,
     done: ['Taśma mięknie i łatwiej ją objąć.', 'Szczypanie słabnie przy tym samym chwycie.'],
     retest: 'Założenie kostki na drugie kolano w siadzie: porównaj ciągnięcie z przodu uda.',
-    self: 'Usiądź, połóż kostkę na drugim kolanie i chwyć taśmę z przodu uda kciukiem i palcami. Trzymaj lekko 30 s.',
+    self: 'Nie uciskaj go. Zamiast tego stań w wykroku i przez 60 s spokojnie rozciągaj przód biodra tylnej nogi.',
     avoid: 'Ten mięsień jest brzegiem trójkąta udowego i przykrywa naczynia udowe. Nie naciskaj go z góry kciukiem, łokciem ani wałkiem i nie idź wyżej, w stronę pachwiny. Tętno pod palcami: puść.',
     zones: ['trojkat-udowy'],
-    ev: 'C', evNote: 'Nie znaleziono badań pracy na tym mięśniu, a mapa bólu pochodzi z praktyki. Traktuj go jako dodatek, gdy boli dokładnie wzdłuż jego przebiegu.',
+    ev: 'C', evNote: 'Nie znaleziono badań pracy na tym mięśniu, a mapa bólu pochodzi z praktyki.',
+    look: 'Tego mięśnia tu nie uciskamy. Tuż pod nim biegnie tętnica udowa, a korzyści z ucisku nikt nie sprawdził. Zamiast tego pracuj na prostym uda, bardziej z przodu i z boku, a gdy boli wnętrze uda, na przywodzicielach.',
   },
   {
     id: 'biceps-femoris', pl: 'Dwugłowy uda', lat: 'm. biceps femoris',

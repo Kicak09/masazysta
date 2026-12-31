@@ -1,4 +1,5 @@
 import { Person, stance, stretch, type Place, type Reach } from './person';
+import { HEADSIDE } from '../data/places';
 import { PART_OF } from '../data/kosci';
 import * as THREE from 'three';
 import type { Grip, Motion, Pose, Side } from '../types';
@@ -475,7 +476,6 @@ function pin(a: Pin): THREE.Group {
   ball(a.at, 0.0036); const v = a.q.clone().sub(a.at), l = v.length(); if (l > 0.003) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, l, 10), m); c.renderOrder = 7; c.position.copy(a.at).addScaledVector(v, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); g.add(c); ball(a.q, 0.0028); } return g;
 }
 /** Kark, kaptur i głowa osoby leżącej na plecach: pracuje się na siedząco, za jej głową. */
-const HEADSIDE = /^(trapez-1|bark-gora|kark|podstawa-czaszki|skron|czolo|ciemie|podpotyliczne-|skroniowy-|czolowy-)/;
 /** Fałdy, które szczypta odciąga od ciała, zamiast je wciskać. */
 const LIFTS = /^(trapez-1$|bark-gora$|mos-|najszerszy-)/;
 const poseOf = (g: Grip) => POSES[g === 'kciuki' ? 'kciuk' : g === 'kolyska' ? 'opuszki' : g === 'oburacz' ? 'dlon' : g];

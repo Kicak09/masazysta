@@ -99,3 +99,6 @@ export const roots = (places: string[]): string[] => [...new Set(places.flatMap(
 export const GROUPS: { id: Place['group']; name: string }[] = [
   { id: 'glowa', name: 'Głowa' }, { id: 'szyja', name: 'Szyja' }, { id: 'bark', name: 'Bark' }, { id: 'reka', name: 'Ręka' }, { id: 'plecy', name: 'Plecy' }, { id: 'przod', name: 'Klatka i brzuch' }, { id: 'biodro', name: 'Biodro i pośladek' }, { id: 'udo', name: 'Udo' }, { id: 'kolano', name: 'Kolano' }, { id: 'podudzie', name: 'Łydka i goleń' }, { id: 'stopa', name: 'Kostka i stopa' },
 ];
+
+/** Miejsca, przy których osoba pracująca siedzi za głową leżącego. */
+export const HEADSIDE = /^(trapez-1|bark-gora|kark|podstawa-czaszki|skron|czolo|ciemie|podpotyliczne-|skroniowy-|czolowy-)/;

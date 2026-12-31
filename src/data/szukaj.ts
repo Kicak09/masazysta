@@ -1,6 +1,7 @@
 import { CONDITIONS, MUSCLES, TESTS } from '.';
 import { EXTRAS } from './dodatkowe';
 import { TEST_PRO } from './testy';
+import { CLASSICS } from './klasyczne';
 import { BONES } from './atlas';
 import { JOINTS } from './joints';
 import { PLACE, PLACES } from './places';
@@ -53,6 +54,7 @@ function index(): Entry[] {
     ...EXTRAS.map((m) => e('miesien', m.id, m.pl, m.lat, `/nauka/${m.id}`)),
     ...BONES.map((b) => ({ ...e('kosc', b.id, b.name, [b.pro, b.lat].filter(Boolean).join(', '), `/kosci/${b.id}`, ...(b.say ?? []), BONE_SAY[b.id], /^(c|th|l)\d+$/.test(b.id) ? 'wyrostek kolczysty kolce kregu' : ''), ...(b.pro ? { pro: b.pro } : {}), ...(TENDON.has(b.id) ? { tendon: true as const } : {}) })),
     ...TESTS.filter((t) => !t.part).map((t) => e('test', t.id, t.name, TEST_PRO[t.id] ?? PLACE[t.focus]!.name, `/testy/${t.id}`, 'test testy', PLACE[t.focus]!.name)),
+    ...CLASSICS.map((t) => e('test', `klasyczny-${t.id}`, t.name, 'Test z zajęć, tylko opis', `/testy/klasyczne/${t.id}`, 'test testy', t.checks, t.say)),
     e('test', 'testy', 'Testy', 'Wszystkie, od głowy do stóp', '/testy', 'testy kliniczne ortopedyczne badanie'),
     e('procedura', 'jak-biegac', 'Jak biegać', 'Dobry krok, błędy i buty w ruchu', '/bieganie', 'bieganie bieg technika krok buty novablast'),
     e('procedura', 'jak-plywac', 'Jak pływać kraulem', 'Ruch w wodzie, błędy i poprawki', '/plywanie', 'plywanie kraul technika basen'),

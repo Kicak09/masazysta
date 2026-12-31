@@ -1,8 +1,9 @@
-import { add, lerp, mix3, qs, ramp, rx, ry, rz, type Q4, type V3 } from './math';
+import { add, lerp, mix3, qs, ramp, rx, ry, rz, type V3 } from './math';
 import { carry, J, legTo, solve, type LimbPose, type Pose } from './rig';
 import { SOLE } from './gait';
 import { both, both2, CHAIR, clip, clipOf, crook, DOWN, EASY, fig4, HANDS_HIP, legUp, LIES, MAT, MATX, MATZ, names, near, on, onSide, PILLOW_SIDE, prone, reach, rep, shot, sit, SITS, stand, STANDS, supine, tempo } from './clips';
 import type { Help, Motion, Prop } from './types';
+import { mirror } from './mirror';
 
 /** Testy do zrobienia w domu, pokazane w ruchu, zawsze na prawej stronie (drugą robi odbicie). Biała dłoń to osoba, która bada. */
 const h = (pose: Help['pose'], at: V3, push: V3, from: V3, hand: 'R' | 'L' = 'R', show?: Help['show']): Help => ({ pose, at, push, from, hand, show });
@@ -91,10 +92,3 @@ MAKE['t-obrzek'] = () => null; void DOWN; void HANDS_HIP; void FOUR; void on; vo
 export const TEST_CLIPS = Object.keys(MAKE).filter((k) => k !== 't-obrzek'); const made = new Map<string, Motion | null>();
 /** Ułożenia do badania dotykiem: ciało stoi w bezruchu, a palec sam szuka miejsca. */
 export const testClip = (id: string, side: 'R' | 'L' = 'R'): Motion | null => { if (!MAKE[id]) return null; const key = `${id}.${side}`; if (!made.has(key)) { const m = MAKE[id]!(); made.set(key, m && side === 'L' ? mirror(m) : m); } return made.get(key)!; };
-
-/* ---------- druga strona ---------- */
-const mv = (p: V3): V3 => [-p[0], p[1], p[2]], mq = (q: Q4): Q4 => [q[0], -q[1], -q[2], q[3]], mt = (t: V3 | undefined): V3 | undefined => t && [t[0], -t[1], -t[2]];
-const mp = (p: Pose): Pose => ({ at: p.at && mv(p.at), q: p.q && mq(p.q), ledzwie: mt(p.ledzwie), klatka: mt(p.klatka), szyja: mt(p.szyja), glowa: mt(p.glowa), R: p.L, L: p.R });
-const mw = (v: Motion['view']) => ({ ...v, az: -v.az, at: mv(v.at) });
-const mprop = (p: Prop): Prop => { const q = structuredClone(p) as Prop & Record<string, unknown>; const flip = (x: unknown): unknown => (Array.isArray(x) && x.length === 3 && typeof x[0] === 'number' ? mv(x as V3) : Array.isArray(x) ? x.map(flip) : x && typeof x === 'object' && 'on' in x ? { on: mv((x as { on: V3 }).on) } : x); for (const k of ['at', 'path', 'between', 'a', 'b']) if (k in q) (q as Record<string, unknown>)[k] = flip(q[k]); if ('side' in q) (q as { side: string }).side = q.side === 'R' ? 'L' : 'R'; if (q.kind === 'tor') q.x = -q.x; return q; };
-export const mirror = (m: Motion): Motion => { const views = m.views?.map((v) => ({ ...v, view: mw(v.view) })), at = m.views?.findIndex((v) => v.view === m.view) ?? -1; return { ...m, id: `${m.id}.L`, pose: (k) => mp(m.pose(k)), props: m.props?.map(mprop), hands: m.hands?.map((x) => ({ ...x, at: mv(x.at), push: mv(x.push), from: mv(x.from), hand: x.hand === 'L' ? 'R' : 'L' })), phase: m.phase && ((k, s) => m.phase!(k, s === 'R' ? 'L' : 'R')), view: at >= 0 ? views![at]!.view : mw(m.view), views }; };

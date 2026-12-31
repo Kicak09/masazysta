@@ -1,0 +1,40 @@
+import { useState, type ReactNode } from 'react';
+import { CONDITION } from '../data';
+import { EXERCISE, EXERCISES, EX_AREAS, KITS, LESS, PLANS, dose, usedIn, type Exercise } from '../data/exercises';
+import { clipOf } from '../motion/clips';
+import { Mover, type Variant } from '../components/Mover';
+import { Peek } from '../components/Figure';
+import { Fold, Icon, Items, Note, Page } from '../components/ui';
+
+/** Ćwiczenie na liście: rusza się samo, a dawka jest w jednej linijce. */
+export const ExCard = ({ e, from, n }: { e: Exercise; from?: string; n?: number }) => <a href={`#/cwiczenia/${e.id}${from ? `/${from}` : ''}`} className="flex items-center gap-3 rounded-2xl border border-line bg-panel p-2 active:bg-raised"><Peek get={() => clipOf(e.id)} className="size-24 shrink-0" /><span className="min-w-0 flex-1"><span className="block text-lg leading-tight font-bold">{n ? `${n}. ` : ''}{e.name}</span><span className="num mt-0.5 block font-semibold text-main">{dose(e)}</span><span className="block text-base leading-snug text-mute">{e.days}</span></span><Icon name="next" className="size-5 text-mute" /></a>;
+
+export function Exercises() {
+  const [area, setArea] = useState<string | null>(null);
+  return <Page title="Ćwiczenia" lead="Stuknij, a zobaczysz ruch na modelu. Apka policzy powtórzenia i przerwy." back="/po">
+    <h2 className="mb-2 text-xl">Zestawy</h2><div className="space-y-2">{KITS.map((k) => <a key={k.id} href={`#/cwiczenia/${k.ex[0]}/zestaw-${k.id}`} className="block rounded-2xl bg-panel p-3 active:bg-raised"><span className="flex items-center gap-2"><span className="flex-1 text-lg font-bold">{k.name}</span><Icon name="next" className="size-5 text-mute" /></span><span className="mt-2 flex gap-1.5">{k.ex.map((x) => <Peek key={x} get={() => clipOf(x)} className="aspect-square min-w-0 flex-1" />)}</span><span className="mt-2 block text-base text-mute">{k.why}</span></a>)}</div>
+    <h2 className="mt-7 mb-2 text-xl">Wszystkie</h2><div className="mb-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Część ciała"><button type="button" role="radio" aria-checked={!area} className="chip" onClick={() => setArea(null)}>Całe ciało</button>{EX_AREAS.map((a) => <button key={a.id} type="button" role="radio" aria-checked={area === a.id} className="chip" onClick={() => setArea(a.id)}>{a.name}</button>)}</div>
+    {EX_AREAS.filter((a) => !area || a.id === area).map((a) => <section key={a.id} className="mb-6">{!area && <h3 className="mb-2 font-bold text-mute">{a.name}</h3>}<div className="grid gap-2 sm:grid-cols-2">{EXERCISES.filter((e) => e.area === a.id).map((e) => <ExCard key={e.id} e={e} />)}</div></section>)}
+  </Page>;
+}
+
+const Tile = ({ t, children }: { t: string; children: ReactNode }) => <div className="rounded-xl bg-raised px-3 py-2"><p className="text-sm text-mute">{t}</p><p className="font-bold leading-snug">{children}</p></div>;
+export const Dose = ({ e }: { e: Exercise }) => <div className="grid grid-cols-2 gap-2"><Tile t="Ile">{dose(e)}</Tile><Tile t="Jak często">{e.days}</Tile>{e.slow && <Tile t="Tempo">{e.slow}</Tile>}{e.gear && <Tile t="Potrzebujesz">{e.gear}</Tile>}</div>;
+
+/** Skąd przychodzi człowiek: plan problemu, gotowy zestaw albo lista. Od tego zależy, co jest następne. */
+function trail(id: string, from?: string): { back: { href: string; label: string }; list: string[]; head: string } {
+  const kit = KITS.find((k) => from === `zestaw-${k.id}`); if (kit) return { back: { href: '/cwiczenia', label: 'Ćwiczenia' }, list: kit.ex, head: kit.name };
+  const plan = from && PLANS[from]; if (plan) return { back: { href: '/boli/wynik', label: 'Plan' }, list: plan.find((s) => s.ex.includes(id))?.ex ?? [], head: CONDITION[from]?.name ?? '' };
+  return { back: { href: '/cwiczenia', label: 'Ćwiczenia' }, list: [], head: '' };
+}
+export function ExerciseGuide({ id, from }: { id: string; from?: string | undefined }) {
+  const e = EXERCISE[id]!, t = trail(id, from), i = t.list.indexOf(id), nx = i >= 0 ? t.list[i + 1] : undefined; const [side, setSide] = useState<'R' | 'L'>('R');
+  const variants: Variant[] = [{ name: 'Dobrze', move: clipOf(id)!, glow: e.muscles }, ...(e.bad ? [{ name: 'Częsty błąd', bad: true, move: clipOf(e.bad)!, glow: e.muscles }] : [])]; const [v, setV] = useState(0); const uses = usedIn(id);
+  return <Mover id={`cw-${id}`} title={e.name} back={t.back} variants={variants} at={v} onAt={setV} speed={2} coach={e} next={nx ? { href: `/cwiczenia/${nx}/${from}`, name: EXERCISE[nx]!.name } : undefined} {...(e.each ? { side, onSide: setSide } : {})} {...(t.head ? { top: <p className="text-base font-semibold text-mute">{t.head}{t.list.length > 1 && i >= 0 && <span className="font-normal">, ćwiczenie {i + 1} z {t.list.length}</span>}</p> } : {})}>
+    {v === 1 ? <Note tone="stop" title="Tak nie">{e.wrong}</Note> : <p className="text-lg font-semibold text-deep">{e.cue}</p>}
+    <Dose e={e} />{e.stop && <Note tone="warn">{e.stop}</Note>}
+    <Items list={e.how} num />
+    <div className="grid gap-2 sm:grid-cols-2"><Note tone="ok" title="Dołóż, gdy"><p>{e.more}</p></Note><Note tone="warn" title="Cofnij się, gdy"><p>{e.less ?? LESS}</p></Note></div>
+    {uses.length > 0 && !t.head && <Fold title="Przy czym pomaga"><Items list={uses.map((c) => CONDITION[c]!.name)} /></Fold>}
+  </Mover>;
+}

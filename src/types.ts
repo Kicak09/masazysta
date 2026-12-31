@@ -77,7 +77,7 @@ export interface Condition {
   doctorIf: string;
 }
 /** Pytanie bezpieczeństwa. Odpowiedź „tak” zamyka pracę rękami. */
-export interface Gate { id: string; q: string; groups: Group[] | 'all'; places?: string[]; urgency: Exclude<Urgency, 'sam'>; title: string; what: string }
+export interface Gate { id: string; q: string; groups: Group[] | 'all'; places?: string[]; sports?: Sport[]; urgency: Exclude<Urgency, 'sam'>; title: string; what: string }
 
 export interface EmotionStep { t: string; place: string; grip: Grip; motion: Motion; pose: Pose; sec: number }
 export interface Emotion {

@@ -1,4 +1,7 @@
-import type { Gate } from '../types';
+import type { Gate, Sport } from '../types';
+
+/** Sporty z lądowaniem: tu ból w spoczynku każe myśleć o kości. */
+export const IMPACT: Sport[] = ['bieganie', 'gory', 'skoki', 'pilka', 'rakieta', 'taniec', 'walka'];
 
 const LYDKA = ['lydka-wewn', 'lydka-zewn', 'lydka-dol'], GOLEN = ['golen-brzeg', 'golen-kosc', 'golen-przod', 'golen-bok'], ACHILLES = ['achilles', 'achilles-przyczep'];
 const KOSTKA = ['kostka-zewn', 'kostka-zewn-tyl', 'kostka-wewn', 'kostka-wewn-tyl', 'skok-przod', 'nad-kostka'], STOPA = ['pieta-spod', 'pieta-boki', 'sklepienie', 'stopa-grzbiet', 'punkt-n', 'stopa-bok', 'przodostopie', 'palce-3-4', 'paluch-spod'];
@@ -16,8 +19,14 @@ export const GATES: Gate[] = [
     what: 'Dzwoń pod 112. Usiądź i nie prowadź samochodu. Bolesny przy dotyku mięsień klatki niczego nie wyklucza. Tak samo postąp, gdy ból klatki trwa ponad 15 minut albo idzie z niej do ręki, szczęki lub pleców, oraz przy duszności po pływaniu. Ucisk, który wraca przy wysiłku i puszcza w spoczynku, pokaż lekarzowi dziś, nawet jeśli teraz nic nie boli.',
   },
   {
+    id: 'g-najgorszy', groups: ['glowa'], places: ['czolo', 'skron', 'ciemie', 'potylica', 'podstawa-czaszki', 'oko'], urgency: 'teraz',
+    q: 'Ból głowy uderzył nagle i jest najgorszy w życiu?',
+    title: 'Nagły, najsilniejszy ból głowy',
+    what: 'Dzwoń pod 112 teraz, nawet jeśli ból już słabnie. Taki ból może oznaczać krwawienie w głowie i tylko badanie to rozstrzygnie. Usiądź lub połóż się, nie prowadź samochodu i nie zostawaj w samotności.',
+  },
+  {
     id: 'g-udar', groups: ['glowa', 'szyja'], urgency: 'teraz',
-    q: 'Nagle opadł kącik ust lub powieka, bełkocze mowa, słabnie lub drętwieje jedna strona ciała, gorzej widzisz, zatacza Cię albo to najgorszy ból głowy w życiu?',
+    q: 'Nagle opadł kącik ust lub powieka, bełkocze mowa, słabnie lub drętwieje jedna strona ciała, gorzej widzisz albo Cię zatacza?',
     title: 'Podejrzenie udaru lub rozwarstwienia tętnicy',
     what: 'Dzwoń pod 112, nawet jeśli objawy już słabną albo minęły. Zapamiętaj godzinę, o której się zaczęło. Nie masuj, nie skręcaj i nie nastawiaj szyi. Tak samo postąp przy sztywnym karku z gorączką, światłowstrętem lub splątaniem.',
   },
@@ -164,8 +173,14 @@ export const GATES: Gate[] = [
   },
   // ----- TEN TYDZIEŃ -----
   {
+    id: 'g-noc', groups: ['biodro', 'udo', 'kolano', 'podudzie', 'stopa'], sports: IMPACT, urgency: 'tydzien',
+    q: 'Boli w nocy albo gdy leżysz i nic nie robisz?',
+    title: 'Ból w spoczynku: najpierw trzeba wykluczyć pęknięcie kości',
+    what: 'Zwykłe przeciążenie cichnie, gdy leżysz. Ból w nocy lub w spoczynku u osoby, która dużo biega albo skacze, może oznaczać pęknięcie zmęczeniowe kości. Nie biegaj i nie skacz, nie masuj tego miejsca i umów lekarza w tym tygodniu. Utykasz albo boli każdy krok: zgłoś się dziś. Powiedz też o rzadkich miesiączkach, małej ilości jedzenia i dawnych pęknięciach, bo to zwiększa ryzyko.',
+  },
+  {
     id: 'g-kosc', groups: ['podudzie', 'stopa', 'kolano', 'plecy', 'biodro', 'przod'], places: [...GOLEN, ...KOSTKA, ...STOPA, 'rzepka', 'kolano-wewn', 'szpara-przysrodkowa', 'gesia-stopka', 'kosc-krzyzowa', 'dolek-krzyzowy', 'posladek-gora', 'lopatka', 'pod-zebrami'], urgency: 'tydzien',
-    q: 'Boli jeden punkt na samej kości i z treningu na trening jest gorzej albo boli też w spoczynku i w nocy?',
+    q: 'Boli jeden punkt na samej kości i z treningu na trening jest gorzej?',
     title: 'Podejrzenie pęknięcia zmęczeniowego kości',
     what: 'Przestań biegać i nie sprawdzaj nogi podskokami. Bez masażu tego miejsca. Umów lekarza w tym tygodniu, a gdy boli zwykłe chodzenie, zgłoś się jeszcze dziś. Szczyt łuku stopy, jej zewnętrzny brzeg, poduszka pod paluchem, rzepka, kostka od wewnątrz i przód piszczeli goją się najtrudniej: tam odciąż nogę od razu. Pierwsze zdjęcie może być prawidłowe, zapytaj o rezonans.',
   },

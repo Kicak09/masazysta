@@ -295,7 +295,7 @@ export const CONDITIONS_KOLANO: Condition[] = [
 
   { id: 'k-zmeczeniowe-piszczel', name: 'Możliwe pęknięcie zmęczeniowe pod kolanem', med: 'Przeciążeniowe złamanie bliższego końca kości piszczelowej',
     places: { 'gesia-stopka': 3, 'kolano-wewn': 2, 'szpara-przysrodkowa': 2, 'golen-brzeg': 1, guzowatosc: 1 }, spread: ['palec', 'dlon'], onset: 'stopniowo',
-    moves: ['ladowanie', 'kazdy-krok', 'skok', 'stanie-jedna', 'wybicie', 'z-gorki'], when: ['coraz-wczesniej', 'noc', 'ciagle', 'pod-koniec'], signs: ['kosc', 'zmiana-treningu', 'obrzek'], sports: ['bieganie'],
+    moves: ['ladowanie', 'kazdy-krok', 'skok', 'stanie-jedna', 'wybicie', 'z-gorki'], when: ['coraz-wczesniej', 'noc', 'ciagle', 'pod-koniec'], signs: ['malo-energii', 'kosc', 'zmiana-treningu', 'obrzek'], sports: ['bieganie'],
     tests: { 't-gesia-stopka': [1, 0] },
     urgency: 'tydzien', massage: 'nie',
     what: 'Kość tuż pod stawem mogła nie nadążyć z odbudową po wzroście kilometrów lub tempa. Boli prawie tam, gdzie gęsia stopka, i bywa z nią mylona.',
@@ -521,8 +521,8 @@ export const CONDITIONS_KOLANO: Condition[] = [
     doctorIf: 'Trzask, duży siniak i osłabienie, zwłaszcza blisko guza siedzeniowego: dziś. Brak poprawy po 2–3 dniach albo chodzenie coraz gorsze: fizjoterapeuta.' },
 
   { id: 'k-oderwanie-kulszowe', name: 'Możliwe oderwanie mięśnia od guza siedzeniowego', med: 'Oderwanie bliższego przyczepu mięśni kulszowo-goleniowych',
-    places: { 'guz-kulszowy': 3, 'udo-tyl': 3, posladek: 2 }, spread: ['palec', 'dlon', 'miesien'], onset: 'nagle',
-    moves: ['wybicie', 'sklon', 'siedzenie', 'kazdy-krok', 'schody-gora'], when: ['ciagle'], signs: ['trzask', 'siniak', 'slabosc'], sports: ['pilka', 'narty', 'bieganie', 'taniec'],
+    places: { 'guz-kulszowy': 3, 'udo-tyl': 2, posladek: 2 }, spread: ['palec', 'dlon', 'miesien'], onset: 'nagle',
+    moves: ['wybicie', 'sklon', 'siedzenie', 'kazdy-krok', 'schody-gora'], when: ['ciagle'], signs: ['trzask', 'siniak', 'slabosc'], key: ['trzask', 'slabosc'], sports: ['pilka', 'narty', 'bieganie', 'taniec'],
     tests: { 't-zgiecie-z-oporem': [1, 0] },
     urgency: 'dzis', massage: 'nie',
     what: 'Trzask wysoko z tyłu uda, duży siniak i wyraźna słabość pasują do oderwanego ścięgna. Ktoś musi to zbadać dziś.',
@@ -573,7 +573,7 @@ export const CONDITIONS_KOLANO: Condition[] = [
 
   { id: 'k-zmeczeniowe-udo', name: 'Możliwe pęknięcie zmęczeniowe kości udowej', med: 'Przeciążeniowe złamanie trzonu kości udowej',
     places: { 'udo-przod': 3, 'udo-wewn': 2, 'udo-bok': 2, pachwina: 2, 'biodro-przod': 1, 'rzepka-gora': 1 }, spread: ['dlon', 'miesien', 'linia'], onset: 'stopniowo',
-    moves: ['ladowanie', 'kazdy-krok', 'skok', 'stanie-jedna', 'wybicie', 'z-gorki'], when: ['coraz-wczesniej', 'noc', 'ciagle', 'pod-koniec'], signs: ['zmiana-treningu', 'kosc'], sports: ['bieganie'],
+    moves: ['ladowanie', 'kazdy-krok', 'skok', 'stanie-jedna', 'wybicie', 'z-gorki'], when: ['coraz-wczesniej', 'noc', 'ciagle', 'pod-koniec'], signs: ['malo-energii', 'zmiana-treningu', 'kosc'], sports: ['bieganie'],
     urgency: 'tydzien', massage: 'nie',
     what: 'Niejasny, głęboki ból uda bez jednego momentu, który wraca przy każdym biegu i zaczyna się coraz wcześniej. Bywa mylony z naciągniętym mięśniem.',
     tellApart: 'Naderwanie ma swój moment i boli przy prostowaniu kolana z oporem. Zakwasy są po obu stronach i mijają w tydzień. Ból zmieniający się z pozycją pleców wskazuje kręgosłup.',
@@ -605,7 +605,7 @@ export const CONDITIONS_KOLANO: Condition[] = [
   // ==================== BIODRO, PACHWINA ====================
   { id: 'k-zmeczeniowe-szyjka', name: 'Możliwe pęknięcie zmęczeniowe biodra', med: 'Przeciążeniowe złamanie szyjki kości udowej',
     places: { pachwina: 3, 'biodro-przod': 3, 'pachwina-wewn': 2, 'udo-przod': 2, 'biodro-bok': 1 }, spread: ['dlon', 'palec'], onset: 'stopniowo',
-    moves: ['ladowanie', 'kazdy-krok', 'skok', 'stanie-jedna', 'wybicie', 'z-gorki'], when: ['coraz-wczesniej', 'noc', 'ciagle', 'pod-koniec'], signs: ['zmiana-treningu', 'kosc'], sports: ['bieganie'],
+    moves: ['ladowanie', 'kazdy-krok', 'skok', 'stanie-jedna', 'wybicie', 'z-gorki'], when: ['coraz-wczesniej', 'noc', 'ciagle', 'pod-koniec'], signs: ['malo-energii', 'zmiana-treningu', 'kosc'], sports: ['bieganie'],
     urgency: 'dzis', massage: 'nie',
     what: 'Głęboki ból pachwiny, który najpierw pojawia się pod koniec biegu, potem coraz wcześniej, wreszcie w spoczynku lub w nocy, pasuje do pękającej kości. Zwłoka zwiększa ryzyko, że odłamy się przesuną.',
     tellApart: 'Ból tylko przy unoszeniu kolana z oporem to raczej zginacz biodra. Ból przy ściskaniu nóg to przywodziciele. Żaden z tych wyników nie wyklucza jednak pęknięcia, gdy boli lądowanie.',
@@ -782,7 +782,7 @@ export const CONDITIONS_KOLANO: Condition[] = [
 
   { id: 'k-zmeczeniowe-krzyzowa', name: 'Możliwe pęknięcie zmęczeniowe kości krzyżowej', med: 'Przeciążeniowe złamanie kości krzyżowej',
     places: { 'kosc-krzyzowa': 3, 'dolek-krzyzowy': 3, 'posladek-gora': 2, posladek: 2, ledzwie: 2 }, spread: ['palec', 'dlon'], onset: 'stopniowo',
-    moves: ['ladowanie', 'kazdy-krok', 'stanie-jedna', 'skok', 'wybicie', 'z-gorki'], when: ['coraz-wczesniej', 'noc', 'ciagle', 'pod-koniec'], signs: ['zmiana-treningu', 'kosc'], sports: ['bieganie'],
+    moves: ['ladowanie', 'kazdy-krok', 'stanie-jedna', 'skok', 'wybicie', 'z-gorki'], when: ['coraz-wczesniej', 'noc', 'ciagle', 'pod-koniec'], signs: ['malo-energii', 'zmiana-treningu', 'kosc'], sports: ['bieganie'],
     urgency: 'tydzien', massage: 'nie',
     what: 'Jednostronny ból nisko w krzyżu lub u góry pośladka, który pojawił się po wzroście kilometrów i boli przy każdym lądowaniu. U osób biegających trzeba pomyśleć o pękającej kości.',
     tellApart: 'Zwykły ból krzyża to pas w poprzek, który zmienia się z pozycją. Staw krzyżowo-biodrowy boli przy obracaniu w łóżku, a nie coraz mocniej z biegu na bieg.',

@@ -4,41 +4,45 @@ import type { Label, Mark } from '../scene/stage';
 import { useStage } from '../hooks/stage';
 import { Sheet } from './Sheet';
 import { Icon } from './ui';
+import { Coach, type Drive } from './Coach';
+import { mirror } from '../motion/mirror';
+import type { Exercise } from '../data/exercises';
 
 export interface Variant { name: string; bad?: boolean; move: Motion; loads?: string[]; glow?: string[]; side?: 'L' | 'R'; say?: string; bpm?: number }
 const SPEEDS = [0.25, 0.5, 1], SPEED_NAME = ['4× wolniej', '2× wolniej', 'Normalnie'], LAYERS = [{ n: 'Skóra', l: 0 }, { n: 'Mięśnie', l: 1 }, { n: 'Kości', l: 4 }];
 const RED = '#c2362b';
 /** Ciało w ruchu: przełącznik wariantów, pauza, zwolnienie, przewijanie palcem i widoki. Tekst jest dodatkiem pod spodem. */
-export function Mover({ id, back, title, variants, start = 0, at, onAt, speed = 0, children }: { id: string; back: { href: string; label: string }; title: string; variants: Variant[]; start?: number; at?: number; onAt?: (i: number) => void; speed?: number; children?: ReactNode }) {
-  const { stage } = useStage(); const [own, setOwn] = useState(start), i = Math.min(at ?? own, variants.length - 1), v = variants[i]!, m = v.move; const [view, setView] = useState(0), [layer, setLayer] = useState(0), [paused, setPaused] = useState(false), [sp, setSp] = useState(speed), [moved, setMoved] = useState(false), [cue, setCue] = useState(''); const bar = useRef<HTMLInputElement>(null), hold = useRef(false);
+export function Mover({ id, back, title, variants, start = 0, at, onAt, speed = 0, side, onSide, coach, next, foot, top, children }: { id: string; back: { href: string; label: string }; title: string; variants: Variant[]; start?: number; at?: number; onAt?: (i: number) => void; speed?: number; side?: 'L' | 'R'; onSide?: (s: 'L' | 'R') => void; coach?: Exercise; next?: { href: string; name: string } | undefined; foot?: ReactNode; top?: ReactNode; children?: ReactNode }) {
+  const { stage } = useStage(); const [own, setOwn] = useState(start), i = Math.min(at ?? own, variants.length - 1), v = variants[i]!; const [flip, setFlip] = useState(false), [busy, setBusy] = useState(false); const other = (side === 'L') !== flip, m = other ? mirror(v.move) : v.move; const [view, setView] = useState(0), [layer, setLayer] = useState(0), [paused, setPaused] = useState(false), [sp, setSp] = useState(speed), [moved, setMoved] = useState(false), [cue, setCue] = useState(''); const bar = useRef<HTMLInputElement>(null), hold = useRef(false), was = useRef(0), loop = useRef<(() => void) | null>(null);
   const views = m.views ?? [{ name: 'Widok', view: m.view }];
   useEffect(() => { const k = views.findIndex((x) => x.view === m.view); setView(k < 0 ? 0 : k); setPaused(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches); }, [id]); // eslint-disable-line
   useEffect(() => {
     if (!stage) return; const side = v.side ?? 'R'; const marks: Mark[] = (v.loads ?? []).map((p) => { const q = stage.place(p, side); return { at: q.at, r: Math.max(0.05, q.r * 1.7), color: RED, a: 0.85, style: 3 }; }), labels: Label[] = v.say ? [{ at: stage.place('czolo', side).at, text: `„${v.say}”`, tone: v.bad ? 'stop' : 'info' }] : [];
     const glow = (v.glow ?? []).flatMap((g) => [`${g}.R`, `${g}.L`]).filter((g) => stage.body.index.has(g)); stage.set({ pose: 'stoi', layer, move: m, marks, labels, glow: layer ? glow : [], bones: [], only: layer > 0 && glow.length > 0, window: null, ring: null, work: null, zones: false, vessels: false, arrows: [], tension: 1 });
   }, [stage, m, layer]); // eslint-disable-line
-  const shot = views[Math.min(view, views.length - 1)]!.view; useEffect(() => { stage?.view3(shot); }, [stage, shot]);
+  const shot = views[Math.min(view, views.length - 1)]!.view; const drive: Drive = { restart: () => { was.current = 0; stage?.restart(); }, pause: setPaused, scrub: (k) => { was.current = k; stage?.scrub(k); }, flip: setFlip, busy: (on) => { setBusy(on); if (on) { setSp(2); setOwn(0); } } }; useEffect(() => { stage?.view3(shot); }, [stage, shot]);
   useEffect(() => { if (stage) stage.tempo = SPEEDS[sp]!; }, [stage, sp]); useEffect(() => { stage?.pause(paused); }, [stage, paused]);
-  useEffect(() => { if (!stage) return; stage.onMoved = setMoved; stage.onPhase = (k) => { if (bar.current && !hold.current) bar.current.value = String(Math.round(k * 200)); const c = m.cues; if (c) setCue([...c].reverse().find((x) => x.from <= k + 1e-6)?.text ?? c[0]!.text); }; if (!m.cues) setCue(''); return () => { stage.onMoved = null; stage.onPhase = null; }; }, [stage, m]);
+  useEffect(() => { if (!stage) return; stage.onMoved = setMoved; stage.onPhase = (k) => { if (k < was.current - 0.5) loop.current?.(); was.current = k; if (bar.current && !hold.current) bar.current.value = String(Math.round(k * 200)); const c = m.cues; if (c) setCue([...c].reverse().find((x) => x.from <= k + 1e-6)?.text ?? c[0]!.text); }; if (!m.cues) setCue(''); return () => { stage.onMoved = null; stage.onPhase = null; }; }, [stage, m]);
   useEffect(() => () => { if (stage) { stage.pause(false); stage.tempo = 1; stage.set({ move: null }); } }, [stage]);
   const pick = (n: number) => { setOwn(n); onAt?.(n); };
   return (
     <>
       <div className="stage-tools flex flex-col items-start gap-2">
-        <div className="flex w-full items-center gap-2"><a className="hud-btn shrink-0" href={`#${back.href}`} aria-label={`Wróć: ${back.label}`}><Icon name="back" className="size-5" /><span className="max-[22.5rem]:hidden">{back.label}</span></a><Seg label="Co widać" list={LAYERS.map((x) => x.n)} at={LAYERS.findIndex((x) => x.l === layer)} on={(n) => setLayer(LAYERS[n]!.l)} /></div>
+        <div className="flex w-full items-center gap-2"><a className="hud-btn shrink-0" href={`#${back.href}`} aria-label={`Wróć: ${back.label}`}><Icon name="back" className="size-5" /><span className="max-[22.5rem]:hidden">{back.label}</span></a>{side && onSide && !busy && <button type="button" className="hud-btn shrink-0" onClick={() => onSide(side === 'R' ? 'L' : 'R')} aria-label={`Strona ${side === 'R' ? 'prawa' : 'lewa'}, zmień`}><Icon name="flip" className="size-5" />{side === 'R' ? 'Prawa' : 'Lewa'}</button>}<Seg label="Co widać" list={LAYERS.map((x) => x.n)} at={LAYERS.findIndex((x) => x.l === layer)} on={(n) => setLayer(LAYERS[n]!.l)} /></div>
         <div className="flex w-full items-center gap-2"><Seg label="Skąd patrzysz" list={views.map((x) => x.name)} at={view} on={(n) => { setView(n); stage?.view3(views[n]!.view); }} />{moved && <button type="button" className="hud-btn shrink-0" aria-label="Wróć do ujęcia" onClick={() => stage?.recenter()}><Icon name="target" className="size-5" /></button>}</div>
       </div>
-      <Sheet id={id} size="mid" top={124}>
+      <Sheet id={id} size="mid" top={124} foot={coach ? <Coach key={coach.id} e={coach} move={variants[0]!.move} drive={drive} loop={loop} next={next} /> : foot}>
         <div className="space-y-3">
-          {variants.length > 1 && <div className={variants.length > 4 ? '-mx-4 flex gap-2 overflow-x-auto px-4 pb-1' : `grid gap-2 ${variants.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`} role="radiogroup" aria-label="Porównaj">{variants.map((x, n) => <button key={x.name} type="button" role="radio" aria-checked={i === n} onClick={(e) => { pick(n); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }} className={`min-h-12 shrink-0 rounded-xl border-2 px-3 py-1.5 font-bold leading-tight ${variants.length > 4 ? 'max-w-44' : ''} ${i === n ? (x.bad ? 'border-stop bg-stop text-white' : 'border-main bg-main text-white') : x.bad ? 'border-stop/50 text-stop' : 'border-main/50 text-main'}`}>{x.name}</button>)}</div>}
-          <div className="flex items-center gap-2">
+          {top}
+          {variants.length > 1 && !busy && <div className={variants.length > 4 ? '-mx-4 flex gap-2 overflow-x-auto px-4 pb-1' : `grid gap-2 ${variants.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`} role="radiogroup" aria-label="Porównaj">{variants.map((x, n) => <button key={x.name} type="button" role="radio" aria-checked={i === n} onClick={(e) => { pick(n); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }} className={`min-h-12 shrink-0 rounded-xl border-2 px-3 py-1.5 font-bold leading-tight ${variants.length > 4 ? 'max-w-44' : ''} ${i === n ? (x.bad ? 'border-stop bg-stop text-white' : 'border-main bg-main text-white') : x.bad ? 'border-stop/50 text-stop' : 'border-main/50 text-main'}`}>{x.name}</button>)}</div>}
+          {!busy && <div className="flex items-center gap-2">
             <button type="button" className="hud-btn min-h-12 min-w-12 shadow-none" aria-label={paused ? 'Rusz' : 'Zatrzymaj'} aria-pressed={paused} onClick={() => setPaused(!paused)}><Icon name={paused ? 'play' : 'pause'} className="size-6" /></button>
             <input ref={bar} type="range" min={0} max={200} defaultValue={0} aria-label="Przewiń ruch" className="scrub flex-1" onPointerDown={() => { hold.current = true; }} onPointerUp={() => { hold.current = false; }} onInput={(e) => { setPaused(true); stage?.scrub(Number(e.currentTarget.value) / 200.001); }} />
             <button type="button" className="hud-btn min-h-12 shadow-none" aria-label={`Tempo: ${SPEED_NAME[sp]}, zmień`} onClick={() => setSp((sp + 1) % SPEEDS.length)}>{SPEED_NAME[sp]}</button>
-          </div>
+          </div>}
           {v.bpm && <Beat bpm={v.bpm} />}
           {cue && <p className="rounded-xl bg-main/8 px-3 py-2 text-lg font-semibold text-deep" aria-live="off">{cue}</p>}
-          <h1 className="text-2xl">{title}</h1>
+          {title && <h1 className="text-2xl">{title}</h1>}
           {children}
         </div>
       </Sheet>

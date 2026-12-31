@@ -15,6 +15,9 @@ import { EmotionGuide, Emotions } from './views/Emotions';
 import { Gear, JointGuide, Joints, Journal, Methods, More, Muscles, Practice, RoutineGuide, Routines, Rules, Sources, TechniqueGuide, Techniques } from './views/More';
 import { Distances, FaultGuide, GoodStep, InShoes, Running, Shoes } from './views/Running';
 import { RUN_FAULTS } from './data/running';
+import { ExerciseGuide, Exercises } from './views/Exercises';
+import { Return } from './views/Return';
+import { EXERCISES } from './data/exercises';
 import { Update } from './components/Update';
 
 const TABS = [{ id: '', label: 'Gabinet', icon: 'body' }, { id: 'boli', label: 'Co boli?', icon: 'target' }, { id: 'emocje', label: 'Emocje', icon: 'heart' }, { id: 'po', label: 'Trening', icon: 'run' }, { id: 'wiecej', label: 'Więcej', icon: 'list' }];
@@ -23,9 +26,9 @@ const has = (l: { id: string }[], id?: string) => !!id && l.some((x) => x.id ===
 
 function Shell() {
   const { state, dispatch, saved } = useApp(); const [page = '', a, b, c] = useRoute(); const main = useRef<HTMLElement>(null);
-  const guide = page === 'punkt' && !!a && a in POINT_MUSCLE ? <Guide key={a} point={a} side0={b === 'L' ? 'L' : ('R' as Side)} from={c} /> : page === 'emocje' && has(EMOTIONS, a) ? <EmotionGuide key={a} id={a!} /> : page === 'po' && has(ROUTINES, a) ? <RoutineGuide key={a} id={a!} /> : page === 'techniki' && has(TECHNIQUES, a) ? <TechniqueGuide key={a} id={a!} /> : page === 'stawy' && has(JOINTS, a) ? <JointGuide key={a} id={a!} from={b} /> : page === 'bieganie' && a === 'krok' ? <GoodStep /> : page === 'bieganie' && a === 'dystanse' ? <Distances /> : page === 'bieganie' && a === 'w-butach' ? <InShoes /> : page === 'bieganie' && a !== 'skok-obciazenia' && has(RUN_FAULTS, a) ? <FaultGuide key={a} id={a!} from={b} /> : page === 'boli' ? <Pain sub={a} /> : page === 'cwicz' ? <Practice /> : null;
-  const text = guide ? null : { emocje: <Emotions />, po: <Routines />, wiecej: <More />, miesnie: <Muscles />, bieganie: a === 'buty' ? <Shoes /> : a === 'skok-obciazenia' ? <FaultGuide id={a} from={b} /> : <Running />, techniki: <Techniques />, stawy: <Joints />, sprzet: <Gear />, metody: <Methods />, zasady: <Rules />, dziennik: <Journal />, zrodla: <Sources /> }[page] ?? null;
-  const is3d = !text, tab = ['', 'boli', 'emocje', 'po'].includes(page) ? page : page === 'bieganie' ? 'po' : text || page === 'cwicz' || ['techniki', 'stawy'].includes(page) ? 'wiecej' : ''; const key = [page, a, b].join('/');
+  const guide = page === 'punkt' && !!a && a in POINT_MUSCLE ? <Guide key={a} point={a} side0={b === 'L' ? 'L' : ('R' as Side)} from={c} /> : page === 'emocje' && has(EMOTIONS, a) ? <EmotionGuide key={a} id={a!} /> : page === 'po' && has(ROUTINES, a) ? <RoutineGuide key={a} id={a!} /> : page === 'techniki' && has(TECHNIQUES, a) ? <TechniqueGuide key={a} id={a!} /> : page === 'stawy' && has(JOINTS, a) ? <JointGuide key={a} id={a!} from={b} /> : page === 'bieganie' && a === 'krok' ? <GoodStep /> : page === 'bieganie' && a === 'dystanse' ? <Distances /> : page === 'bieganie' && a === 'w-butach' ? <InShoes /> : page === 'bieganie' && a !== 'skok-obciazenia' && has(RUN_FAULTS, a) ? <FaultGuide key={a} id={a!} from={b} /> : page === 'cwiczenia' && has(EXERCISES, a) ? <ExerciseGuide key={a} id={a!} from={b} /> : page === 'boli' ? <Pain sub={a} /> : page === 'cwicz' ? <Practice /> : null;
+  const text = guide ? null : { emocje: <Emotions />, po: <Routines />, wiecej: <More />, miesnie: <Muscles />, cwiczenia: <Exercises />, powrot: <Return from={a} />, bieganie: a === 'buty' ? <Shoes /> : a === 'skok-obciazenia' ? <FaultGuide id={a} from={b} /> : <Running />, techniki: <Techniques />, stawy: <Joints />, sprzet: <Gear />, metody: <Methods />, zasady: <Rules />, dziennik: <Journal />, zrodla: <Sources /> }[page] ?? null;
+  const is3d = !text, tab = ['', 'boli', 'emocje', 'po'].includes(page) ? page : ['bieganie', 'cwiczenia', 'powrot'].includes(page) ? 'po' : text || page === 'cwicz' || ['techniki', 'stawy'].includes(page) ? 'wiecej' : ''; const key = [page, a, b].join('/');
   useEffect(() => { if (!is3d) main.current?.focus({ preventScroll: true }); }, [key, is3d]);
   return (
     <div className={guide ? 'no-nav' : 'with-nav'}>

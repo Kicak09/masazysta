@@ -391,7 +391,7 @@ export const CONDITIONS_SPORT: Condition[] = [
     id: 'i-zebro-wioslarza', name: 'Możliwe pęknięcie zmęczeniowe żebra', med: 'przeciążeniowe (zmęczeniowe) uszkodzenie żebra',
     places: { klatka: 3, 'pod-zebrami': 3, 'plecy-srodek': 2, lopatka: 2, 'miedzy-lopatkami': 1, 'pacha-tyl': 1 },
     spread: ['palec', 'linia'], onset: 'stopniowo',
-    moves: ['wdech', 'podciaganie', 'kaszel', 'obracanie-lozko', 'skret-tulowia', 'wyciskanie'], when: ['coraz-wczesniej', 'pod-koniec', 'noc', 'ciagle'], signs: ['kosc', 'zmiana-treningu'],
+    moves: ['wdech', 'podciaganie', 'kaszel', 'obracanie-lozko', 'skret-tulowia', 'wyciskanie'], when: ['coraz-wczesniej', 'pod-koniec', 'noc', 'ciagle'], signs: ['malo-energii', 'kosc', 'zmiana-treningu'],
     sports: ['wiosla'],
     tests: { 'ti-zebro': [5, 0] },
     urgency: 'tydzien', massage: 'nie',
@@ -463,7 +463,7 @@ export const CONDITIONS_SPORT: Condition[] = [
     sport: 'Koniec treningu. Powrót dopiero po zgodzie lekarza.',
     retest: 'Nie sprawdzaj ruchów szyi. Pytaj co kilka minut o wzrok, mowę, czucie i siłę rąk.',
     ev: 'B', evNote: 'W serii 10 przypadków po duszeniach w sporcie opisano 8 rozwarstwień tętnic i 2 udary. To rzadkie opisy, ale skutki są zbyt poważne, żeby próbować rąk.',
-    doctorIf: 'Teraz, pod 112, przy którymkolwiek z tych objawów. Jeszcze dzisiaj, gdy jest tylko nowy, nietypowy, jednostronny ból głowy lub szyi.',
+    doctorIf: '112 teraz: zawroty, wymioty, splątanie, kłopot z widzeniem lub mową, mrowienie albo słabość ręki lub nogi, ból kości karku. SOR dzisiaj: sam nowy, jednostronny ból głowy lub szyi.',
   },
   // ===== NARTY, GÓRY =====
   {

@@ -398,7 +398,7 @@ export const CONDITIONS_STOPA: Condition[] = [
   {
     id: 's-piszczel-zlamanie', name: 'Podejrzenie pęknięcia zmęczeniowego piszczeli', med: 'Złamanie zmęczeniowe kości piszczelowej',
     places: { 'golen-brzeg': 3, 'golen-kosc': 3, 'golen-przod': 1, 'gesia-stopka': 1, 'kostka-wewn': 1 },
-    spread: ['palec'], onset: 'stopniowo', moves: ['ladowanie', 'kazdy-krok', 'skok', 'z-gorki', 'wybicie', 'stanie-jedna'], when: ['coraz-wczesniej', 'noc', 'ciagle', 'pod-koniec'], signs: ['kosc', 'obrzek', 'zmiana-treningu'],
+    spread: ['palec'], onset: 'stopniowo', moves: ['ladowanie', 'kazdy-krok', 'skok', 'z-gorki', 'wybicie', 'stanie-jedna'], when: ['coraz-wczesniej', 'noc', 'ciagle', 'pod-koniec'], signs: ['malo-energii', 'kosc', 'obrzek', 'zmiana-treningu'],
     sports: ['bieganie', 'taniec', 'pilka', 'skoki', 'gory'],
     tests: { 'ts-punkt-na-kosci': [2, 0], 'ts-wzdluz-piszczeli': [0, 1] },
     urgency: 'tydzien', massage: 'nie',
@@ -624,7 +624,7 @@ export const CONDITIONS_STOPA: Condition[] = [
   {
     id: 's-pieta-zlamanie', name: 'Podejrzenie pęknięcia zmęczeniowego pięty', med: 'Złamanie zmęczeniowe kości piętowej',
     places: { 'pieta-boki': 3, 'pieta-spod': 2, 'achilles-przyczep': 2 },
-    spread: ['dlon', 'palec'], onset: 'stopniowo', moves: ['kazdy-krok', 'ladowanie', 'stanie', 'skok', 'z-gorki'], when: ['coraz-wczesniej', 'ciagle', 'noc', 'pod-koniec'], signs: ['kosc', 'obrzek', 'zmiana-treningu'],
+    spread: ['dlon', 'palec'], onset: 'stopniowo', moves: ['kazdy-krok', 'ladowanie', 'stanie', 'skok', 'z-gorki'], when: ['coraz-wczesniej', 'ciagle', 'noc', 'pod-koniec'], signs: ['malo-energii', 'kosc', 'obrzek', 'zmiana-treningu'],
     sports: ['bieganie', 'gory', 'skoki'],
     tests: { 'ts-pieta-scisniecie': [4, 0] },
     urgency: 'tydzien', massage: 'nie',
@@ -643,7 +643,7 @@ export const CONDITIONS_STOPA: Condition[] = [
   {
     id: 's-srodstopie-zlamanie', name: 'Podejrzenie pęknięcia zmęczeniowego śródstopia', med: 'Złamanie zmęczeniowe kości śródstopia',
     places: { 'stopa-grzbiet': 3, przodostopie: 2, 'palce-3-4': 1, 'stopa-bok': 1 },
-    spread: ['palec'], onset: 'stopniowo', moves: ['kazdy-krok', 'ladowanie', 'wybicie', 'skok', 'na-palce'], when: ['coraz-wczesniej', 'ciagle', 'noc', 'pod-koniec'], signs: ['kosc', 'obrzek', 'zmiana-treningu'],
+    spread: ['palec'], onset: 'stopniowo', moves: ['kazdy-krok', 'ladowanie', 'wybicie', 'skok', 'na-palce'], when: ['coraz-wczesniej', 'ciagle', 'noc', 'pod-koniec'], signs: ['malo-energii', 'kosc', 'obrzek', 'zmiana-treningu'],
     sports: ['bieganie', 'gory', 'taniec', 'skoki'],
     tests: { 'ts-srodstopie': [4, 0] },
     urgency: 'tydzien', massage: 'nie',
@@ -662,7 +662,7 @@ export const CONDITIONS_STOPA: Condition[] = [
   {
     id: 's-lodkowata', name: 'Podejrzenie pęknięcia na szczycie łuku stopy', med: 'Złamanie zmęczeniowe kości łódkowatej stopy',
     places: { 'punkt-n': 3, 'stopa-grzbiet': 2, 'skok-przod': 2, sklepienie: 2, 'kostka-wewn': 2 },
-    spread: ['palec', 'dlon'], onset: 'stopniowo', moves: ['wybicie', 'skok', 'ladowanie', 'na-palce', 'kazdy-krok'], when: ['coraz-wczesniej', 'pod-koniec', 'noc', 'ciagle'], signs: ['kosc', 'zmiana-treningu', 'obrzek'],
+    spread: ['palec', 'dlon'], onset: 'stopniowo', moves: ['wybicie', 'skok', 'ladowanie', 'na-palce', 'kazdy-krok'], when: ['coraz-wczesniej', 'pod-koniec', 'noc', 'ciagle'], signs: ['malo-energii', 'kosc', 'zmiana-treningu', 'obrzek'],
     sports: ['bieganie', 'skoki', 'pilka', 'taniec', 'gory'],
     tests: { 'ts-punkt-n': [4, 0] },
     urgency: 'tydzien', massage: 'nie',
@@ -681,7 +681,7 @@ export const CONDITIONS_STOPA: Condition[] = [
   {
     id: 's-piata-kosc', name: 'Podejrzenie pęknięcia na zewnętrznym brzegu stopy', med: 'Złamanie zmęczeniowe podstawy V kości śródstopia',
     places: { 'stopa-bok': 3, 'kostka-zewn': 1, 'stopa-grzbiet': 1 },
-    spread: ['palec'], moves: ['wybicie', 'na-boki', 'kazdy-krok', 'skret-kolana', 'ladowanie'], when: ['coraz-wczesniej', 'ciagle', 'noc', 'pod-koniec'], signs: ['kosc', 'obrzek', 'zmiana-treningu'],
+    spread: ['palec'], moves: ['wybicie', 'na-boki', 'kazdy-krok', 'skret-kolana', 'ladowanie'], when: ['coraz-wczesniej', 'ciagle', 'noc', 'pod-koniec'], signs: ['malo-energii', 'kosc', 'obrzek', 'zmiana-treningu'],
     sports: ['bieganie', 'pilka', 'skoki', 'taniec'],
     tests: { 'ts-brzeg-stopy': [4, 0] },
     urgency: 'tydzien', massage: 'nie',

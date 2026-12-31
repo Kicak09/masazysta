@@ -1,4 +1,4 @@
-import type { StrokeId } from './typy';
+import { ZONES, type StrokeId, type ZoneId } from './typy';
 
 /**
  * Jak pracują dłonie. Czysta matematyka bez sceny: gdzie na płacie ciała jest każda dłoń w danej chwili,
@@ -75,7 +75,7 @@ export const STROKES: Record<StrokeId, Stroke> = {
   rozsuwanie: {
     id: 'rozsuwanie', shape: 'nasada', two: true, nodes: 14, dur: () => 9, sign: 'boki', say: ['zjeżdża w bok od środka', 'zjeżdża w bok od środka'],
     cues: [{ from: 0, t: 'Połóż nasady dłoni obok siebie na środku mięśnia i dociśnij', mocno: 4 }, { from: 0.16, t: 'Rozsuwaj mięsień na boki, powoli', mocno: 5 }, { from: 0.62, t: 'Odpuść i wróć na środek, trochę wyżej', mocno: 1 }],
-    at: (k, z) => { const out = span(k, 0.14, 0.6) * (1 - span(k, 0.7, 0.96)), air = hill(k, 0.62, 0.72, 0.88, 0.98), w = beside(z); return [1, -1].map((s) => ({ u: 0.5, v: s * ((z.srodek ? 0.072 : w * 0.96) + out * (z.srodek ? 0.024 : z.round * 0.42)), lift: 0.02 * air, press: hill(k, 0, 0.14, 0.56, 0.66), drag: [0, s * 0.01 * hill(k, 0.14, 0.24, 0.5, 0.62)], from: z.srodek ? [-0.5, 0.1 * s, 0.95] : [-0.7, 0.3 * s, 0.65] })); },
+    at: (k, z) => { const out = span(k, 0.14, 0.6) * (1 - span(k, 0.7, 0.96)), air = hill(k, 0.62, 0.72, 0.88, 0.98), w = beside(z); return [1, -1].map((s) => ({ u: z.srodek ? 0.5 : 0.34 + s * 0.045 / z.len, v: s * ((z.srodek ? 0.072 : w * 0.96) + out * (z.srodek ? 0.024 : z.round * 0.42)), lift: 0.02 * air, press: hill(k, 0, 0.14, 0.56, 0.66), drag: [0, s * 0.01 * hill(k, 0.14, 0.24, 0.5, 0.62)], from: z.srodek ? [-0.5, 0.1 * s, 0.95] : [-0.75, s > 0 ? 0.3 : 0.05, 0.75] })); },
   },
   przedramie: {
     id: 'przedramie', shape: 'przedramie', two: false, nodes: 9, dur: (z) => 6 + z.len / 0.025, sign: 'droga', say: ['leży płasko i sunie bardzo wolno'],
@@ -113,3 +113,6 @@ export const STROKES: Record<StrokeId, Stroke> = {
     at: (k, z) => { const c = pair(rest(z), z); if (z.srodek) return [1, -1].map((s) => ({ u: 0.5 + s * 0.02 / z.len, v: s * 0.072, lift: 0, press: 0.22 + 0.14 * cos(2 * PI * k), from: [-0.5, 0.1 * s, 0.95] as const })); /* po obu stronach kręgosłupa, nigdy na nim */ return [0, 1].map((i) => ({ u: c[i]!, v: 0, lift: 0, press: 0.22 + 0.14 * cos(2 * PI * k), from: [i ? 0.3 : -0.3, 0.7, 0.85] })); },
   },
 };
+
+/** Czy ten ruch robi w tym miejscu tylko jedna dłoń. Droga krótsza niż 10 cm albo cienka ręka: ugniatanie też jedną. */
+export const oneHand = (zone: ZoneId, stroke: StrokeId): boolean => { const z = ZONES[zone], len = Math.hypot(z.b[0] - z.a[0], z.b[1] - z.a[1], z.b[2] - z.a[2]) / 1000; return !STROKES[stroke].two || ((stroke === 'glaskanie' || stroke === 'kciuki') && !!z.waski) || (stroke === 'ugniatanie' && (len < 0.1 || z.rdzen < 35)); };

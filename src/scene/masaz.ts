@@ -29,7 +29,7 @@ export const TOWEL = 0.0105;
 
 /** Masaż jednego płatu ciała: dwie dłonie, każda swoją drogą, skóra ugina się i jedzie pod nimi. */
 export class Masaz {
-  readonly plat: Plat; readonly stroke: Stroke; readonly dur: number; private swap: boolean; private last: THREE.Vector3[] = []; private roads: THREE.Vector3[][] = []; private now: number[] = [];
+  readonly plat: Plat; readonly stroke: Stroke; readonly dur: number; private swap: boolean; private last: THREE.Vector3[] = []; private roads: THREE.Vector3[][] = []; private now: Hold[] = [];
   constructor(body: BodyData, readonly rub: Rub, private hands: [Hand, Hand], private settler: Settler, private u: Uniforms, private signs: Signs) {
     this.plat = new Plat(body, ZONES[rub.zone], rub.side); this.stroke = STROKES[rub.stroke]; const z = this.size; this.dur = this.stroke.dur(z);
     // Prawa dłoń jest po prawej ręce masażysty: patrzy tam, skąd nie wychodzą przedramiona.
@@ -47,7 +47,7 @@ export class Masaz {
   /** Która dłoń ma daną rolę. */
   side(i: number): Side { return (i === 0) !== this.swap ? 'R' : 'L'; }
   /** Podpis dłoni: co teraz robi. */
-  say(who: Side): string { const i = this.side(0) === who ? 0 : 1; if (this.stroke.id === 'ugniatanie') { const p = this.now[i] ?? 0, q = this.now[1 - i]; return (q === undefined ? p < 0 : p < q) ? 'zbiera i unosi' : 'puszcza'; } return this.one ? (this.stroke.id === 'kciuki' ? 'kciuk robi krótkie, wolne ruchy' : `${this.plat.z.plasko ? 'leży płasko' : 'obejmuje'} i jedzie ${this.plat.z.dokad ?? 'w górę'}`) : (this.stroke.say[i] ?? ''); }
+  say(who: Side): string { const i = this.side(0) === who ? 0 : 1; if (this.stroke.id === 'ugniatanie') { const p = this.now[i]?.press ?? 0, q = this.now[1 - i]?.press; return (q === undefined ? p < 0 : p < q) ? 'zbiera i unosi' : 'puszcza'; } if (this.stroke.id === 'na-zmiane' && this.two) return (this.now[i]?.lift ?? 0) > 0.012 ? 'wraca w powietrzu' : 'jedzie w górę'; return this.one ? (this.stroke.id === 'kciuki' ? 'kciuk robi krótkie, wolne ruchy' : `${this.plat.z.plasko ? 'leży płasko' : 'obejmuje'} i jedzie ${this.plat.z.dokad ?? 'w górę'}`) : (this.stroke.say[i] ?? ''); }
   has(who: Side): boolean { return this.two || this.side(0) === who; }
   private spots(k: number): Spot[] {
     const z = this.plat.z, l = this.stroke.at(k, this.size); const w = z.wew, room = l.some((h) => w !== undefined && h.v < -w) ? Math.max(...l.map((h) => -h.v - w!)) : 0; return l.map((h, i): Spot => { const { p, d } = this.plat.at(h.u, w === undefined ? h.v : Math.max(-w, h.v + Math.min(room, 0.02))), def = POSE[this.shape], deep = h.press * z.soft * (h.press < 0 ? 1.9 : 1), push = d.clone().multiplyScalar(deep).addScaledVector(this.plat.t, h.drag?.[0] ?? 0).addScaledVector(this.plat.s, h.drag?.[1] ?? 0); const top = this.stroke.onTop && i === 1; return { p, d, h, deep, push, from: this.plat.dir(z.od && l.length === 1 && this.shape !== 'przedramie' ? z.od : h.from, d), at: p.clone().addScaledVector(d, deep - h.lift - (top ? THICK : 0)), dent: { at: p, d, r: def.r, deep } }; });
@@ -62,7 +62,7 @@ export class Masaz {
       if (!show) return; const hand = this.hands[this.side(i) === 'R' ? 0 : 1]!, far = x.d.clone().multiplyScalar(-0.1 * (1 - on));
       const fit = this.settler.among(this, `${i}`, N, k * N, true, (j, near) => { const all = this.spots(j / N), a = all[i]!; const dents = all.filter((_, q) => !(this.stroke.onTop && q === 1)).map((s) => s.dent); return hand.settle(def, a.at, a.d, a.from, this.settler.around('stoi', a.at, a.d, a.from, dents, undefined, true), false, near, 22); });
       hand.pose(def, this.settler.ease(hand, this, fit, dt), x.at.clone().add(far).addScaledVector(x.d, this.plat.z.recznik ? -TOWEL : 0), x.d, x.from); hand.fade = on * fade; crew.push({ side: this.side(i), elbow: hand.elbow.clone().sub(far), wrist: hand.wrist.clone().sub(far) });
-    }); this.last = l.map((x) => x.p); this.now = l.map((x) => x.h.press); return crew;
+    }); this.last = l.map((x) => x.p); this.now = l.map((x) => x.h); return crew;
   }
   /** Ręce w kilku chwilach pętli, żeby dobrać miejsce, w którym stoi masażysta. */
   reaches(): Reach[] { const out: Reach[] = []; for (const k of [0, 0.25, 0.5, 0.75]) this.spots(k).forEach((x, i) => out.push({ side: this.side(i), wrist: x.p.clone().addScaledVector(x.from, 0.07), elbow: x.p.clone().addScaledVector(x.from, 0.3) })); return out; }

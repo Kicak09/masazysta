@@ -46,8 +46,8 @@ const MAKE: Record<string, () => Motion> = {
   },
   'm-noga-kolysanie': () => {
     const t = tempo([1, 1.4, 'Połóż dłonie na udzie i na goleni'], [1, 8, 'Lekko pchnij i pozwól nodze wrócić samej'], [0, 1.4, 'Pozwól, żeby sama się zatrzymała']);
-    return bed(clip('m-noga-kolysanie', t, (_, k) => supine({ arms: { R: { ramie: { bok: 32 }, lokiec: 12, palce: 16 } }, legs: { R: { biodro: { bok: 5, rot: -10 + 17 * sway(k, 7) }, kolano: 4 }, L: { biodro: { bok: 4 } } } }), { props: [MATZ], views: look('Cała noga', shot(48, 36, 2.3, [-0.06, 0.15, 0.42]), BACK) }),
-      [h('dlon', [-0.1, 0.56, 0.145], [0, 0, -1], [-0.85, 0.25, 0.6], 'L', 'leży nad kolanem i lekko pcha'), h('dlon', [-0.092, 0.3, 0.105], [0.1, 0, -1], [-0.85, -0.25, 0.6], 'R', 'leży na goleni i lekko pcha')]);
+    return drobno({ koniec: 'kolano.R', bok: [1, 0, 0], obok: [0.02, 0.13, 0.02], ciag: [0, 0, 1], od: 0.12, do: 0.9, ciagOd: 0.12 }, bed(clip('m-noga-kolysanie', t, (_, k) => supine({ arms: { R: { ramie: { bok: 32 }, lokiec: 12, palce: 16 } }, legs: { R: { biodro: { bok: 5, rot: -10 + 17 * sway(k, 7) }, kolano: 4 }, L: { biodro: { bok: 4 } } } }), { props: [MATZ], views: look('Cała noga', shot(48, 36, 2.3, [-0.06, 0.15, 0.42]), BACK) }),
+      [h('dlon', [-0.1, 0.56, 0.145], [0, 0, -1], [-0.85, 0.25, 0.6], 'L', 'leży nad kolanem i lekko pcha'), h('dlon', [-0.092, 0.3, 0.105], [0.1, 0, -1], [-0.85, -0.25, 0.6], 'R', 'leży na goleni i lekko pcha')]));
   },
   'm-miednica-kolysanie': () => {
     const t = tempo([1, 1.4, 'Jedna dłoń na boku miednicy, druga płasko na plecach'], [1, 9, 'Lekko pchnij miednicę i pozwól jej wrócić samej'], [0, 1.4, 'Coraz mniej, aż ustanie']);

@@ -17,7 +17,7 @@ export function ribbon(points: THREE.Vector3[], r = 0.0062, both = false, tint =
     const m = ink(color), add = (o: THREE.BufferGeometry, at = V(), dir: THREE.Vector3 | null = null) => { const q = new THREE.Mesh(o, m); q.position.copy(at); if (dir) q.quaternion.setFromUnitVectors(UP, dir); q.renderOrder = order; g.add(q); };
     add(new THREE.TubeGeometry(body, 28, r + edge, 10)); const cap = (u: number, s: number) => { const p = curve.getPointAt(u), t = curve.getPointAt(u + s * (head / len)), d = t.clone().sub(p).normalize(); add(new THREE.ConeGeometry(wide + edge * 1.9, head + edge * 3.2, 22), p.clone().addScaledVector(d, head / 2), d); }; cap(b, 1); if (both) cap(a, -1); else add(new THREE.SphereGeometry(r + edge, 14, 10), body.getPointAt(0));
   }
-  return g;
+  g.userData.tips = [0, 0.35, 0.7, 1].map((u) => curve.getPointAt(u)); return g;
 }
 /** Kółko ze strzałką w płaszczyźnie prostopadłej do osi Y. */
 const circle = (r: number) => ribbon(Array.from({ length: 22 }, (_, i) => { const a = (i / 21) * 5.1; return V(Math.cos(a) * r, 0, Math.sin(a) * r); }), 0.0048);
@@ -34,11 +34,13 @@ export interface Touch { at: THREE.Vector3; d: THREE.Vector3; from: THREE.Vector
 export class Signs {
   /** Z daleka znaki rosną, żeby było je widać tak samo dobrze jak z bliska. */
   size = 1;
-  readonly group = new THREE.Group(); private items = new Map<string, Item>(); private arcs: { g: THREE.Group; back: THREE.Group; top: number }[] = [];
+  readonly group = new THREE.Group(); private items = new Map<string, Item>(); private arcs: { g: THREE.Group; back: THREE.Group; top: number; way: THREE.Vector3; mid: THREE.Vector3 }[] = [];
   clear(): void { for (const x of this.items.values()) wipe(x.g); this.items.clear(); this.was.clear(); for (const a of this.arcs) { wipe(a.g); wipe(a.back); } this.arcs = []; }
   private item(id: string, kind: Kind, along?: THREE.Vector3[]): THREE.Group {
     let x = this.items.get(id); if (!x || x.kind !== kind) { if (x) wipe(x.g); const g = kind === 'jazda' ? ribbon(along!) : kind === 'poprzek' ? ribbon([V(-0.036), V(0.036)], 0.0052, true) : kind === 'suw' ? ribbon([V(-0.055), V(0), V(0.055)], 0.0068) : kind === 'kolko' ? circle(0.034) : kind === 'scisk' ? new THREE.Group().add(ribbon([V(-0.07), V(-0.035), V()], 0.0066), ribbon([V(0.07), V(0.035), V()], 0.0066)) : ribbon([V(0, -0.082), V(0, -0.04), V()], 0.0074); x = { kind, g }; this.items.set(id, x); this.group.add(g); } return x.g;
   }
+  /** Gdzie na ciele są teraz strzałki: podpisy je omijają. */
+  spots(): THREE.Vector3[] { const o: THREE.Vector3[] = []; for (const g of [...[...this.items.values()].map((x) => x.g), ...this.arcs.flatMap((a) => [a.g, a.back])]) if (g.visible) for (const t of (g.userData.tips as THREE.Vector3[] | undefined) ?? []) o.push(t.clone().multiply(g.scale).applyQuaternion(g.quaternion).add(g.position)); return o; }
   hide(id: string): void { const x = this.items.get(id); if (x) x.g.visible = false; }
   /** Strzałka w głąb: kończy się na dłoni i kołysze się w rytm nacisku. `eye`: kierunek od kamery, żeby strzałka nie ustawiła się do niej czubkiem. */
   press(id: string, t: Touch, time: number, eye: THREE.Vector3, up = false): void {
@@ -74,13 +76,14 @@ export class Signs {
     const tint = active(m) ? AMBER : TEAL, best = first, n = ends[best]!.n, twin = ends.findIndex((e) => e.n !== n && e.n.split('.')[0] === n.split('.')[0]); for (const k of [best, twin]) {
       if (k < 0 || far[k]!.d < top * 0.8) continue; const l = all[k]!.slice(0, far[k]!.at + 1); const line: THREE.Vector3[] = []; for (const p of l) if (!line.length || line[line.length - 1]!.distanceTo(p) > 0.008) line.push(p.clone()); const end = l[l.length - 1]!; if (line.length > 1 && line[line.length - 1]!.distanceTo(end) < 0.006) line[line.length - 1]!.copy(end); if (line.length < 2) line.splice(0, line.length, l[0]!.clone(), end.clone()); if (top < 0.12) { const d = line[line.length - 1]!.clone().sub(line[line.length - 2]!).normalize(); line.push(line[line.length - 1]!.clone().addScaledVector(d, 0.12 - top)); }
       if (m.probe && line.some((p) => p.distanceTo(V(...m.view.at)) > m.view.d * 0.55)) continue;   // w zbliżeniu na kość strzałka spoza kadru byłaby wielką plamą przed kamerą
-      const r = Math.min(0.011, 0.0062 + top * 0.012) * Math.max(m.probe ? 0.45 : 1, Math.min(2, m.view.d / 1.7)), g = ribbon(line, r, false, tint), back = ribbon([...line].reverse(), r, false, tint); this.group.add(g, back); this.arcs.push({ g, back, top: far[k]!.at / N }); if (k === best) this.mid = line[line.length >> 1]!.clone();
+      const r = Math.min(0.011, 0.0062 + top * 0.012) * Math.max(m.probe ? 0.45 : 1, Math.min(2, m.view.d / 1.7)), g = ribbon(line, r, false, tint), back = ribbon([...line].reverse(), r, false, tint); this.group.add(g, back); this.arcs.push({ g, back, top: far[k]!.at / N, way: line[line.length - 1]!.clone().sub(line[0]!).normalize(), mid: line[line.length >> 1]!.clone() }); if (k === best) this.mid = line[line.length >> 1]!.clone();
     }
   }
   /** `k`: chwila ruchu. W drodze powrotnej strzałka pokazuje drogę powrotną. */
   mid: THREE.Vector3 | null = null;
   moves = false;
-  body(k: number, on: boolean): void { this.moves = on && this.arcs.length > 0; for (const a of this.arcs) { const out = k < a.top - 0.02; show(a.g, on && out ? 0.95 : 0); show(a.back, on && !out ? 0.95 : 0); } }
+  /** `eye`: kierunek patrzenia. Strzałka zwrócona czubkiem do kamery wygląda jak kropka, więc odwraca się bokiem. */
+  body(k: number, on: boolean, eye: THREE.Vector3 | null = null): void { this.moves = on && this.arcs.length > 0; for (const a of this.arcs) { const q = new THREE.Quaternion(); if (eye) { const flat = a.way.clone().addScaledVector(eye, -a.way.dot(eye)), l = flat.length(); if (l < 0.95) { if (l < 0.1) flat.copy(UP).addScaledVector(eye, -eye.y); flat.normalize().multiplyScalar(0.97).addScaledVector(eye, 0.24 * Math.sign(a.way.dot(eye))); q.setFromUnitVectors(a.way, flat.normalize()); } } for (const g of [a.g, a.back]) { g.quaternion.copy(q); g.position.copy(a.mid).sub(a.mid.clone().applyQuaternion(q)); } const out = k < a.top - 0.02; show(a.g, on && out ? 0.95 : 0); show(a.back, on && !out ? 0.95 : 0); } }
 }
 export interface Role { kind: 'nacisk' | 'jazda' | 'kolko' | 'trzyma'; path: V3[]; max: number; say: string; push: boolean }   // push: dłoń działa siłą, choć skóra się nie ugina
 /** Co robi dłoń w ruchu nagranym jako klip: naciska, jedzie, robi kółka, daje opór, prowadzi ruch czy tylko trzyma. `far`: o ile metrów jedzie razem z ciałem. */

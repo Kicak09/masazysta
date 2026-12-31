@@ -21,15 +21,15 @@ export const GATES: Gate[] = [
   },
   {
     id: 'g-najgorszy', groups: ['glowa'], places: ['czolo', 'skron', 'ciemie', 'potylica', 'podstawa-czaszki', 'oko'], urgency: 'teraz',
-    q: 'Ból głowy uderzył nagle i jest najgorszy w życiu?',
-    head: 'Ból głowy uderzył nagle i jest najgorszy w życiu', any: [],
-    title: 'Nagły, najsilniejszy ból głowy',
+    q: 'Ból głowy doszedł do szczytu w kilka minut albo szybciej, nawet jeśli nie jest najgorszy w życiu i już słabnie?',
+    head: 'Ból głowy doszedł do szczytu w kilka minut albo szybciej, nawet jeśli już słabnie', any: [], note: 'Nie chodzi o krótkie strzały trwające sekundy, które już znasz.',
+    title: 'Nagły ból głowy',
     what: 'Dzwoń pod 112 teraz, nawet jeśli ból już słabnie. Taki ból może oznaczać krwawienie w głowie i tylko badanie to rozstrzygnie. Usiądź lub połóż się, nie prowadź samochodu i nie zostawaj w samotności.',
   },
   {
     id: 'g-udar', groups: ['glowa', 'szyja'], urgency: 'teraz',
-    q: 'Nagle opadł kącik ust lub powieka, bełkocze mowa, słabnie lub drętwieje jedna strona ciała, gorzej widzisz albo Cię zatacza?',
-    head: 'Nagle, w kilka minut', any: ['opadł kącik ust lub powieka', 'mowa bełkocze', 'słabnie lub drętwieje jedna strona ciała', 'gorzej widzisz albo Cię zatacza'],
+    q: 'Nagle opadł kącik ust lub powieka, bełkocze mowa, słabnie lub drętwieje jedna strona ciała, gorzej widzisz, zatacza Cię albo był napad drgawek, omdlenie czy splątanie?',
+    head: 'Nagle, w kilka minut', any: ['opadł kącik ust lub powieka', 'mowa bełkocze', 'słabnie lub drętwieje jedna strona ciała', 'gorzej widzisz, widzisz podwójnie albo źrenice są nierówne', 'zatacza Cię', 'był napad drgawek, omdlenie albo splątanie'],
     title: 'Podejrzenie udaru lub rozwarstwienia tętnicy',
     what: 'Dzwoń pod 112, nawet jeśli objawy już słabną albo minęły. Zapamiętaj godzinę, o której się zaczęło. Nie masuj, nie skręcaj i nie nastawiaj szyi.',
   },
@@ -46,6 +46,13 @@ export const GATES: Gate[] = [
     head: 'W domu działa piecyk, junkers, piec lub kominek, a', any: ['głowa boli też innych domowników', 'ból mija po wyjściu na dwór'],
     title: 'Podejrzenie zatrucia czadem',
     what: 'Wyjdźcie wszyscy na zewnątrz i dopiero tam zadzwońcie pod 112. Czadu nie widać i nie czuć. Nie wracajcie, dopóki straż pożarna nie sprawdzi mieszkania. Badanie krwi rozstrzyga, czy to zatrucie.',
+  },
+  {
+    id: 'g-glowa-ciaza', groups: ['glowa'], places: ['czolo', 'skron', 'ciemie', 'potylica', 'podstawa-czaszki', 'oko'], urgency: 'teraz',
+    q: 'Jesteś w ciąży albo do 6 tygodni po porodzie, a głowa boli mocno, gorzej widzisz, boli pod żebrami, są wymioty albo nagle puchną twarz, dłonie lub stopy?',
+    head: 'W ciąży i do 6 tygodni po porodzie', any: ['silny ból głowy', 'gorsze widzenie albo błyski', 'ból pod żebrami lub wymioty', 'nagle puchną twarz, dłonie lub stopy'],
+    title: 'Pilne w ciąży i po porodzie',
+    what: 'Jedź od razu na SOR położniczy albo dzwoń pod 112, gdy nie ma jak dojechać, są drgawki lub gorsze widzenie. Tak może zacząć się stan przedrzucawkowy, groźny dla mamy i dziecka. Prawidłowe ciśnienie w domu tego nie wyklucza. Bez masażu.',
   },
   {
     id: 'g-gardlo', groups: ['glowa', 'szyja'], places: ['zuchwa', 'szyja-przod', 'szyja-bok'], urgency: 'teraz',
@@ -122,8 +129,8 @@ export const GATES: Gate[] = [
   // ----- DZIŚ: urazy, jedno pytanie na okolicę -----
   {
     id: 'g-uraz-glowa', groups: ['glowa', 'szyja'], urgency: 'dzis',
-    q: 'Zaczęło się po upadku, wypadku, uderzeniu w głowę lub duszeniu na treningu, albo to nagły, nowy ból jednej strony szyi i głowy naraz, inny niż wszystkie dotąd?',
-    head: 'Głowa i szyja', any: ['upadek, wypadek, uderzenie w głowę lub duszenie na treningu', 'nagły, nowy ból jednej strony szyi i głowy naraz, inny niż dotąd'],
+    q: 'Zaczęło się po upadku, wypadku, uderzeniu w głowę lub duszeniu na treningu, to nowy ból jednej strony szyi lub głowy, inny niż wszystkie dotąd, albo pierwszy silny ból głowy w trakcie wysiłku lub seksu?',
+    head: 'Głowa i szyja', any: ['upadek, wypadek, uderzenie w głowę lub duszenie na treningu', 'nowy ból jednej strony szyi lub głowy, inny niż wszystkie dotąd', 'pierwszy silny ból głowy w trakcie wysiłku lub seksu'],
     title: 'Możliwy uraz głowy, szyi lub tętnicy szyjnej',
     what: 'Bez masażu i bez ruszania szyją. Jedź dziś na SOR, najlepiej z kimś. Dzwoń pod 112, gdy była utrata przytomności lub luka w pamięci, są wymioty, drgawki, senność, splątanie, zawroty, drętwienie lub osłabienie, boli środek karku na kościach albo bierzesz leki na krzepliwość. Także po wypadku na rowerze, skoku do wody i upadku z ponad metra.',
   },
@@ -178,9 +185,9 @@ export const GATES: Gate[] = [
     what: 'Nie masuj szczęki ani skroni. Zgłoś się dziś do lekarza, w nocy lub w weekend do nocnej i świątecznej opieki zdrowotnej. Pogorszenie widzenia, nawet chwilowe: natychmiast SOR lub 112, bo grozi utrata wzroku.',
   },
   {
-    id: 'g-oko', groups: ['glowa'], places: ['oko'], urgency: 'dzis',
+    id: 'g-oko', groups: ['glowa'], places: ['oko', 'czolo', 'skron'], urgency: 'dzis',
     q: 'Oko jest czerwone i boli, nagle widzisz gorzej lub podwójnie albo pojawiły się błyski, męty czy zasłona?',
-    head: 'Oko', any: ['czerwone i boli', 'nagle widzisz gorzej lub podwójnie', 'błyski, męty albo zasłona'],
+    head: 'Oko', any: ['czerwone i boli', 'nagle widzisz gorzej lub podwójnie', 'tęczowe obwódki wokół świateł', 'nowe błyski, męty albo zasłona'],
     title: 'Pilny problem z okiem',
     what: 'Nie uciskaj oka ani okolicy. Jedź dziś na ostry dyżur okulistyczny lub SOR. Przy nagłej utracie widzenia, podwójnym widzeniu albo kolorowych obwódkach wokół świateł z wymiotami dzwoń pod 112.',
   },
@@ -222,10 +229,10 @@ export const GATES: Gate[] = [
   // ----- TEN TYDZIEŃ -----
   {
     id: 'g-glowa-50', groups: ['glowa'], places: ['czolo', 'skron', 'ciemie', 'potylica', 'podstawa-czaszki', 'oko'], urgency: 'tydzien',
-    q: 'Masz ponad 50 lat i taki ból głowy masz pierwszy raz w życiu?',
-    head: 'Masz ponad 50 lat i taki ból głowy masz pierwszy raz w życiu', any: [],
-    title: 'Nowy ból głowy po pięćdziesiątce',
-    what: 'Umów lekarza w tym tygodniu, zanim ktokolwiek zacznie masować. Najczęściej przyczyna jest niegroźna, ale w tym wieku nowy ból głowy trzeba sprawdzić. Jeszcze dziś jedź do lekarza, gdy dochodzi ból szczęki przy żuciu, tkliwa skroń albo gorsze widzenie.',
+    q: 'Masz ponad 50 lat i taki ból pierwszy raz w życiu, ból jest z tygodnia na tydzień silniejszy lub inny niż dawniej, przychodzi od kaszlu albo tylko na stojąco lub na leżąco, był nowotwór, jest słaba odporność albo uraz głowy z ostatnich 3 miesięcy?',
+    head: 'Nowy albo zmieniony ból głowy', any: ['masz ponad 50 lat i taki ból pierwszy raz w życiu', 'z tygodnia na tydzień jest silniejszy, częstszy albo wyraźnie inny niż dawniej', 'przychodzi od kaszlu, kichnięcia lub parcia', 'boli tylko na stojąco albo tylko na leżąco', 'nowotwór teraz lub dawniej, słaba odporność, chudnięcie', 'uraz głowy w ostatnich 3 miesiącach'],
+    title: 'Ten ból głowy trzeba sprawdzić',
+    what: 'Umów lekarza w tym tygodniu, zanim ktokolwiek zacznie masować. Najczęściej przyczyna jest niegroźna, ale taki ból trzeba zbadać. Jeszcze dziś jedź do lekarza, gdy dochodzi ból szczęki przy żuciu, tkliwa skroń, wymioty bez powodu albo gorączka przy słabej odporności. Gorsze widzenie, osłabienie ręki lub nogi, kłopot z mową: 112.',
   },
   {
     id: 'g-noc', groups: ['biodro', 'udo', 'kolano', 'podudzie', 'stopa'], sports: IMPACT, urgency: 'tydzien',

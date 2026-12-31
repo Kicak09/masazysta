@@ -139,3 +139,10 @@ describe('obraz zgodny z opisem', () => {
   it('testy z zajęć: każdy ma opis, źródło albo zamiennik, a odnośniki prowadzą do istniejących testów', () => { for (const c of CLASSICS) { expect(c.how.length, c.id).toBeGreaterThan(40); expect(!!c.src || !!c.near || !!c.why, c.id).toBe(true); if (c.near?.href.startsWith('/testy/')) expect(TEST.has(c.near.href.slice(7)), c.near.href).toBe(true); if (c.src) expect(c.src.href).toMatch(/^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/\d+\/$/); } for (const q of ['Lachman', 'FABER', 'Thomas', 'Trendelenburg', 'Hawkins', 'McMurray', 'szuflada']) expect(search(q)[0]?.href, q).toMatch(/^\/testy\/klasyczne\//); });
   it('każdy mięsień z puli da się podświetlić na modelu', () => { const t = readFileSync('public/model/body.json', 'utf8'); for (const m of [...MUSCLES.filter((x) => !x.advanced && !x.look), ...EXTRAS]) expect(t.includes(`"${m.id}.R"`) || t.includes(`"${m.id}"`), m.id).toBe(true); });
 });
+describe('ból głowy: pytania alarmowe', () => {
+  const head = ['czolo', 'skron', 'ciemie', 'potylica', 'podstawa-czaszki', 'oko'];
+  it('nagły ból nie musi być najgorszy w życiu', () => { for (const p of head) { const g = gatesFor([p]).find((x) => x.id === 'g-najgorszy')!; expect(g.urgency).toBe('teraz'); expect(g.head).toMatch(/szczytu w kilka minut/); expect(g.head).not.toMatch(/ i jest najgorszy/); } });
+  it('ciąża i połóg z silnym bólem głowy to pomoc od razu', () => { for (const p of head) expect(gatesFor([p]).find((x) => x.id === 'g-glowa-ciaza')?.urgency, p).toBe('teraz'); });
+  it('o oko pyta też przy bólu czoła i skroni', () => { for (const p of ['czolo', 'skron', 'oko']) expect(gatesFor([p]).some((x) => x.id === 'g-oko'), p).toBe(true); });
+  it('trzy cechy migreny nie odejmują punktów migrenie', () => { expect(TEST_OF['tg-pound']!.positive).toMatch(/^Trzy/); expect(CONDITION['g-migrena']!.tests!['tg-ucisk-podpotyliczne']).toBeUndefined(); expect(CONDITION['g-migrena']!.tests!['tg-zgiecie-obrot']).toBeUndefined(); });
+});

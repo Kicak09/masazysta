@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Side } from '../types';
 import type { BodyPose, Picked } from '../scene/stage';
-import { MUSCLE, MUSCLES } from '../data';
+import { MUSCLE } from '../data';
+import { search } from '../data/szukaj';
+import { Found } from '../components/Found';
 import { base, DELICATE, nazwa } from '../data/nazwy';
-import { useApp, go, dateText } from '../hooks/app';
+import { useApp, dateText } from '../hooks/app';
 import { useStage } from '../hooks/stage';
 import { EMPTY as BARE } from '../scene/empty';
 import { pending } from '../state';
@@ -20,7 +22,7 @@ export function Home() {
   useEffect(() => { if (!stage) return; stage.set({ ...BARE, pose, layer, vessels: nerves && layer > 0, zones: nerves, glow: glow ? [glow] : [], marks: p ? [{ at: p.at, r: 0.012, color: '#0f766e', a: 0.95, style: 2 }] : [] }); }, [stage, pose, layer, nerves, glow, p]);
   useEffect(() => { if (!stage) return; const at = stage.point('trapez-1', 'R').s.clone(); if (pose === 'stoi') stage.look({ at: at.set(0, 0.92, 0), d: 3.35, az: 22, el: 5 }); else stage.look({ at: at.set(0, 0.95, 0), d: 2.9, az: 35, el: 38 }); }, [stage, pose]);
   const under = useMemo(() => { const seen = new Set<string>(); return (p?.under ?? []).filter((x) => { const b = base(x.id); if (seen.has(b)) return false; seen.add(b); return true; }); }, [p]);
-  const found = q.trim().length > 1 ? MUSCLES.filter((m) => `${m.pl} ${m.lat}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : []; const side: Side = p && p.at.x > 0 ? 'L' : 'R';
+  const found = useMemo(() => search(q), [q]); const side: Side = p && p.at.x > 0 ? 'L' : 'R';
   return (
     <>
       <div className="stage-tools flex flex-col items-start gap-2">
@@ -41,9 +43,9 @@ export function Home() {
             {state.log[0] && <a href="#/dziennik" className="flex min-h-11 items-center justify-between font-semibold text-main">Ostatnio: {state.log[0].title}<Icon name="next" className="size-5" /></a>}
           </>}
           <div className="flex gap-2" role="radiogroup" aria-label="Pozycja">{POSES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={pose === x.id} className="chip flex-1 justify-center px-2 text-base" onClick={() => setPose(x.id)}>{x.name}</button>)}</div>
-          {!p && <div><label className="mb-1.5 block font-semibold" htmlFor="szukaj">Znajdź mięsień</label><input id="szukaj" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="np. pośladkowy, kaptur, soleus" autoComplete="off" />
-            {found.length > 0 && <ul className="mt-2 overflow-hidden rounded-2xl border border-line">{found.map((m) => <li key={m.id} className="border-b border-line last:border-b-0"><button type="button" className="min-h-12 w-full px-3 py-2 text-left" onClick={() => go(`/punkt/${m.points[0]!.id}/R/gabinet`)}><b>{m.pl}</b> <span className="lat">{m.lat}</span></button></li>)}</ul>}{q.trim().length > 1 && !found.length && <p className="mt-2 text-mute">Nie znam takiej nazwy. Spróbuj krócej albo po łacinie.</p>}
-            <a href="#/miesnie" className="mt-2 inline-flex min-h-11 items-center font-semibold text-main">Wszystkie mięśnie</a></div>}
+          {!p && <div><label className="mb-1.5 block font-semibold" htmlFor="szukaj">Czego szukasz?</label><input id="szukaj" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="np. ból głowy, C7, strzałkowy" autoComplete="off" enterKeyHint="search" />
+            {found.length > 0 && <Found list={found} />}{q.trim().length > 1 && !found.length && <p className="mt-2 text-mute">Nie mam nic pod tą nazwą. Napisz krócej, np. „łydka”, albo stuknij miejsce na ciele.</p>}
+            <a href="#/miesnie" className="mt-2 inline-flex min-h-11 items-center font-semibold text-main">Wszystkie mięśnie</a><a href="#/kosci" className="mt-2 ml-5 inline-flex min-h-11 items-center font-semibold text-main">Kości pod palcem</a></div>}
         </div>
       </Sheet>
     </>

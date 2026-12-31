@@ -16,6 +16,11 @@ type StepId = 'sport' | 'miejsce' | 'pilne' | 'jak' | 'ruchy' | 'objawy' | 'test
 const ORDER: StepId[] = ['sport', 'miejsce', 'pilne', 'jak', 'ruchy', 'objawy', 'testy', 'wynik'];
 const toggle = (a: string[], id: string) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]);
 
+/** Wejście z wyszukiwarki: miejsce jest już wybrane, pytamy tylko o resztę. */
+export function PainAt({ place }: { place: string }) {
+  const { dispatch } = useApp(); useEffect(() => { dispatch({ t: 'draft', draft: { k: { ...newCase(), places: [place] }, step: 'miejsce' } }); location.replace('#/boli/miejsce'); }, [place]); // eslint-disable-line
+  return null;
+}
 export function Pain({ sub }: { sub: string | undefined }) {
   const { state, dispatch } = useApp(); const { stage } = useStage();
   const k = state.draft?.k ?? newCase(), step = (ORDER.includes(sub as StepId) && (k.places.length || sub === 'sport' || sub === 'miejsce') ? sub : 'sport') as StepId;

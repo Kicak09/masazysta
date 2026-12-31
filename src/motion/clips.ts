@@ -208,4 +208,4 @@ const fig4 = (k: NonNullable<LimbPose['kostka']> = {}, toes = 0): Pose => { cons
 export { curve };
 export const CLIP_IDS = Object.keys(MAKE); const made = new Map<string, Motion>();
 export const clipOf = (id: string): Motion | null => { if (!MAKE[id]) return null; let m = made.get(id); if (!m) made.set(id, (m = MAKE[id]!())); return m; };
-export { stand, squat, single, supine, crook, prone, onSide, sit, fours, longSit, fig4, legUp, reach, clip, tempo, rep, names, near, on, settle, pin, both, both2, lowest, v as shot, EASY, HANDS_HIP, DOWN, MATZ, MATX, CHAIR, PILLOW_SIDE, STANDS, LIES, SIDES, SITS, SEAT, MAT, POST, LINE, HAND, WRIST };
+export { plank, crossed, wallAt, pel, onFoot, merge, foot, stand, squat, single, supine, crook, prone, onSide, sit, fours, longSit, fig4, legUp, reach, clip, tempo, rep, names, near, on, settle, pin, both, both2, lowest, v as shot, EASY, HANDS_HIP, DOWN, MATZ, MATX, CHAIR, PILLOW_SIDE, STANDS, LIES, SIDES, SITS, SEAT, MAT, POST, LINE, HAND, WRIST };

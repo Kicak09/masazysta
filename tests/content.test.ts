@@ -46,7 +46,7 @@ describe('treść', () => {
     expect(missing([...e.felt, ...e.muscle, ...e.tradition, ...(e.cool ?? []), ...e.steps.map((s) => s.place)], (x) => x in PLACE)).toEqual([]); expect(e.steps.length).toBeGreaterThan(1);
   });
   it.each(TECHNIQUES.map((t) => [t.id, t] as const))('technika %s', (_, t) => { expect(has(P.punkty, t.demo.point), t.demo.point).toBe(true); });
-  it.each(ROUTINES.map((r) => [r.id, r] as const))('rozluźnianie %s', (_, r) => { expect(missing(r.steps.map((s) => s.point), (x) => has(P.punkty, x))).toEqual([]); });
+  it.each(ROUTINES.map((r) => [r.id, r] as const))('rozluźnianie %s', (_, r) => { expect(missing(r.steps.flatMap((s) => (s.point ? [s.point] : [])), (x) => has(P.punkty, x))).toEqual([]); });
   it('sprzęt wskazuje istniejące mięśnie', () => {
     uniq(GEAR); const mus = ids(MUSCLES), gear = ids(GEAR); if (!mus.size) return;
     expect([...Object.keys(GEAR_FOR), ...Object.keys(GEAR_NEVER)].filter((m) => !mus.has(m))).toEqual([]);
@@ -65,7 +65,7 @@ describe('treść', () => {
     for (const id of ['scm', 'popliteus']) expect(look.map((m) => m.id), 'naczynia i nerwy, brak dowodów').toContain(id);
     expect(CONDITIONS.flatMap((c) => c.hands.filter((p) => pts.has(p)).map((p) => `${c.id}: ${p}`))).toEqual([]);
     expect(TECHNIQUES.filter((t) => pts.has(t.demo.point)).map((t) => t.id)).toEqual([]);
-    expect(ROUTINES.flatMap((r) => r.steps.filter((s) => pts.has(s.point)).map((s) => `${r.id}: ${s.point}`))).toEqual([]);
+    expect(ROUTINES.flatMap((r) => r.steps.filter((s) => pts.has(s.point ?? '')).map((s) => `${r.id}: ${s.point}`))).toEqual([]);
     expect(look.filter((m) => GEAR_FOR[m.id]?.length).map((m) => m.id)).toEqual([]);
   });
   it('metody somatyczne mają unikalne id', () => { uniq(SOMATICS); });

@@ -1,3 +1,4 @@
+import { PART_OF } from '../data/kosci';
 import * as THREE from 'three';
 import type { Grip, Motion, Pose, Side } from '../types';
 import { PLACE } from '../data/places';
@@ -19,8 +20,9 @@ export type Tone = 'info' | 'stop' | 'ok';
 export interface Insets { bottom: number; right: number; top: number }
 export interface Mark { at: THREE.Vector3; r: number; color: string; a: number; style?: 0 | 1 | 2 | 3 }
 export interface Label { at: THREE.Vector3; text: string; tone?: Tone }
-export interface Work { point: string; side: Side; grip: Grip; motion: Motion }
+export interface Work { point: string; side: Side; grip: Grip; motion: Motion; from?: [number, number, number] | undefined; to?: [number, number, number] | undefined; two?: boolean | undefined }   // from, to: droga dłoni w mm atlasu (strona prawa); two: dwie dłonie na zmianę
 export interface Arrow { at: THREE.Vector3; dir: THREE.Vector3; color: string }
+export interface Pin { at: THREE.Vector3; q: THREE.Vector3; color: string }
 /** Wszystko, co scena ma pokazać. Widoki opisują stan, scena sama do niego dochodzi. */
 export interface Show {
   pose: BodyPose; layer: number;                             // 0 skóra, 1–3 mięśnie coraz głębiej, 4 kości
@@ -28,7 +30,7 @@ export interface Show {
   glow: string[]; bones: string[];                           // podświetlone mięśnie / kości (id struktur)
   only: boolean;                                             // reszta mięśni przygaszona
   marks: Mark[]; labels: Label[]; ring: { point: string; side: Side } | null;
-  work: Work | null; hands: boolean; zones: boolean; vessels: boolean; arrows: Arrow[]; tension: number;
+  work: Work | null; hands: boolean; zones: boolean; vessels: boolean; arrows: Arrow[]; pins?: Pin[]; tension: number;
   move: Move | null;                                         // ciało w ruchu: bieg, ćwiczenie, ruch sprawdzający
   trace: Trace | null;                                       // palec szukający drogi po ciele
 }
@@ -91,6 +93,10 @@ export class Stage {
     if (w.k === 'punkt') { const p = this.point(w.id, side); return { at: p.s, d: p.d }; } if (w.k === 'kosc') { const k = this.body.marks.kosci[`${w.id}.${side}`]; if (k) { const at = toScene(k.s), n = nearestSkin(this.body, at); const d = dirToScene(k.d); return { at, d: n.at.distanceTo(at) < 0.012 && -n.n.dot(d) > 0.3 ? n.n.clone().negate().add(d).normalize() : d }; } const s = this.spine(w.id); return { at: s.skin, d: new THREE.Vector3(0, 0, 1) }; }
     const at = w.k === 'mm' ? w.at : ([0, 0, 1000] as const); const s = nearestSkin(this.body, toScene([side === 'L' ? -at[0] : at[0], at[1], at[2]])); return { at: s.at, d: s.n.clone().negate() };
   }
+  /** Guzek kości: skóra nad nim, kierunek nacisku, sama kość i jej nazwa w modelu. */
+  /** Miejsce atlasu (mm, strona prawa) na skórze sceny. */
+  mm(p: readonly number[], side: Side): THREE.Vector3 { return nearestSkin(this.body, toScene([p[0]! * (side === 'L' ? -1 : 1), p[1]!, p[2]!])).at; }
+  boneAt(id: string, side: Side): { at: THREE.Vector3; d: THREE.Vector3; q: THREE.Vector3; part: string | null } { const { at, d } = this.where({ k: 'kosc', id }, side); const h = through(this.body, at.clone().addScaledVector(d, -0.004), d, ['bone'], 0.06)[0]; return { at, d, q: h ? h.at : at.clone().addScaledVector(d, 0.012), part: (PART_OF[id] && this.part(PART_OF[id], side)) || (h ? this.body.parts[h.part]!.id : null) }; }
   private spines = new Map<string, { tip: THREE.Vector3; skin: THREE.Vector3 }>();
   /** Koniec wyrostka kolczystego kręgu i skóra nad nim, prosto z siatki kości. */
   spine(id: string): { tip: THREE.Vector3; skin: THREE.Vector3 } {
@@ -129,12 +135,12 @@ export class Stage {
     return !this.paused && !this.calm;
   }
   private moving(dt: number): boolean {
-    const m = this.show.move; if (!m) { if (this.rig.on) this.rig.set(null); return false; } const go = !this.paused && !this.calm, step = go ? dt * this.tempo : 0; this.moveT = (this.moveT + step) % m.dur; if (step || this.moveNext || !this.rig.on) { const k = this.moveT / m.dur; this.rig.set(m.pose(k)); this.props.step((v) => this.rig.carry(v), (m.belt ?? 0) * step, m.phase ? (s) => m.phase!(k, s) : undefined); this.onPhase?.(k); this.moveNext = false; } return go;
+    const m = this.show.move; if (!m) { if (this.rig.on) { this.rig.set(null); this.u.uFlex.value = -1; this.u.uSwell.value = 0; } return false; } const go = !this.paused && !this.calm, step = go ? dt * this.tempo : 0; this.moveT = (this.moveT + step) % m.dur; if (step || this.moveNext || !this.rig.on) { const k = this.moveT / m.dur; this.rig.set(m.pose(k)); this.props.step((v) => this.rig.carry(v), (m.belt ?? 0) * step, m.phase ? (s) => m.phase!(k, s) : undefined, k); const f = m.flex ? m.flex(k) : -1; this.u.uFlex.value = f; this.u.uSwell.value = f < 0 ? 0 : 0.0001 + 0.0035 * f; this.onPhase?.(k); this.moveNext = false; } return go;
   }
   /** Dłonie drugiej osoby przy ruchu: jadą razem z miejscem, które trzymają. */
   private helpers(): void {
     const m = this.show.move; if (!m?.hands || !this.rig.on) return; const k = this.moveT / m.dur;
-    m.hands.forEach((x, i) => { const h = this.hands[(x.hand ?? (i ? 'L' : 'R')) === 'R' ? 0 : 1]!, at = new THREE.Vector3(...x.at), d = new THREE.Vector3(...x.push).normalize(); const p = this.rig.carry(at), q = this.rig.carry(at.clone().addScaledVector(d, 0.02)).sub(p).normalize(); h.place(POSES[x.pose], p, q, new THREE.Vector3(...x.from).normalize()); h.fade = x.show ? x.show(k) : 1; });
+    m.hands.forEach((x, i) => { const h = this.hands[(x.hand ?? (i ? 'L' : 'R')) === 'R' ? 0 : 1]!, at = new THREE.Vector3(...x.at).add(new THREE.Vector3(...(x.slide?.(k) ?? [0, 0, 0]))), d = new THREE.Vector3(...x.push).normalize(); const p = this.rig.carry(at), q = this.rig.carry(at.clone().addScaledVector(d, 0.02)).sub(p).normalize(); h.place(POSES[x.pose], p, q, new THREE.Vector3(...x.from).normalize()); h.fade = x.show ? x.show(k) : 1; });
   }
   view3(v: View, cut = false): void { this.look({ at: new THREE.Vector3(...v.at), d: v.d, az: v.az, el: v.el }, cut); }
   /** Siła nacisku 0–1 sterowana z zewnątrz (ćwiczenie). null = scena sama pokazuje pracę. */
@@ -152,19 +158,21 @@ export class Stage {
     this.skin.castShadow = !open; this.room.head.visible = s.work?.grip !== 'kolyska'; this.room.pillow.visible = s.pose === 'plecy' && this.room.head.visible && !(s.work && this.point(s.work.point, s.work.side).s.y > 1.3);
     const marks: Mark[] = [...s.marks]; if (s.zones) for (const z of Object.values(b.marks.strefy)) { const n = nearestSkin(b, toScene(z.c)); marks.push({ at: n.at, r: z.r / 1000 * 1.15, color: '#d23b2e', a: 0.8, style: 1 }); }
     const c = new THREE.Color(); marks.slice(0, MAX_M).forEach((m, i) => { this.u.uM.value[i]!.set(m.at.x, m.at.y, m.at.z, m.r); c.set(m.color); this.u.uMc.value[i]!.set(c.r, c.g, c.b, m.a); this.u.uMs.value[i] = m.style ?? 0; }); this.u.uMn.value = Math.min(MAX_M, marks.length);
-    this.ring.visible = !!s.ring; if (s.ring) { const p = this.point(s.ring.point, s.ring.side); this.ring.position.copy(open ? p.q : p.s).addScaledVector(p.d, -0.003); this.ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), p.d.clone().negate()); }
-    this.arrows.clear(); for (const a of s.arrows) this.arrows.add(arrow(a));
+    this.ring.visible = !!s.ring; if (s.ring) { const p = this.point(s.ring.point, s.ring.side); this.ring.position.copy(open || s.layer > 0 ? p.q : p.s).addScaledVector(p.d, -0.003); this.ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), p.d.clone().negate()); }
+    this.arrows.clear(); for (const a of s.arrows) this.arrows.add(arrow(a)); if (s.pins) for (const p of s.pins) this.arrows.add(pin(p)); if (s.ring && s.layer > 0) { const p = this.point(s.ring.point, s.ring.side); this.arrows.add(pin({ at: p.s, q: p.q, color: '#0d8f83' })); }
   }
 
   /* ---------- praca dłoni ---------- */
   private prepare(w: Work | null, was: Work | null) {
-    if (!w || !was || w.point !== was.point || w.side !== was.side || w.grip !== was.grip) this.workT = 0; this.contacts = []; if (!w) return;
+    if (!w || !was || w.from !== was.from || w.two !== was.two || w.point !== was.point || w.side !== was.side || w.grip !== was.grip) this.workT = 0; this.contacts = []; if (!w) return;
     const one = (side: Side, def: { r: number; deep: number }): Contact => {
       const p = this.point(w.point, side); const amp = (Math.min(p.g * 0.7, 0.014) + 0.003) * def.deep; let axis = new THREE.Vector3(); let len = 0;
       if (w.motion === 'wzdluz' || w.motion === 'w-poprzek') { const f = this.fibre(p.m, p.q, p.d); axis = w.motion === 'wzdluz' ? f : f.clone().cross(p.d).normalize(); len = w.motion === 'wzdluz' ? 0.045 : 0.012; } else if (w.motion === 'ugniatanie') { axis = this.fibre(p.m, p.q, p.d).cross(p.d).normalize(); len = 0.008; }
       const path = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map((k) => { if (!len || !k) return p.s.clone(); const o = p.s.clone().addScaledVector(axis, k * len).addScaledVector(p.d, -0.06), h = through(this.body, o, p.d, ['skin'], 0.12)[0]; return h ? h.at : p.s.clone().addScaledVector(axis, k * len); });
       return { path, d: p.d, amp, r: def.r };
     };
+    if (w.from && w.to) { const m = w.side === 'L' ? -1 : 1, a = toScene([w.from[0] * m, w.from[1], w.from[2]]), b = toScene([w.to[0] * m, w.to[1], w.to[2]]), p = this.point(w.point, w.side); const n = new THREE.Vector3(), path = Array.from({ length: 13 }, (_, i) => { const s = nearestSkin(this.body, a.clone().lerp(b, i / 12)); n.add(s.n); return s.at; }); this.contacts = [{ path, d: n.normalize().negate(), amp: Math.min(p.g * 0.7, 0.012) + 0.002, r: POSES[w.grip === 'kciuki' ? 'kciuk' : w.grip === 'kolyska' ? 'opuszki' : w.grip].r }]; return; }
+    if (w.two) { const c = one(w.side, POSES[w.grip === 'kciuki' ? 'kciuk' : w.grip === 'kolyska' ? 'opuszki' : w.grip]), p = this.point(w.point, w.side), f = this.fibre(p.m, p.q, p.d); this.contacts = [1, -1].map((g) => ({ ...c, path: c.path.map((x) => nearestSkin(this.body, x.clone().addScaledVector(f, 0.058 * g)).at) })); return; }
     if (w.grip === 'kolyska') this.contacts = [one('R', POSES.opuszki), one('L', POSES.opuszki)]; else this.contacts = [one(w.side, POSES[w.grip === 'kciuki' ? 'kciuk' : w.grip])];
   }
   /** Kierunek włókien przy punkcie, z gradientu współrzędnej u zapisanej w modelu. */
@@ -183,9 +191,9 @@ export class Stage {
     for (let i = 0; i < 4; i++) this.u.uD.value[i]!.w = 0;
     this.hands.forEach((h) => (h.fade = 0)); this.helpers();
     this.contacts.forEach((c, i) => {
-      const x = ((k + 1) / 2) * (c.path.length - 1), a = Math.min(c.path.length - 2, Math.floor(x)); const s = c.path[a]!.clone().lerp(c.path[a + 1]!, x - a); const amp = c.amp * this.pressNow * breathe * (1 - lift);
+      const kk = w?.two && i ? -k : k; const x = ((kk + 1) / 2) * (c.path.length - 1), a = Math.min(c.path.length - 2, Math.floor(x)); const s = c.path[a]!.clone().lerp(c.path[a + 1]!, x - a); const amp = c.amp * this.pressNow * (w?.two ? 1 + 0.45 * Math.sin(tt * 1.5 + (i ? Math.PI : 0)) * +live : breathe) * (1 - lift);
       this.u.uC.value[i]!.set(s.x, s.y, s.z, c.r); this.u.uD.value[i]!.set(c.d.x, c.d.y, c.d.z, amp); if (!w || !this.show.hands) return;
-      const side: Side = w.grip === 'kolyska' ? (i ? 'L' : 'R') : w.side; const at = s.clone().addScaledVector(c.d, amp - 0.11 * (1 - enter) - 0.03 * lift); const from = this.reach(s, c.d, w, side); const R = side === 'R';
+      const side: Side = w.grip === 'kolyska' || w.two ? (i ? 'L' : 'R') : w.side; const at = s.clone().addScaledVector(c.d, amp - 0.11 * (1 - enter) - 0.03 * lift); const from = this.reach(s, c.d, w, w.two ? w.side : side); if (w.two) from.applyAxisAngle(c.d, (i ? 1 : -1) * 24 * D); const R = side === 'R';
       const g = w.grip === 'kciuki' ? 'kciuk' : w.grip === 'kolyska' ? 'opuszki' : w.grip; const flip = w.grip === 'przedramie' ? !R : R; const h = this.hands[flip ? 0 : 1]!; h.place(POSES[g], at, c.d, from); h.fade = enter;
       if (w.grip === 'kciuki') { const o = this.hands[flip ? 1 : 0]!; const turned = from.clone().applyAxisAngle(c.d, (flip ? 1 : -1) * 55 * D); o.place(POSES.kciuk, at.clone().addScaledVector(c.d, -0.0165), c.d, turned); o.fade = enter; }
     });
@@ -273,8 +281,9 @@ export class Stage {
     const b = this.canvas.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((cx - b.left) / b.width) * 2 - 1, 1 - ((cy - b.top) / b.height) * 2), this.cam); this.man.updateMatrixWorld(); const inv = this.man.matrixWorld.clone().invert(), o = ray.ray.origin.clone().applyMatrix4(inv), d = ray.ray.direction.clone().transformDirection(inv);
     const s = this.show, st = this.u.uState.value.image.data as Uint8Array, parts = this.body.parts; const all = through(this.body, o, d, ['skin', 'muscle', 'bone', 'vessel'], 8); const seen = all.find((h) => { const p = parts[h.part]!; if (p.kind === 'skin') return s.layer === 0; return s.layer > 0 && st[h.part * 4 + 2]! > 0; }); if (!seen) return null;
     // Pod palcem: prostopadle do skóry, a nie wzdłuż spojrzenia.
-    const n = nearestSkin(this.body, seen.at), dn = n.n.clone().negate(); const under = through(this.body, n.at.clone().addScaledVector(dn, -0.004), dn, ['muscle', 'vessel', 'bone'], 0.09).filter((h) => parts[h.part]!.kind !== 'skin').map((h) => ({ id: parts[h.part]!.id, depth: h.dist })); const bone = under.findIndex((x) => parts[this.body.index.get(x.id)!]!.kind === 'bone');
-    return { at: seen.at, part: parts[seen.part]!.kind === 'skin' ? null : parts[seen.part]!.id, under: bone >= 0 ? under.slice(0, bone + 1) : under };
+    const top = s.layer > 0 ? all.find((h) => parts[h.part]!.kind === 'skin') : undefined; const n = nearestSkin(this.body, top ? top.at : seen.at), dn = top ? d.clone() : n.n.clone().negate(); // Pod skórą liczy się to, w co człowiek stuknął, a nie najbliższa skóra z drugiej strony.
+ const under = through(this.body, n.at.clone().addScaledVector(dn, -0.004), dn, ['muscle', 'vessel', 'bone'], 0.09).filter((h) => parts[h.part]!.kind !== 'skin').map((h) => ({ id: parts[h.part]!.id, depth: h.dist })); const bone = under.findIndex((x) => parts[this.body.index.get(x.id)!]!.kind === 'bone');
+    return { at: top ? top.at : seen.at, part: parts[seen.part]!.kind === 'skin' ? null : parts[seen.part]!.id, under: bone >= 0 ? under.slice(0, bone + 1) : under };
   }
   private pick(x: number, y: number) { this.onPick?.(this.probe(x, y)); }
 
@@ -288,6 +297,11 @@ function linear(c: Uint8Array): Uint8Array { const t = Uint8Array.from({ length:
 function targetRing(): THREE.Group {
   const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#0d8f83', toneMapped: false, transparent: true, opacity: 0.95, depthTest: false }), w = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, transparent: true, opacity: 0.9, depthTest: false });
   const a = new THREE.Mesh(new THREE.RingGeometry(0.0125, 0.0165, 48), m), b = new THREE.Mesh(new THREE.RingGeometry(0.0165, 0.0182, 48), w), c = new THREE.Mesh(new THREE.CircleGeometry(0.0042, 24), m); for (const o of [a, b, c]) { o.renderOrder = 5; o.castShadow = false; g.add(o); } g.visible = false; return g;
+}
+/** Pinezka: kropka na skórze i cienka linia w głąb, aż do celu. */
+function pin(a: Pin): THREE.Group {
+  const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: a.color, toneMapped: false, depthTest: false, transparent: true }), w = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, depthTest: false, transparent: true, opacity: 0.9 }); const ball = (at: THREE.Vector3, r: number) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r * 1.35, 20, 14), w), i = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m); o.renderOrder = 6; i.renderOrder = 7; o.position.copy(at); i.position.copy(at); g.add(o, i); };
+  ball(a.at, 0.0036); const v = a.q.clone().sub(a.at), l = v.length(); if (l > 0.003) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, l, 10), m); c.renderOrder = 7; c.position.copy(a.at).addScaledVector(v, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); g.add(c); ball(a.q, 0.0028); } return g;
 }
 function arrow(a: Arrow): THREE.Group {
   const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: a.color, toneMapped: false, depthTest: false, transparent: true }); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.065, 12), m), h = new THREE.Mesh(new THREE.ConeGeometry(0.0125, 0.028, 20), m); s.position.y = 0.0325; h.position.y = 0.078; for (const o of [s, h]) { o.renderOrder = 6; g.add(o); } g.position.copy(a.at); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.dir.clone().normalize()); return g;

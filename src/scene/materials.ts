@@ -10,7 +10,8 @@ export function makeUniforms(parts: number) {
     uC: { value: v4(MAX_C) }, uD: { value: v4(MAX_C) },            // środek i promień; kierunek i głębokość ugięcia
     uW: { value: new THREE.Vector4() }, uWd: { value: new THREE.Vector4(0, 0, 1, 1) }, // okno: środek, promień; oś, głębokość
     uM: { value: v4(MAX_M) }, uMc: { value: v4(MAX_M) }, uMs: { value: new Float32Array(MAX_M) }, uMn: { value: 0 },
-    uState: { value: state }, uFocus: { value: 0 }, uTime: { value: 0 },
+    uState: { value: state }, uFocus: { value: 0 }, uFlex: { value: -1 }, uSwell: { value: 0 },   // uFlex: jasność podświetlonego mięśnia, uSwell: o ile metrów pęcznieje
+    uTime: { value: 0 },
     uB: { value: new Float32Array(BONES * 4) }, uP: { value: new THREE.Vector4() },   // stawy; guzek kostny do podświetlenia (środek, promień)
   };
 }
@@ -61,14 +62,14 @@ export function skinMaterial(u: Uniforms): THREE.MeshStandardMaterial {
 /** Mięśnie: prążki włókien (u), bielejące ścięgna (t), podświetlenie i napięcie z tekstury stanu. */
 export function muscleMaterial(u: Uniforms): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5, metalness: 0, side: THREE.DoubleSide });
-  patch(m, u, 'attribute float aPart; attribute float aO; attribute float aU; attribute float aT; uniform sampler2D uState; varying vec4 vS; varying float vU; varying float vT; varying float vI; varying float vO;',
-    'vO = aO; vS = texelFetch(uState, ivec2(int(aPart) % 512, int(aPart) / 512), 0); vU = aU; vT = aT; vI = fract(aPart * .618); if (vS.b < .1) gl_Position = vec4(3., 3., 3., 1.);',
-    'varying vec4 vS; varying float vU; varying float vT; varying float vI; varying float vO;', `
+  patch(m, u, 'attribute float aPart; attribute float aO; attribute float aU; attribute float aT; uniform sampler2D uState; uniform float uSwell; varying vec4 vS; varying float vU; varying float vT; varying float vI; varying float vO;',
+    'vO = aO; vS = texelFetch(uState, ivec2(int(aPart) % 512, int(aPart) / 512), 0); vU = aU; vT = aT; vI = fract(aPart * .618); if (uSwell > 0. && vS.r > .5) { mvPosition = modelViewMatrix * vec4(transformed + objectNormal * uSwell * (1. - smoothstep(.3, .75, vT)), 1.); gl_Position = projectionMatrix * mvPosition; } if (vS.b < .1) gl_Position = vec4(3., 3., 3., 1.);',
+    'varying vec4 vS; varying float vU; varying float vT; varying float vI; varying float vO; uniform float uFlex;', `
     if (vS.g > .5 && win() < 0.) discard;
     float w1 = vU / .0021, fw = fwidth(w1), n1 = sin(floor(w1) * 12.9898) * .5 + .5; float ln = smoothstep(.0, .22, abs(fract(w1) - .5) ) ; float fib = mix(.82 + .18 * ln + .1 * (n1 - .5), .95, clamp(fw * 1.4, 0., 1.));
     vec3 meat = mix(vec3(.36, .062, .050), vec3(.47, .098, .078), vI) * fib; vec3 ten = vec3(.80, .73, .60) * mix(1., fib, .35); float tt = smoothstep(.38, .82, vT); vec3 col = mix(meat, ten, tt);
     float hi = vS.r, tens = vS.a; vec3 pale = mix(vec3(dot(col, vec3(.5, .4, .1))), vec3(.56, .43, .37), .75) * (.8 + .2 * fib); col = mix(col, pale, uFocus * (1. - step(.02, hi)));
-    vec3 hot = mix(vec3(.60, .10, .07), vec3(.74, .032, .022), tens) * fib * 1.08; col = mix(col, mix(hot, ten, tt * .7), hi); diffuseColor.rgb = col * mix(vec3(.34, .22, .22), vec3(1.), smoothstep(.12, .82, vO));`, '.8',
+    vec3 hot = mix(vec3(.60, .10, .07), vec3(.74, .032, .022), tens) * fib * 1.08; col = mix(col, mix(hot, ten, tt * .7), hi); col *= mix(1., mix(.62, 1.5, uFlex), hi * step(0., uFlex)); diffuseColor.rgb = col * mix(vec3(.34, .22, .22), vec3(1.), smoothstep(.12, .82, vO));`, '.8',
     'outgoingLight += diffuseColor.rgb * vec3(.22, .05, .04) * pow(1. - saturate(dot(normalize(vViewPosition), normal)), 3.);');
   const base = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { base(s, r); s.vertexShader = s.vertexShader.replaceAll('.8', '.8'); };
   return m;

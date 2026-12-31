@@ -9,6 +9,7 @@ import { useApp, go, uid } from '../hooks/app';
 import { Player, type PStep } from '../components/Player';
 import { Evidence, Fold, Icon, Items, Note, Scale, czas } from '../components/ui';
 import { scenes } from '../engine/droga';
+import { MUSCLE_CHECK } from '../motion/checks';
 
 /** Na co czekać w trakcie. Zmienia się razem z minutnikiem. */
 export const HINT: Record<Motion, string[]> = {
@@ -19,6 +20,7 @@ export const HINT: Record<Motion, string[]> = {
   ugniatanie: ['Unoś mięsień od kości, nie szczyp skóry.', 'Spokojnie i równo, z dłoni do dłoni.', 'Zapytaj: „Więcej czy mniej?”. Na koniec tylko głaszcz.'],
 };
 const BACK: Record<string, { href: string; label: string }> = { boli: { href: '/boli/wynik', label: 'Plan' }, miesnie: { href: '/miesnie', label: 'Mięśnie' } };
+const checkFor = (id: string): NonNullable<PStep['check']> => MUSCLE_CHECK[id] === 'spokoj' ? { kind: 'spokoj', say: id === 'diaphragma' ? ['Wdech: brzeg żeber się rozsuwa', 'Wydech: opada'] : ['Napnij: twardnieje pod palcem', 'Rozluźnij: mięknie'] } : { kind: MUSCLE_CHECK[id]! };
 type Way = { point: string; side0: Side; from?: string | undefined };
 export const Guide = (w: Way) => (POINT_MUSCLE[w.point]!.look ? <Look {...w} /> : <Work {...w} />);
 /** Miejsce, którego apka świadomie nie uczy uciskać: samo oglądanie, bez dłoni, minutnika i sprzętu. */
@@ -34,7 +36,7 @@ function Work({ point, side0, from }: Way) {
   const steps = useMemo<PStep[]>(() => [
     { t: 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, body: <><p>{m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p></> },
     ...find.map((g, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, body: g.t.map((x) => <p key={x}>{x}</p>) } as PStep)),
-    { t: 'Upewnij się, że to ten', pose: m.pose, at: point, d: 0.8, view: 'miesnie', label: m.pl, body: <p>{m.check}</p> },
+    { t: 'Upewnij się, że to ten', pose: m.pose, at: point, d: 0.8, view: 'miesnie', label: m.pl, body: <p>{m.check}</p>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
     { t: 'Pracuj', pose: m.pose, at: point, d: 0.7, hands: { grip: m.grip, motion: m.motion }, timer: { sec: m.sec, reps: m.reps, hint: HINT[m.motion] }, body: <p>{m.press}</p>, after: <><Note tone="warn" title="Omijaj">{m.avoid}</Note>
       <div><Fold title="Ile siły?">{<ul className="space-y-2">{PRESSURE_SCALE.map((p) => <li key={p.v}><b className="num">{p.v}</b> <b>{p.t}.</b> {p.d}</li>)}</ul>}</Fold>{zones.length > 0 && <Fold title="Co leży obok">{zones.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</div></> },
   ], [m, point]); // eslint-disable-line

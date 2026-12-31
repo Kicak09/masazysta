@@ -7,10 +7,12 @@ export type Prop =
   | { kind: 'mata'; z?: number; long?: 'x' | 'z' }
   | { kind: 'stopien'; at: V3; size: V3 }
   | { kind: 'sciana'; z: number }
-  | { kind: 'krzeslo'; z: number }
+  | { kind: 'krzeslo'; z: number; low?: boolean }
   | { kind: 'poduszka'; at: V3; size: V3; color?: string }
   | { kind: 'pilka'; between: [Anchor, Anchor]; r: number }
   | { kind: 'hantel'; at: Anchor }
+  | { kind: 'walek'; at: V3 | ((k: number) => V3); r: number; len: number }            // wałek do masażu, oś w poprzek
+  | { kind: 'kulka'; at: V3 | ((k: number) => V3); r: number }
   | { kind: 'guma'; path: (Anchor | V3)[] }
   | { kind: 'pion'; at: Anchor; color?: string }               // pionowa linia od miejsca na ciele do podłoża
   | { kind: 'laczy'; a: Anchor; b: Anchor; more?: number; color?: string } // linia przez dwa miejsca, przedłużona na boki
@@ -22,7 +24,7 @@ export type Prop =
 export interface Anchor { on: V3 }
 export interface View { az: number; el: number; d: number; at: V3 }
 /** Dłoń drugiej osoby: trzyma, daje opór albo uciska miejsce, które jedzie razem z ciałem. `at` i `push` ze stania, `from` (skąd wychodzi przedramię) w układzie sceny. */
-export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'palec' | 'opuszki' | 'szczypta'; hand?: 'R' | 'L'; show?(k: number): number }
+export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'palec' | 'opuszki' | 'szczypta'; hand?: 'R' | 'L'; show?(k: number): number; slide?(k: number): V3 }
 /** Jeden ruch w pętli. `pose(k)` dostaje część cyklu 0–1. */
 export interface Motion {
   id: string; dur: number; pose(k: number): Pose; lift?: number;
@@ -30,6 +32,8 @@ export interface Motion {
   phase?(k: number, side: 'L' | 'R'): { stance: boolean; k: number };
   props?: Prop[]; belt?: number; view: View; views?: { name: string; view: View }[];
   hands?: Help[];
+  /** Jak mocno napina się podświetlony mięsień (0–1): jaśnieje i pęcznieje. */
+  flex?(k: number): number;
   /** Fazy z krótkim podpisem, żeby było wiadomo, co teraz robić. */
   cues?: { from: number; text: string }[];
 }

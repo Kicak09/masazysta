@@ -20,7 +20,7 @@ const seat = (R: LimbPose, o: Parameters<typeof sit>[0] = {}): Pose => sit({ ...
 /** Leży na plecach, bark odwiedziony, łokieć zgięty: obrót przedramienia. rot 0 = palce do sufitu. */
 const lieArm = (bok: number, rot: number, elbow = 90): LimbPose => ({ ramie: { zgiecie: 0, bok, rot }, lokiec: elbow, palce: 10 });
 const EDGE: Prop = { kind: 'stopien', at: [0, SOLE, 0.06], size: [0.72, 0.42, 1.36] };
-const raise = (m: Motion, y: number): Motion => ({ ...m, pose: (k) => { const p = m.pose(k); return { ...p, at: add(p.at!, [0, y, 0]) }; }, props: [...(m.props ?? []).filter((p) => p.kind !== 'mata'), { kind: 'stopien', at: [0, SOLE, -0.02], size: [0.74, y + MAT - SOLE, 1.5] }], view: up(m.view, y), views: m.views?.map((v) => ({ ...v, view: up(v.view, y) })) }); void EDGE;
+export const raise = (m: Motion, y: number): Motion => ({ ...m, pose: (k) => { const p = m.pose(k); return { ...p, at: add(p.at!, [0, y, 0]) }; }, props: [...(m.props ?? []).filter((p) => p.kind !== 'mata'), { kind: 'stopien', at: [0, SOLE, -0.02], size: [0.74, y + MAT - SOLE, 1.5] }], view: up(m.view, y), views: m.views?.map((v) => ({ ...v, view: up(v.view, y) })) }); void EDGE;
 const up = (v: Motion['view'], y: number) => ({ ...v, at: add(v.at, [0, y, 0]) });
 
 const MAKE: Record<string, () => Motion | null> = {
@@ -82,9 +82,9 @@ const MAKE: Record<string, () => Motion | null> = {
   'ti-podpor': () => { const m = clipOf('pompka-sciana')!; return { ...m, id: 'ti-podpor' }; },
   'tg-carnett': () => clip('tg-carnett', REP('Unieś głowę i barki, palec zostaje na bolącym miejscu', 'Opuść', 'Bardziej czy mniej boli?', { out: 2 }), (s) => { const p = crook({ trunk: { klatka: [20 * s, 0, 0], szyja: [16 * s, 0, 0], glowa: [8 * s, 0, 0] } }); const b = carry(solve(p), J.ledzwie, [-0.05, 1.0, 0.17]); return reach(p, { R: [b[0] - 0.06, b[1] + 0.09, b[2] - 0.05] }, 30, { palce: 20, dlon: { zgiecie: 30 } }); }, { props: [MATZ], views: LIES }),
 };
-const TABLE: Prop = { kind: 'stopien', at: [-0.34, SOLE, 0.32], size: [0.34, 0.68, 0.52] };
+export const TABLE: Prop = { kind: 'stopien', at: [-0.34, SOLE, 0.32], size: [0.34, 0.68, 0.52] };
 /** Przedramię leży na stoliku obok krzesła. `z`: zgięcie nadgarstka, dłoń w dół albo w górę. */
-function forearm(z: number, down: boolean): Pose { const p = sit({}); return reach(p, { R: [-0.25, 0.735, 0.36] }, 16, { dlon: { zgiecie: down ? z : z, skret: down ? 84 : -76 }, palce: down ? 74 : 24 }); }
+export function forearm(z: number, down: boolean): Pose { const p = sit({}); return reach(p, { R: [-0.25, 0.735, 0.36] }, 16, { dlon: { zgiecie: down ? z : z, skret: down ? 84 : -76 }, palce: down ? 74 : 24 }); }
 function slr(id: string, to: number, say: string): Motion { return L(clip(id, REP(say, 'Opuść', 'Zatrzymaj przy pierwszym bólu', { out: 4 }), (s) => back(legUp(to * s, 1)), { props: [MATZ], views: LIES }), [h('dlon', [-0.08, 0.05, 0.0], [0, 0.2, 1], [-0.35, -0.15, 1]), h('dlon', [-0.085, 0.5, 0.15], [0, 0, -1], [-0.9, 0.5, 0.1], 'L')]); }
 function footLie(id: string, a: string, b: string, from: number, to: number, hands: Help[]): Motion { return L(clip(id, tempo([1, 2, a], [1, 3.4, b], [0, 2, 'Puść'], [0, 0.8, '']), (s) => back({ biodro: { zgiecie: 5 }, kolano: 5, kostka: { grzbiet: lerp(from, to, s) } }, { biodro: { zgiecie: 5 }, kolano: 5, kostka: { grzbiet: -12 } }), { props: [MATZ, { kind: 'poduszka', at: [-0.02, SOLE, 0.62], size: [0.4, 0.075, 0.16] }], views: FOOT }), hands); }
 function footTurn(id: string, a: string, from: number, to: number, hands: Help[]): Motion { return L(clip(id, PUSH(a), (s) => back({ biodro: { zgiecie: 5 }, kolano: 5, kostka: { grzbiet: -10, srodek: lerp(from, to, s) } }, { biodro: { zgiecie: 5 }, kolano: 5, kostka: { grzbiet: -12 } }), { props: [MATZ, { kind: 'poduszka', at: [-0.02, SOLE, 0.62], size: [0.4, 0.075, 0.16] }], views: FOOT }), hands); }

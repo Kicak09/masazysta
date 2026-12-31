@@ -3,7 +3,7 @@ import type { Lay } from '../motion/ulozenia';
 /** Testy z pomocnikiem w wersji dla jednej osoby. Czego tu nie ma, tego nie da się rzetelnie zrobić samemu i apka tego nie proponuje. */
 export interface Solo { how: string[]; lay?: Lay }
 export const SOLO: Record<string, Solo> = {
-  't-dotyk-dol-rzepki': { lay: 'siad', how: ['Usiądź, noga prosta przed Tobą, pięta na podłodze, udo luźne.', 'Połóż kciuk na rzepce i zjedź w dół, aż skończy się kość.', 'Naciśnij opuszką sam dolny brzeg, lekko pod górę, w stronę rzepki.', 'Zrób to samo na drugim kolanie i porównaj.'] },
+  't-dotyk-dol-rzepki': { lay: 'noga-prosta', how: ['Usiądź i oprzyj piętę przed sobą na drugim krześle. Noga prosta, udo luźne.', 'Połóż kciuk na rzepce i zjedź w dół, aż skończy się kość.', 'Naciśnij opuszką sam dolny brzeg, lekko pod górę, w stronę rzepki.', 'Zrób to samo na drugim kolanie i porównaj.'] },
   't-noble': { how: ['Usiądź na krześle, kolano zgięte do 90 stopni.', 'Na zewnętrznym boku kolana znajdź szparę stawu i przejdź 2–3 cm w górę, na twardą wypukłość kości udowej.', 'Połóż tam kciuk z lekkim, stałym naciskiem.', 'Powoli prostuj kolano, a kciuk zostaje w miejscu.'] },
   't-szpara': { lay: 'siad', how: ['Usiądź na krześle, kolano zgięte do 90 stopni, stopa na podłodze.', 'Połóż palec obok dolnego brzegu rzepki i przesuwaj go w bok, aż wpadnie w miękki rowek.', 'Naciskaj krótko, co centymetr, wzdłuż rowka do tyłu. Zacznij od strony, która boli, potem sprawdź drugą.', 'Porównaj z drugim kolanem.'] },
   't-obrzek': { how: ['Usiądź na łóżku z prostą, luźną nogą.', 'Przesuń dłoń 2–3 razy w górę po wewnętrznej stronie kolana, w stronę uda.', 'Potem przesuń dłoń raz w dół po zewnętrznej stronie i patrz na dołek po wewnętrznej stronie rzepki.', 'Porównaj z drugim kolanem.'] },

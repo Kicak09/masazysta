@@ -96,7 +96,7 @@ export const MUSCLES_DOL: Muscle[] = [
     sec: 90, reps: 3,
     done: [STALY, 'Stanie na jednej nodze jest pewniejsze.', 'Twardy pas pod kciukami mięknie.'],
     retest: 'Stanie na tej nodze przez 30 s: porównaj ból i chwianie przed i po.',
-    self: 'Stań bokiem do ściany z piłką tuż pod grzebieniem biodrowym, trochę za kością biodra. Oprzyj się na niej przez 30 do 60 s.',
+    self: 'Stań tyłem do ściany i obróć się trochę na bolącą stronę, z piłką tuż pod grzebieniem biodrowym, trochę za kością biodra. Oprzyj się na niej przez 30 do 60 s.',
     avoid: 'Nie naciskaj krętarza, twardej kości z boku biodra, ani ścięgien na nim: ucisk drażni chore ścięgna. Jeśli boli sama ta kość, pracuj co najmniej dwa palce powyżej i nie rozciągaj biodra przez krzyżowanie nóg.',
     ev: 'B', evNote: 'W badaniu 80 osób, u których punkt bolał tylko pod uciskiem, trzy uciski po 90 s obniżyły tę tkliwość od razu mniej więcej o połowę. Po 48 godzinach i po tygodniu lepiej wypadało suche igłowanie. Grupy bez zabiegu nie było, więc nie wiadomo, ile daje sam ucisk.',
   },

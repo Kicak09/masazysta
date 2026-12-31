@@ -57,16 +57,17 @@ function Shell() {
           <Oops at={key}>{guide ?? text ?? <Home />}</Oops>
         </main>
       </StageProvider>
-      {!state.agreed && <Welcome onOk={() => dispatch({ t: 'agree' })} />}
+      {!state.agreed && <Welcome big={state.big} onBig={() => dispatch({ t: 'big' })} onOk={() => dispatch({ t: 'agree' })} />}
       <Update />
     </div>
   );
 }
-function Welcome({ onOk }: { onOk: () => void }) {
+function Welcome({ big, onBig, onOk }: { big: boolean; onBig: () => void; onOk: () => void }) {
   const ref = useRef<HTMLDialogElement>(null); useEffect(() => { const d = ref.current; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }, []);
   return <dialog ref={ref} onCancel={(e) => e.preventDefault()} className="m-auto max-h-[92dvh] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-panel p-5 text-ink backdrop:bg-ink/45" aria-labelledby="zasady-tytul">
     <h1 id="zasady-tytul" autoFocus tabIndex={-1} className="text-2xl outline-none">Zanim położysz na kimś dłonie</h1>
     <p className="mt-2">Apka pokazuje, gdzie i jak pracować, ale nikogo nie bada. Gdy napisze, że coś trzeba pokazać lekarzowi, nie masuj tego miejsca.</p>
     <p className="mt-4 mb-2 font-bold">Przerwij od razu, gdy pojawi się:</p><ul className="space-y-2">{STOP_SIGNALS.slice(0, 5).map((s) => <li key={s.t}><b className="text-stop">{s.t}.</b> {s.d}</li>)}</ul>
-    <button type="button" className="btn btn-main mt-5 min-h-14 w-full text-lg" onClick={onOk}>Rozumiem, zaczynamy</button></dialog>;
+    <button type="button" role="switch" aria-checked={big} onClick={onBig} className="mt-4 min-h-12 w-full rounded-xl border-2 border-line px-4 text-left font-semibold">Większe litery: {big ? 'włączone' : 'wyłączone'}</button>
+    <button type="button" className="btn btn-main mt-3 min-h-14 w-full text-lg" onClick={onOk}>Rozumiem, zaczynamy</button></dialog>;
 }

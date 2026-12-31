@@ -383,7 +383,7 @@ export const GEAR_FOR: Record<string, GearUse[]> = {
   ],
   // Biodro i pośladek
   'gluteus-maximus': [
-    u('pilka', 45, 'Stań bokiem do ściany, piłka na górnej, zewnętrznej części pośladka. Oprzyj się na niej i trzymaj. Nie siadaj na niej całym ciężarem.'),
+    u('pilka', 45, 'Stań tyłem do ściany i obróć się trochę na bolącą stronę, piłka na górnej, zewnętrznej części pośladka. Oprzyj się na niej i trzymaj. Nie siadaj na niej całym ciężarem.'),
     u('pistolet', 90, 'Osoba na brzuchu. Miękka kula, niski bieg, od brzegu kości krzyżowej skośnie na zewnątrz, po górnej połowie pośladka. Omijaj środek i dół, bo głęboko biegnie nerw kulszowy.'),
     u('walek', 60, 'Usiądź na wałku i przechyl się na jeden pośladek, ręka z tyłu na podłodze. Krótkie, wolne ruchy po górnej części.'),
     u('banki', 300, 'Jedna większa bańka na górnej, zewnętrznej części pośladka, lekkie ssanie, do 5 minut.'),

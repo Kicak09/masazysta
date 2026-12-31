@@ -77,7 +77,7 @@ const moveOf = (s: RoutineStep, side: Side, stage: Stage | null): Motion | null 
 const sideName = (t: Turn, one: Side | null) => (t.step.mid ? '' : t.both || (one && t.step.point) ? (t.side === 'R' ? 'prawa strona' : 'lewa strona') : '');
 export function RoutineGuide({ id }: { id: string }) { const r = ROUTINES.find((x) => x.id === id)!; return <Guided key={id} r={r} back={r.masaz ? { href: `/po/${r.masaz.dla.includes(sport) ? sport : r.masaz.dla[0]}`, label: 'Wybór' } : { href: r.sport === 'biurko' ? '/po/biurko' : '/po', label: r.sport === 'biurko' ? 'Po biurku' : 'Trening' }} />; }
 interface GuidedProps { /** Problem z „Co boli?”: od niego zależy, czego nie robić z głową. */ cond?: Condition; r: Routine; back: { href: string; label: string }; side?: Side; mid?: boolean; start?: React.ReactNode; hold?: boolean; end?: React.ReactNode }
-const MOCNO = ['bez nacisku', 'bardzo lekko', 'lekko', 'średnio', 'średnio', 'mocniej, ale bez bólu'];
+const MOCNO = ['bez nacisku', 'bardzo lekko', 'lekko', 'średnio', 'mocniej', 'mocno, nadal przyjemnie'];
 /** Co robisz teraz i jak mocno. */
 const Now = ({ t, mocno }: { t: string; mocno: number | null }) => <div className="rounded-xl bg-main/8 px-3 py-2 text-deep"><p className="min-h-[3.2em] text-lg leading-snug"><b>Teraz:</b> {t}</p>{mocno !== null && <p className="mt-1 flex items-center gap-2 text-base"><span aria-hidden className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <span key={n} className={`h-2.5 w-5 rounded-full transition-colors duration-500 ${n <= mocno ? 'bg-main' : 'bg-main/20'}`} />)}</span>Nacisk: {MOCNO[mocno]}</p>}</div>;
 /** Procedura, która prowadzi sama: jeden Start, potem kroki zmieniają się po sygnale. */
@@ -98,10 +98,10 @@ export function Guided({ cond, r, back, side, mid, start: intro, hold, end: outr
     if (s.from && s.to) { const p = stage.point(s.point!, t.side), n = p.d.clone().negate(); if (s.pose === 'plecy') n.x += t.side === 'R' ? -1.5 : 1.5; /* przód uda z boku, nie znad pachwiny */ stage.look({ at: stage.mm(s.from, t.side).lerp(stage.mm(s.to, t.side), s.pose === 'plecy' ? 0.05 : 0.3), n: n.normalize(), d: 1.0 }); } else stage.lookAtPoint(s.point!, t.side, work, 0.95); stage.restart();
   }, [stage, s, t.side, move, over, seek, here]); // eslint-disable-line
   // Co właśnie robią dłonie i jak mocno: zdanie zmienia się razem z ruchem.
-  const top = r.masaz?.max === 10 ? 2 : r.masaz && !r.masaz.kiedy.includes('po') ? 5 : 4;
+  const top = r.masaz?.max === 10 || s?.rub?.zone === 'krzyz' ? 2 : r.masaz?.kiedy.includes('jutro') && !r.masaz.kiedy.includes('po') ? 5 : 3;
   useEffect(() => {
     setCue(null); setEye(0); if (!stage || over || seek) return;
-    if (s.rub) { const say = (n: number) => { const c = stage.rubCues[n]; if (c) setCue({ t: c.t, mocno: Math.min(c.mocno, top) }); }; stage.onCue = say; return () => { stage.onCue = null; }; }
+    if (s.rub) { const say = (n: number) => { const c = stage.rubCues[n]; if (c) setCue({ t: top < 3 ? c.t.replace('z naciskiem', 'lekko') : c.t, mocno: Math.min(c.mocno, top) }); }; stage.onCue = say; return () => { stage.onCue = null; }; }
     if (move?.cues?.length && move.place) { const l = move.cues; stage.onPhase = (k) => { const x = [...l].reverse().find((c) => c.from <= k + 1e-6)?.text ?? l[0]!.text; setCue((c) => (c?.t === x ? c : { t: x, mocno: null })); }; return () => { stage.onPhase = null; }; }
   }, [stage, s, t.side, move, over, seek]); // eslint-disable-line
   // Skąd patrzysz: na dłonie, z góry, pod skórę albo na całą osobę.

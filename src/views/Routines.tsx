@@ -3,7 +3,7 @@ import type { Routine, RoutineStep, Side } from '../types';
 import { GAP, ROUTINES, total } from '../data/routines';
 import { EMPTY as BARE } from '../scene/empty';
 import { clipOf } from '../motion/clips';
-import { selfClip } from '../motion/self';
+import { ownClip } from '../motion/sobie';
 import { mirror } from '../motion/mirror';
 import type { Motion } from '../motion/types';
 import { useApp } from '../hooks/app';
@@ -27,21 +27,21 @@ export const After = ({ id }: { id: string }) => { const a = AFTER[id]!; return 
 
 interface Turn { step: RoutineStep; side: Side; n: number; both: boolean }
 const turnsOf = (r: Routine): Turn[] => r.steps.flatMap((step, n) => (step.both ? (['R', 'L'] as const) : (['R'] as const)).map((side) => ({ step, side, n, both: !!step.both })));
-const moveOf = (s: RoutineStep, side: Side): Motion | null => { const m = s.clip ? selfClip(s.clip) : s.move ? clipOf(s.move) : null; return m && side === 'L' && s.both ? mirror(m) : m; };
+const moveOf = (s: RoutineStep, side: Side): Motion | null => { const m = s.clip ? ownClip(s.clip) : s.move ? clipOf(s.move) : null; return m && side === 'L' && s.both ? mirror(m) : m; };
 const sideName = (t: Turn) => (t.both ? (t.side === 'R' ? 'prawa strona' : 'lewa strona') : '');
 /** Procedura po treningu, która prowadzi sama: jeden Start, potem kroki zmieniają się po sygnale. */
 export function RoutineGuide({ id }: { id: string }) {
   const r = ROUTINES.find((x) => x.id === id)!, turns = useMemo(() => turnsOf(r), [r]); const { state } = useApp(); const { stage } = useStage();
   const [i, setI] = useState(-1), [left, setLeft] = useState(0), [gap, setGap] = useState(false), [run, setRun] = useState(false), [wait, setWait] = useState(false); const end = useRef(0), sound = useRef(state.sound); sound.current = state.sound; useAwake(run);
   const over = i >= turns.length, t = turns[Math.max(0, Math.min(i, turns.length - 1))]!, s = t.step, move = useMemo(() => moveOf(s, t.side), [s, t.side]), next = turns[i + 1];
-  const start = (n: number, rest: boolean) => { if (n >= turns.length) { setI(n); setRun(false); if (sound.current) { ding(2); speak('Koniec. Dobra robota.'); } return; } const x = turns[n]!, move = !!x.step.set && (!n || turns[n - 1]!.n !== x.n); setI(n); if (move) { setWait(true); setRun(false); setGap(true); setLeft(GAP); if (sound.current) speak(x.step.set!); return; } setWait(false); setGap(rest); setLeft(rest ? GAP : x.step.sec); end.current = Date.now() + (rest ? GAP : x.step.sec) * 1000; if (rest && sound.current) speak(`${n && turns[n - 1]!.n === x.n ? 'Druga strona' : x.step.name}${x.both && (!n || turns[n - 1]!.n !== x.n) ? ', prawa strona' : ''}`); };
+  const start = (n: number, rest: boolean) => { if (n >= turns.length) { setI(n); setRun(false); if (sound.current) { ding(2); speak('Koniec. Dobra robota.'); } return; } const x = turns[n]!, move = !!x.step.set && (!n || turns[n - 1]!.n !== x.n); setI(n); if (move) { setWait(true); setRun(false); setGap(true); setLeft(GAP); if (sound.current) speak(x.step.set!); return; } setWait(false); setGap(rest); setLeft(rest ? GAP : x.step.sec); end.current = Date.now() + (rest ? GAP : x.step.sec) * 1000; if (rest && sound.current) speak(n && turns[n - 1]!.n === x.n ? 'Druga strona, to samo.' : `${x.step.name}${x.both ? ', prawa strona' : ''}. ${x.step.t}${x.step.warn ? ` Uwaga: ${x.step.warn}` : ''}`); };
   useEffect(() => { if (!run) return; end.current = Date.now() + left * 1000; const f = setInterval(() => { const l = (end.current - Date.now()) / 1000; if (l > 0) { setLeft(l); return; } if (sound.current) ding(gap ? 1 : 2); if (gap) { setGap(false); setLeft(s.sec); end.current = Date.now() + s.sec * 1000; } else start(i + 1, true); }, 200); return () => clearInterval(f); }, [run, i, gap]); // eslint-disable-line
   useEffect(() => {
     if (!stage || over) return;
     if (move) { stage.set({ ...BARE, pose: 'stoi', move }); stage.view3(move.views?.[0]?.view ?? move.view); stage.restart(); return; }
     const work = { point: s.point!, side: t.side, grip: s.grip!, motion: s.motion!, from: s.from, to: s.to, two: s.two }; const stop = s.stop && s.to ? stage.mm(s.to, t.side) : null;
     stage.set({ ...BARE, pose: s.pose!, work, marks: stop ? [{ at: stop, r: 0.02, color: '#c2362b', a: 0.9, style: 2 }] : [], labels: stop ? [{ at: stop, text: s.stop!, tone: 'stop' }] : [] });
-    if (s.from && s.to) { const p = stage.point(s.point!, t.side); stage.look({ at: stage.mm(s.from, t.side).lerp(stage.mm(s.to, t.side), 0.5), n: p.d.clone().negate(), d: 1.15 }); } else stage.lookAtPoint(s.point!, t.side, work, 0.95); stage.restart();
+    if (s.from && s.to) { const p = stage.point(s.point!, t.side); stage.look({ at: stage.mm(s.from, t.side).lerp(stage.mm(s.to, t.side), 0.3), n: p.d.clone().negate(), d: 1.1 }); } else stage.lookAtPoint(s.point!, t.side, work, 0.95); stage.restart();
   }, [stage, s, t.side, move, over]); // eslint-disable-line
   useEffect(() => () => { stage?.set({ move: null, work: null }); }, [stage]);
   const back = { href: '/po', label: 'Trening' }; const ready = () => { wake(); setWait(false); setLeft(3); setGap(true); setRun(true); }; const jump = (n: number) => { const k = Math.max(0, Math.min(turns.length, n)); start(k, false); };
@@ -61,7 +61,7 @@ export function RoutineGuide({ id }: { id: string }) {
       <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="text-base font-semibold text-mute">{wait ? 'Zmiana pozycji' : gap ? 'Przygotuj się' : `Krok ${t.n + 1} z ${r.steps.length}`}{t.both && <span className="text-main">, {sideName(t)}</span>}</p><h1 className="text-2xl leading-tight">{s.name}</h1></div><div className={`num text-5xl leading-none font-bold ${gap ? 'text-warn' : ''}`} role="timer" aria-label={`${Math.ceil(left)} sekund`}>{mmss(Math.ceil(left))}</div></div>
       {wait && <Note tone="main" title={s.set!}>Zegar czeka. Naciśnij „Gotowe”, gdy będzie wygodnie.</Note>}
       <div className="h-2 overflow-hidden rounded-full bg-line"><div className={`h-full ${gap ? 'bg-warn' : 'bg-main'}`} style={{ width: `${Math.min(100, ((all - left) / all) * 100)}%` }} /></div>
-      {s.grip && <p className="rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep">{s.two ? 'Obie dłonie na zmianę' : GRIP[s.grip]}: <span className="font-normal">{s.from ? 'jedź po zaznaczonej drodze' : MOTION[s.motion!]}</span></p>}
+      {s.grip && !s.from && !s.two && <p className="rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep">{GRIP[s.grip]}: <span className="font-normal">{MOTION[s.motion!]}</span></p>}
       <p className="text-lg">{s.t}</p>{s.warn && <Note tone="warn">{s.warn}</Note>}
       <div className="flex items-center gap-3"><p className="flex-1 text-base text-mute">{next ? `Potem: ${next.n === t.n ? 'ta sama praca, lewa strona' : low(next.step.name)}` : 'To ostatni krok'}</p><Sound /></div>
     </div></Sheet></>;

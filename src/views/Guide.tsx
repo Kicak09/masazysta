@@ -1,4 +1,4 @@
-import { SIDE_WAY, sideMotion, wide } from '../motion/boku';
+import { LIE, SIDE_WAY, sideMotion, wide } from '../motion/boku';
 import { useMemo, useState } from 'react';
 import type { Motion, Side } from '../types';
 import { MUSCLE, POINT_MUSCLE } from '../data';
@@ -53,8 +53,8 @@ function Work({ point, side0, from }: Way) {
       : { t: 'Na sobie: nie uciskaj', pose: m.pose, at: point, view: 'miesnie', body: <><p>{m.self}</p><Note tone="warn" title="Dlaczego">{m.avoid}</Note></> },
   ], [m, point, own, clot]); // eslint-disable-line
   const steps = useMemo<PStep[]>(() => [
-    { t: lies ? 'Ułóż osobę na boku' : 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, ...(lies ? { move: wide(lies) } : {}), body: <><p>{lies ? 'Bolącą stroną do góry, poduszka pod głową i między kolanami.' : m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p></> },
-    ...find.map((g, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, body: <>{g.t.map((x) => <p key={x}>{x}</p>)}{lies && i === 0 && <p className="text-base text-mute">Drogę palca widać tu {m.pose === 'plecy' ? 'na plecach' : 'na brzuchu'}. Na boku jest taka sama.</p>}</> } as PStep)),
+    { t: LIE(m.id)?.t ?? 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, ...(lies ? { move: wide(lies) } : {}), body: <><p>{lies ? LIE(m.id)!.p : m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p></> },
+    ...find.map((g, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, body: <>{g.t.map((x) => <p key={x}>{x}</p>)}{lies && i === 0 && <p className="text-base text-mute">Drogę palca widać tu {m.pose === 'plecy' ? 'na plecach' : 'na brzuchu'}. W tym ułożeniu jest taka sama.</p>}</> } as PStep)),
     { t: 'Upewnij się, że to ten', pose: m.pose, at: point, d: 0.8, view: 'miesnie', label: m.pl, body: <p>{m.check}</p>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
     ...ask, { t: 'Pracuj', pose: m.pose, at: point, d: 0.7, ...(lies ? { move: lies } : { hands: { grip: m.grip, motion: m.motion } }), timer: { sec: m.sec, reps: m.reps, hint: HINT[m.motion] }, body: <p>{m.press}</p>, after: <><Note tone="warn" title="Omijaj">{m.avoid}</Note>
       <div><Fold title="Ile siły?">{<ul className="space-y-2">{PRESSURE_SCALE.map((p) => <li key={p.v}><b className="num">{p.v}</b> <b>{p.t}.</b> {p.d}</li>)}</ul>}</Fold>{zones.length > 0 && <Fold title="Co leży obok">{zones.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</div></> },

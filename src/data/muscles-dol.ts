@@ -397,7 +397,7 @@ export const MUSCLES_DOL: Muscle[] = [
   {
     id: 'soleus', pl: 'Płaszczkowaty', lat: 'm. soleus',
     feels: 'Głęboka sztywność w dole łydki, ból pięty lub okolicy Achillesa, często po bieganiu pod górę.',
-    pose: 'brzuch', poseNote: 'Zegnij kolano osoby i oprzyj jej goleń na wałku albo o siebie. Brzuchaty wtedy mięknie i robi miejsce.',
+    pose: 'brzuch', poseNote: 'Możesz też oprzeć goleń o siebie. Przy zgiętym kolanie brzuchaty mięknie i robi miejsce.',
     points: [
       { id: 'plaszczkowaty-1', name: 'Dół łydki, od wewnątrz', refers: ['pieta-spod', 'achilles', 'achilles-przyczep'], refersText: 'Pięta i ścięgno Achillesa. Potrafi udawać ból rozcięgna podeszwowego.' },
       { id: 'plaszczkowaty-2', name: 'Góra łydki, od zewnątrz', refers: ['lydka-zewn', 'lydka-wewn'], refersText: 'Rozlany ból w górnej połowie łydki.' },

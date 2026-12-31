@@ -592,7 +592,7 @@ export const MUSCLES_GORA: Muscle[] = [
   {
     id: 'extensor-carpi-radialis', pl: 'Prostowniki promieniowe nadgarstka', lat: 'musculus extensor carpi radialis longus et brevis',
     feels: 'Ból zewnętrznej strony łokcia przy chwytaniu i podnoszeniu, jak w łokciu tenisisty.',
-    pose: 'brzuch', poseNote: 'Najwygodniej na siedząco: przedramię na stole, dłoń w dół.',
+    pose: 'brzuch', poseNote: 'Usiądź obok albo naprzeciwko.',
     points: [{ id: 'prostownik-nadgarstka-1', name: 'Trzy palce pod łokciem', refers: ['lokiec-bok', 'przedramie-tyl', 'nadgarstek', 'nasada-kciuka'], refersText: 'Zewnętrzna strona łokcia i grzbiet dłoni od strony kciuka.' }],
     grip: 'kciuk', motion: 'wzdluz',
     find: [
@@ -613,7 +613,7 @@ export const MUSCLES_GORA: Muscle[] = [
   {
     id: 'extensor-digitorum', pl: 'Prostownik palców', lat: 'musculus extensor digitorum',
     feels: 'Zmęczone, sztywne przedramię od strony grzbietu, z bólem idącym do palców.',
-    pose: 'brzuch', poseNote: 'Najwygodniej na siedząco: przedramię na stole, dłoń w dół.',
+    pose: 'brzuch', poseNote: 'Usiądź obok albo naprzeciwko.',
     points: [{ id: 'prostownik-palcow-1', name: 'Środek grzbietu przedramienia, wysoko', refers: ['przedramie-tyl', 'nadgarstek', 'palce-reki'], refersText: 'W dół przedramienia, do palca, który obsługuje bolesne pasmo.' }],
     grip: 'kciuk', motion: 'wzdluz',
     find: [
@@ -740,7 +740,7 @@ export const MUSCLES_GORA: Muscle[] = [
   {
     id: 'adductor-pollicis', pl: 'Przywodziciel kciuka', lat: 'musculus adductor pollicis',
     feels: 'Ból kciuka przy szczypaniu, pisaniu i trzymaniu telefonu.',
-    pose: 'brzuch', poseNote: 'Najwygodniej na siedząco, z dłonią na poduszce. Na modelu sięgasz od grzbietu dłoni.',
+    pose: 'brzuch', poseNote: 'Mała poduszka pod dłonią pomaga. Sięgasz od grzbietu dłoni.',
     points: [{ id: 'przywodziciel-kciuka-1', name: 'Fałd między kciukiem a palcem wskazującym', refers: ['nasada-kciuka', 'dlon'], refersText: 'Nasada kciuka i jego strona zwrócona ku palcowi wskazującemu.' }],
     grip: 'szczypta', motion: 'ucisk',
     find: [

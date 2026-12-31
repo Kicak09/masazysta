@@ -34,5 +34,5 @@ export function sideMotion(id: string, p: { s: V3; d: V3 }, side: 'R' | 'L' = 'R
   }
   return side === 'L' ? mirror(m) : m;
 }
-/** To samo ułożenie, najpierw widziane w całości. */
-export const wide = (m: Motion): Motion => ({ ...m, view: m.views![1]!.view, views: [...m.views!].reverse() });
+/** Samo ułożenie, widziane w całości, jeszcze bez dłoni. */
+export const wide = (m: Motion): Motion => { const { hands: _h, cues: _c, ...rest } = m; void _h; void _c; return { ...rest, id: `${m.id}:uloz`, view: m.views![1]!.view, views: [...m.views!].reverse() }; };

@@ -6,6 +6,16 @@ const open = async (o = {}) => { const c = await b.newContext({ viewport: { widt
 const ok = (x, t) => { if (!x) throw new Error(`Nie zgadza się: ${t}`); console.log('  ok', t); }; const btn = (p, name, exact = false) => p.getByRole('button', { name, exact }).first(); const chip = (p, name) => p.getByRole('radio', { name, exact: true }).first();
 const start = async (p) => { await p.goto(url); await btn(p, 'Rozumiem').click(); }; const to = (p, h) => p.evaluate((x) => { location.hash = x; }, h); const ready = (p) => p.waitForFunction(() => !!document.querySelector('canvas') && !document.body.innerText.includes('Szykuję gabinet'), null, { timeout: 40000 });
 const S = {
+  // Bóle głowy: wywiad do końca, wynik, alarm zamyka plan, dzienniczek liczy dni z lekiem.
+  async glowa() {
+    const { p } = await open({ serviceWorkers: 'block' }); await start(p); await to(p, '/glowa'); await btn(p, 'Sprawdź, jaki to ból').click(); ok(await btn(p, 'Dalej').isDisabled(), 'bez odpowiedzi o alarmy nie ma dalszych pytań');
+    const dalej = (n = 'Dalej') => btn(p, n, true).click();
+    await chip(p, '18–49').click(); await btn(p, 'Nic z tego mnie nie dotyczy').click(); await dalej(); await chip(p, 'Teraz nie').click(); await chip(p, '10 i więcej').click(); await chip(p, '4–14').click(); await chip(p, 'Do 9 dni').click(); await dalej();
+    await chip(p, 'Od 4 godzin do 3 dni').click(); await chip(p, 'Pulsuje').click(); await chip(p, 'Silny').click(); await dalej(); await p.getByText('Co dzieje się razem z bólem?').waitFor(); for (const x of await p.getByRole('radio', { name: 'Tak', exact: true }).all()) await x.click(); await dalej();
+    await p.getByRole('button', { name: /^Nic z tego|^Nie wiem|^Żadn|^Samo/ }).first().click(); await dalej('Pokaż wynik'); await p.getByText('Odpowiedzi pasują do').waitFor(); ok(await p.getByRole('heading', { name: 'Migrena', exact: true }).count() === 1, 'wywiad prowadzi do migreny'); ok(await p.getByText('To nie jest rozpoznanie').count() === 1, 'wynik nie udaje rozpoznania');
+    await to(p, '/glowa/pilne'); await p.getByRole('checkbox').first().click(); await dalej('Co robić?'); await p.getByText('Dzwoń pod 112').first().waitFor(); ok(await p.getByText('Między napadami').count() === 0, 'alarm zamyka plan');
+    await to(p, '/glowa/dziennik'); await p.getByRole('radiogroup', { name: 'Jak mocno bolała głowa?' }).getByRole('radio').nth(7).click(); await chip(p, 'Zwykły').click(); await p.getByText('Do pokazania lekarzowi').waitFor(); await p.reload(); await p.getByText('Do pokazania lekarzowi').waitFor(); ok(true, 'dzienniczek zostaje po odświeżeniu');
+  },
   // Lekarz albo masaż, nigdy jedno i drugie: zakrzep zamyka obie nogi, a masaż po badaniu otwiera dopiero świadome potwierdzenie.
   async bezpiecznie() {
     const { p } = await open({ serviceWorkers: 'block' }); await start(p); await to(p, '/punkt/dwuglowy-uda-1/R'); await ready(p); await btn(p, 'Skóra jest cieplejsza').click(); await p.getByText('Nie masuj nóg. Lekarz jeszcze dziś').waitFor(); ok(await btn(p, 'Dalej').isDisabled(), 'przy objawach zakrzepu nie ma dalszych kroków');

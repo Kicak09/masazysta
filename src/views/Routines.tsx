@@ -10,7 +10,8 @@ import { useApp } from '../hooks/app';
 import { Under } from '../components/Player';
 import { useAwake, useStage } from '../hooks/stage';
 import { POINT_MUSCLE } from '../data';
-import { ownClip, selfMotion } from '../motion/sobie';
+import { selfMotion } from '../motion/sobie';
+import { emoClip } from '../motion/solo';
 import { scenes } from '../engine/droga';
 import { gentle, hasLeg } from '../engine/prowadz';
 import { findLay, layMotion } from '../motion/szukanie';
@@ -78,7 +79,7 @@ const turnsOf = (r: Routine, one: Side): Turn[] => {
   const out = groups.flatMap((g) => (g[0]!.step.both ? (['R', 'L'] as const) : [one]).flatMap((side) => g.flatMap(({ step, n }) => Array.from({ length: step.reps ?? 1 }, (_, rep) => ({ step, side, n, both: !!step.both, rep }))))); return out.map((t, i) => ({ ...t, first: out.findIndex((x) => x.n === t.n) === i }));
 };
 const at = (stage: Stage, p: string) => { const q = stage.point(p, 'R'); return { s: [q.s.x, q.s.y, q.s.z] as [number, number, number], d: [q.d.x, q.d.y, q.d.z] as [number, number, number] }; };
-const moveOf = (s: RoutineStep, side: Side, stage: Stage | null): Motion | null => { if (s.own && s.point) { if (!stage) return null; const m = POINT_MUSCLE[s.point]!.id, w = at(stage, s.point); if (s.own === 'sam') return selfMotion(m, w, side); const l = sideMotion(m, w); return l && side === 'L' ? mirror(l) : l; } const m = s.clip ? rubClip(s.clip) ?? ownClip(s.clip) : s.move ? clipOf(s.move) : null; return m && side === 'L' && s.both ? mirror(m) : m; };
+const moveOf = (s: RoutineStep, side: Side, stage: Stage | null): Motion | null => { if (s.own && s.point) { if (!stage) return null; const m = POINT_MUSCLE[s.point]!.id, w = at(stage, s.point); if (s.own === 'sam') return selfMotion(m, w, side); const l = sideMotion(m, w); return l && side === 'L' ? mirror(l) : l; } const m = s.clip ? rubClip(s.clip) ?? emoClip(s.clip) : s.move ? clipOf(s.move) : null; return m && side === 'L' && s.both ? mirror(m) : m; };
 /** Gdzie jest osoba, która masuje: strona stołu, głowa albo stopy. Drobne przesunięcie wzdłuż stołu nie jest zmianą miejsca. */
 const spotOf = (w: string) => /po (prawej|lewej) stronie|za głową|przy stopach osoby|od strony brzucha|za plecami/.exec(w)?.[0] ?? '';
 const goTo = (w: string) => w.replace(/^Klęczysz po (prawej|lewej) stronie osoby/, (_, x: string) => `Przejdź na ${x === 'prawej' ? 'prawą' : 'lewą'} stronę osoby i uklęknij`).replace('Stoisz po prawej stronie osoby', 'Przejdź na prawą stronę osoby').replace('Stoisz po lewej stronie osoby', 'Przejdź na lewą stronę osoby').replace(/^Siedzisz/, 'Usiądź').replace(/^Klęczysz/, 'Uklęknij').replace(/^Stoisz/, 'Stań');
@@ -87,7 +88,7 @@ const WALK = 9;
 const standAt = (w: string) => w.replace(/^Siedzisz/, 'Usiądź').replace(/^Klęczysz/, 'Uklęknij').replace(/^Stoisz/, 'Stań');
 const OILY = ['glaskanie', 'na-zmiane', 'przedramie', 'piesc'];
 const sideName = (t: Turn, one: Side | null) => (t.step.mid ? '' : t.both || (one && t.step.point) ? (t.side === 'R' ? 'prawa strona' : 'lewa strona') : '');
-export function RoutineGuide({ id }: { id: string }) { const r = ROUTINES.find((x) => x.id === id)!; return <Guided key={id} r={r} back={r.masaz ? { href: `/po/${r.masaz.dla.includes(sport) ? sport : r.masaz.dla[0]}`, label: 'Wybór' } : { href: r.sport === 'biurko' ? '/po/biurko' : '/po', label: r.sport === 'biurko' ? 'Po biurku' : 'Trening' }} />; }
+export function RoutineGuide({ id }: { id: string }) { const r = ROUTINES.find((x) => x.id === id)!; return <Guided key={id} r={r} back={id.startsWith('glowa-') ? { href: '/glowa', label: 'Ból głowy' } : r.masaz ? { href: `/po/${r.masaz.dla.includes(sport) ? sport : r.masaz.dla[0]}`, label: 'Wybór' } : { href: r.sport === 'biurko' ? '/po/biurko' : '/po', label: r.sport === 'biurko' ? 'Po biurku' : 'Trening' }} />; }
 interface GuidedProps { /** Problem z „Co boli?”: od niego zależy, czego nie robić z głową. */ cond?: Condition; r: Routine; back: { href: string; label: string }; side?: Side; mid?: boolean; start?: React.ReactNode; hold?: boolean; end?: React.ReactNode }
 const GDZIE: { id: 'stol' | 'mata'; n: string }[] = [{ id: 'stol', n: 'Na stole' }, { id: 'mata', n: 'Na podłodze' }];
 const MOCNO = ['bez nacisku', 'bardzo lekko', 'lekko', 'średnio', 'mocno, nadal przyjemnie'];
@@ -107,7 +108,7 @@ export function Guided({ cond, r, back, side, mid, start: intro, hold, end: outr
     if (s.rub) { const z = s.rub.zone; const stop = stage.zoneStop(z, t.side), back = ZONES[z].srodek ? stage.spineLine(z) : []; stage.set({ ...BARE, pose: ZONES[z].pose, rub: { zone: z, stroke: s.rub.stroke, side: t.side, ...(s.rytm ? { szybko: SZYBCIEJ[s.rub.stroke] ?? 1.6 } : {}) }, blanket: COVER[z] ?? null, marks: stop ? [{ at: stop.at, r: 0.02, color: '#c2362b', a: 0.9, style: 2 }] : back.map((p) => ({ at: p, r: 0.0075, color: '#c2362b', a: 0.85, style: 0 })), labels: stop ? [{ at: stop.at, text: stop.t, tone: 'stop' }] : back.length ? [{ at: back[0]!, text: 'Stop: nie po kręgosłupie', tone: 'stop' }] : [] }); stage.lookRub('dlonie'); stage.restart(); return; }
     if (move) { const one = s.clip && RIG_STOP[s.clip] ? stage.zoneStop(RIG_STOP[s.clip]!, t.side) : null, edges = one ? [one] : (SELF_STOP[s.clip ?? ''] ?? []).map((x) => stage.stopAt(x.at, x.t, t.side)); stage.set({ ...BARE, pose: 'stoi', move, blanket: RIG_COVER[s.clip ?? ''] ?? null, marks: edges.map((x) => ({ at: x.at, r: 0.02, color: '#c2362b', a: 0.9, style: 2 as const })), labels: edges.map((x) => ({ at: x.at, text: x.t, tone: 'stop' as const })) }); stage.lookMove(move, move.views?.[0]?.view ?? move.view); stage.restart(); return; }
     const work = { point: s.point!, side: t.side, grip: s.grip!, motion: s.motion!, from: s.from, to: s.to, two: s.two }; const stop = s.stop && s.to ? stage.mm(s.edge ?? s.to, t.side) : null; // edge: tu dochodzą opuszki, gdy środek dłoni jest w `to`
-    stage.set({ ...BARE, pose: s.pose!, work, marks: stop ? [{ at: stop, r: 0.02, color: '#c2362b', a: 0.9, style: 2 }] : [], labels: stop ? [{ at: stop, text: s.stop!, tone: 'stop' }] : [] });
+    stage.set({ ...BARE, pose: s.pose!, work, blanket: r.sport === null && r.id.startsWith('glowa-') ? (s.pose === 'brzuch' ? COVER.kaptur! : COVER.klatka!) : null, marks: stop ? [{ at: stop, r: 0.02, color: '#c2362b', a: 0.9, style: 2 }] : [], labels: stop ? [{ at: stop, text: s.stop!, tone: 'stop' }] : [] });
     if (s.from && s.to) { const p = stage.point(s.point!, t.side), n = p.d.clone().negate(); if (s.pose === 'plecy') n.x += t.side === 'R' ? -1.5 : 1.5; /* przód uda z boku, nie znad pachwiny */ stage.look({ at: stage.mm(s.from, t.side).lerp(stage.mm(s.to, t.side), s.pose === 'plecy' ? 0.05 : 0.3), n: n.normalize(), d: 1.0 }); } else stage.lookAtPoint(s.point!, t.side, work, 0.95); stage.restart();
   }, [stage, s, t.side, move, over, seek, here]); // eslint-disable-line
   const floors = r.who === 'para' && !!r.masaz; useEffect(() => { if (!stage || !floors) return; stage.podloga(state.mata); return () => stage.podloga(false); }, [stage, floors, state.mata]);
@@ -136,7 +137,7 @@ export function Guided({ cond, r, back, side, mid, start: intro, hold, end: outr
   useEffect(() => () => { stage?.set({ move: null, work: null, trace: null, rub: null, blanket: null, layer: 0, glow: [] }); }, [stage]);
   const ready = () => { wake(); if (sound.current && !seek) speak(`${s.name}. ${s.t}${s.warn ? ` Uwaga: ${s.warn}` : ''}`); setSeek(false); setWait(false); setLeft(3); setGap(true); setRun(true); }; go_.current = ready; const jump = (n: number) => { const k = Math.max(0, Math.min(turns.length, n)), x = turns[k], stops = !!x && ((x.first && (!!x.step.set || (k === 0 && r.who === 'sam'))) || turned(x, turns[k - 1])), going = run || wait; start(k, false); if (x && !stops && going) setRun(true); };
   if (held) return <><Tools back={back} plain /><Sheet id={`po-${id}-stop`} size="true"><div className="space-y-4"><h1 className="text-2xl">{r.name}</h1>{torn && !state.clot ? <TearStop part={torn} /> : <ClotStop />}</div></Sheet></>;
-  const oil = !!s?.rub && OILY.includes(s.rub.stroke) && t.first && r.steps.findIndex((x) => !!x.rub && OILY.includes(x.rub.stroke)) === t.n;
+  const oil = !!s?.rub && !r.id.startsWith('glowa-') && OILY.includes(s.rub.stroke) && t.first && r.steps.findIndex((x) => !!x.rub && OILY.includes(x.rub.stroke)) === t.n;
   const eyes = !seek && looks.length > 1 ? <Seg label="Skąd patrzysz" list={looks} at={eye} on={see} /> : null;
   const ask = askOf(r, was.kiedy);   // „zaraz po” i „dzień po” mają inne sygnały alarmowe
   if (i < 0) return <><Tools back={back} motion extra={eyes} /><Sheet id={`po-${id}`} size="mid" foot={<button type="button" className={`btn min-h-14 w-full text-lg ${sick ? 'btn-quiet' : 'btn-main'}`} onClick={() => { if (hold) { document.getElementById('ocena')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } wake(); start(0, true); if (!turns[0]!.step.set && r.who !== 'sam') setRun(true); }}><Icon name={hold ? 'down' : 'play'} />{hold ? 'Najpierw zaznacz ból' : r.ask.length ? 'Nic z tego, start' : 'Start'}</button>}>

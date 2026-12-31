@@ -70,7 +70,7 @@ export const askedBefore = (t: string, k: Case): boolean => !(t in k.tests) && (
 const hit = (have: string[] | undefined, said: string[]) => said.filter((x) => have?.includes(x));
 
 /** Problemy, które z definicji są bólem głowy. Ktoś, kto wskazał sam kark, nie powinien ich dostać. */
-const HEADACHE = new Set(['g-napieciowy', 'g-glowa-trapez', 'g-glowa-mos', 'g-glowa-ciemie', 'g-szyjnopochodny', 'g-migrena', 'g-neuralgia-potyliczna']);
+export const HEADACHE = new Set(['g-napieciowy', 'g-glowa-trapez', 'g-glowa-mos', 'g-glowa-ciemie', 'g-szyjnopochodny', 'g-migrena', 'g-neuralgia-potyliczna']);
 export const headAsk = (places: string[]): boolean => { const g = groupsOf(places); return (g.includes('szyja') || roots(places).includes('bark-gora')) && !g.includes('glowa'); };
 /** Opisy pisane tylko dla trenujących: bez sportu wygrywa ich ogólny odpowiednik. */
 const SPORTY = new Set(['k-krzyz-sport', 'g-szyja-plywaka', 'g-szyja-kolarza']);

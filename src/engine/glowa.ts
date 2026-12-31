@@ -85,3 +85,15 @@ export function wynik(k: Glowa): Wynik {
   const brak = pyt.filter((x) => !x[0]).map((x) => x[1]), top = tropy.slice(0, 2), malo = !top.length || (brak.length >= 3 && !top.some((x) => x.fit === 'pasuje')) || k.razy === 'pierwszy';
   return { tropy: top, dokladki, lekarz, czemu, brak, malo, rece: kl || lekarz === 'dzis' ? 'nie' : m || ne || k.teraz === 'napad' || malo ? 'lekko' : 'tak' };
 }
+
+/** Jeden dzień w dzienniczku. Leki liczy się w dniach, nie w tabletkach. */
+export interface BolDzien { dzien: string; bol: number; godzin: number | null; cechy: ('jedna' | 'pulsuje' | 'mdlosci' | 'swiatlo' | 'dzwiek' | 'schody' | 'aura' | 'kark' | 'miesiaczka' | 'trening')[]; lek: 'nie' | 'zwykly' | 'mocny' }
+const DZIEN = /^\d{4}-\d{2}-\d{2}$/;
+export const cleanBole = (x: unknown): BolDzien[] => (Array.isArray(x) ? x.filter((d): d is BolDzien => !!d && DZIEN.test(d.dzien) && typeof d.bol === 'number' && d.bol >= 0 && d.bol <= 10).map((d) => ({ dzien: d.dzien, bol: d.bol, godzin: typeof d.godzin === 'number' && d.godzin > 0 && d.godzin <= 24 ? d.godzin : null, cechy: Array.isArray(d.cechy) ? d.cechy : [], lek: d.lek === 'zwykly' || d.lek === 'mocny' ? d.lek : 'nie' })) : []);
+export function cleanGlowa(x: unknown): Glowa | null { const o = x as Partial<Glowa> | null; return o && typeof o === 'object' && Array.isArray(o.gates) && Array.isArray(o.budzi) && !!o.cechy && !!o.testy ? { ...nowa(), ...o } : null; }
+export interface Podsumowanie { dni: number; bol: number; lek: number; mocny: number; migrenowe: number; ile: number }
+/** Ostatnie 28 dni: ile dni z bólem, z lekiem i ile z cechami migreny. `ile`: od kiedy prowadzony jest dzienniczek, najwyżej 28. */
+export function podsumuj(l: BolDzien[], dzis: string): Podsumowanie {
+  const n = (d: string) => Math.round((Date.parse(dzis) - Date.parse(d)) / 864e5), w = l.filter((d) => n(d.dzien) >= 0 && n(d.dzien) < 28), b = w.filter((d) => d.bol > 0), pierwszy = l.reduce((m, d) => Math.max(m, n(d.dzien)), -1);
+  return { dni: w.length, bol: b.length, lek: w.filter((d) => d.lek !== 'nie').length, mocny: w.filter((d) => d.lek === 'mocny').length, migrenowe: b.filter((d) => d.cechy.includes('mdlosci') || (d.cechy.includes('swiatlo') && d.cechy.includes('dzwiek'))).length, ile: Math.min(28, pierwszy + 1) };
+}

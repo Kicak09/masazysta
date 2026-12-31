@@ -20,7 +20,9 @@ import { mirror } from '../src/motion/mirror';
 import { J, JOINTS, solve, type LimbPose, type Pose } from '../src/motion/rig';
 import { SELF_CLIPS, selfClip } from '../src/motion/self';
 import { SIDE_WAY, sideMotion } from '../src/motion/boku';
-import { ownClip, SELF_WAY, selfMotion } from '../src/motion/sobie';
+import { emoClip } from '../src/motion/solo';
+import { GLOWA_CLIPS, glowaClip } from '../src/motion/glowa';
+import { SELF_WAY, selfMotion } from '../src/motion/sobie';
 import { jointClip, jointShot } from '../src/motion/stawy';
 import { TEST_CLIPS, testClip } from '../src/motion/tests';
 import type { Motion } from '../src/motion/types';
@@ -54,6 +56,7 @@ describe('ruch technik na stawach', () => { every(STAWY.map((j) => j.id), (id) =
 it('każdy krok techniki na stawie ma swój obraz: najpierw próba bez trzymania, potem chwyt, potem ruch', () => {
   for (const j of STAWY.filter((x) => x.who !== 'fizjo')) { const l = j.steps.map((_, i) => jointShot(j.id, i)!); expect(new Set(l.map((m) => m.id)).size, j.id).toBeGreaterThan(1); if (j.who === 'para') { expect(l[0]!.hands ?? [], j.id).toEqual([]); expect(l.some((m) => m.id.includes('chwyt')), j.id).toBe(true); } }
 });
+describe('ruch do bólów głowy', () => { every(GLOWA_CLIPS, glowaClip); });
 describe('praca na sobie', () => {
   every(SELF_CLIPS, selfClip); const own = MUSCLES.filter((m) => !m.look);
   it('każdy mięsień ma swój sposób', () => { expect(own.filter((m) => !SELF_WAY[m.id]).map((m) => m.id)).toEqual([]); });
@@ -75,7 +78,7 @@ describe('kości pod palcem', () => {
 describe('procedury po treningu', () => {
   it.each(ROUTINES.map((r) => [r.id, r] as const))('%s', (_, r) => {
     expect(r.ask.length).toBeGreaterThan(1); expect(total(r)).toBeGreaterThan(3 * 60); expect(total(r)).toBeLessThan(13 * 60);
-    for (const s of r.steps) { expect([s.clip, s.move, s.point, s.rub].filter(Boolean).length, s.name).toBe(1); if (s.clip) expect(rubClip(s.clip) ?? ownClip(s.clip), s.clip).not.toBeNull(); if (s.move) expect(clipOf(s.move), s.move).not.toBeNull(); if (s.point) expect(!!s.grip && !!s.motion && !!s.pose, s.name).toBe(true); expect(s.t.length, s.name).toBeLessThan(235); if (r.who === 'sam') expect(s.point ?? s.rub, s.name).toBeUndefined(); }
+    for (const s of r.steps) { expect([s.clip, s.move, s.point, s.rub].filter(Boolean).length, s.name).toBe(1); if (s.clip) expect(rubClip(s.clip) ?? emoClip(s.clip), s.clip).not.toBeNull(); if (s.move) expect(clipOf(s.move), s.move).not.toBeNull(); if (s.point) expect(!!s.grip && !!s.motion && !!s.pose, s.name).toBe(true); expect(s.t.length, s.name).toBeLessThan(235); if (r.who === 'sam') expect(s.point ?? s.rub, s.name).toBeUndefined(); }
   });
   it('dłoń kończy przed pachwiną i przed dołem pod kolanem', () => {
     const groin = 800, bad: string[] = []; for (const r of ROUTINES) for (const s of r.steps) { if (!s.from || !s.to) continue; for (const p of [s.from, s.to]) { const d = off(v3(toScene(p))); if (d > 0.033) bad.push(`${r.id} ${s.name}: ${(d * 100).toFixed(1)} cm od skóry`); }

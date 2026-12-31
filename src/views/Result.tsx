@@ -10,7 +10,7 @@ import { SWIM_FAULTS } from '../data/swimming';
 import { EXERCISE, entryOf, fitted, startAt, stagesFor, type Trial } from '../data/exercises';
 import { ROUTINES, total } from '../data/routines';
 import { TEAR_OF } from '../engine/noga';
-import { BONE, CLOT, decide, gatesFor, groupsOf, outcome, plan, retestMore, retestMove, sparse, untested, type Case, type Fit, type Match } from '../engine/triage';
+import { BONE, CLOT, HEADACHE, decide, gatesFor, groupsOf, outcome, plan, retestMore, retestMove, sparse, untested, type Case, type Fit, type Match } from '../engine/triage';
 import { useApp, go } from '../hooks/app';
 import { useStage } from '../hooks/stage';
 import { painMarks, spot } from '../hooks/miejsce';
@@ -128,6 +128,7 @@ export function Result({ k: all, onBack }: { k: Case; onBack: () => void }) {
             {v.rule.length > 0 && !red && !missed && !bone ? <div className="rounded-2xl bg-panel px-4"><p className="pt-3">Na pytania o objawy alarmowe odpowiedź brzmi „nie”. Gdyby coś się zmieniło, zajrzyj tutaj.</p><Fold title="Kiedy to jednak coś poważnego">{v.rule.map((m) => <div key={m.c.id} className="mb-3"><b>{m.c.name}.</b> <Doctor t={m.c.doctorIf} /></div>)}</Fold></div> : v.rule.length > 0 && <Note tone="stop" title="Tego nie da się tu wykluczyć">{v.rule.map((m) => <div key={m.c.id} className="mt-1"><b>{m.c.name}.</b> <Doctor t={m.c.doctorIf} /></div>)}</Note>}
             {tabs.length > 1 && <i ref={start} className="block h-0" aria-hidden="true" />}{tabs.length > 1 && <div className="sticky -top-1 z-10 -mx-4 bg-panel px-4 py-1.5"><div className="flex gap-1 rounded-full border border-line bg-raised p-1" role="tablist" aria-label="Plan">{tabs.map((t) => <button key={t.id} type="button" role="tab" aria-selected={at === t.id} onClick={() => { show(t.id); toTop(); }} className={`min-h-11 flex-1 rounded-full px-2 font-bold ${at === t.id ? 'bg-main text-white' : 'text-ink'}`}>{t.n}</button>)}</div></div>}
             {body}
+            {HEADACHE.has(c.id) && <div className="rounded-2xl bg-panel px-4"><Row href="/glowa" title="Ból głowy: dokładniejszy wywiad" sub="Rozróżnia migrenę, ból napięciowy i od szyi" /></div>}
             <Note tone="warn" title="Kiedy do lekarza"><Doctor t={c.doctorIf} /></Note>
             <div className="rounded-2xl bg-panel px-4"><Fold title="Dlaczego tak myślę">{lead1[1] && <p className="mb-2">{lead1[1]}</p>}<p className="text-base text-mute">Nazwa medyczna: {c.med}</p>{v.top!.why.length > 0 && <p className="mt-2">Przemawia za tym: {why(v.top!, k).map(low).join('; ')}.</p>}<p className="mt-2">{c.tellApart}</p></Fold>{v.also.length > 0 && <Fold title="Co jeszcze jest możliwe">{v.also.map((m) => <p key={m.c.id} className="mb-3"><b>{m.c.name}.</b> {m.c.what} {m.c.tellApart}</p>)}</Fold>}<Evidence ev={c.ev} note={c.evNote} advice={!v.hands} mute={red || c.massage === 'nie'} /></div>
           </>}

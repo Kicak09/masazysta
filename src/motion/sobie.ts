@@ -5,6 +5,7 @@ import { both, both2, CHAIR, clip, clipOf, crook, fig4, MATZ, names, near, reach
 import { forearm, TABLE } from './tests';
 import { selfClip } from './self';
 import { mirror } from './mirror';
+import { glowaClip } from './glowa';
 import type { Help, Motion, Prop } from './types';
 
 /**
@@ -56,7 +57,7 @@ function hand(id: string, at: V3, d: V3, w: Extract<Way, { reka: Base }>): Motio
   return { ...clip(`sobie:reka:${id}`, t, b.pose, { props: b.props, views: names(['Z bliska', near(az, el, w.view?.[2] ?? 1.25, p)], ['Cała postać', shot(az * 0.8, Math.min(24, el), 3, [0, lying ? 0.3 : 0.75, 0.1])]) }), hands: two };
 }
 /** Ruch na sobie po nazwie: z procedur i z kart mięśni. */
-export const ownClip = (id: string): Motion | null => selfClip(id) ?? extraClip(id);
+export const ownClip = (id: string): Motion | null => selfClip(id) ?? extraClip(id) ?? glowaClip(id);
 const made = new Map<string, Motion | null>();
 /** `id`: mięsień, `p`: punkt na modelu (strona prawa, metry). Brak ruchu oznacza, że tego miejsca się na sobie nie uciska. */
 export const extraClip = (id: string): Motion | null => { if (!made.has(id)) made.set(id, EXTRA[id]?.() ?? null); return made.get(id)!; };

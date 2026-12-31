@@ -187,6 +187,6 @@ export const SOMATICS: Somatic[] = [
       'Gdy ręka osoby zaczyna się poruszać, podążaj lekko za nią. To najpewniej drobne, nieświadome ruchy mięśni. Głowy nie prowadź i nie obracaj, tylko ją podpieraj.',
     ],
     leave: 'Nic: za obietnicę uwolnienia traumy z tkanek nie warto płacić. Przy objawach po trudnych przeżyciach wybierz psychoterapeutę.',
-    who: 'terapeuta', ev: 'D', evNote: 'Dwa podsumowania badań z 2024 roku nie wykazały korzyści z terapii czaszkowo-krzyżowej. Nie znaleziono też badań, które pokazałyby, że powięź potrafi się „rozwijać” albo przechowuje wspomnienia. Teksty o uwalnianiu emocji pochodzą głównie od twórców metody.',
+    who: 'terapeuta', ev: 'D', evNote: 'Na ból terapia czaszkowo-krzyżowa może mieć mały, niepewny efekt i podsumowania badań się o niego spierają. Na emocje i traumę dowodów nie ma. Nie znaleziono też badań, które pokazałyby, że powięź potrafi się „rozwijać” albo przechowuje wspomnienia. Teksty o uwalnianiu emocji pochodzą głównie od twórców metody.',
   },
 ];

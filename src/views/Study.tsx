@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Side } from '../types';
 import { MUSCLE, MUSCLES } from '../data';
 import { BONES, SPINE, type BoneArea } from '../data/atlas';
-import { EXTRA, EXTRAS } from '../data/dodatkowe';
+import { EXTRA, EXTRAS, facts } from '../data/dodatkowe';
 import { PART, PARTS } from '../data/grupy';
 import { EDGE, FLAT, ROOTS_NOTE, STUDY } from '../data/nauka';
 import { MUSCLE_CHECK } from '../motion/checks';
@@ -77,7 +77,7 @@ export function Practice({ what }: { what: What }) {
   useEffect(() => { if (!stage) return; if (!m) { stage.set({ ...BARE, pose: 'stoi' }); stage.look({ at: stage.place('klatka', 'R').at.clone().setX(0).setY(0.95), d: 2.9, az: 18, el: 6 }); return; }
     const p = m.at(stage, 'R')[0]!, d = p.q.clone().sub(p.at).normalize().negate(), part = m.part?.('R'); if (res) return;
     if (tap) { stage.set({ ...BARE, pose: 'stoi' }); stage.look({ at: p.at.clone().set(0, 0.93, 0), d: 3.15, az: 24, el: 5 }); return; }   // zawsze ten sam start: kamera nie zdradza, z której strony szukać
-    if (part) { const e = stage.extent(part), s = STUDY[m.id]!, on = (l: string[]) => l.map((x) => stage.part(x, 'R')).filter((x): x is string => !!x), a = on(s.a).filter((x) => !lump(x)), ends = mode === 'przyczepy'; stage.set({ ...BARE, pose: 'stoi', hands: false, layer: ends ? 4 : stage.layerOf(part), glow: ends ? [] : [part], ...(ends ? { held: a, bones: on(s.b).filter((x) => !a.includes(x) && !lump(x)), pins: spotsOf(stage, m.id, 'R', false).pins } : {}) }); stage.look({ at: e.c, n: d, d: Math.max(0.6, Math.min(2.4, e.r * 4.2)) }); }
+    if (part) { const e = stage.extent(part), s = facts(m.id), on = (l: string[]) => l.map((x) => stage.part(x, 'R')).filter((x): x is string => !!x), a = on(s.a).filter((x) => !lump(x)), ends = mode === 'przyczepy'; stage.set({ ...BARE, pose: 'stoi', hands: false, layer: ends ? 4 : stage.layerOf(part), glow: ends ? [] : [part], ...(ends ? { held: a, bones: on(s.b).filter((x) => !a.includes(x) && !lump(x)), pins: spotsOf(stage, m.id, 'R', false).pins } : {}) }); stage.look({ at: e.c, n: d, d: Math.max(0.6, Math.min(2.4, e.r * 4.2)) }); }
     else { stage.set({ ...BARE, pose: m.pose, layer: 4, hands: false, marks: [], labels: [{ at: p.at, text: 'Co to jest?' }], pins: [{ at: p.at, q: p.q, color: '#c2362b' }] }); stage.look({ at: p.at, n: d, d: 0.95 }); }
   }, [stage, m, mode, res]);
   useEffect(() => { if (!stage) return; stage.onPick = (x) => { if (!x || res || !m || !tap) return; const side: Side = x.at.x <= 0 ? 'R' : 'L'; if (!stage.near) { stage.zoomTo(x.at); setNear(true); return; } const best = m.at(stage, side).map((p) => ({ ...p, cm: p.at.distanceTo(x.at) * 100 })).sort((a, b) => a.cm - b.cm)[0]!;
@@ -104,7 +104,7 @@ export function Practice({ what }: { what: What }) {
     {pick('Okolica', area, setArea, [[-1, 'Całe ciało'], ...(mine.length ? [[-2, `Moja lista (${mine.length})`] as [number, string]] : []), ...GROUPS[what].map((g, i): [number, string] => [i, g]).filter(([i]) => ASKS[what].some((a) => a.area === i))])}</div></Sheet></>;
   if (over) return <><Tools back={back} plain /><Sheet id={`cwicz-koniec-${what}`} size="true" foot={<div className="flex gap-2"><button type="button" className="btn btn-quiet flex-1" onClick={() => setSet(null)}>Zmień</button><button type="button" className="btn btn-main flex-1" onClick={() => start(bad.length ? bad : pool)}>{bad.length ? 'Powtórz błędy' : 'Nowa seria'}</button></div>}><div className="space-y-4"><h1 className="text-3xl"><span className="num">{good} z {set.length}</span></h1><p>{bad.length === 0 ? 'Wszystko trafione. Weź teraz inną okolicę albo nazwy łacińskie.' : 'Obejrzyj te, które uciekły, i zrób je jeszcze raz.'}</p>
     {bad.length > 0 && <Card>{bad.map((a) => <Row key={a.id} href={what === 'kosci' ? `/kosci/${a.id}` : `/nauka/${a.id}`} title={a.name} sub={cap(a.lat)} />)}</Card>}</div></Sheet></>;
-  const s = mode === 'przyczepy' ? STUDY[m!.id]! : null, q = m!;
+  const s = mode === 'przyczepy' ? facts(m!.id) : null, q = m!;
   return <><Tools back={back} /><Sheet id={`cwicz-${what}-${n}-${res ? 1 : 0}`} size="mid" foot={<button type="button" className={`btn w-full ${res ? 'btn-main' : 'btn-quiet'}`} onClick={() => (res ? next() : reveal())}>{res ? (n + 1 < set.length ? 'Następne' : 'Zobacz wynik') : 'Nie wiem, pokaż'}</button>}>
     <div className="space-y-3"><p className="text-base text-mute">{`Pytanie ${n + 1} z ${set.length}, trafione ${good}`}</p>
       {tap ? <><h1 className="text-2xl">{title(q)}</h1>{(mode === 'kolo' || say === 'pl') && <p className="lat">{q.lat}</p>}{!res && <p>{near ? 'Teraz dokładnie: stuknij samo miejsce. Nie tu? Oddal i zacznij od nowa.' : 'Obróć ciało i stuknij okolicę. Przybliżę ją, a potem wskażesz dokładne miejsce.'}</p>}{!res && near && <button type="button" className="btn btn-quiet" onClick={() => { stage?.recenter(); setNear(false); }}>Pokaż całe ciało</button>}</> : <h1 className="text-2xl">{mode === 'nazwij' ? (what === 'kosci' ? 'Co wskazuje szpilka?' : 'Który to mięsień?') : 'Który mięsień ma takie przyczepy?'}</h1>}

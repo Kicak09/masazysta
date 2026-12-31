@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { MUSCLES, POINT_MUSCLE, TESTS } from '../src/data';
-import { EXTRAS } from '../src/data/dodatkowe';
+import { EXTRAS, facts } from '../src/data/dodatkowe';
 import { HOLD } from '../src/data/kosci';
 import { after, NEW_BACK, pauseOf } from '../src/data/powrot';
 import { selfFind } from '../src/data/sobie';
@@ -55,3 +55,7 @@ describe('wyszukiwarka codziennym językiem', () => {
 });
 
 it('miejsca pośrodku ciała domyślnie znaczą obie strony', () => { expect(isBoth(newCase({ places: ['ledzwie'] }))).toBe(true); expect(isBoth(newCase({ places: ['rzepka'] }))).toBe(false); expect(isBoth(newCase({ places: ['rzepka'], both: true }))).toBe(true); });
+
+describe('sprawdzian z mięśni', () => {
+  it('każdy mięsień z puli ma przyczepy, także z dodatkowych kart', () => { for (const m of [...MUSCLES.filter((x) => !x.advanced && !x.look), ...EXTRAS]) { const s = facts(m.id); expect(s, m.id).toBeTruthy(); expect(Array.isArray(s.a) && Array.isArray(s.b) && s.from.length > 3 && s.to.length > 3, m.id).toBe(true); } });
+});

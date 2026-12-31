@@ -13,6 +13,8 @@ export function dotOf(p: { at: Vector3; n: Vector3 }, list: Near[]): Dot {
   const f = p.at.x > 0 ? -1 : 1, r = (x: number) => Math.round(x * 1e4) / 1e4; const also = list.slice(1).filter((x) => x.gap < Math.max(0.008, list[0]!.gap + 0.006)).slice(0, 2).map((x) => x.id);
   return { at: [r(p.at.x * f), r(p.at.y), r(p.at.z)], n: [r(p.n.x * f), r(p.n.y), r(p.n.z)], ...(also.length ? { also } : {}) };
 }
+/** Stuknięcie z boku znaczy jedną stronę, także przy karku i potylicy: drugi znak pojawiałby się tam, gdzie nikt nie stuknął. */
+export const oneSide = (p: { at: Vector3 }, place: string): false | undefined => (!PLACE[place]!.mid && Math.abs(p.at.x) > 0.012 ? false : undefined);
 /** Gdzie dokładnie boli: tam, gdzie ktoś stuknął, a bez stuknięcia (wybór z listy) środek miejsca. */
 export function spot(stage: Stage, k: Pick<Case, 'dots'>, place: string, side: Side): { at: Vector3; n: Vector3; r: number; exact: boolean } {
   const q = stage.place(place, side), d = k.dots?.[place]; if (!d) return { ...q, exact: false }; const f = side === 'L' ? -1 : 1;

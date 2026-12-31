@@ -21,6 +21,10 @@ const S = {
     for (const [x, y] of [[175, 235], [170, 190], [185, 290]]) { await p.touchscreen.tap(x, y); await p.waitForTimeout(1300); const q = await pin(); ok(!!q && Math.hypot(q[0] - x, q[1] - y) < 9, `znak stoi tam, gdzie palec (${x}, ${y}), różnica ${q ? Math.round(Math.hypot(q[0] - x, q[1] - y)) : '?'} px`); }
     await chip(p, 'Lewa').click(); await p.waitForTimeout(500); ok((await p.evaluate(() => JSON.parse(localStorage.getItem('masazysta')).draft.k)).side === 'L', 'zmiana strony zachowuje znak'); await btn(p, 'Dalej').click(); await p.getByRole('heading', { name: 'Najpierw bezpieczeństwo' }).waitFor(); ok(true, 'z zaznaczonego miejsca idzie się dalej');
   },
+  async sprawdzian() {
+    const { p } = await open({ serviceWorkers: 'block' }); await start(p); for (const mode of ['Nazwij podświetlone', 'Zgadnij po przyczepach']) { await to(p, '/zasady'); await to(p, '/cwicz'); await ready(p); await p.getByRole('radio', { name: mode, exact: true }).click(); for (const area of ['Całe ciało']) await p.getByRole('radio', { name: area, exact: true }).click(); await p.getByRole('button', { name: /^Zacznij/ }).click();
+      for (let i = 0; i < 10; i++) { await p.getByText(`Pytanie ${i + 1} z 10`).waitFor({ timeout: 5000 }); await btn(p, 'Nie wiem, pokaż').click(); await btn(p, i < 9 ? 'Następne' : 'Zobacz wynik').click(); } await p.getByRole('heading', { name: '0 z 10' }).waitFor(); ok(true, `${mode}: cała seria bez potknięcia`); }
+  },
   async pilne() {
     const { p } = await open({ serviceWorkers: 'block' }); await start(p); await to(p, '/boli/miejsce'); await ready(p); await p.locator('summary', { hasText: 'Wybierz z listy' }).click(); await btn(p, 'Góra łydki od wewnątrz', true).click(); await btn(p, 'Dalej').click(); await p.getByRole('checkbox', { name: /spuch|obrzęk|cieplejsz/i }).first().click(); await btn(p, 'Co robić?').click(); await btn(p, 'Zacznij od nowa').waitFor(); const t = await p.locator('.sheet').innerText(); ok(/112|SOR|Jeszcze dziś|w tym tygodniu/.test(t), 'objaw alarmowy kieruje po pomoc'); ok(!t.includes('Praca rękami'), 'bez masażu przy objawie alarmowym');
   },

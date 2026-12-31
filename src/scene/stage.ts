@@ -317,14 +317,16 @@ export class Stage {
   }
   /** Środek tułowia osoby, która pracuje, żeby zmieściła się w kadrze. */
   private beside(a: THREE.Vector3, b: THREE.Vector3): THREE.Vector3 { const m = a.clone().lerp(b, 0.5); this.past(0, m); const p = this.person.pose; return p ? p.hips.clone().setY(1) : m; }
-  /** Odległość kamery: ponad metr znaczy, że widać większą część ciała. */
   /** Kamera jest już tuż przy ciele, więc następne stuknięcie nie musi jej ruszać. */
   get close(): boolean { return this.goal.d < 0.95 && this.cur.d < 1.1; }
   /** Jeden palec przesuwa ciało zamiast je obracać. */
   hand = false; private over = 0; private tall = true;
+  /** Odległość kamery: ponad metr znaczy, że widać większą część ciała. */
   get near(): boolean { return this.goal.d < 1.35 && this.cur.d < 1.6; }
   /** Najazd na stuknięte miejsce, z tej samej strony, z której patrzy człowiek. */
   zoomTo(p: THREE.Vector3, turn = 0, n?: THREE.Vector3): void { this.setMoved(true); let az = this.cur.az + turn; if (n) { const a = Math.atan2(n.x, n.z) / D, off = ((((az - a) % 360) + 540) % 360) - 180; if (Math.abs(off) > 45) az -= off - Math.sign(off) * 45; } /* miejsce na krawędzi sylwetki: obróć je do oka */ this.go({ ...this.cur, az, t: this.toWorld(this.rig.on ? this.rig.carry(p) : p), d: 0.72 }, this.calm ? 0 : 0.8); }
+  /** Druga strona stojącego ciała na tej samej wysokości i z tej samej odległości. */
+  face(rear: boolean): void { this.setMoved(true); this.go({ ...this.cur, az: rear ? 180 : 0, t: this.cur.t.clone().setZ(0.02) }, this.calm ? 0 : 0.9); }
   /** Przełącza całą postać i zbliżenie. */
   far(on: boolean): void { const c = this.goal; if (on) { this.closeUp = { ...c, t: c.t.clone() }; this.go(this.whole(c), this.calm ? 0 : 0.9); } else if (this.closeUp) this.go(this.closeUp, this.calm ? 0 : 0.9); }
   private closeUp: Cam | null = null;

@@ -13,7 +13,7 @@ import { pending, type Entry } from '../state';
 import { nextDay } from '../engine/nazajutrz';
 import { decide, groupsOf } from '../engine/triage';
 import { PLACE } from '../data/places';
-import { dotOf, nearest } from '../hooks/miejsce';
+import { dotOf, nearest, oneSide } from '../hooks/miejsce';
 import { newCase } from '../engine/triage';
 import { Sheet } from '../components/Sheet';
 import { Morning, RunMorning, TodayCard } from '../components/Morning';
@@ -33,7 +33,7 @@ export function Home() {
   useEffect(() => { if (!stage) return; const at = stage.point('trapez-1', 'R').s.clone(); if (pose === 'stoi') stage.look({ at: at.set(0, 0.92, 0), d: 3.35, az: 22, el: 5 }); else stage.look({ at: at.set(0, 0.95, 0), d: 2.9, az: 35, el: 38 }); }, [stage, pose]);
   const under = useMemo(() => { const seen = new Set<string>(); return (p?.under ?? []).filter((x) => { const b = base(x.id); if (seen.has(b)) return false; seen.add(b); return true; }); }, [p]);
   const found = useMemo(() => search(q), [q]); const side: Side = p && p.at.x > 0 ? 'L' : 'R', near = useMemo(() => (p && stage && pose === 'stoi' ? nearest(stage, p, p.at.x > 0 ? 'L' : 'R') : []), [p, stage, pose]), here = near[0] && near[0].away < 0.13 ? PLACE[near[0].id]! : null;
-  const hurts = () => { if (!p || !here) return; dispatch({ t: 'draft', draft: { k: { ...newCase(), places: [here.id], side, dots: { [here.id]: dotOf(p, near) } }, step: 'sport' } }); go('/boli/sport'); };
+  const hurts = () => { if (!p || !here) return; dispatch({ t: 'draft', draft: { k: { ...newCase(), places: [here.id], side, dots: { [here.id]: dotOf(p, near) }, both: oneSide(p, here.id) }, step: 'sport' } }); go('/boli/sport'); };
   return (
     <>
       <div className="stage-tools flex flex-col items-start gap-2">

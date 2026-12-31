@@ -1,3 +1,4 @@
+import { STUDY } from './nauka';
 import type { Study } from './nauka';
 
 /** Mięśnie z listy na zajęcia, na których apka nie pokazuje pracy rękami: są głęboko, blisko nerwów albo nie da się ich oddzielić palcem. `at`: skąd patrzeć. */
@@ -30,3 +31,5 @@ export const EXTRAS: Extra[] = [
   { id: 'flexor-hallucis-brevis', pl: 'Zginacz krótki palucha', lat: 'musculus flexor hallucis brevis', at: 'zginacz-krotki-palcow-1', near: 'abductor-hallucis', from: 'Kość sześcienna i kości klinowate', to: 'Paliczek bliższy palucha, przez dwie trzeszczki', nerve: 'Nerw podeszwowy przyśrodkowy (S1–S2)', does: 'Zgina paluch w pierwszym stawie.', a: [], b: [], tip: 'Trzeszczki pod głową I kości śródstopia leżą w jego ścięgnach.' },
 ];
 export const EXTRA: Record<string, Extra> = Object.fromEntries(EXTRAS.map((x) => [x.id, x]));
+/** Przyczepy każdego mięśnia ze sprawdzianu, także tych z dodatkowych kart. */
+export const facts = (id: string) => (STUDY[id] ?? EXTRA[id])!;

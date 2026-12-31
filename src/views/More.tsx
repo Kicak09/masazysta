@@ -1,3 +1,4 @@
+import { STUDIES } from '../data/badania';
 import { useEffect, useMemo, useState } from 'react';
 import type { GearId, Side } from '../types';
 import { MUSCLES, MUSCLE } from '../data';
@@ -118,5 +119,6 @@ export const Sources = () => <Page title="Skąd to wiem" back="/wiecej"><div cla
   <p>Treść opiera się na przeglądach badań, wytycznych i podręcznikach palpacji. Przy każdej poradzie jest ocena, jak mocne są dowody.</p>
   <Note tone="warn" title="Ograniczenia">Apka nie bada ciała i nie stawia diagnozy. Dopasowuje odpowiedzi do opisów. Porady sprawdzono drugi raz ze źródłami, ale większość prac tylko w streszczeniu, bo pełne teksty są płatne. Nie oglądał ich fizjoterapeuta. Miejsca nacisku wyznaczono na jednym modelu, więc u Ciebie mogą leżeć trochę inaczej. Zawsze potwierdź mięsień ruchem.</Note>
   <h2 className="text-xl">Co znaczą oceny</h2><ul className="space-y-2">{(Object.keys(EV) as (keyof typeof EV)[]).map((e) => <li key={e} className="flex items-start gap-3"><Tag ev={e} /><span>{EV[e].d}</span></li>)}</ul>
+  <h2 className="text-xl">Badania, które najmocniej wpłynęły na apkę</h2><ul className="space-y-3">{STUDIES.map((s) => <li key={s.topic} className="rounded-2xl bg-panel p-4"><h3 className="font-semibold">{s.topic}</h3><p>{s.found}</p><p className="mt-1 text-main">{s.so}</p><a className="mt-1 inline-flex min-h-11 items-center text-base underline" href={s.href} target="_blank" rel="noreferrer">{s.who}: streszczenie po angielsku</a></li>)}</ul>
   <h2 className="text-xl">Model ciała</h2><p>BodyParts3D, © The Database Center for Life Science, licencja CC BY-SA 2.1 Japan. Model został uproszczony, wygładzony i ułożony w pozycjach leżących; zmieniona wersja jest na tej samej licencji.</p><p className="text-base text-mute">Mitsuhashi N. i in. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Research 2009. doi 10.1093/nar/gkn613</p>
 </div></Page>;

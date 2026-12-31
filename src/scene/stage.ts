@@ -21,7 +21,8 @@ export type BodyPose = Pose | 'stoi';
 export type Tone = 'info' | 'stop' | 'ok';
 export interface Insets { bottom: number; right: number; top: number; bar?: number }   // bar: dolny brzeg przycisków, pod nim zaczynają się podpisy
 export interface Mark { at: THREE.Vector3; r: number; color: string; a: number; style?: 0 | 1 | 2 | 3 }
-export interface Label { at: THREE.Vector3; text: string; tone?: Tone }
+/** `d`: kierunek w głąb ciała. Z nim podpis znika, gdy miejsce jest po drugiej stronie ciała. */
+export interface Label { at: THREE.Vector3; text: string; tone?: Tone; d?: THREE.Vector3 }
 export interface Work { point: string; side: Side; grip: Grip; motion: Motion; from?: [number, number, number] | undefined; to?: [number, number, number] | undefined; two?: boolean | undefined; both?: boolean | undefined; cross?: boolean | undefined; via?: [number, number, number][] | undefined }   // via: długi ruch przez kilka miejsc (mm atlasu, strona prawa)
   // cross: skrzyżowane ręce, które powoli się rozsuwają
   //   // both: ta sama praca naraz po prawej i po lewej
@@ -330,9 +331,13 @@ export class Stage {
     if (s.move?.hands) for (const h of s.move.hands) { const a = this.rig.carry(new THREE.Vector3(...h.at)); o.push(a); for (const k of [0.04, 0.09]) o.push(a.clone().addScaledVector(new THREE.Vector3(...h.from).normalize(), k)); }
     return o;
   }
+  /** Czy miejsce podpisu jest po stronie kamery. */
+  private faces(l: Label): boolean {
+    if (!l.d) return true; const c = (x: THREE.Vector3) => (this.rig.on ? this.rig.carry(x) : x.clone()).applyMatrix4(this.man.matrixWorld), a = c(l.at), out = c(l.at.clone().addScaledVector(l.d, -0.04)).sub(a); return out.normalize().dot(this.cam.position.clone().sub(a).normalize()) > -0.15;
+  }
   private labels() {
     if (!this.pills.length) return; const taboo = this.guard().map((q) => { const e = q.applyMatrix4(this.man.matrixWorld).project(this.cam); return { x: ((e.x + 1) / 2) * this.w, y: ((1 - e.y) / 2) * this.h }; }); const W = this.w - this.inset.right, H = this.h - this.inset.bottom, boxes: { x: number; y: number; w: number; h: number }[] = [], v = new THREE.Vector3(); this.man.updateMatrixWorld();
-    const live = this.pills.map((p) => { v.copy(this.rig.on ? this.rig.carry(p.l.at) : p.l.at).applyMatrix4(this.man.matrixWorld).project(this.cam); return { p, x: ((v.x + 1) / 2) * this.w, y: ((1 - v.y) / 2) * this.h, on: v.z < 1 }; });
+    const live = this.pills.map((p) => { v.copy(this.rig.on ? this.rig.carry(p.l.at) : p.l.at).applyMatrix4(this.man.matrixWorld).project(this.cam); return { p, x: ((v.x + 1) / 2) * this.w, y: ((1 - v.y) / 2) * this.h, on: v.z < 1 && this.faces(p.l) }; });
     for (const { p, x, y, on } of live.sort((a, b) => a.y - b.y)) {
       const vis = on && x > -30 && x < W + 30 && y > 0 && y < H + 30; p.el.style.opacity = vis ? '1' : '0'; p.line.style.display = p.dot.style.display = vis ? '' : 'none'; if (!vis) continue; const w = p.el.offsetWidth, h = p.el.offsetHeight, right = x > W * 0.5, top = (this.inset.bar ?? this.inset.top) + 6; let bx = 0, by = 0, low = 1e9, pick = 0;
       for (let n = 0; n < 24; n++) { const far = 1 + Math.floor(n / 8) * 1.15, [sx, sy] = AROUND[n % 8]!, gx = (right ? sx : -sx) * 34 * far, gy = sy * 26 * far; const cx = Math.max(8, Math.min(W - w - 8, gx > 0 ? x + gx : gx < 0 ? x + gx - w : x - w / 2)), cy = Math.max(top, Math.min(H - h - 8, gy > 0 ? y + gy : gy < 0 ? y + gy - h : y - h / 2));

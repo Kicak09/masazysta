@@ -73,10 +73,10 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
   return (
     <>
       <Tools views={views} view={view} onView={setPick} side={side} {...(mid ? {} : { onSide })} whole={!clip && !last} motion={(!!s.route || !!clip || (!!s.hands && view !== 'okno')) && !last} back={back} />
-      <Sheet id={`${id}-${i}`} size={last ? 'true' : 'mid'} top={last ? 64 : 100} foot={
+      <Sheet id={`${id}-${i}`} size={last ? 'true' : 'mid'} top={last ? 64 : clip ? 132 : 100} foot={
         <div className="flex items-center gap-2">
           <button type="button" className="btn btn-quiet" onClick={() => step(i - 1)} disabled={i === 0} aria-label="Poprzedni krok"><Icon name="back" className="size-5" /></button>
-          <div className="flex flex-1 justify-center gap-1" aria-hidden="true">{[...steps, ...(end ? [0] : [])].map((_, n) => <span key={n} className={`h-1.5 max-w-6 flex-1 rounded-full ${n === i ? 'bg-main' : n < i ? 'bg-main/45' : 'bg-line'}`} />)}</div>
+          <div className="flex flex-1 justify-center gap-1" aria-hidden="true">{steps.map((_, n) => <span key={n} className={`h-1.5 max-w-6 flex-1 rounded-full ${n === i ? 'bg-main' : n < i ? 'bg-main/45' : 'bg-line'}`} />)}</div>
           {i < steps.length - (end ? 0 : 1) ? <button type="button" className="btn btn-main" disabled={!!s.block} onClick={() => step(i + 1)}>Dalej<Icon name="next" className="size-5" /></button> : <a className="btn btn-main" href={`#${(next ?? back).href}`}>{next ? next.label : 'Gotowe'}{next && <Icon name="next" className="size-5" />}</a>}
         </div>}>
         {i > 0 && !last && steps.length > 1 ? <p className="truncate text-base text-mute">{`Krok ${i + 1} z ${steps.length}: `}<span className="font-semibold">{title}</span></p> : <p className="text-base font-semibold text-mute">{title}{!last && steps.length > 1 && <span className="block font-normal">{`Krok ${i + 1} z ${steps.length}`}</span>}</p>}

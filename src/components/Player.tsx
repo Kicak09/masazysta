@@ -17,8 +17,8 @@ import { GRIP, Icon, MOTION, Timer } from './ui';
 export interface Glide { hold: string; move: string; dir: [number, number, number]; spin?: boolean }
 export interface PStep {
   t: string; body: ReactNode; pose: BodyPose; at: string;       // at: punkt pracy albo miejsce na ciele
-  d?: number; view?: View; label?: string; land?: { id: string; name: string } | undefined; hands?: { grip: Grip; motion: Motion; both?: boolean | undefined; two?: boolean | undefined; cross?: boolean | undefined };
-  places?: string[]; tense?: string[]; timer?: { sec: number; reps?: number; hint?: string[] }; glide?: Glide; route?: Route;                  // route: droga palca po skórze
+  d?: number; view?: View; label?: string; land?: { id: string; name: string } | undefined; hands?: { grip: Grip; motion: Motion; both?: boolean | undefined; two?: boolean | undefined; cross?: boolean | undefined; via?: [number, number, number][] | undefined };
+  places?: string[]; cool?: string[]; blanket?: [number, number]; tense?: string[]; timer?: { sec: number; reps?: number; hint?: string[] }; glide?: Glide; route?: Route;                  // route: droga palca po skórze
   bone?: string; check?: { kind: string; say?: [string, string]; bare?: true }; tags?: [string, string][]; move?: Clip;   // bone: guzek zamiast punktu; check: mały ruch z palcem na miejscu; move: osoba w ruchu (strona prawa)
   dots?: string;                                               // punkt kostny zaznaczony plamką po obu stronach, np. dołeczki nad pośladkami
   ends?: { a: string[]; b: string[] };                          // nauka: kości początku i końca mięśnia, w dwóch kolorach
@@ -26,7 +26,7 @@ export interface PStep {
   lay?: Lay | Clip;                                                   // ułożenie, w którym palec szuka miejsca
   after?: ReactNode;                                           // pod minutnikiem: rzeczy, które czyta się przed pracą albo w przerwie
 }
-const RED = '#c2362b', TEAL = '#0f766e';
+const RED = '#c2362b', TEAL = '#0f766e', BLUE = '#3d6fb0';
 const arr = (v: { x: number; y: number; z: number }): [number, number, number] => [v.x, v.y, v.z];
 const clips = new Map<string, Clip>();
 /** Ruch pokazywany w tym kroku, już na właściwą stronę ciała. */
@@ -35,7 +35,7 @@ export function clipFor(stage: Stage, s: PStep, side: Side): Clip | null {
   if (!m) { const p = s.bone ? stage.boneAt(s.bone, 'R') : stage.point(s.at, 'R'); clips.set(key, (m = checkMotion(s.check.kind, arr('s' in p ? p.s : p.at), arr(p.d), { finger: s.bone ? 'palec' : 'opuszki', side, ...(s.d ? { d: s.d } : {}), ...(s.check.say ? { say: s.check.say } : {}) }))); if (s.check.bare) { const { hands: _, ...rest } = m; clips.set(key, (m = { ...rest, view: { ...m.view, d: m.view.d * 1.4 }, views: [] })); } } return m;
 }
 export function toShow(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
-  const o = show(stage, s, view, side); if (!s.lay || !s.route || o.move) return o; return { ...o, pose: 'stoi', move: typeof s.lay === 'string' ? layOf(s.lay, side) : side === 'L' ? mirror(s.lay) : s.lay };
+  const o: Partial<Show> = { ...show(stage, s, view, side), blanket: s.blanket && view === 'skora' ? s.blanket : null }; if (!s.lay || !s.route || o.move) return o; return { ...o, pose: 'stoi', move: typeof s.lay === 'string' ? layOf(s.lay, side) : side === 'L' ? mirror(s.lay) : s.lay };
 }
 function show(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
   const clip = clipFor(stage, s, side);
@@ -48,6 +48,7 @@ function show(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
   const r = s.route; if (r) { const seen = [...(r.from ? [r.from] : []), ...r.legs.map((l) => l.to), ...(r.line ?? []).map((x) => ({ k: 'kosc' as const, id: x }))]; for (const id of new Set(seen.map((w) => (w.k === 'kosc' ? w.id : '')).filter(Boolean))) labels.push({ at: stage.land(id, side), text: LAND[id]!.split(/ \(|,/)[0]! }); }
   if (s.label) labels.push({ at: view === 'miesnie' || view === 'kosci' ? p.q : p.s, text: s.label, tone: 'stop' });   // bez skóry podpis siedzi na mięśniu, nie w powietrzu
   for (const id of s.tense ?? []) { const q = stage.place(id, side); marks.push({ at: q.at, r: q.r * 0.85, color: '#8a4b00', a: 0.95, style: 2 }); }
+  for (const id of s.cool ?? []) for (const x of ['R', 'L'] as const) { const q = stage.place(id, x); marks.push({ at: q.at, r: q.r * 1.25, color: BLUE, a: 0.5, style: 0 }); }
   for (const id of s.places ?? []) { const q = stage.place(id, side); marks.push({ at: q.at, r: q.r * 1.1, color: RED, a: 0.55, style: 0 }); }
   if (!real) { const q = stage.place(s.at, side); marks.push({ at: q.at, r: q.r, color: s.hands ? TEAL : RED, a: 0.5, style: 0 }); }
   if (s.ends) { const on = (l: string[]) => l.map((x) => stage.part(x, side)).filter((x): x is string => !!x), a = on(s.ends.a), b = on(s.ends.b).filter((x) => !a.includes(x)); return { pose: s.pose, layer: view === 'skora' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4, window: null, glow: m && view !== 'skora' ? [m] : [], bones: b, held: a, only: false, marks: [], labels: [], ring: null, trace: null, work: null, hands: false, zones: false, vessels: false, arrows: [], tension: 1, move: null }; }
@@ -66,13 +67,13 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
   useEffect(() => { if (!stage || !clip?.cues) { setCue(''); return; } const c = clip.cues; stage.onPhase = (k) => setCue([...c].reverse().find((x) => x.from <= k + 1e-6)?.text ?? c[0]!.text); return () => { stage.onPhase = null; }; }, [stage, clip]);
   useEffect(() => () => { stage?.set({ move: null }); }, [stage]);
   useEffect(() => { if (stage && clip) stage.lookMove(clip, (far ? clip.views?.[1]?.view : null) ?? clip.view); }, [far]); // eslint-disable-line
-  useEffect(() => { if (!stage) return; setFar(false); if (clip) { stage.lookMove(clip, clip.view); stage.restart(); return; } if (s.route) { stage.lookTrace(); stage.restart(); return; } const p = stage.point(s.at, side); if (s.ends && p.m) { const e = stage.extent(p.m); stage.look({ at: e.c, n: p.d.clone().negate(), d: Math.max(0.55, Math.min(2.4, e.r * 4.2)) }); stage.restart(); return; } if (s.hands && s.pose !== 'stoi') stage.lookAtPoint(s.at, side, { point: s.at, side, ...s.hands }, s.d ?? 0.8); else stage.look({ at: p.s, n: p.d.clone().negate(), d: s.d ?? 0.9 }); stage.restart(); }, [stage, id, i, side]); // eslint-disable-line
+  useEffect(() => { if (!stage) return; setFar(false); if (clip) { stage.lookMove(clip, clip.view); stage.restart(); return; } if (s.route) { const first = i === 0; stage.lookTrace(first); stage.restart(); if (first) stage.intro(); return; } const p = stage.point(s.at, side); if (s.ends && p.m) { const e = stage.extent(p.m); stage.look({ at: e.c, n: p.d.clone().negate(), d: Math.max(0.55, Math.min(2.4, e.r * 4.2)) }); stage.restart(); return; } if (s.hands && s.pose !== 'stoi') stage.lookAtPoint(s.at, side, { point: s.at, side, ...s.hands }, s.d ?? 0.8); else stage.look({ at: p.s, n: p.d.clone().negate(), d: s.d ?? 0.9 }); stage.restart(); }, [stage, id, i, side]); // eslint-disable-line
   const step = (n: number) => { setI(Math.max(0, Math.min(steps.length + (end ? 0 : -1), n))); setPick(null); };
   const views: View[] = s.ends ? ['skora', 'miesnie', 'kosci'] : clip ? ['skora', 'miesnie', 'kosci'] : s.route ? ['skora', 'miesnie', 'kosci', 'nerwy'] : stage?.hasPoint(s.at) ? ['skora', 'okno', 'miesnie', 'kosci', 'nerwy'] : ['skora', 'miesnie', 'kosci', 'nerwy'];
   return (
     <>
-      <Tools views={views} view={view} onView={setPick} side={side} {...(mid ? {} : { onSide })} motion={(!!s.route || !!clip || (!!s.hands && view !== 'okno')) && !last} back={back} />
-      <Sheet id={`${id}-${i}`} size={last ? 'true' : 'mid'} foot={
+      <Tools views={views} view={view} onView={setPick} side={side} {...(mid ? {} : { onSide })} whole={!clip && !last} motion={(!!s.route || !!clip || (!!s.hands && view !== 'okno')) && !last} back={back} />
+      <Sheet id={`${id}-${i}`} size={last ? 'true' : 'mid'} top={last ? 64 : 100} foot={
         <div className="flex items-center gap-2">
           <button type="button" className="btn btn-quiet" onClick={() => step(i - 1)} disabled={i === 0} aria-label="Poprzedni krok"><Icon name="back" className="size-5" /></button>
           <div className="flex flex-1 justify-center gap-1" aria-hidden="true">{[...steps, ...(end ? [0] : [])].map((_, n) => <span key={n} className={`h-1.5 max-w-6 flex-1 rounded-full ${n === i ? 'bg-main' : n < i ? 'bg-main/45' : 'bg-line'}`} />)}</div>
@@ -83,7 +84,7 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
           <div className="space-y-3">
             <h1 className="text-2xl" tabIndex={-1}>{s.t}</h1>
             {i === 0 && sub}
-            {s.hands && <p className="flex flex-wrap gap-x-2 rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep"><span>{GRIP[s.hands.grip]}:</span><span className="font-normal">{MOTION[s.hands.motion]}</span></p>}
+            {s.hands && <p className="flex flex-wrap gap-x-2 rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep"><span>{GRIP[s.hands.grip]}:</span><span className="font-normal">{s.hands.via ? 'jeden długi, wolny ruch po strzałce' : MOTION[s.hands.motion]}</span></p>}
             {cue && !last && <div className="flex items-center gap-2"><p className="flex-1 rounded-xl bg-main/8 px-3 py-2 text-lg font-semibold text-deep" aria-live="off">{cue}</p>{(clip?.views?.length ?? 0) > 1 && <button type="button" className="hud-btn min-h-12 shadow-none" aria-pressed={far} onClick={() => setFar(!far)}>{far ? 'Z bliska' : 'Całość'}</button>}</div>}
             <div className="space-y-3">{s.body}</div>
             {s.timer && <Timer key={`${id}-${i}`} sec={s.timer.sec} {...(s.timer.reps ? { reps: s.timer.reps } : {})} {...(s.timer.hint ? { hint: s.timer.hint } : {})} onRun={setBusy} />}

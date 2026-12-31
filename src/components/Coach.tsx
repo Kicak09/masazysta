@@ -10,15 +10,16 @@ export interface Drive { restart(): void; pause(on: boolean): void; scrub(k: num
 type Phase = 'stop' | 'start' | 'seria' | 'przerwa' | 'koniec';
 const SWAP = 6;
 /** Prowadzi całe ćwiczenie: liczy powtórzenia razem z ruchem na modelu, zmienia stronę i pilnuje przerw. */
-export function Coach({ e, move, drive, loop, next }: { e: Exercise; move: Motion; drive: Drive; loop: RefObject<(() => void) | null>; next?: { href: string; name: string } | undefined }) {
+export function Coach({ e, move, drive, loop, first = 'R', next }: { e: Exercise; move: Motion; drive: Drive; loop: RefObject<(() => void) | null>; first?: 'R' | 'L'; next?: { href: string; name: string } | undefined }) {
   const { state } = useApp(); const [ph, setPh] = useState<Phase>('stop'), [set, setSet] = useState(1), [half, setHalf] = useState(0), [rep, setRep] = useState(0), [left, setLeft] = useState(0), [hold, setHold] = useState(false); const on = ph !== 'stop' && ph !== 'koniec'; useAwake(on && !hold);
+  const arm = ['bark', 'reka', 'lokiec', 'szyja', 'plecy'].includes(e.area), part = (right: boolean) => `${right ? 'prawa' : 'lewa'} ${arm ? 'strona' : 'noga'}`;
   const tell = (t: string, n = 1) => { if (!state.sound) return; ding(n); speak(t); }; const end = useRef(0);
   const freeze = move.cues?.find((c) => /Trzymaj|Stój|Ręka wisi/.test(c.text))?.from ?? 0.4;
   const wait = (p: Phase, sec: number) => { setLeft(sec); end.current = Date.now() + sec * 1000; setPh(p); };
   const work = () => { setRep(0); setPh('seria'); drive.restart(); if (e.sec && e.id !== 'wahadlo') { drive.scrub(freeze + 0.02); drive.pause(true); } else drive.pause(false); if (e.sec) { setLeft(e.sec); end.current = Date.now() + e.sec * 1000; } };
   const begin = () => { wake(); setSet(1); setHalf(0); setHold(false); drive.busy(true); drive.flip(false); drive.restart(); drive.pause(false); tell('Przygotuj się'); wait('start', 4); };
   const done = () => { // koniec jednej strony albo serii
-    if (e.each && half === 0) { setHalf(1); drive.flip(true); drive.pause(false); tell('Druga strona', 2); wait('przerwa', SWAP); return; }
+    if (e.each && half === 0) { setHalf(1); drive.flip(true); drive.pause(false); tell(`Teraz ${part(first === 'L')}`, 2); wait('przerwa', SWAP); return; }
     if (set >= e.sets) { drive.flip(false); drive.pause(false); drive.busy(false); setHalf(0); tell('Koniec. Dobra robota', 3); setPh('koniec'); return; }
     setSet(set + 1); setHalf(0); drive.flip(false); drive.pause(false); tell('Przerwa', 2); wait('przerwa', restOf(e));
   };
@@ -30,11 +31,11 @@ export function Coach({ e, move, drive, loop, next }: { e: Exercise; move: Motio
   useEffect(() => () => { loop.current = null; }, []); // eslint-disable-line
   if (ph === 'stop') return <div className="flex gap-2"><button type="button" className="btn btn-main min-h-14 flex-1 text-lg" onClick={begin}><Icon name="play" />Ćwicz ze mną</button><Sound /></div>;
   if (ph === 'koniec') return <Finish e={e} next={next} again={begin} />;
-  const big = ph === 'seria' && e.reps ? String(rep + 1) : mmss(Math.ceil(left)), side = e.each ? (half ? 'druga strona' : 'pierwsza strona') : '';
+  const big = ph === 'seria' && e.reps ? String(rep + 1) : mmss(Math.ceil(left)), side = e.each ? part((first === 'R') !== !!half) : '';
   const last = history(state.done, e.id)[0], kg = last?.kg;
   return <div className="flex items-center gap-3" role="group" aria-label="Prowadzenie ćwiczenia">
     <button type="button" className="hud-btn min-h-14 min-w-14 shadow-none" aria-label={hold ? 'Wznów' : 'Pauza'} onClick={() => setHold(!hold)}><Icon name={hold ? 'play' : 'pause'} className="size-6" /></button>
-    <div className="min-w-0 flex-1"><p className="num text-4xl leading-none font-bold" role="timer">{big}{ph === 'seria' && e.reps ? <span className="text-xl text-mute"> z {e.reps}</span> : null}</p><p className="mt-1 truncate text-base text-mute">{ph === 'start' ? (kg ? `Przygotuj się. Ostatnio ${String(kg).replace('.', ',')} kg` : 'Przygotuj się') : ph === 'przerwa' ? (half ? 'Zmień stronę' : `Potem seria ${set}`) : `Seria ${set} z ${e.sets}${side ? `, ${side}` : ''}`}</p></div>
+    <div className="min-w-0 flex-1"><p className="num text-4xl leading-none font-bold" role="timer">{big}{ph === 'seria' && e.reps ? <span className="text-xl text-mute"> z {e.reps}</span> : null}</p><p className="mt-1 text-base leading-snug text-mute">{ph === 'start' ? (kg ? `Przygotuj się. Ostatnio ${String(kg).replace('.', ',')} kg` : 'Przygotuj się') : ph === 'przerwa' ? (half ? `Teraz ${side}` : `Potem seria ${set}`) : `Seria ${set} z ${e.sets}${side ? `, ${side}` : ''}`}</p></div>
     <button type="button" className="btn btn-quiet" onClick={() => { if (ph === 'seria') done(); else work(); }}>Pomiń</button><button type="button" className="hud-btn shadow-none" aria-label="Zakończ" onClick={stop}><Icon name="close" className="size-5" /></button>
   </div>;
 }

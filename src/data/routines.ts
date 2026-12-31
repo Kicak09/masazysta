@@ -23,7 +23,7 @@ export const ROUTINES: Routine[] = [
     id: 'bieganie-para', sport: 'bieganie', who: 'para', name: 'Po bieganiu, we dwoje',
     claim: 'U 78 biegaczy 10 minut masażu ud obniżyło ból o 0,7 punktu na 10. Siła, zmęczenie i wyniki się nie zmieniły.', need: ['Zwinięty ręcznik pod kostki', 'Trochę olejku'], ask: ASK_LEGS,
     steps: [
-      { name: 'Przód uda: długie ruchy', t: 'Jedź całą dłonią po strzałce, znad rzepki w stronę biodra. Najpierw lekko, potem wolniej i głębiej, do 4 na 10.', warn: 'Zdejmij dłoń w połowie uda. Dalej jest pachwina.', sec: 60, both: true, point: 'prosty-uda-2', from: [-97, -158, 500], to: [-102, -160, 645], stop: 'Tu zdejmij dłoń', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
+      { name: 'Przód uda: długie ruchy', t: 'Jedź całą dłonią po strzałce, tuż znad rzepki do połowy uda. Najpierw lekko, potem wolniej i głębiej, do 4 na 10.', warn: 'Zdejmij dłoń w połowie uda. Dalej jest pachwina.', sec: 60, both: true, point: 'prosty-uda-2', from: [-104, -150, 478], to: [-112, -152, 612], stop: 'Tu zdejmij dłoń', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
       { name: 'Przód uda: ugniatanie', t: 'Unoś mięsień od kości i przekazuj z ręki do ręki. Na koniec tylko głaszcz.', sec: 45, both: true, point: 'obszerny-boczny-2', two: true, grip: 'dlon', motion: 'ugniatanie', pose: 'plecy' },
       { name: 'Łydka: długie ruchy', set: 'Osoba przewraca się na brzuch. Pod kostki daj ręcznik.', t: 'Jedź całą dłonią po strzałce, znad pięty w stronę kolana.', warn: 'Zdejmij nacisk przed dołem pod kolanem.', sec: 60, both: true, point: 'brzuchaty-1', from: [-80, 2, 170], to: [-78, 10, 345], stop: 'Tu zdejmij nacisk', grip: 'dlon', motion: 'wzdluz', pose: 'brzuch' },
       { name: 'Łydka: ugniatanie', t: 'Chwyć brzusiec całymi dłońmi, unieś lekko od kości i ugniataj na boki.', sec: 45, both: true, point: 'brzuchaty-2', two: true, grip: 'dlon', motion: 'ugniatanie', pose: 'brzuch' },
@@ -92,7 +92,7 @@ export const ROUTINES: Routine[] = [
     id: 'rower-para', sport: 'rower', who: 'para', name: 'Po rowerze, we dwoje',
     claim: 'Uda mogą szybciej odzyskać luz i boleć trochę mniej. Zmęczenie i forma na następną jazdę zostają bez zmian.', need: ['Trochę olejku'], ask: ['Jedna łydka spuchnięta i ciepła', 'Ból w klatce albo duszność', 'Boli po upadku'],
     steps: [
-      { name: 'Przód uda: długie ruchy', t: 'Osoba leży na plecach. Jedź całą dłonią znad rzepki do połowy uda, wracaj bez nacisku.', warn: 'Zdejmij dłoń w połowie uda. Dalej jest pachwina.', sec: 45, both: true, point: 'prosty-uda-2', from: [-97, -158, 500], to: [-102, -160, 645], stop: 'Tu zdejmij dłoń', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
+      { name: 'Przód uda: długie ruchy', t: 'Osoba leży na plecach. Jedź całą dłonią znad rzepki do połowy uda, wracaj bez nacisku.', warn: 'Zdejmij dłoń w połowie uda. Dalej jest pachwina.', sec: 45, both: true, point: 'prosty-uda-2', from: [-104, -150, 478], to: [-112, -152, 612], stop: 'Tu zdejmij dłoń', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
       { name: 'Bok biodra', t: 'Od twardego guzka z przodu biodra zejdź trzy palce w bok i w dół. Oprzyj luźną pięść i wolno krąż.', warn: 'Nie schodź do pachwiny.', sec: 25, both: true, point: 'naprezacz-1', grip: 'piesc', motion: 'ugniatanie', pose: 'plecy' },
       { name: 'Bok pośladka', set: 'Osoba przewraca się na brzuch.', t: 'Oprzyj nasadę dłoni w górnej, zewnętrznej części pośladka i przenoś na nią ciężar na wydechu.', sec: 30, both: true, point: 'posladkowy-sredni-2', grip: 'nasada', motion: 'ucisk', pose: 'brzuch' },
       { name: 'Łydka: ugniatanie', t: 'Ugniataj brzusiec całymi dłońmi.', warn: 'Dół pod kolanem zostaw w spokoju.', sec: 30, both: true, point: 'brzuchaty-2', two: true, grip: 'dlon', motion: 'ugniatanie', pose: 'brzuch' },
@@ -103,4 +103,4 @@ export const ROUTINES: Routine[] = [
 ];
 /** Ile trwa całość razem z przerwami na zmianę strony. */
 export const GAP = 6;
-export const total = (r: Routine): number => r.steps.reduce((n, s) => n + (s.sec + GAP) * (s.both ? 2 : 1), 0);
+export const total = (r: Routine): number => r.steps.reduce((n, s) => n + (s.sec + GAP) * (s.both ? 2 : 1) * (s.reps ?? 1), 0);

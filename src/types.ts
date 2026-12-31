@@ -79,7 +79,7 @@ export interface Condition {
 /** Pytanie bezpieczeństwa. Odpowiedź „tak” zamyka pracę rękami. */
 export interface Gate { id: string; q: string; groups: Group[] | 'all'; places?: string[]; sports?: Sport[]; urgency: Exclude<Urgency, 'sam'>; title: string; what: string }
 
-export interface EmotionStep { t: string; place: string; grip: Grip; motion: Motion; pose: Pose; sec: number; clip?: string; both?: true }   // both: dwie dłonie naraz, po prawej i po lewej
+export interface EmotionStep { t: string; place: string; grip: Grip; motion: Motion; pose: Pose; sec: number; clip?: string; both?: true; via?: [number, number, number][]; name?: string }   // via: długi ruch przez kilka miejsc (mm atlasu, strona prawa); both: dwie dłonie naraz, po prawej i po lewej
 /** Krok do zrobienia w pojedynkę: zawsze pokazany w ruchu. */
 export interface SoloStep { t: string; place: string; clip: string; sec: number }
 export interface Emotion {
@@ -100,7 +100,7 @@ export interface Technique {
   demo: { point: string; grip: Grip; motion: Motion; pose: Pose; cross?: true };   // cross: skrzyżowane ręce
 }
 export interface Zone { id: string; name: string; what: string; harm: string; instead: string }
-export interface RoutineStep { name: string; t: string; warn?: string; sec: number; set?: string; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
+export interface RoutineStep { name: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
 export interface Routine { id: string; sport: Sport | null; who: 'sam' | 'para'; name: string; claim: string; need: string[]; ask: string[]; steps: RoutineStep[] }
 export type GearId = 'pistolet' | 'pilka' | 'walek' | 'banki' | 'noze' | 'hak' | 'olejek' | 'cieplo' | 'zimno' | 'tasma' | 'klin' | 'mata' | 'orbita' | 'kompresja' | 'tens' | 'pas';
 export interface Gear {

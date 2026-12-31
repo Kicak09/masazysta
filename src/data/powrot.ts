@@ -50,7 +50,7 @@ export const FELT: { id: Felt; name: string; tone: 'ok' | 'warn' | 'stop'; then:
   { id: 'zle', name: 'Utykam, boli w spoczynku albo w nocy', tone: 'stop', then: 'Przerwij plan. Pokaż to lekarzowi lub fizjoterapeucie w tym tygodniu.' },
 ];
 /** `wait`: kiedy skończył się trening, który czeka na ocenę następnego ranka. `picked`: stopień startowy już wybrany. */
-export interface Back { step: number; good: number; hold: boolean; ready: boolean[]; last: string | null; picked: boolean; wait: string | null }
+export interface Back { step: number; good: number; hold: boolean; ready: boolean[]; last: string | null; picked: boolean; wait: string | null; from?: number }   // from: stopień, od którego ktoś zaczął
 export const NEW_BACK: Back = { step: 0, good: 0, hold: false, ready: [false, false, false], last: null, picked: false, wait: null };
 /** Ocena dopiero rano: osiem godzin po treningu. */
 export const dawn = (b: Back, now = Date.now()): boolean => !!b.wait && now - Date.parse(b.wait) >= 8 * 3600e3;

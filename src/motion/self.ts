@@ -17,7 +17,8 @@ const flat = (p: Parameters<typeof legTo>[0], s: 'R' | 'L', z: number, x = 0.02)
 const out = (p: Parameters<typeof legTo>[0], s: 'R' | 'L', y: number, z: number, x = 0.085): LimbPose => ({ ...legTo(p, s, [s === 'R' ? -x : x, y, z], qs(rx(-74))), kostka: { grzbiet: -8 } });
 const P = (x: number, y: number, z: number): V3 => [x / 1000, z / 1000, -y / 1000];
 const MAKE: Record<string, () => Motion> = {
-  'walek-lydka': () => { const at = (s: number) => 0.09 * s - 0.045; const t = slow('Tocz się powoli w stronę kolana', 'Wracaj do połowy łydki'); return clip('sobie:walek-lydka', t, (s) => lean(at(s) - 0.28, 0.0, (p) => ({ R: out(p, 'R', 0.15, 0.64 + at(s)), L: flat(p, 'L', 0.34, 0.03) })), { props: [MATZ, { kind: 'walek', at: (k) => [-0.03, MAT + W, 0.32 + at(t.s(k)) / 2], r: W, len: 0.36 }], views: FLOOR }); },
+  /* Wałek jedzie po łydce od połowy brzuśca do miejsca na dłoń pod kolanem: 10 cm skóry, czyli 20 cm ruchu ciała. Druga stopa stoi obok, poza wałkiem. */
+  'walek-lydka': () => { const at = (s: number) => 0.2 * s - 0.1; const t = slow('Tocz się powoli w stronę kolana', 'Wracaj do połowy łydki'); return clip('sobie:walek-lydka', t, (s) => lean(at(s) - 0.24, 0.06, (p) => ({ R: out(p, 'R', 0.2, 0.68 + at(s), 0.1), L: flat(p, 'L', 0.34, 0.1) })), { props: [MATZ, { kind: 'walek', at: (k) => [-0.13, MAT + W, 0.33 + at(t.s(k)) / 2], r: W, len: 0.28 }], views: FLOOR }); },
   'walek-tyl-uda': () => { const at = (s: number) => 0.1 * s - 0.05; const t = slow('Tocz się w stronę pośladka', 'Wracaj nad kolano'); return clip('sobie:walek-tyl-uda', t, (s) => lean(at(s) - 0.2, 0.07, (p) => ({ R: out(p, 'R', 0.12, 0.7 + at(s)), L: flat(p, 'L', 0.42, 0.03) })), { props: [MATZ, { kind: 'walek', at: (k) => [-0.03, MAT + W, 0.1 + at(t.s(k)) / 2], r: W, len: 0.36 }], views: FLOOR }); },
   'walek-udo': () => {
     const at = (s: number) => 0.13 * s - 0.065; const t = slow('Tocz się powoli w stronę biodra', 'Wracaj nad kolano');

@@ -93,7 +93,9 @@ export function decide(k: Case): Verdict {
   const gate = gatesFor(k.places, k.sport, k.head).filter((g) => k.gates.includes(g.id)).sort((a, b) => SOON[a.urgency] - SOON[b.urgency])[0] ?? null; const all = rank(k), top = all[0] ?? null, r = all.filter((x) => x === top || !top || !twin(x.c.id, top.c.id)); const none: Verdict = { kind: 'nie-wiem', gate, top: null, also: [], rule: [], fit: 'slabo', hands: false, reason: 'Odpowiedzi nie pasują wyraźnie do niczego, co znam.' };
   if (gate) return { ...none, kind: gate.urgency === 'tydzien' ? 'lekarz' : 'pilne', reason: gate.title }; if (!top) return none;
   const lead = top.score - (r[1]?.score ?? 0); const against = Object.entries(k.tests).some(([t, a]) => a === 'nie' && (top.c.tests?.[t]?.[1] ?? 0) < 0);   // test, który mówi „raczej nie to”, odbiera najwyższą pewność
-  const fit: Fit = top.score >= 10 && lead >= 2 && !against ? 'mocno' : top.score >= 7 ? 'dosc' : 'slabo';
+  // Najwyższa pewność tylko z dowodem: test, który odtworzył ból, albo objaw typowy dla tego problemu.
+  const proof = top.why.some((w) => w[0] === 's') || Object.entries(k.tests).some(([t, a]) => a === 'tak' && (top.c.tests?.[t]?.[0] ?? 0) > 0);
+  const fit: Fit = top.score >= 10 && lead >= 2 && !against && proof ? 'mocno' : top.score >= 7 ? 'dosc' : 'slabo';
   // Groźny problem blisko czoła, którego nic nie potwierdza poza miejscem, nie blokuje pracy; potwierdzony dwiema odpowiedziami już tak.
   // Przy skąpych odpowiedziach pilny problem z tego samego miejsca i tak dostaje ostrzeżenie, gdy zgadza się sport albo początek bólu.
   const signsFor = (x: Match) => x.why.length + (k.sport && x.c.sports?.includes(k.sport) ? 1 : 0) + (k.onset && x.c.onset === k.onset ? 1 : 0);
@@ -115,6 +117,9 @@ export function decide(k: Case): Verdict {
 /** Punkty bezpieczne też wtedy, gdy prawdziwy okaże się drugi na liście problem. */
 export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new Set(v.top.c.hands)].filter((p) => !POINT_MUSCLE[p]?.look) : []; }
 
+/** Sam ruch do porównania, jednym krótkim zdaniem: skalę widać obok, a dalsze uwagi są niżej. */
+export const retestMove = (t: string): string => t.split(/(?<=[^0-9])\. (?=[A-ZŁŚŻ])/)[0]!.replace(/(,| i|:)? ?ból (od )?0(–| do )10.*$/, '').replace(/\.$/, '');
+export const retestMore = (t: string): string => t.split(/(?<=[^0-9])\. (?=[A-ZŁŚŻ])/).slice(1).join('. ');
 /** Ocena po pracy: ten sam ruch, ból 0–10 przed i po. */
 export function outcome(before: number, after: number): { id: 'lepiej' | 'bez-zmian' | 'gorzej' | 'brak'; title: string; text: string } {
   const d = before - after; if (before === 0) return { id: 'brak', title: 'Nie ma czego porównać', text: 'Ruch nie bolał przed pracą. Wybierz inny ruch, który odtwarza ból.' };

@@ -5,11 +5,11 @@ import { cleanBack, type Back, type SportId } from './data/powrot';
 import { cleanDone, type Dawn, type Done } from './engine/trening';
 
 export interface Entry { id: string; at: string; kind: 'bol' | 'miesien' | 'emocja'; ref: string; title: string; side: Side | null; before: number | null; after: number | null; next: number | null; note: string }
-export interface AppState { v: 1; agreed: boolean; gear: GearId[]; sound: boolean; log: Entry[]; draft: { k: Case; step: string } | null; shoes: MyShoe[]; runs: Run[]; back: Back | null; other: Partial<Record<SportId, Back>>; done: Done[] }
-export const EMPTY: AppState = { v: 1, agreed: false, gear: [], sound: true, log: [], draft: null, shoes: [], runs: [], back: null, other: {}, done: [] };
+export interface AppState { v: 1; agreed: boolean; gear: GearId[]; sound: boolean; log: Entry[]; draft: { k: Case; step: string } | null; shoes: MyShoe[]; runs: Run[]; back: Back | null; other: Partial<Record<SportId, Back>>; done: Done[]; mine: string[] }
+export const EMPTY: AppState = { v: 1, agreed: false, gear: [], sound: true, log: [], draft: null, shoes: [], runs: [], back: null, other: {}, done: [], mine: [] };
 export type Action =
   | { t: 'agree' } | { t: 'gear'; id: GearId } | { t: 'sound' } | { t: 'draft'; draft: AppState['draft'] }
-  | { t: 'log'; e: Entry } | { t: 'next'; id: string; next: number } | { t: 'note'; id: string; note: string } | { t: 'drop'; id: string } | { t: 'shoe'; shoe: MyShoe } | { t: 'unshoe'; id: string } | { t: 'run'; run: Run } | { t: 'unrun'; id: string } | { t: 'back'; back: Back | null; sport?: SportId } | { t: 'done'; d: Done } | { t: 'dawn'; ids: string[]; next: Dawn } | { t: 'undone'; id: string } | { t: 'wipe' };
+  | { t: 'log'; e: Entry } | { t: 'next'; id: string; next: number } | { t: 'note'; id: string; note: string } | { t: 'drop'; id: string } | { t: 'shoe'; shoe: MyShoe } | { t: 'unshoe'; id: string } | { t: 'run'; run: Run } | { t: 'unrun'; id: string } | { t: 'back'; back: Back | null; sport?: SportId } | { t: 'done'; d: Done } | { t: 'dawn'; ids: string[]; next: Dawn } | { t: 'undone'; id: string } | { t: 'mine'; id: string } | { t: 'wipe' };
 
 export function reduce(s: AppState, a: Action): AppState {
   switch (a.t) {
@@ -29,6 +29,7 @@ export function reduce(s: AppState, a: Action): AppState {
     case 'done': return { ...s, done: [a.d, ...s.done.filter((x) => x.id !== a.d.id)].slice(0, 1000) };
     case 'dawn': return { ...s, done: s.done.map((x) => (a.ids.includes(x.id) ? { ...x, next: a.next } : x)) };
     case 'undone': return { ...s, done: s.done.filter((x) => x.id !== a.id) };
+    case 'mine': return { ...s, mine: s.mine.includes(a.id) ? s.mine.filter((x) => x !== a.id) : [...s.mine, a.id].slice(-60) };
     case 'wipe': return { ...s, log: [], done: [], draft: null };
   }
 }
@@ -40,7 +41,7 @@ export function clean(x: unknown): AppState {
   const d = o.draft; const draft = d && d.k && Array.isArray(d.k.places) && Array.isArray(d.k.moves) && Array.isArray(d.k.when) && Array.isArray(d.k.signs) && Array.isArray(d.k.gates) && !!d.k.tests && (d.k.clear === undefined || Array.isArray(d.k.clear)) && typeof d.step === 'string' ? d : null;
   const shoes = Array.isArray(o.shoes) ? o.shoes.filter((x): x is MyShoe => !!x && typeof x.id === 'string' && typeof x.name === 'string').map(({ km0, ...x }) => ({ ...x, model: typeof x.model === 'string' ? x.model : null, ...(typeof km0 === 'number' && km0 > 0 && km0 < 1e4 ? { km0 } : {}) })) : [];
   const runs = Array.isArray(o.runs) ? o.runs.filter((r): r is Run => !!r && typeof r.id === 'string' && typeof r.km === 'number' && r.km > 0 && num(r.pain) !== null && !Number.isNaN(Date.parse(r.at)) && shoes.some((x) => x.id === r.shoe)).map((r) => ({ ...r, places: Array.isArray(r.places) ? r.places : [], ...(r.spots && typeof r.spots === 'object' ? { spots: Object.fromEntries(Object.entries(r.spots).filter(([, v]) => num(v) !== null)) } : {}) })) : [];
-  return { v: 1, agreed: o.agreed === true, gear: Array.isArray(o.gear) ? o.gear : [], sound: o.sound !== false, log, draft, shoes, runs, back: cleanBack(o.back), other: Object.fromEntries((['plywanie', 'rower'] as const).flatMap((k) => { const b = cleanBack((o.other as Record<string, unknown> | undefined)?.[k]); return b ? [[k, b]] : []; })), done: cleanDone(o.done) };
+  return { v: 1, agreed: o.agreed === true, gear: Array.isArray(o.gear) ? o.gear : [], sound: o.sound !== false, log, draft, shoes, runs, back: cleanBack(o.back), other: Object.fromEntries((['plywanie', 'rower'] as const).flatMap((k) => { const b = cleanBack((o.other as Record<string, unknown> | undefined)?.[k]); return b ? [[k, b]] : []; })), done: cleanDone(o.done), mine: Array.isArray(o.mine) ? o.mine.filter((x): x is string => typeof x === 'string').slice(-60) : [] };
 }
 export function load(): AppState { try { return clean(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return EMPTY; } }
 export function save(s: AppState): boolean { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }

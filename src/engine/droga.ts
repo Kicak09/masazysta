@@ -4,7 +4,8 @@ import { nth, pathTo } from './szukaj';
 /** Dokąd idzie palec: guzek kości, punkt pracy albo miejsce w milimetrach atlasu (strona prawa). `rog` to zakręt drogi „dwa w górę, dwa w bok”. */
 export type Where = { k: 'kosc'; id: string } | { k: 'punkt'; id: string } | { k: 'mm'; at: [number, number, number] } | { k: 'rog'; first: 'pion' | 'poziom' };
 export interface Leg { to: Where; n?: number }                 // n: szerokości palca na tym odcinku
-export interface Route { from: Where | null; legs: Leg[]; line?: [string, string] }
+/** `turn`: miejsca leżą po obu stronach ciała, więc kamera obraca się za palcem. */
+export interface Route { from: Where | null; legs: Leg[]; line?: [string, string]; turn?: true }
 
 const WORDS: [RegExp, number][] = [
   [/niecałe dwie szerokości dłoni/, 8.5], [/dwóch szerokości dłoni/, 9], [/niecałe dwa palce/, 1.6], [/półtorej szerokości dłoni/, 6.75], [/dwie szerokości dłoni/, 9], [/ponad szerokość dłoni/, 5], [/szerokość dłoni/, 4.5],

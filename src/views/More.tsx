@@ -1,3 +1,4 @@
+import { GEAR_SHOWN } from '../motion/sprzet';
 import { STUDIES } from '../data/badania';
 import { useMemo, useState } from 'react';
 import type { GearId, Side } from '../types';
@@ -60,6 +61,7 @@ const V = { kup: { t: 'Warto kupić', c: 'border-ok text-ok' }, opcja: { t: 'Dod
 export function Gear() {
   const { state, dispatch } = useApp(); const all = [...GEAR.filter((g) => g.id !== 'pas'), BELT]; const has = (id: GearId) => state.gear.includes(id);
   const card = (g: (typeof all)[number]) => <Fold key={g.id} title={g.name} tag={<span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-sm font-semibold ${V[g.verdict].c}`}>{has(g.id) ? 'Masz' : V[g.verdict].t}</span>}><div className="space-y-3">
+    {GEAR_SHOWN.includes(g.id) && <a className="btn btn-main w-full" href={`#/sprzet/${g.id}`}><Icon name="play" className="size-5" />Zobacz w ruchu</a>}
     <button type="button" role="switch" aria-checked={has(g.id)} className="chip" onClick={() => dispatch({ t: 'gear', id: g.id })}>{has(g.id) && <Icon name="check" className="size-4" />}Mam to</button>
     {g.aka && <p className="text-base text-mute">{g.aka}</p>}<p>{g.short}</p><p><b>{V[g.verdict].t}.</b> {g.why}</p><div><p className="mb-1 font-semibold">Do czego</p><Items list={g.good} /></div><div><p className="mb-1 font-semibold">Jak używać</p><Items list={g.steps} num /></div><p><b>Ile.</b> {g.dose}{g.settings && ` ${g.settings}`}</p><p><b>Po czym poznasz, że wystarczy.</b> {g.done}</p><Note tone="stop" title="Nie używaj"><Items list={g.stop} /></Note>{!has(g.id) && g.verdict !== 'odpusc' && <div><p className="mb-1 font-semibold">Na co patrzeć przy zakupie</p><Items list={g.buy} />{g.price && <p className="mt-1 text-base text-mute">Cena orientacyjna, grudzień 2026: {g.price}</p>}</div>}
     <MuscleUses id={g.id} /><Evidence ev={g.ev} note={g.evNote} /></div></Fold>;

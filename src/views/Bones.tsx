@@ -8,7 +8,7 @@ import { useStage } from '../hooks/stage';
 import { Player, type PStep } from '../components/Player';
 import { Sheet } from '../components/Sheet';
 import { Tools, type View } from '../components/Tools';
-import { Icon, Note, Page, Row } from '../components/ui';
+import { Icon, Note, Page, Row, Star } from '../components/ui';
 
 const to = (id: string): Route => ({ from: null, legs: [{ to: { k: 'kosc', id } }] });
 const Card = ({ children }: { children: React.ReactNode }) => <div className="rounded-2xl bg-panel px-4">{children}</div>;
@@ -24,7 +24,7 @@ export function BoneGuide({ id }: { id: string }) {
     const s0 = { pose: b.pose, at: id, bone: id, route: to(id), label: b.name, ...(BONE_LAY[id] ? { lay: BONE_LAY[id] } : {}) };
     return [
       { ...s0, t: b.name, ...(id === 'kolec-tylny' ? { dots: id } : {}), body: <><ol className="space-y-2">{b.find.map((f, i) => <li key={f} className="flex gap-3"><span className="num mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-raised text-sm font-bold">{i + 1}</span><span>{f}</span></li>)}</ol>{b.care && <Note tone="warn" title="Ostrożnie">{b.care}</Note>}</> },
-      { ...s0, t: 'Czy to na pewno to?', view: 'kosci', body: <><p><b>Czujesz.</b> {b.feel}</p><p><b>Łatwo pomylić.</b> {b.mix}</p>{!b.move && <p><b>Po co Ci to.</b> {b.why}</p>}</> },
+      { ...s0, t: 'Czy to na pewno to?', view: 'kosci', body: <><p><b>Czujesz.</b> {b.feel}</p><p><b>Łatwo pomylić.</b> {b.mix}</p>{!b.move && <p><b>Po co Ci to.</b> {b.why}</p>}<Star id={`k:${id}`} /></> },
       ...(b.move ? [{ t: 'Sprawdź ruchem', pose: b.pose, at: id, bone: id, view: 'kosci' as const, d: 0.85, check: { kind: b.move[0], say: ['Osoba rusza', 'Powrót'] as [string, string] }, tags: b.tags ?? [], body: <><p>{b.move[1]}</p><p><b>Po co Ci to.</b> {b.why}</p></> }] : []),
     ];
   }, [b, id]);

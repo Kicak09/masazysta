@@ -72,6 +72,9 @@ export class Finder {
     for (let i = 0; i < R - 1; i++) for (let j = 0; j < C - 1; j++) { const a = i * C + j; f.push(a, a + 1, a + C, a + 1, a + C + 1, a + C); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(f); return g;
   }
   private on(seg: number, k: number): { p: THREE.Vector3; n: THREE.Vector3; t: THREE.Vector3 } { const g = this.segs[seg]!, N = g.p.length - 1, x = Math.max(0, Math.min(1, k)) * N, i = Math.min(N - 1, Math.floor(x)), f = x - i; const t = g.p[Math.min(N, i + 1)]!.clone().sub(g.p[i]!); return { p: g.p[i]!.clone().lerp(g.p[i + 1]!, f), n: g.n[i]!.clone().lerp(g.n[i + 1]!, f).normalize(), t: t.lengthSq() > 1e-12 ? t.normalize() : new V(0, 1, 0) }; }
+  /** Kadr na jeden odcinek drogi. */
+  part(i: number): { at: THREE.Vector3; n: THREE.Vector3; d: number } { const e = this.spots[Math.min(i + 1, this.spots.length - 1)]!; return { at: this.w(e.at), n: this.wn(e.at, e.n), d: 0.62 }; }
+  get seg(): number { let s = this.t, i = 0; while (i < this.phases.length - 1 && s > this.phases[i]!.dur) { s -= this.phases[i]!.dur; i++; } return this.phases[i]?.seg ?? 0; }
   /** Kadr na całą drogę. */
   frame(): { at: THREE.Vector3; n: THREE.Vector3; d: number } { const b = new THREE.Box3(), n = new V(); for (const g of this.segs) for (const p of g.p) b.expandByPoint(this.w(p)); for (const s of this.spots.slice(this.spots.length > 2 && !this.phases.length ? 1 : 0)) n.add(this.wn(s.at, s.n)); if (n.lengthSq() < 0.05) { const s = this.spots[this.spots.length - 1]!; n.copy(this.wn(s.at, s.n)); } const size = b.getSize(new V()).length(); return { at: b.getCenter(new V()), n: n.normalize(), d: Math.max(this.small ? 0.42 : 0.52, Math.min(2, 0.34 + size * 2.3)) }; }
   /** Miejsca drogi na ciele, od początku do celu: kamera ma je widzieć, a podpisy omijać. */

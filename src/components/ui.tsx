@@ -7,6 +7,8 @@ const PATHS: Record<string, string> = {
   target: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 3v3M12 18v3M3 12h3M18 12h3', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', body: 'M12 7.5a2.4 2.4 0 100-4.8 2.4 2.4 0 000 4.8zM12 9.5v6M6 11.5l6-2 6 2M12 15.5l-3 6M12 15.5l3 6', heart: 'M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.3 4.3 4.3 0 0119.500 10c0 5.400-7.500 10-7.500 10z',
   run: 'M14.500 5.200a1.700 1.700 0 100-3.400 1.700 1.700 0 000 3.400zM7 10l3.500-3 3.500 1.500 1.500 3.500H19M12.500 8.500l-2 5.500 3.500 2.500v5M10.500 14L8.500 17.500H4', list: 'M4 6h16M4 12h16M4 18h16', turn: 'M4 12a8 4 0 0116 0 8 4 0 01-11 3.700M9 12.500v3.700h3.700', flip: 'M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3', warn: 'M12 4l9 16H3zM12 10v4.500M12 17.300v.2',
 };
+/** Gwiazdka przy kości albo mięśniu: dokłada do własnej listy, z której pyta sprawdzian. */
+export function Star({ id }: { id: string }) { const { state, dispatch } = useApp(), on = state.mine.includes(id); return <button type="button" aria-pressed={on} className="inline-flex min-h-11 items-center gap-2 font-semibold text-main" onClick={() => dispatch({ t: 'mine', id })}><Icon name={on ? 'check' : 'plus'} className="size-5" />{on ? 'Na Twojej liście do nauki' : 'Dodaj do mojej listy'}</button>; }
 export const Icon = ({ name, className = 'size-6' }: { name: string; className?: string }) => <svg viewBox="0 0 24 24" className={`${className} shrink-0`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>;
 
 export const EV: Record<Ev, { t: string; d: string; c: string }> = {

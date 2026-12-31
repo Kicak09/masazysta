@@ -8,6 +8,7 @@ import { GEAR_FOR, GEAR_NEVER, GEAR } from '../data/gear';
 import { PRESSURE_SCALE } from '../data/techniques';
 import { outcome } from '../engine/triage';
 import { doseFor } from '../engine/dawka';
+import { CALF } from '../engine/prowadz';
 import { CONDITION } from '../data';
 import { useApp, go, uid } from '../hooks/app';
 import { Player, type PStep } from '../components/Player';
@@ -32,7 +33,6 @@ const checkFor = (id: string): NonNullable<PStep['check']> => MUSCLE_CHECK[id] =
 /** Sprawdzenie widać na stojącym lub siedzącym modelu, choć osoba leży. */
 const upright = (id: string): boolean => { if (!MUSCLE_CHECK[id]) return false; const s = solve(checkMotion(MUSCLE_CHECK[id]!, [-0.1, 1, 0.1], [0, 0, -1]).pose(0)); return s.p[J.klatka]![1] - s.p[J.miednica]![1] > 0.12; };
 /** Łydka: zakrzep trzeba wykluczyć, zanim ktoś naciśnie. */
-const CALF = new Set(['gastrocnemius', 'soleus', 'popliteus', 'tibialis-posterior']);
 export const CLOT = ['Jedna łydka jest wyraźnie grubsza albo spuchnięta', 'Skóra jest cieplejsza, czerwona albo sina', 'Boli od wczoraj lub kilku dni bez treningu ani urazu', 'W ostatnich 3 miesiącach: operacja, gips, leżenie, długa podróż albo poród, a łydka teraz boli', 'Nowotwór, ciąża, tabletki antykoncepcyjne albo inne hormony, a łydka boli bez powodu', 'Był już kiedyś zakrzep'];
 const see = (e: HTMLElement | null) => { e?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 const v3 = (v: { x: number; y: number; z: number }): [number, number, number] => [v.x, v.y, v.z];

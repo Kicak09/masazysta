@@ -151,12 +151,16 @@ export const PLANS: Record<string, Stage[]> = {
   'i-golen-but': p(['przod-stopy']), 'i-fhl': p(['wspiecia'], ['wspiecia-jedna']), 'i-biodro-tancerza': p(['kolano-w-gore', 'mostek']),
 };
 /** Gotowe zestawy na liście ćwiczeń. */
-export const KITS: { id: string; name: string; why: string; ex: string[] }[] = [
-  { id: 'biegacz', name: 'Siła dla biegaczy', why: 'Dwa razy w tygodniu, około 20 minut. Pomaga biec oszczędniej. O kontuzjach badania mówią różnie: w jednym było ich o połowę mniej, w innym tyle samo.', ex: ['wspiecia-ugiete', 'przysiad-jedna', 'mostek-jedna', 'noga-w-bok', 'deska-bok'] },
+export const KITS: { id: string; name: string; why: string; ex: string[]; sets?: number }[] = [
+  { id: 'biegacz', name: 'Siła dla biegaczy', why: 'Dwa razy w tygodniu. Pomaga biec oszczędniej. O kontuzjach badania mówią różnie: w jednym było ich o połowę mniej, w innym tyle samo.', ex: ['wspiecia-ugiete', 'przysiad-jedna', 'mostek-jedna', 'noga-w-bok', 'deska-bok'] },
   { id: 'plywak', name: 'Barki dla pływaków', why: 'Dwa lub trzy razy w tygodniu, na lądzie.', ex: ['bark-na-zewnatrz', 'wioslowanie', 'guma-nad-glowe', 'lopatki-lezac', 'otwieranie-klatki'] },
   { id: 'kolarz', name: 'Kark i plecy dla kolarzy', why: 'Dwa lub trzy razy w tygodniu.', ex: ['izometria-karku', 'ptak-pies', 'martwy-ciag', 'rozciaganie-zginacza'] },
-  { id: 'biurko', name: 'Przerwa od biurka', why: 'Cztery minuty, bez przebierania się.', ex: ['broda-siad', 'obrot-glowy', 'skret-siedzac', 'wstawanie'] },
+  { id: 'biurko', name: 'Przerwa od biurka', why: 'Bez przebierania się, po jednej serii.', sets: 1, ex: ['broda-siad', 'obrot-glowy', 'skret-siedzac', 'wstawanie'] },
 ];
+/** Ile sekund trwa ćwiczenie razem z przerwami. Tempo bierze z opisu „3 s w dół”, bez opisu liczy 3 s na powtórzenie. */
+export const lasts = (e: Exercise, sets = e.sets): number => { const pace = [...(e.slow ?? '').matchAll(/(\d+) s/g)].reduce((n, m) => n + +m[1]!, 0), one = (e.sec ?? (e.reps ?? 10) * (pace ? pace + 1.5 : 3)) * (e.each ? 2 : 1); return sets * one + (sets - 1) * (e.rest ?? (e.each ? 30 : 60)); };
+/** Czas całego zestawu w minutach, z przejściem między ćwiczeniami. */
+export const kitMinutes = (ex: string[], sets?: number): number => Math.round(ex.reduce((n, id) => { const e = EXERCISE[id]!; return n + lasts(e, sets ? Math.min(sets, e.sets) : e.sets) + 30; }, 0) / 60);
 /** „3 × 12 na stronę”, „4 × 30 s”. */
 export const dose = (e: Exercise): string => `${e.sets} × ${e.sec ? `${e.sec} s` : e.reps}${e.each ? ' na stronę' : ''}`;
 /** Problemy, w których to ćwiczenie jest w planie. */

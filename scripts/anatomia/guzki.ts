@@ -1,6 +1,6 @@
 /** Dopisuje do points.json guzki kostne, których nie było w pierwszym eksporcie, i poprawia te źle postawione.
- *  Uruchom: node --experimental-strip-types scripts/anatomia/guzki.ts  (liczy z gotowej siatki body.bin) */
-import { readFileSync, writeFileSync } from 'node:fs'; import { inflateRawSync } from 'node:zlib'; import { Vector3 } from 'three'; import { decode, through, toScene, dirToScene } from '../../src/scene/body.ts';
+ *  Uruchom: npx esbuild scripts/anatomia/guzki.ts --bundle --format=esm --platform=node --outfile=scripts/anatomia/guzki.mjs && node scripts/anatomia/guzki.mjs  (liczy z gotowej siatki body.bin) */
+import { readFileSync, writeFileSync } from 'node:fs'; import { inflateRawSync } from 'node:zlib'; import { Vector3 } from 'three'; import { decode, through, toScene, dirToScene } from '../../src/scene/body';
 const R = new URL('../../public/model/', import.meta.url).pathname; const M = JSON.parse(readFileSync(R + 'points.json', 'utf8')), b = decode(JSON.parse(readFileSync(R + 'body.json', 'utf8')), M, new Uint8Array(inflateRawSync(readFileSync(R + 'body.bin'))));
 type P = [number, number, number]; const A: [number, number] = [-9999, 9999];
 /** Skrajny punkt kości w kierunku `d`, w pudełku (mm atlasu, strona prawa: x−, przód: y−). */
@@ -17,6 +17,10 @@ const L: Record<string, [P, P]> = {
   lodkowata: [ext('step.R', [1, -0.4, 0], [A, [-125, -80], A]), M_],
   'podstawa-piatej': [ext('stopa.R', [-1, 0.9, 0], [[-150, -105], A, A]), B],
   'wyrostek-promieniowy': [ext('promieniowa.R', [-0.4, 0, -1]), B],
+  'kolec-przedni-dolny': [[-98, -128, 868], F],
+  'guzek-mniejszy': [ext('ramienna.R', [0.35, -1, 0], [A, A, [1312, 1332]]), F],
+  'glowa-promieniowa': [ext('promieniowa.R', [-1, 0.5, 0], [A, A, [1030, 1047]]), [0.9, -0.44, 0]],
+  grochowata: [ext('nadgarstek.R', [1, -0.8, 0]), F],
   'wyrostek-lokciowy-dol': [ext('lokciowa.R', [0.1, 0.4, -1]), T],
 };
 for (const [id, [p, d]] of Object.entries(L)) for (const side of ['R', 'L'] as const) {

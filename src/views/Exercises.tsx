@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { CONDITION } from '../data';
-import { EXERCISE, EXERCISES, EX_AREAS, KITS, LESS, PLANS, dose, usedIn, type Exercise } from '../data/exercises';
+import { EXERCISE, EXERCISES, EX_AREAS, KITS, LESS, PLANS, dose, kitMinutes, usedIn, type Exercise } from '../data/exercises';
 import { clipOf } from '../motion/clips';
 import { Mover, type Variant } from '../components/Mover';
 import { Peek } from '../components/Figure';
@@ -15,7 +15,7 @@ export const ExCard = ({ e, from, n }: { e: Exercise; from?: string; n?: number 
 export function Exercises() {
   const [area, setArea] = useState<string | null>(null);
   return <Page title="Ćwiczenia" lead="Stuknij, a zobaczysz ruch na modelu. Apka policzy powtórzenia i przerwy." back="/po">
-    <h2 className="mb-2 text-xl">Zestawy</h2><div className="space-y-2">{KITS.map((k) => <a key={k.id} href={`#/cwiczenia/${k.ex[0]}/zestaw-${k.id}`} className="block rounded-2xl bg-panel p-3 active:bg-raised"><span className="flex items-center gap-2"><span className="flex-1 text-lg font-bold">{k.name}</span><Icon name="next" className="size-5 text-mute" /></span><span className="mt-2 flex gap-1.5">{k.ex.map((x) => <Peek key={x} get={() => clipOf(x)} className="aspect-square min-w-0 flex-1" />)}</span><span className="mt-2 block text-base text-mute">{k.why}</span></a>)}</div>
+    <h2 className="mb-2 text-xl">Zestawy</h2><div className="space-y-2">{KITS.map((k) => <a key={k.id} href={`#/cwiczenia/${k.ex[0]}/zestaw-${k.id}`} className="block rounded-2xl bg-panel p-3 active:bg-raised"><span className="flex items-center gap-2"><span className="flex-1 text-lg font-bold">{k.name}</span><Icon name="next" className="size-5 text-mute" /></span><span className="mt-2 flex gap-1.5">{k.ex.map((x) => <Peek key={x} get={() => clipOf(x)} className="aspect-square min-w-0 flex-1" />)}</span><span className="mt-2 block font-semibold">{k.sets ? `Około ${kitMinutes(k.ex, k.sets)} minuty` : `Około ${kitMinutes(k.ex)} minut. Po dwie serie: ${kitMinutes(k.ex, 2)}`}</span><span className="block text-base text-mute">{k.why}</span></a>)}</div>
     <h2 className="mt-7 mb-2 text-xl">Wszystkie</h2><div className="mb-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Część ciała"><button type="button" role="radio" aria-checked={!area} className="chip" onClick={() => setArea(null)}>Całe ciało</button>{EX_AREAS.map((a) => <button key={a.id} type="button" role="radio" aria-checked={area === a.id} className="chip" onClick={() => setArea(a.id)}>{a.name}</button>)}</div>
     {EX_AREAS.filter((a) => !area || a.id === area).map((a) => <section key={a.id} className="mb-6">{!area && <h3 className="mb-2 font-bold text-mute">{a.name}</h3>}<div className="grid gap-2 sm:grid-cols-2">{EXERCISES.filter((e) => e.area === a.id).map((e) => <ExCard key={e.id} e={e} />)}</div></section>)}
   </Page>;
@@ -37,9 +37,9 @@ function trail(id: string, from?: string): { back: { href: string; label: string
   return { back: { href: '/cwiczenia', label: 'Ćwiczenia' }, list: [], head: '' };
 }
 export function ExerciseGuide({ id, from }: { id: string; from?: string | undefined }) {
-  const e = EXERCISE[id]!, t = trail(id, from), i = t.list.indexOf(id), nx = i >= 0 ? t.list[i + 1] : undefined; const [side, setSide] = useState<'R' | 'L'>('R');
-  const variants: Variant[] = [{ name: 'Dobrze', move: clipOf(id)!, glow: e.muscles }, ...(e.bad ? [{ name: 'Częsty błąd', bad: true, move: clipOf(e.bad)!, glow: e.muscles }] : [])]; const [v, setV] = useState(0); const uses = usedIn(id);
-  return <Mover id={`cw-${id}`} title={e.name} back={t.back} variants={variants} at={v} onAt={setV} speed={2} coach={e} next={nx ? { href: `/cwiczenia/${nx}/${from}`, name: EXERCISE[nx]!.name } : undefined} {...(e.each ? { side, onSide: setSide } : {})} {...(t.head ? { top: <p className="text-base font-semibold text-mute">{t.head}{t.list.length > 1 && i >= 0 && <span className="font-normal">, ćwiczenie {i + 1} z {t.list.length}</span>}</p> } : {})}>
+  const e = EXERCISE[id]!, t = trail(id, from), i = t.list.indexOf(id), nx = i >= 0 ? t.list[i + 1] : undefined; const { state } = useApp(); const hurt = !!from && !!PLANS[from] && state.draft ? state.draft.k.side : null, [side, setSide] = useState<'R' | 'L'>(hurt ?? 'R');   // z planu: zaczynamy od nogi, która boli
+  const variants: Variant[] = [{ name: 'Dobrze', move: clipOf(id)!, glow: e.muscles }, ...(e.bad ? [{ name: 'Częsty błąd', bad: true, move: clipOf(e.bad)!, glow: e.muscles }] : [])]; const sets = KITS.find((k) => from === `zestaw-${k.id}`)?.sets; const [v, setV] = useState(0); const uses = usedIn(id);
+  return <Mover id={`cw-${id}`} title={e.name} back={t.back} variants={variants} at={v} onAt={setV} speed={2} coach={sets ? { ...e, sets } : e} next={nx ? { href: `/cwiczenia/${nx}/${from}`, name: EXERCISE[nx]!.name } : undefined} {...(e.each ? { side, onSide: setSide } : {})} {...(t.head ? { top: <p className="text-base font-semibold text-mute">{t.head}{t.list.length > 1 && i >= 0 && <span className="font-normal">, ćwiczenie {i + 1} z {t.list.length}</span>}</p> } : {})}>
     {v === 1 ? <Note tone="stop" title="Tak nie">{e.wrong}</Note> : <p className="text-lg font-semibold text-deep">{e.cue}</p>}
     <Past e={e} /><Dose e={e} />{e.stop && <Note tone="warn">{e.stop}</Note>}
     <Items list={e.how} num />

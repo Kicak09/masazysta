@@ -9,7 +9,7 @@ export const MUSCLES_DOL: Muscle[] = [
   {
     id: 'iliacus', pl: 'Biodrowy', lat: 'musculus iliacus',
     feels: 'Tępy ból w pachwinie albo z przodu biodra, gorszy przy staniu i przy prostowaniu się po siedzeniu.',
-    pose: 'plecy', poseNote: 'Zegnij kolana osoby i podeprzyj je wałkiem, wtedy brzuch mięknie. Można też w półobrocie na bok.',
+    pose: 'plecy', poseNote: 'Możesz też pracować w półobrocie na bok.',
     points: [{ id: 'biodrowy-1', name: 'Wewnętrzna strona talerza biodrowego', refers: ['pachwina', 'udo-przod', 'ledzwie'], refersText: 'Pachwina i przód uda, czasem pionowy pas przy lędźwiach po tej samej stronie.' }],
     grip: 'opuszki', motion: 'ucisk',
     find: [

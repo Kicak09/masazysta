@@ -62,7 +62,7 @@ export function Guided({ cond, r, back, side, mid, start: intro, hold, end: outr
     if (move) { stage.set({ ...BARE, pose: 'stoi', move }); stage.view3(move.views?.[0]?.view ?? move.view); stage.restart(); return; }
     const work = { point: s.point!, side: t.side, grip: s.grip!, motion: s.motion!, from: s.from, to: s.to, two: s.two }; const stop = s.stop && s.to ? stage.mm(s.edge ?? s.to, t.side) : null; // edge: tu dochodzą opuszki, gdy środek dłoni jest w `to`
     stage.set({ ...BARE, pose: s.pose!, work, marks: stop ? [{ at: stop, r: 0.02, color: '#c2362b', a: 0.9, style: 2 }] : [], labels: stop ? [{ at: stop, text: s.stop!, tone: 'stop' }] : [] });
-    if (s.from && s.to) { const p = stage.point(s.point!, t.side); stage.look({ at: stage.mm(s.from, t.side).lerp(stage.mm(s.to, t.side), 0.3), n: p.d.clone().negate(), d: 1.1 }); } else stage.lookAtPoint(s.point!, t.side, work, 0.95); stage.restart();
+    if (s.from && s.to) { const p = stage.point(s.point!, t.side), n = p.d.clone().negate(); if (s.pose === 'plecy') n.x += t.side === 'R' ? -1.5 : 1.5; /* przód uda z boku, nie znad pachwiny */ stage.look({ at: stage.mm(s.from, t.side).lerp(stage.mm(s.to, t.side), s.pose === 'plecy' ? 0.05 : 0.3), n: n.normalize(), d: 1.0 }); } else stage.lookAtPoint(s.point!, t.side, work, 0.95); stage.restart();
   }, [stage, s, t.side, move, over, seek, here]); // eslint-disable-line
   // Zmiana pozycji: najpierw widać, jak stanąć przy osobie, a po „Gotowe” kamera podjeżdża do dłoni.
   const helps = !over && i >= 0 && (move ? !!move.place : !!s.grip); const wide = wait || (gap && (t.first || turns[i - 1]?.side !== t.side)); useEffect(() => { if (stage && helps && !seek) stage.far(wide); }, [stage, wide, helps, i, t.side, seek]); // eslint-disable-line

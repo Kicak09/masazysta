@@ -1,3 +1,4 @@
+import { atPain } from '../data/palec';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Place, Side, Sport } from '../types';
 import { GROUPS, PLACE, PLACES } from '../data/places';
@@ -42,7 +43,7 @@ export function Pain({ sub }: { sub: string | undefined }) {
 
   useEffect(() => { // co widać
     if (!stage || test) return; 
-    stage.set({ ...BARE, pose: 'stoi', marks: painMarks(stage, k), labels: focus && zoom ? [{ at: spot(stage, k, focus, k.side).at, text: PLACE[focus]!.name, tone: 'stop' }] : [] });
+    stage.set({ ...BARE, pose: 'stoi', marks: painMarks(stage, k), labels: focus && zoom ? [spot(stage, k, focus, k.side)].map((q) => ({ at: q.at, d: q.n.clone().negate(), text: PLACE[focus]!.name, tone: 'stop' as const })) : [] });
   }, [stage, k.places, k.dots, k.side, k.both, step, test?.id, zoom]); // eslint-disable-line
   useEffect(() => { // kamera
     if (!stage || test) return; if (picking && focus && tapped.current === focus && zoom) return; /* po stuknięciu kamera zostaje tam, gdzie palec */ if (!zoom || !focus) { const T = stage.place('brzuch', 'R').at.clone().set(0, 0.92, 0); stage.look({ at: T, d: 3.3, az: back ? 180 : 0, el: 3 }); return; }
@@ -50,8 +51,8 @@ export function Pain({ sub }: { sub: string | undefined }) {
   }, [stage, step, focus, k.side, zoom, test?.id]); // eslint-disable-line
   useEffect(() => {
     if (!stage || step !== 'miejsce') return;
-    stage.onPick = (p) => { if (!p) return; const mine: Side = p.at.x <= 0 ? 'R' : 'L', side = adding || (close && k.places.length > 1) ? k.side : mine; const d = nearest(stage, p, side); const hit = d[0]!.id; setNear(d.slice(0, 4).filter((x) => x.away < 0.13 && x.gap < 0.04).map((x) => x.id)); const rest = adding ? k.places : k.places.slice(0, -1); set([...rest.filter((x) => x !== hit), hit].slice(-3), side, { ...k.dots, [hit]: dotOf(p, d) }, k.both || rest.length ? k.both : oneSide(p, hit)); tapped.current = hit; if (!stage.close) stage.zoomTo(p.at, p.at.y > 0.6 && p.at.y < 0.96 && p.n.z > 0.6 ? (side === 'R' ? -38 : 38) : 0, p.n); setAdding(false); setClose(true); setBack(p.n.z < 0); };
-    return () => { stage.onPick = null; };
+    stage.onPick = (p) => { if (!p) return; const mine: Side = p.at.x <= 0 ? 'R' : 'L', side = adding || (close && k.places.length > 1) ? k.side : mine; const d = nearest(stage, p, side); const hit = d[0]!.id; setNear(d.slice(0, 4).filter((x) => x.away < 0.13 && x.gap < 0.04).map((x) => x.id)); const rest = adding ? k.places : k.places.slice(0, -1); set([...rest.filter((x) => x !== hit), hit].slice(-3), side, { ...k.dots, [hit]: dotOf(p, d) }, k.both || rest.length ? k.both : oneSide(p, hit)); tapped.current = hit; if (!stage.close) stage.zoomTo(p.at, p.at.y > 0.6 && p.at.y < 0.96 && p.n.z > 0.6 ? (side === 'R' ? -38 : 38) : 0, p.n); setAdding(false); setClose(true); };
+    stage.onRear = setBack; return () => { stage.onPick = null; stage.onRear = null; };
   }, [stage, step, k, adding, close]); // eslint-disable-line
 
   const i = ORDER.indexOf(step), to = (s: StepId) => { put({}, s); go(`/boli/${s}`); };
@@ -81,7 +82,7 @@ export function Pain({ sub }: { sub: string | undefined }) {
   if (step === 'ruchy') { title = 'Przy czym boli?'; body = <><p className="text-mute">Zaznacz to, co naprawdę wywołuje ten ból. Najlepiej sprawdź teraz.</p>{many('Ruchy i sytuacje', optionsFor(MOVES, k, 'moves'), 'moves')}</>; }
   if (step === 'objawy') { title = 'Czy jest coś jeszcze?'; body = many('Zaznacz, co się zgadza', optionsFor(SIGNS, k, 'signs'), 'signs') || <p>Nie mam tu więcej pytań do tego miejsca.</p>; }
   if (step === 'testy' && test && k.alone === undefined) return <><Tools back={{ href: '/boli/objawy', label: 'Pytania' }} motion={false} plain /><Sheet id="kto" size="true"><div className="space-y-4"><h1 className="text-2xl">Sprawdzić to dokładniej?</h1><p>Najwyżej cztery krótkie testy odróżnią problemy, które bolą podobnie. Część robi druga osoba, ale mam też wersje w pojedynkę.</p><div className="grid gap-2"><button type="button" className="btn btn-main min-h-14" onClick={() => with_(false)}>Tak, ktoś mi pomoże</button><button type="button" className="btn btn-main min-h-14" onClick={() => with_(true)}>Tak, w pojedynkę</button><button type="button" className="btn btn-quiet min-h-14" onClick={() => go('/boli/wynik')}>Nie, od razu pokaż wynik</button></div></div></Sheet></>;
-  if (step === 'testy' && test) return <TestStep key={test.id} solo={!!k.alone} onAlone={() => with_(true)} t={test} side={k.side} n={`Test ${Object.keys(k.tests).filter((t) => !TEST[t]?.part).length + 1}, najwyżej 4`} back={{ href: '/boli/objawy', label: 'Pytania' }} onAnswer={answer} onSkip={() => go('/boli/wynik')} />;
+  if (step === 'testy' && test) return <TestStep key={test.id} solo={!!k.alone} onAlone={() => with_(true)} t={atPain(test, k.places)} side={k.side} n={`Test ${Object.keys(k.tests).filter((t) => !TEST[t]?.part).length + 1}, najwyżej 4`} back={{ href: '/boli/objawy', label: 'Pytania' }} onAnswer={answer} onSkip={() => go('/boli/wynik')} />;
   if (step === 'wynik') return <Result k={k} onBack={prev} />;
   return (
     <>

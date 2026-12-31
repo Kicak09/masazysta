@@ -10,14 +10,15 @@ const time = (t: string): [number, number] => {
   if (/30 do 60 s/.test(t)) return [45, 2]; if (/20–30 s/.test(t)) return [25, 2]; if (/przez 60 s/.test(t)) return [60, 1]; if (/kilkanaście sekund/.test(t)) return [15, 2]; if (/lekko 30 s/.test(t)) return [30, 2]; if (/5–6 łagodnych/.test(t)) return [30, 2]; if (/5 razy|trzy spokojne oddechy/.test(t)) return [30, 1]; return [45, 2];
 };
 export function selfPlan(m: Muscle): SelfPlan {
-  const t = m.self, [sec, reps] = time(t), max = GENTLE.has(m.id) ? 3 : 5;
+  const t = m.self, [sec, reps] = time(t), max = GENTLE.has(m.id) ? 3 : 4;
   if (INSTEAD(m)) return { sec, reps, max: 0, hint: ['Ruszaj się powoli, w wygodnym zakresie.', 'Oddychaj spokojnie. Tu nic nie ma boleć.', 'Zawroty, prąd albo mrowienie? Przerwij.'] };
   if (/zwiniętym ręcznikiem tuż pod czaszką/.test(t)) return { sec, reps, max: 3, hint: ['Leż i oddychaj. Ręcznik pracuje sam.', 'Broda lekko do szyi, szczęka luźna, nie kręć głową.', 'Zawroty, mdłości albo mocniejszy ból głowy? Wyjmij ręcznik.', 'Głowa robi się ciężka, a kark mięknie? O to chodzi.'] };
   const stop = 'Mrowienie, prąd albo drętwienie? Od razu puść.', done = 'Miejsce mięknie i mniej boli? Wystarczy, przejdź dwa palce dalej.';
+  if (/zadzieraj palce stopy/.test(t)) return { sec, reps, max, hint: ['Łydka leży na wałku. Powoli zadzieraj palce stopy i puszczaj.', `Najwyżej ${max} na 10. Boli mocniej? Podeprzyj się i odciąż nogę.`, stop, done] };
   if (/na wałku/.test(t) && !/opuszkami|Mocniej/.test(t)) return { sec, reps, max, hint: ['Tocz się powoli: trzy sekundy w jedną stronę.', `Najwyżej ${max} na 10. Boli mocniej? Podeprzyj się i odciąż nogę.`, 'Tkliwe miejsce? Zostań na nim i oddychaj.', done] };
   if (/ścian/.test(t)) return { sec, reps, max, hint: ['Oprzyj się lekko. Nacisk ustawiasz odległością stóp od ściany.', `Najwyżej ${max} na 10. Boli mocniej? Stań pewniej na nogach i mniej się opieraj.`, stop, done] };
   if (/piłk|ręcznik/.test(t) && !/Bez piłki|Bez twardych|piłki nie|Na tył/.test(t)) return { sec, reps, max, hint: ['Dociśnij lekko, nie całym ciężarem.', `Najwyżej ${max} na 10. Boli mocniej? Zmniejsz nacisk o połowę.`, stop, done] };
-  if (/Oddychaj, nie dociskaj/.test(t)) return { sec: 45, reps: 1, max: 3, hint: ['Dłoń tylko leży. Nie dociskaj.', 'Oddychaj do brzucha, palce opadają same na wydechu.', 'Czujesz pulsowanie albo prąd w udzie? Zabierz dłoń.'] };
+  if (/Oddychaj, nie dociskaj/.test(t)) return { sec: 45, reps: 1, max: 3, hint: ['Opuszki leżą za brzegiem miednicy. Nie dociskaj.', 'Oddychaj do brzucha, opuszki opadają same na wydechu.', 'Czujesz pulsowanie albo prąd w udzie? Zabierz dłoń.'] };
   return { sec, reps, max, hint: ['Dociskaj na wydechu, powoli.', `Najwyżej ${max} na 10. Boli mocniej? Zmniejsz nacisk o połowę.`, stop, done] };
 }
 /** „Poproś o ruch: mięsień twardnieje” powiedziane do kogoś, kto szuka na sobie. */

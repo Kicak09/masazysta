@@ -22,6 +22,9 @@ export const BONE_LAY: Record<string, Lay> = {
   c7: 'kark-w-dol', c2: 'kark-w-dol', potylica: 'siad', kretarz: 'na-boku', 'szczyt-kretarza': 'na-boku', 'szpara-przysrodkowa': 'kolano-zgiete', 'szpara-boczna': 'kolano-zgiete', 'nadklykiec-boczny-uda': 'kolano-zgiete', 'guzek-gerdyego': 'kolano-zgiete', 'glowa-strzalki': 'kolano-zgiete', guzowatosc: 'kolano-zgiete', 'gesia-stopka': 'kolano-zgiete',
   'kostka-przysrodkowa': 'kostka-na-kolanie', lodkowata: 'kostka-na-kolanie', 'podporka-skokowa': 'kostka-na-kolanie', 'guzek-listera': 'dlon-w-dol', 'guz-pietowy': 'kostka-na-kolanie', lokiec: 'lokiec-zgiety', 'nadklykiec-boczny': 'dlon-w-dol', 'glowa-promieniowa': 'dlon-w-dol', grochowata: 'dlon-w-gore', 'wyrostek-promieniowy': 'dlon-w-dol', 'wyrostek-lokciowy-dol': 'dlon-w-dol',
 };
+/** Ucisk szpary zaczyna się po tej stronie kolana, która boli. */
+export const atPain = (t: Test, places: string[]): Test => (t.id === 't-szpara' && places.some((p) => /kolano-bok|szpara-boczna|kolano-tyl-bok|rzepka-bok|glowa-strzalki/.test(p)) && !places.some((p) => /wewn|przysrodkowa/.test(p)) ? (OUTER ??= { ...t, focus: 'szpara-boczna' }) : t);
+let OUTER: Test | undefined;
 export function testRoute(t: Test): Route | null {
-  if (ASK.has(t.id)) return null; const turn = t.id === 'ts-ottawa' || t.id === 't-szpara' ? { turn: true as const } : {}; const [via, stop] = VIA[t.id] ?? [[]]; const legs = via.map((x) => ({ to: b(x) })); return { ...turn, from: null, legs: stop ? legs : [...legs, { to: { k: 'mm', at: PLACE[t.focus]!.at } }] };
+  if (ASK.has(t.id)) return null; const turn = t.id === 'ts-ottawa' || t.id === 't-szpara' ? { turn: true as const } : {}; const [via, stop] = VIA[t.id] ?? [[]]; const legs = (t.focus === 'szpara-boczna' ? [...via].reverse() : via).map((x) => ({ to: b(x) })); return { ...turn, from: null, legs: stop ? legs : [...legs, { to: { k: 'mm', at: PLACE[t.focus]!.at } }] };
 }

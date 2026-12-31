@@ -23,7 +23,7 @@ export const MUSCLES_DOL: Muscle[] = [
     done: [STALY, 'Udo leży niżej, bliżej stołu.', 'Brzuch mięknie i palce osiadają głębiej bez dokładania siły.'],
     retest: 'Stanie prosto i krok w tył: porównaj ciągnięcie z przodu biodra przed pracą i po niej.',
     self: 'Połóż się na plecach ze zgiętymi kolanami i wsuń opuszki za wewnętrzny brzeg miednicy. Oddychaj, nie dociskaj. Piłki, haka ani odważnika w brzuch nie wkładaj, lepiej rozciągnij przód biodra w wykroku.',
-    avoid: 'Nie schodź w zgięcie pachwiny: leżą tam nerw, tętnica i żyła udowa. Tętno, mrowienie, parcie na mocz albo ból brzucha oznacza, że puszczasz od razu. Nie pracuj na brzuchu w ciąży, przy tętniaku aorty, lekach przeciwkrzepliwych, zaostrzeniu choroby jelit i po świeżej operacji. Ból głęboko w pachwinie przy lądowaniu, w nocy albo z utykaniem to możliwe złamanie zmęczeniowe: bez masażu, lekarz dziś.',
+    avoid: 'Nie schodź w zgięcie pachwiny: leżą tam nerw, tętnica i żyła udowa. Tętno, mrowienie, parcie na mocz albo ból brzucha oznacza, że puszczasz od razu. Mrowienie z boku uda to nerw skórny, który biegnie tuż przy kolcu biodrowym: puść i przesuń palce o dwa palce dalej od kolca, w górę talerza. Nie pracuj na brzuchu w ciąży, przy tętniaku aorty, lekach przeciwkrzepliwych, zaostrzeniu choroby jelit i po świeżej operacji. Ból głęboko w pachwinie przy lądowaniu, w nocy albo z utykaniem to możliwe złamanie zmęczeniowe: bez masażu, lekarz dziś.',
     zones: ['trojkat-udowy', 'aorta'],
     ev: 'C', evNote: 'Nie ma badań pracy na samym mięśniu biodrowym, uczymy go z praktyki terapeutów. Badania dotyczyły jego sąsiada, mięśnia lędźwiowego, i dały niejednoznaczne wyniki.',
   },

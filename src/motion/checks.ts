@@ -1,5 +1,5 @@
 import { add, len, mul as scale, sub, unit, type V3 } from './math';
-import { carry, influence, J, JOINTS, solve, type LimbPose, type Pose } from './rig';
+import { carry, influence, J, JOINTS, RIGID, solve, type JointId, type LimbPose, type Pose } from './rig';
 import { CHAIR, clip, crook, fig4, MATX, MATZ, names, onSide, PILLOW_SIDE, prone, shot, sit, stand, supine, tempo } from './clips';
 import { forearm, raise, TABLE } from './tests';
 import { mirror } from './mirror';
@@ -85,7 +85,7 @@ const K: Record<string, Kind> = {
   'plecy-okragle': { pose: (s) => sit({ trunk: { ledzwie: [20 * s, 0, 0], klatka: [24 * s, 0, 0], szyja: [16 * s, 0, 0], glowa: [8 * s, 0, 0] } }), props: [STOOL] },
   'bark-siad-gora': { pose: (s) => sit(arm({ bark: { unies: 20 * s }, ramie: { zgiecie: 6, bok: 8 }, lokiec: 60 })), props: [STOOL] },
   'bark-siad-przod': { pose: (s) => sit(arm({ bark: { przod: -10 + 26 * s }, ramie: { zgiecie: 6, bok: 8 }, lokiec: 60 })), props: [STOOL] },
-  'reka-siad-gora': { pose: (s) => sit(arm({ bark: { unies: 3 * s, obrot: 56 * s }, ramie: { zgiecie: 8, bok: 8 + 82 * s, rot: -20 * s }, lokiec: 14 })), props: [STOOL] },
+  'reka-siad-gora': { pose: (s) => sit(arm({ bark: { unies: 3 * s, obrot: 36 * s, przod: 9 * s }, ramie: { zgiecie: 8, bok: 8 + 62 * s, rot: -16 * s }, lokiec: 14 })), props: [STOOL] },
   'obrot-siad': { pose: (s) => sit(arm({ ramie: { zgiecie: 6, bok: 6, rot: 48 - 78 * s }, lokiec: 90, palce: 20 })), props: [STOOL] },
   'dlon-na-plecach': { pose: (s) => sit(arm(s < 0.02 ? { ramie: { zgiecie: 4, bok: 8, rot: 10 }, lokiec: 60 } : { ramie: { zgiecie: 4 - 32 * s, bok: 8 + 16 * s, rot: 10 + 66 * s }, lokiec: 60 + 36 * s, bark: { przod: 6 * s } })), props: [STOOL] },
   'kolano-siad': { pose: (s) => sit({ legs: { R: { biodro: { zgiecie: 88 }, kolano: 88 - 58 * s, kostka: { grzbiet: 0 } } } }), props: [STOOL] },
@@ -109,6 +109,8 @@ export const MUSCLE_CHECK: Record<string, string> = {
   'rectus-femoris': 'noga-gora', 'vastus-lateralis': 'kolano-napnij', 'vastus-medialis': 'kolano-napnij', adductores: 'kolana-razem', 'biceps-femoris': 'kolano-zgiecie', semitendinosus: 'kolano-zgiecie', gastrocnemius: 'stopa-dol', soleus: 'stopa-dol-zgiete', 'tibialis-anterior': 'stopa-gora-srodek', fibulares: 'podeszwa-zewn', 'tibialis-posterior': 'podeszwa-srodek', 'extensores-digitorum-pedis': 'palce-stopy-gora', 'abductor-hallucis': 'palce-stopy-dol', 'flexor-digitorum-brevis': 'palce-stopy-dol', 'quadratus-plantae': 'palce-stopy-dol',
 };
 const f = new Float32Array(JOINTS.length); const jointAt = (v: V3): number => { influence(v[0], v[1], v[2], f); let b = 0; f.forEach((x, i) => { if (x > f[b]!) b = i; }); return b; };
+/** Staw, z którym jedzie ta kość. */
+const ofBone = (part: string): number => { const r = RIGID[part.replace(/\.[LR]$/, '')]!; return J[(['miednica', 'glowa', 'klatka'].includes(r) ? r : r + part.slice(-2)) as JointId]; };
 /** Miejsca na końcach kończyn i głowy: po nich widać, która część ciała rusza się najbardziej. */
 const TIPS: V3[] = [[-0.33, 0.7, 0.06], [-0.27, 1, 0], [0.33, 0.7, 0.06], [-0.1, 0.03, 0.2], [-0.09, 0.05, -0.04], [-0.09, 0.45, 0.06], [0.09, 0.45, 0.06], [0, 1.55, 0.09], [-0.17, 1.33, 0], [0, 1.25, 0.11]];
 /** Kadr obejmuje palec i to, co się rusza. */
@@ -117,12 +119,12 @@ function both(m: Motion, p: V3, d: number, extra?: V3): { at: V3; d: number } {
   if (extra) { const e = carry(b, jointAt(extra), extra); if (!far || len(sub(e, p)) > len(sub(far, p))) far = e; } if (!far) return { at: p, d }; const l = len(sub(far, p)); return l < 0.16 ? { at: p, d } : { at: add(p, scale(sub(far, p), 0.46)), d: Math.min(2, Math.max(d, 0.42 + l * 1.75)) };
 }
 /** Ruch z palcem na miejscu. `at` i `push`: miejsce na skórze i kierunek nacisku w staniu, strona prawa. */
-export function checkMotion(kind: string, at: V3, push: V3, o: { finger?: Help['pose']; from?: V3; d?: number; say?: [string, string]; side?: 'R' | 'L' } = {}): Motion {
-  const k = K[kind]!, j = jointAt(at), t = tempo([1, 1.6, o.say?.[0] ?? 'Teraz ruch: napina się'], [1, 1.4, o.say?.[0] ?? 'Teraz ruch: napina się'], [0, 1.4, o.say?.[1] ?? 'Rozluźnij: mięknie'], [0, 1.2, o.say?.[1] ?? 'Rozluźnij: mięknie']); let m = clip(`spr:${kind}:${o.finger ?? ''}:${at.map((x) => x.toFixed(2)).join()}`, t, (s) => k.pose(s), { props: k.props ?? [] });
+export function checkMotion(kind: string, at: V3, push: V3, o: { finger?: Help['pose']; from?: V3; d?: number; say?: [string, string]; side?: 'R' | 'L'; part?: string } = {}): Motion {
+  const k = K[kind]!, j = o.part ? ofBone(o.part) : jointAt(at), t = tempo([1, 1.6, o.say?.[0] ?? 'Teraz ruch: napina się'], [1, 1.4, o.say?.[0] ?? 'Teraz ruch: napina się'], [0, 1.4, o.say?.[1] ?? 'Rozluźnij: mięknie'], [0, 1.2, o.say?.[1] ?? 'Rozluźnij: mięknie']); let m = clip(`spr:${kind}:${o.finger ?? ''}:${at.map((x) => x.toFixed(2)).join()}`, t, (s) => k.pose(s), { props: k.props ?? [] });
   if (k.table) m = raise(m, 0.62); const s = solve(m.pose(0.36)), p = carry(s, j, at), n = unit(sub(p, carry(s, j, add(at, scale(push, 0.02)))));
   const flat = len([n[0], 0, n[2]]); const inner = p[1] < 0.75 && n[0] * p[0] < 0 && Math.abs(n[0]) > 0.45; const el = inner ? 46 : Math.max(k.table ? 4 : 8, Math.min(52, (Math.asin(Math.max(-1, Math.min(1, n[1]))) * 180) / Math.PI)); const az = flat > 0.55 && !(k.props?.includes(STOOL) && n[1] > 0.45) ? (Math.atan2(n[0], n[2]) * 180) / Math.PI : p[0] < 0.02 ? -112 : 112; const near: View = k.look ? { az: k.look[0], el: k.look[1], d: k.look[2], at: p } : { az: az - 24, el: el + 6, d: o.d ?? 0.95, at: p };
   const bone = !!o.finger && o.finger !== 'opuszki' || !!o.from; if (!k.look) { near.d = bone ? 0.52 : 0.7; if (!k.still) { const w = both(m, p, near.d, k.hand?.at), l = len(sub(w.at, p)); near.at = add(p, scale(sub(w.at, p), bone ? (TIGHT.has(kind) ? 0.12 : 0.45) : 0.95)); near.d = bone ? Math.min(TIGHT.has(kind) ? 0.78 : 0.95, near.d + l * 0.9) : Math.min(1.45, Math.max(near.d, w.d)); } near.at = add(near.at, [0, near.d * 0.03, 0]); if (bone && Math.abs(at[0]) < 0.02) near.az += o.from ? -44 : 78; }
   const head = s.p[J.glowa]!, foot = s.p[J['stopa.R']]!, mid = scale(add(head, foot), 0.5), wide = shot(az - 34, Math.min(30, el), Math.min(3.9, 1.5 + len(sub(head, foot)) * 1.15), [mid[0] * 0.5, Math.max(0.35, mid[1]), mid[2]]); const from = unit(add(scale(n, 0.75), add([p[0] < -0.02 ? -0.35 : 0.3, 0.55, 0], flat > 0.8 ? [0, 0.1, 0] : [0, 0, 0.35])));
-  const views = names(['Z bliska', near], ['Cała postać', wide]); const hands: Help[] = [{ pose: o.finger ?? 'opuszki', at, push, from: o.from ? unit(sub(carry(s, j, add(at, scale(o.from, 0.02))), p)) : from, hand: 'R', ...(o.from ? { fix: true as const } : {}) }, ...(k.hand ? [{ ...k.hand, hand: 'L' as const }] : [])]; const out: Motion = { ...m, hands, flex: (x) => t.s(x), views, view: near, ...(k.look ? {} : { probe: true as const }) }; return o.side === 'L' ? mirror(out) : out;
+  const views = names(['Z bliska', near], ['Cała postać', wide]); const hands: Help[] = [{ pose: o.finger ?? 'opuszki', at, push, ...(o.part ? { part: o.part } : {}), from: o.from ? unit(sub(carry(s, j, add(at, scale(o.from, 0.02))), p)) : from, hand: 'R', ...(o.from ? { fix: true as const } : {}) }, ...(k.hand ? [{ ...k.hand, hand: 'L' as const }] : [])]; const out: Motion = { ...m, hands, flex: (x) => t.s(x), views, view: near, ...(k.look ? {} : { probe: true as const }) }; return o.side === 'L' ? mirror(out) : out;
 }
 void J;

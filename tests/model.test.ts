@@ -10,6 +10,7 @@ const f = (n: string) => readFileSync(new URL(`../public/model/${n}`, import.met
 const body = decode(JSON.parse(f('body.json').toString()), JSON.parse(f('points.json').toString()), new Uint8Array(inflateRawSync(f('body.bin'))));
 
 describe('model anatomiczny', () => {
+  it('stuknięcie dokładnie w róg siatki nie przelatuje na drugą stronę ciała', () => { const { pos, idx } = body.skin; let bad = 0, all = 0; for (let i = 0; i < idx.length; i += 499 * 3) { const a = idx[i]! * 3, v = new THREE.Vector3(pos[a], pos[a + 1], pos[a + 2]), n = nearestSkin(body, v).n, h = through(body, v.clone().addScaledVector(n, 0.02), n.clone().negate(), ['skin'], 0.3)[0]; all++; if (!h || h.dist > 0.024) bad++; } expect(all).toBeGreaterThan(60); expect(bad).toBe(0); });
   it('dekoduje się w całości', () => { expect(body.parts.length).toBeGreaterThan(300); let ok = true; for (const c of [body.skin, body.muscle, body.bone]) for (const x of c.pos) if (!(x > -0.4 && x < 1.7)) ok = false; expect(ok).toBe(true); });
   it.each(Object.entries(body.marks.punkty))('pod palcem w punkcie %s jest właściwy mięsień', (_, p) => {
     const d = dirToScene(p.d), hits = through(body, toScene(p.s).addScaledVector(d, -0.002), d, ['muscle', 'vessel'], 0.14); const ids = hits.map((h) => body.parts[h.part]!.id);

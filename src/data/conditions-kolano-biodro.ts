@@ -34,7 +34,7 @@ export const TESTS_KOLANO: Test[] = [
     worth: 'Tego testu nikt porządnie nie sprawdził. Dodatni pasuje do pasma biodrowo-piszczelowego, ale sam niczego nie przesądza.',
     safety: 'Naciskaj lekko i tylko raz. Tego miejsca potem nie masujesz.' },
   { id: 't-szpara', name: 'Ucisk szpary stawu', who: 'para', pose: 'plecy', focus: 'szpara-przysrodkowa',
-    how: ['Osoba leży na plecach, kolano zgięte do 90 stopni, stopa na stole.', 'Połóż palec obok dolnego brzegu rzepki i przesuwaj go w bok, aż wpadnie w miękki rowek między kością udową a piszczelową.', 'Naciskaj krótko, co centymetr, wzdłuż rowka do tyłu. Sprawdź stronę wewnętrzną i zewnętrzną.', 'Porównaj z drugim kolanem.'],
+    how: ['Osoba leży na plecach, kolano zgięte do 90 stopni, stopa na stole.', 'Połóż palec obok dolnego brzegu rzepki i przesuwaj go w bok, aż wpadnie w miękki rowek między kością udową a piszczelową.', 'Naciskaj krótko, co centymetr, wzdłuż rowka do tyłu. Zacznij od strony, która boli, potem sprawdź drugą.', 'Porównaj z drugim kolanem.'],
     positive: 'Ostry, punktowy, znajomy ból w samym rowku, a nie na kości nad nim ani pod nim.',
     worth: 'Dodatni umiarkowanie przemawia za łąkotką. Ujemny jej nie wyklucza. Badania są słabej jakości i podają różne wyniki.',
     safety: 'Nie naciskaj w dole pod kolanem.' },

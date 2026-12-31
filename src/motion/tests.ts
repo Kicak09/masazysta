@@ -28,7 +28,7 @@ export const raise = (m: Motion, y: number): Motion => ({ ...m, pose: (k) => { c
 const up = (v: Motion['view'], y: number) => ({ ...v, at: add(v.at, [0, y, 0]) });
 
 const MAKE: Record<string, () => Motion | null> = {
-  't-przysiad': () => clipOf('przysiad-gleboki'), 't-gora-rzepki': () => clipOf('przysiad-gleboki'), 't-jedna-noga': () => clipOf('rownowaga'), 'ts-wspiecie-proste': () => clipOf('wspiecia'), 'ts-wspiecie-zgiete': () => clipOf('wspiecia-ugiete'), 'ts-wspiecie-ze-stopnia': () => clipOf('wspiecia-stopien'), 't-wygiecia': () => clipOf('odchylanie'), 'tg-odgiecia': () => clipOf('odchylanie'), 'tg-przod-tyl': () => clipOf('sklon'), 'tg-skret-siedzac': () => clipOf('skret-siedzac'), 'tg-obrot-glowy': () => clipOf('obrot-glowy'), 'ti-sciana-lopatka': () => clipOf('pompka-sciana'), 'ti-ac-krzyzowo': () => clipOf('reka-w-poprzek'),
+  't-przysiad': () => clipOf('przysiad-gleboki'), 't-gora-rzepki': () => clipOf('przysiad-gleboki'), 't-jedna-noga': () => clipOf('rownowaga'), 'ts-wspiecie-proste': () => clipOf('wspiecia'), 'ts-wspiecie-zgiete': () => clipOf('wspiecia-ugiete'), 'ts-wspiecie-ze-stopnia': () => clipOf('wspiecia-porownanie'), 't-wygiecia': () => clipOf('odchylanie'), 'tg-odgiecia': () => clipOf('odchylanie'), 'tg-przod-tyl': () => clipOf('sklon'), 'tg-skret-siedzac': () => clipOf('skret-siedzac'), 'tg-obrot-glowy': () => clipOf('obrot-glowy'), 'ti-sciana-lopatka': () => clipOf('pompka-sciana'), 'ti-ac-krzyzowo': () => clipOf('reka-w-poprzek'),
   'ts-wspiecie-jedna': () => { const m = clipOf('wspiecia-jedna')!; return { ...m, view: m.views![1]!.view }; },
   't-przysiad-skos': () => { const m = clipOf('przysiad-jedna')!; return { ...m, view: m.views![0]!.view, props: [] }; },
   /* kolano */

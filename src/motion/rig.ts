@@ -50,8 +50,11 @@ export function locals(o: Pose): Q4[] {
   }
   return l;
 }
+/** Łopatka obraca się wokół swojego środka, a nie wokół mostka: dolny róg jedzie w bok po żebrach, prawie nie w górę. */
+const BLADE: V3 = [-0.108, 1.325, 0.01];
+const glide = (o: Pose, s: Limb): V3 => { const a = o[s]?.bark?.obrot ?? 0, m = s === 'R' ? -1 : 1, P = REST[J[`obrecz.${s}`]]!, c = sub([BLADE[0] * -m, BLADE[1], BLADE[2]], P); return a ? turn(rz(m * (o[s]?.bark?.unies ?? 0)), sub(c, turn(rz(m * a), c))) : [0, 0, 0]; };
 export function solve(o: Pose): Solved {
-  const l = locals(o), q: Q4[] = [], p: V3[] = []; JOINTS.forEach((_, i) => { const u = PARENT[i]!; if (u < 0) { q[i] = l[i]!; p[i] = o.at ?? REST[i]!; return; } q[i] = qm(q[u]!, l[i]!); p[i] = add(p[u]!, turn(q[u]!, sub(REST[i]!, REST[u]!))); }); return { q, p };
+  const l = locals(o), q: Q4[] = [], p: V3[] = []; JOINTS.forEach((_, i) => { const u = PARENT[i]!; if (u < 0) { q[i] = l[i]!; p[i] = o.at ?? REST[i]!; return; } q[i] = qm(q[u]!, l[i]!); p[i] = add(p[u]!, turn(q[u]!, sub(REST[i]!, REST[u]!))); if (i === J['obrecz.R'] || i === J['obrecz.L']) p[i] = add(p[i]!, turn(q[u]!, glide(o, i === J['obrecz.R'] ? 'R' : 'L'))); }); return { q, p };
 }
 /** Gdzie jest punkt ciała (ze stania) po ułożeniu, gdy należy do jednego stawu. */
 export const carry = (s: Solved, j: number, v: V3): V3 => add(s.p[j]!, turn(s.q[j]!, sub(v, REST[j]!)));

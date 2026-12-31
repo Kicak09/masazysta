@@ -82,6 +82,8 @@ export function normals(p: Float32Array, idx: Uint32Array, n: Float32Array): voi
 }
 
 export interface Hit { part: number; dist: number; at: THREE.Vector3 }
+/** Zapas na brzegu trójkąta. Bez niego promień trafiony dokładnie w róg siatki przelatuje na drugą stronę ciała. */
+const EDGE = 1e-4;
 /** Promień przez całe ciało (w układzie ciała): trafienia od najbliższego, po jednym na strukturę. Służy do „co mam pod palcem”. */
 export function through(body: BodyData, o: THREE.Vector3, d: THREE.Vector3, layers: ('skin' | 'muscle' | 'bone' | 'vessel')[], max = 0.3): Hit[] {
   const best = new Map<number, number>();
@@ -90,8 +92,8 @@ export function through(body: BodyData, o: THREE.Vector3, d: THREE.Vector3, laye
     for (let i = 0; i < idx.length; i += 3) {
       const a = idx[i]! * 3, b = idx[i + 1]! * 3, c = idx[i + 2]! * 3; const e1x = p[b]! - p[a]!, e1y = p[b + 1]! - p[a + 1]!, e1z = p[b + 2]! - p[a + 2]!, e2x = p[c]! - p[a]!, e2y = p[c + 1]! - p[a + 1]!, e2z = p[c + 2]! - p[a + 2]!;
       const px = d.y * e2z - d.z * e2y, py = d.z * e2x - d.x * e2z, pz = d.x * e2y - d.y * e2x; const det = e1x * px + e1y * py + e1z * pz; if (det < 1e-12 && det > -1e-12) continue;
-      const inv = 1 / det, tx = o.x - p[a]!, ty = o.y - p[a + 1]!, tz = o.z - p[a + 2]!; const u = (tx * px + ty * py + tz * pz) * inv; if (u < 0 || u > 1) continue;
-      const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x; const v = (d.x * qx + d.y * qy + d.z * qz) * inv; if (v < 0 || u + v > 1) continue;
+      const inv = 1 / det, tx = o.x - p[a]!, ty = o.y - p[a + 1]!, tz = o.z - p[a + 2]!; const u = (tx * px + ty * py + tz * pz) * inv; if (u < -EDGE || u > 1 + EDGE) continue;
+      const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x; const v = (d.x * qx + d.y * qy + d.z * qz) * inv; if (v < -EDGE || u + v > 1 + EDGE) continue;
       const t = (e2x * qx + e2y * qy + e2z * qz) * inv; if (t < 0 || t > max) continue; const id = part[idx[i]!]!; const w = best.get(id); if (w === undefined || t < w) best.set(id, t);
     }
   }

@@ -1,3 +1,5 @@
+import { both, stand } from '../motion/clips';
+import type { Motion } from '../motion/types';
 import { atPain } from '../data/palec';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Place, Side, Sport } from '../types';
@@ -22,6 +24,8 @@ type StepId = 'sport' | 'miejsce' | 'pilne' | 'jak' | 'ruchy' | 'objawy' | 'test
 const ORDER: StepId[] = ['sport', 'miejsce', 'pilne', 'jak', 'ruchy', 'objawy', 'testy', 'wynik'];
 const toggle = (a: string[], id: string) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]);
 
+/** Ręce odsunięte, żeby nie zasłaniały boku biodra i uda. */
+const OPEN: Motion = { id: 'uloz:rece-na-bok', dur: 4, still: true, pose: () => OPEN_POSE, view: { at: [0, 0.86, 0], d: 1.05, az: 0, el: 4 } }, OPEN_POSE = stand({ arms: both({ ramie: { bok: 48 }, lokiec: 14, palce: 14 }) }); const SPREAD: Place['group'][] = ['biodro', 'udo'];
 /** Skąd patrzeć na daną część ciała (metry sceny, prawa strona). `rear`: tylko od tyłu albo tylko od przodu. */
 const AREA: Record<Place['group'], { at: [number, number, number]; d: number; az?: number; el?: number; rear?: boolean }> = {
   glowa: { at: [0, 1.53, 0.06], d: 0.85 }, szyja: { at: [0, 1.41, 0.04], d: 0.8 }, bark: { at: [-0.14, 1.31, 0.05], d: 0.95, az: -25 }, reka: { at: [-0.23, 1.0, 0.08], d: 1.3, az: -25 }, plecy: { at: [0, 1.12, 0], d: 1.3, rear: true }, przod: { at: [0, 1.14, 0.1], d: 1.3, rear: false },
@@ -44,8 +48,8 @@ export function Pain({ sub }: { sub: string | undefined }) {
 
   useEffect(() => { // co widać
     if (!stage || test) return; 
-    stage.set({ ...BARE, pose: 'stoi', marks: painMarks(stage, k), labels: focus && zoom ? [spot(stage, k, focus, k.side)].map((q) => ({ at: q.at, d: q.n.clone().negate(), text: PLACE[focus]!.name, tone: 'stop' as const })) : [] });
-  }, [stage, k.places, k.dots, k.side, k.both, step, test?.id, zoom]); // eslint-disable-line
+    const g = focus && zoom ? PLACE[focus]!.group : picking ? area : null; stage.set({ ...BARE, pose: 'stoi', move: g && SPREAD.includes(g) ? OPEN : null, marks: painMarks(stage, k), labels: focus && zoom ? [spot(stage, k, focus, k.side)].map((q) => ({ at: q.at, d: q.n.clone().negate(), text: PLACE[focus]!.name, tone: 'stop' as const })) : [] });
+  }, [stage, k.places, k.dots, k.side, k.both, step, test?.id, zoom, area]); // eslint-disable-line
   useEffect(() => { // kamera
     if (!stage || test) return; if (picking && focus && tapped.current === focus && zoom) return; /* po stuknięciu kamera zostaje tam, gdzie palec */ if (!zoom || !focus) { const T = stage.place('brzuch', 'R').at.clone().set(0, 0.92, 0); stage.look({ at: T, d: 3.3, az: back ? 180 : 0, el: 3 }); return; }
     const q = spot(stage, k, focus, k.side); stage.look({ at: q.at, n: q.n, d: picking ? 0.72 : 1.05 });

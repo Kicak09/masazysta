@@ -31,6 +31,12 @@ export class Rigged {
     const { mesh, chunk } = this.meshes[0]!; if (!this.now) return chunk.pos; this.weigh(mesh, chunk); const J = mesh.geometry.getAttribute('aJ').array, W = mesh.geometry.getAttribute('aW').array, m = this.u.uB.value, p = chunk.pos, o = new Float32Array(p.length);
     for (let i = 0; i < p.length / 3; i++) { const x = p[i * 3]!, y = p[i * 3 + 1]!, z = p[i * 3 + 2]!; for (let e = 0; e < 4; e++) { const w = W[i * 4 + e]! / 255; if (!w) continue; const k = J[i * 4 + e]! * 12; for (let r = 0; r < 3; r++) o[i * 3 + r] = o[i * 3 + r]! + w * (m[k + r * 4]! * x + m[k + r * 4 + 1]! * y + m[k + r * 4 + 2]! * z + m[k + r * 4 + 3]!); } } return o;
   }
+  /** Miejsce na skórze (ze stania), w które trafia promień, gdy ciało jest ułożone inaczej. */
+  under(o: THREE.Vector3, d: THREE.Vector3): THREE.Vector3 | null {
+    const { idx, pos: rest } = this.meshes[0]!.chunk, p = this.shell().pos, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), q = new THREE.Vector3(), ray = new THREE.Ray(o, d); let low = 9, out: THREE.Vector3 | null = null;
+    for (let i = 0; i < idx.length; i += 3) { const i0 = idx[i]! * 3, i1 = idx[i + 1]! * 3, i2 = idx[i + 2]! * 3; if (!ray.intersectTriangle(a.fromArray(p, i0), b.fromArray(p, i1), c.fromArray(p, i2), false, q)) continue; const t = q.distanceTo(o); if (t >= low) continue; low = t; const w = THREE.Triangle.getBarycoord(q, a, b, c, new THREE.Vector3()); if (!w) continue; out = new THREE.Vector3().addScaledVector(a.fromArray(rest, i0), w.x).addScaledVector(b.fromArray(rest, i1), w.y).addScaledVector(c.fromArray(rest, i2), w.z); }
+    return out;
+  }
   /** Skóra i jej normalne po ułożeniu. `off`: wierzchołki tej ręki się pomija. */
   private shells: { on: Solved | null; pos: Float32Array; nor: Float32Array } | null = null; private limb: Partial<Record<'R' | 'L', Uint8Array>> = {};
   shell(off?: 'R' | 'L', rest = false): { pos: Float32Array; nor: Float32Array; skip?: (i: number) => boolean } {

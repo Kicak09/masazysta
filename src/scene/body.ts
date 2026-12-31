@@ -53,9 +53,15 @@ export function decode(meta: Meta, marks: Marks, raw: Uint8Array): BodyData {
     if (kind === 'hand') { const A = u8('w', nv * 4), W = u8('w', nv * 4, true); wi = new Uint8Array(nv * 4); ww = new Uint8Array(nv * 4); for (let i = 0; i < nv; i++) for (let j = 0; j < 4; j++) { wi[i * 4 + j] = A[j * nv + i]!; ww[i * 4 + j] = W[j * nv + i]!; } }
     parts.push({ id, kind, layer, v0: a.v, v: nv, f0: a.f, f: nf }); index.set(id, pi); a.v += nv; a.f += nf;
   });
-  for (const c of Object.values(out)) normals(c.pos, c.idx, c.nor);
+  even(out.skin!); for (const c of Object.values(out)) normals(c.pos, c.idx, c.nor);
   soften(out.skin!); openArmpits(out.skin!); { const s = parts.find((x) => x.kind === 'skin')!; s.v = out.skin!.pos.length / 3 - s.v0; }
   const h = out.hand!; return { parts, index, skin: out.skin!, muscle: out.muscle!, bone: out.bone!, vessel: out.vessel!, hand: { pos: h.pos, nor: h.nor, idx: h.idx, wi, ww, rig: meta.hand }, marks };
+}
+/** Pozyskany model ma jedno wgłębienie po prawej stronie krzyża, które wygląda jak dołeczek nad kolcem biodrowym, a nim nie jest. Wygładzamy tylko to miejsce. */
+function even({ pos: p, idx }: Chunk): void {
+  const w = new Map<number, number>(); for (let i = 0; i < p.length; i += 3) { const d = Math.hypot(p[i]! + .033, p[i + 1]! - .87); if (d < .036 && p[i + 2]! < 0) w.set(i, Math.min(1, (.036 - d) / .016)); }
+  const near = new Map<number, Set<number>>(); for (let i = 0; i < idx.length; i += 3) { const t = [idx[i]! * 3, idx[i + 1]! * 3, idx[i + 2]! * 3]; for (const a of t) if (w.has(a)) { const s = near.get(a) ?? new Set<number>(); near.set(a, s); for (const b of t) if (b !== a) s.add(b); } }
+  for (let n = 0; n < 60; n++) { const z = new Map<number, number>(); for (const [a, s] of near) { let m = 0; for (const b of s) m += p[b + 2]!; z.set(a, m / s.size); } for (const [a, m] of z) p[a + 2]! += (m - p[a + 2]!) * w.get(a)! * .6; }
 }
 /** Manekin: ścianka między udami dostaje oświetlenie takie jak uda obok, żeby nie robił się tam ciemny kształt. */
 function soften({ pos: p, nor: n }: Chunk): void {

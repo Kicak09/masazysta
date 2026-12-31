@@ -28,6 +28,9 @@ export function stance(arms: Reach[], place: Place, floor: number): Stance {
   return best!;
 }
 
+/** Najdłuższe ramię, jakiego wymaga to miejsce: ponad pół metra wygląda jak z gumy. */
+export const stretch = (s: Stance, arms: Reach[]): number => Math.max(0, ...arms.map((a) => a.elbow.distanceTo(shoulder(s, a.side))));
+
 /** Prosta, jasna sylwetka osoby, która pracuje rękami. Dłonie to te same modele co z bliska, sylwetka dochodzi do łokci. */
 export class Person {
   readonly group = new THREE.Group(); private mat = new THREE.MeshStandardMaterial({ color: '#dbe6e2', roughness: 0.9, alphaHash: true }); private trunk = new THREE.Group(); private legs = new THREE.Group(); private arms: { side: 'R' | 'L'; upper: THREE.Mesh; fore: THREE.Mesh; el: THREE.Mesh; palm: THREE.Mesh }[] = [];

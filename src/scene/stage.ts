@@ -1,4 +1,4 @@
-import { Person, stance, type Place, type Reach } from './person';
+import { Person, stance, stretch, type Place, type Reach } from './person';
 import { PART_OF } from '../data/kosci';
 import * as THREE from 'three';
 import type { Grip, Motion, Pose, Side } from '../types';
@@ -264,9 +264,12 @@ export class Stage {
   /** Sylwetka terapeuty: miejsce wybierane raz dla każdego ułożenia rąk, potem ramiona idą za dłońmi. Z bliska znika, żeby nic nie zasłaniać. */
   private crew(goal: Reach[]): void {
     const at = this.spot, key = this.show.move?.id ?? this.show.work ?? null, m = this.man.matrixWorld; if (!at) { if (this.person.pose) this.person.stand(null, 0); this.crewKey = null; return; }
-    const now = this.hands.flatMap((h, i): Reach[] => (h.root.visible ? [{ side: i ? 'L' : 'R', elbow: h.elbow.clone(), wrist: h.wrist.clone() }] : [])); if (this.show.move) goal = now; this.man.updateMatrixWorld(); const w = (l: Reach[]) => l.map((x) => ({ side: x.side, elbow: x.elbow.applyMatrix4(m), wrist: x.wrist.applyMatrix4(m) })); const mean = (l: Reach[]) => l.reduce((s, x) => s.add(x.elbow), new THREE.Vector3()).divideScalar(l.length || 1);
-    const g = w(goal), n = w(now); if (this.crewKey !== key && g.length) { this.crewKey = key; this.person.stand(stance(g, at, 0), 0); this.crewAt.copy(mean(g)); this.uncross(g, key); } if (!n.length) return; const go = mean(n).sub(this.crewAt).setY(0), f = this.person.pose?.face; if (f) go.addScaledVector(f, -go.dot(f)); this.person.hold(n, smooth((this.cur.d - 1.7) / 0.6), go.multiplyScalar(0.85));
+    const now = this.seen(); if (this.show.move) goal = now; this.man.updateMatrixWorld(); const w = (l: Reach[]) => l.map((x) => ({ side: x.side, elbow: x.elbow.applyMatrix4(m), wrist: x.wrist.applyMatrix4(m) })); const mean = (l: Reach[]) => l.reduce((s, x) => s.add(x.elbow), new THREE.Vector3()).divideScalar(l.length || 1);
+    const g = w(goal), n = w(now); if (this.crewKey !== key && g.length) { this.crewKey = key; const all = this.show.move ? w(this.sweep(this.show.move)) : g, first = stance(g, at, 0), far = stretch(first, all) > 0.52; this.person.stand(far ? stance(all, at, 0) : first, 0); this.crewAt.copy(mean(far ? all : g)); this.uncross(g, key); } if (!n.length) return; const go = mean(n).sub(this.crewAt).setY(0), f = this.person.pose?.face; if (f) go.addScaledVector(f, -go.dot(f)); this.person.hold(n, smooth((this.cur.d - 1.7) / 0.6), go.multiplyScalar(0.85));
   }
+  private seen(): Reach[] { return this.hands.flatMap((h, i): Reach[] => (h.root.visible ? [{ side: i ? 'L' : 'R', elbow: h.elbow.clone(), wrist: h.wrist.clone() }] : [])); }
+  /** Gdzie są ręce przez cały ruch, a nie tylko w pierwszej chwili: stamtąd terapeuta musi dosięgnąć także na końcu. */
+  private sweep(m: Move): Reach[] { const t = this.moveT, out: Reach[] = [], at = (x: number) => { this.moveT = x; this.rig.set(m.pose(x / m.dur)); this.helpers(); }; for (const k of [0, 0.2, 0.4, 0.6, 0.8]) { at(k * m.dur); out.push(...this.seen()); } at(t); return out; }
   /** Dwie dłonie na jednym mięśniu: prawa ma być po prawej ręce osoby, która pracuje, inaczej skrzyżowałaby ramiona. */
   private uncross(g: Reach[], key: unknown): void { const w = this.show.work, f = this.person.pose?.face, r = g.find((x) => x.side === 'R'), l = g.find((x) => x.side === 'L'); if (!w || !f || !r || !l || !(w.two || w.cross || w.grip === 'kciuki') || this.crossed === key) return; const thumbs = w.grip === 'kciuki', d = thumbs ? r.elbow.clone().sub(l.elbow) : r.wrist.clone().sub(l.wrist); if (d.dot(f.clone().cross(new THREE.Vector3(0, 1, 0))) < -0.02) { this.crossed = key; if (thumbs) this.swap = key; else this.contacts.reverse(); this.crewKey = null; this.invalidate(); } }
   private swap: unknown = null;

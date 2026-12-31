@@ -3,6 +3,7 @@ import type { GearId, Side } from '../types';
 import { MUSCLES, MUSCLE } from '../data';
 import { GEAR, GEAR_FOR } from '../data/gear';
 import { BELT, JOINT_RULES, JOINTS } from '../data/joints';
+import { jointClip } from '../motion/stawy';
 import { METHOD_VERDICTS, PRESSURE_SCALE, RELEASE_SIGNS, STOP_SIGNALS, TECHNIQUES } from '../data/techniques';
 import { ZONES } from '../data/zones';
 import { BONES } from '../data/atlas';
@@ -49,12 +50,14 @@ export const Joints = () => <Page title="Stawy w ruchu, bez bólu" lead="Ktoś d
   <h2 className="mt-6 mb-2 text-xl">Techniki</h2><Card>{JOINTS.map((j) => <Row key={j.id} href={`/stawy/${j.id}`} title={j.name} sub={`${WHO[j.who]}${j.belt ? ', z pasem' : ''}. ${j.short}`} />)}</Card></Page>;
 export function JointGuide({ id, from }: { id: string; from?: string | undefined }) {
   const j = JOINTS.find((x) => x.id === id)!; const [side, setSide] = useState<Side>('R'); const spin = j.id.includes('obrot'), pro = j.who === 'fizjo';
+  const clip = jointClip(id); const legend = <p className="flex flex-wrap gap-x-4 gap-y-1 text-base"><span className="flex items-center gap-2"><i className="size-4 rounded-full bg-[#db6b0f]" />trzymana</span><span className="flex items-center gap-2"><i className="size-4 rounded-full bg-main" />przesuwana, w stronę strzałki</span></p>;
   const steps = useMemo<PStep[]>(() => {
-    const s0 = { pose: 'stoi' as const, at: j.place, d: 0.7, glide: { hold: j.hold, move: j.move, dir: j.glide, spin } };
-    const first: PStep = { ...s0, t: pro ? 'Co robi fizjoterapeuta' : 'Ustawienie', view: 'kosci', body: <>{pro && <Note tone="stop" title="Nie rób tego w domu">Opis jest po to, żeby było wiadomo, o co zapytać w gabinecie.</Note>}<p>{j.short}</p><p>{j.setup}</p>{!spin && <p className="text-base text-mute">Strzałka pokazuje kierunek przesunięcia. Podświetlone kości: trzymana i przesuwana.</p>}</> };
+    const s0 = { pose: 'stoi' as const, at: j.place, d: 0.7, glide: { hold: j.hold, move: j.move, dir: j.glide, spin }, ...(clip ? { move: clip } : {}) };
+    const first: PStep = { ...s0, t: pro ? 'Co robi fizjoterapeuta' : 'Zobacz całość', body: <>{pro && <Note tone="stop" title="Nie rób tego w domu">Opis jest po to, żeby było wiadomo, o co zapytać w gabinecie.</Note>}<p>{j.short}</p></> };
+    const set: PStep = { ...s0, t: 'Ustawienie', view: 'kosci', body: <>{legend}<p>{j.setup}</p></> };
     const last: PStep = { ...s0, t: 'Po czym poznasz i co dalej', body: <><p>{j.done}</p><Note tone="main" title="Sprawdź">{j.retest}</Note><Note tone="stop" title="Przerwij albo nie zaczynaj, gdy"><Items list={j.stop} /></Note><Evidence ev={j.ev} note={j.evNote} /></> };
-    return [first, ...j.steps.map((t, i): PStep => ({ ...s0, t: `Ruch ${i + 1} z ${j.steps.length}`, view: 'kosci', body: <><p>{t}</p>{i === j.steps.length - 1 && <><p><b>Ruch osoby.</b> {j.motion}</p><Note tone="main" title="Ile">{j.dose}</Note></>}</> })), last];
-  }, [j]); // eslint-disable-line
+    return [first, set, ...j.steps.map((t, i): PStep => ({ ...s0, t: `Ruch ${i + 1} z ${j.steps.length}`, view: i === 1 ? 'kosci' : 'skora', body: <><p>{t}</p>{i === 1 && legend}{i === j.steps.length - 1 && <><p><b>Ruch osoby.</b> {j.motion}</p><Note tone="main" title="Ile">{j.dose}</Note></>}</> })), last];
+  }, [j, clip]); // eslint-disable-line
   return <Player id={`staw-${id}`} title={`${j.name} (${WHO[j.who].toLowerCase()})`} steps={steps} back={from === 'boli' ? { href: '/boli/wynik', label: 'Plan' } : { href: '/stawy', label: 'Stawy' }} side={side} onSide={setSide} />;
 }
 

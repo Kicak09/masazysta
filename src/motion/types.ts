@@ -13,7 +13,8 @@ export type Prop =
   | { kind: 'hantel'; at: Anchor }
   | { kind: 'walek'; at: V3 | ((k: number) => V3); r: number; len: number }            // wałek do masażu, oś w poprzek
   | { kind: 'kulka'; at: V3 | ((k: number) => V3); r: number }
-  | { kind: 'guma'; path: (Anchor | V3)[] }
+  | { kind: 'guma'; path: (Anchor | V3)[]; r?: number; color?: string }   // guma albo pas: r to połowa grubości
+  | { kind: 'strzala'; at: Anchor; dir: V3 }                    // kierunek przesunięcia, jedzie z ciałem
   | { kind: 'pion'; at: Anchor; color?: string }               // pionowa linia od miejsca na ciele do podłoża
   | { kind: 'laczy'; a: Anchor; b: Anchor; more?: number; color?: string } // linia przez dwa miejsca, przedłużona na boki
   | { kind: 'tor'; x: number; color?: string }                 // linia na taśmie bieżni

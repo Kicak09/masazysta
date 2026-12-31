@@ -30,7 +30,10 @@ export function openArmpits(c: Chunk): void {
     const next = new Map<number, number>(); for (const [a, b] of cut) if (p[a * 3]! * s > 0) next.set(a, b); if (next.size < 6) continue;
     // Najdłuższy łańcuch krawędzi to rowek między ręką a klatką.
     const ends = new Set(next.values()); let best: number[] = []; for (const a of next.keys()) { if (ends.has(a)) continue; const l = [a]; let q = next.get(a); while (q !== undefined && l.length < 4000) { l.push(q); q = next.get(q); } if (l.length > best.length) best = l; }
-    if (best.length < 6) continue; const F = best[0]!, B = best[best.length - 1]!; const copy = new Map<number, number>(); for (const v of best.slice(1, -1)) copy.set(v, add(p[v * 3]!, p[v * 3 + 1]!, p[v * 3 + 2]!, c.nor[v * 3]!, c.nor[v * 3 + 1]!, c.nor[v * 3 + 2]!, v, 1));
+    if (best.length < 6) continue;
+    // Brzeg cięcia idzie po krawędziach trójkątów, więc jest zębaty. W rowku tego nie widać, a po uniesieniu ręki tak, dlatego jest wyrównany.
+    for (let it = 0; it < 26; it++) for (const arr of [p, c.nor]) { const old = best.map((v) => [arr[v * 3]!, arr[v * 3 + 1]!, arr[v * 3 + 2]!]); for (let i = 1; i + 1 < best.length; i++) for (let k = 0; k < 3; k++) arr[best[i]! * 3 + k] = old[i]![k]! * 0.4 + (old[i - 1]![k]! + old[i + 1]![k]!) * 0.3; }
+    const F = best[0]!, B = best[best.length - 1]!; const copy = new Map<number, number>(); for (const v of best.slice(1, -1)) copy.set(v, add(p[v * 3]!, p[v * 3 + 1]!, p[v * 3 + 2]!, c.nor[v * 3]!, c.nor[v * 3 + 1]!, c.nor[v * 3 + 2]!, v, 1));
     for (let t = 0; t < side.length; t++) if (side[t] === 1) for (let e = 0; e < 3; e++) { const m = copy.get(idx[t * 3 + e]!); if (m !== undefined) idx[t * 3 + e] = m; }
     for (const v of best.slice(1, -1)) arm[v] = 0;
     for (let t = 0; t < side.length; t++) if (side[t]! >= 0) for (let e = 0; e < 3; e++) { const v = idx[t * 3 + e]!; if (v < n0 && v !== F && v !== B && p[v * 3]! * s > 0 && p[v * 3 + 1]! < 1.185) arm[v] = side[t]!; }

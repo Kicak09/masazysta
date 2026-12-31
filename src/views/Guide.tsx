@@ -10,6 +10,8 @@ import { Player, type PStep } from '../components/Player';
 import { Evidence, Fold, Icon, Items, Note, Scale, czas } from '../components/ui';
 import { scenes } from '../engine/droga';
 import { MUSCLE_CHECK } from '../motion/checks';
+import { selfMotion } from '../motion/sobie';
+import { useStage } from '../hooks/stage';
 
 /** Na co czekać w trakcie. Zmienia się razem z minutnikiem. */
 export const HINT: Record<Motion, string[]> = {
@@ -21,6 +23,8 @@ export const HINT: Record<Motion, string[]> = {
 };
 const BACK: Record<string, { href: string; label: string }> = { boli: { href: '/boli/wynik', label: 'Plan' }, miesnie: { href: '/miesnie', label: 'Mięśnie' } };
 const checkFor = (id: string): NonNullable<PStep['check']> => MUSCLE_CHECK[id] === 'spokoj' ? { kind: 'spokoj', say: id === 'diaphragma' ? ['Wdech: brzeg żeber się rozsuwa', 'Wydech: opada'] : ['Napnij: twardnieje pod palcem', 'Rozluźnij: mięknie'] } : { kind: MUSCLE_CHECK[id]! };
+let alone = false;   // wybór „na sobie” zostaje przy przechodzeniu między mięśniami
+const v3 = (v: { x: number; y: number; z: number }): [number, number, number] => [v.x, v.y, v.z];
 type Way = { point: string; side0: Side; from?: string | undefined };
 export const Guide = (w: Way) => (POINT_MUSCLE[w.point]!.look ? <Look {...w} /> : <Work {...w} />);
 /** Miejsce, którego apka świadomie nie uczy uciskać: samo oglądanie, bez dłoni, minutnika i sprzętu. */
@@ -31,8 +35,14 @@ function Look({ point, side0, from }: Way) {
 }
 function Work({ point, side0, from }: Way) {
   const m = POINT_MUSCLE[point]!, pt = m.points.find((p) => p.id === point)!; const { state, dispatch } = useApp(); const [side, setSide] = useState<Side>(side0); const [before, setBefore] = useState<number | null>(null), [after, setAfter] = useState<number | null>(null), [kept, setKept] = useState(false);
-  const zones = ZONES.filter((z) => m.zones?.includes(z.id)); const inTriage = from === 'boli';
+  const zones = ZONES.filter((z) => m.zones?.includes(z.id)); const inTriage = from === 'boli'; const { stage } = useStage(); const [solo, setSolo] = useState(alone);
+  const own = useMemo(() => { if (!stage) return null; const p = stage.point(point, 'R'); return selfMotion(m.id, { s: v3(p.s), d: v3(p.d) }); }, [stage, m, point]);
   const find = useMemo(() => scenes(m, point), [m, point]);
+  const mine = useMemo<PStep[]>(() => [
+    { t: 'Gdzie jest i co robi', pose: m.pose, at: point, d: 0.95, view: 'miesnie', body: <><p>{m.feels}</p><p>{m.check}</p></>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
+    own ? { t: 'Pracuj na sobie', pose: 'stoi', at: point, move: own, timer: { sec: Math.min(m.sec, 60), reps: 2, hint: ['Dociskaj powoli i oddychaj.', 'Najwyżej 5 na 10. Boli mocniej? Odsuń się albo zmniejsz nacisk.', 'Miękknie? Wystarczy, przejdź kawałek dalej.'] }, body: <p>{m.self}</p>, after: <Note tone="warn" title="Omijaj">{m.avoid}</Note> }
+      : { t: 'Na sobie: nie uciskaj', pose: m.pose, at: point, view: 'miesnie', body: <><p>{m.self}</p><Note tone="warn" title="Dlaczego">{m.avoid}</Note></> },
+  ], [m, point, own]); // eslint-disable-line
   const steps = useMemo<PStep[]>(() => [
     { t: 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, body: <><p>{m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p></> },
     ...find.map((g, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, body: g.t.map((x) => <p key={x}>{x}</p>) } as PStep)),
@@ -51,11 +61,11 @@ function Work({ point, side0, from }: Way) {
       <div>
         {m.points.length > 1 && <Fold title="Inne miejsca w tym mięśniu"><div className="flex flex-wrap gap-2">{m.points.filter((p) => p.id !== point).map((p) => <button key={p.id} type="button" className="chip" onClick={() => go(`/punkt/${p.id}/${side}/${from ?? 'gabinet'}`)}>{p.name}</button>)}</div></Fold>}
         <Fold title="Gdzie ten punkt lubi promieniować"><p>{pt.refersText}</p></Fold>
-        <Fold title="Zrób to na sobie"><p>{m.self}</p></Fold>
         <Fold title="Ze sprzętem">{uses.length ? <ul className="space-y-3">{[...uses].sort((a, b) => +state.gear.includes(b.gear) - +state.gear.includes(a.gear)).map((u) => <li key={u.gear}><b>{GEAR.find((g) => g.id === u.gear)?.name}</b>{state.gear.includes(u.gear) && <span className="ml-2 rounded-md bg-main/10 px-1.5 text-sm font-semibold text-main">Masz</span>}<p>{u.how} <span className="text-mute">Czas: {czas(u.sec)}.</span></p></li>)}</ul> : <p>{never ?? 'Na tym mięśniu pracuj tylko dłonią.'}</p>}</Fold>
         <Evidence ev={m.ev} note={m.evNote} />
       </div>
     </div>);
-  return <Player id={point} title={`${m.pl}: ${pt.name.toLowerCase()}`} sub={<p className="lat text-lg">{m.lat}</p>} steps={steps} end={end} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} {...(m.advanced ? { warn: <Note tone="warn" title="Trudniejsze miejsce">Zacznij tu dopiero, gdy pewnie trafiasz w łatwiejsze mięśnie. Naciskaj połową zwykłej siły.</Note> } : {})} />;
+  const who = <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Na kim pracujesz">{([['Na kimś', false], ['Na sobie', true]] as const).map(([t, v]) => <button key={t} type="button" role="radio" aria-checked={solo === v} className={`min-h-12 rounded-xl border-2 font-bold ${solo === v ? 'border-main bg-main text-white' : 'border-main/50 text-main'}`} onClick={() => { alone = v; setSolo(v); }}>{t}</button>)}</div>;
+  return <Player id={`${point}${solo ? '-sam' : ''}`} title={`${m.pl}: ${pt.name.toLowerCase()}`} sub={<><p className="lat text-lg">{m.lat}</p>{who}</>} steps={solo ? mine : steps} end={end} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} {...(m.advanced && !solo ? { warn: <Note tone="warn" title="Trudniejsze miejsce">Zacznij tu dopiero, gdy pewnie trafiasz w łatwiejsze mięśnie. Naciskaj połową zwykłej siły.</Note> } : {})} />;
 }
 export const muscleExists = (id: string) => id in MUSCLE;

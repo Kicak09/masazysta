@@ -75,7 +75,13 @@ export const GATES: Gate[] = [
   // ----- DZIŚ: zakrzep i zerwania -----
   {
     id: 'g-zakrzep', groups: ['podudzie', 'kolano', 'udo', 'stopa', 'biodro'], places: [...LYDKA, 'golen-brzeg', 'golen-przod', 'golen-bok', 'kolano-tyl', 'kolano-tyl-bok', 'udo-tyl', 'udo-wewn', 'pachwina', 'achilles'], urgency: 'dzis',
-    q: 'Jedna noga spuchła, jest cieplejsza, czerwona lub sina, albo boli bez powodu, a masz za sobą operację, gips, leżenie, długą podróż, poród, nowotwór, zakrzep lub bierzesz hormony?',
+    q: 'Jedna noga jest spuchnięta, cieplejsza, czerwona albo sina, choć nie było skręcenia ani stłuczenia?',
+    title: 'Podejrzenie zakrzepu',
+    what: 'Bez masażu, wałka i pistoletu do masażu na całej nodze. Jedź dziś na SOR albo do nocnej i świątecznej opieki zdrowotnej. Zakrzep zdarza się też osobom młodym i wytrenowanym, a często boli jak zwykły mięsień. Jeśli dochodzi duszność, ból w klatce, kaszel z krwią lub omdlenie, dzwoń pod 112.',
+  },
+  {
+    id: 'g-zakrzep-ryzyko', groups: ['podudzie', 'kolano'], places: [...LYDKA, 'golen-bok', 'kolano-tyl'], urgency: 'dzis',
+    q: 'Łydka lub udo boli bez wyraźnego powodu, a w ostatnich 3 miesiącach była operacja, gips, leżenie, długa podróż, poród, nowotwór albo hormony? Lub był już kiedyś zakrzep?',
     title: 'Podejrzenie zakrzepu',
     what: 'Bez masażu, wałka i pistoletu do masażu na całej nodze. Jedź dziś na SOR albo do nocnej i świątecznej opieki zdrowotnej. Zakrzep zdarza się też osobom młodym i wytrenowanym, a często boli jak zwykły mięsień. Jeśli dochodzi duszność, ból w klatce, kaszel z krwią lub omdlenie, dzwoń pod 112.',
   },
@@ -172,6 +178,12 @@ export const GATES: Gate[] = [
     what: 'Bez masażu. Sztywny kark z gorączką, splątanie lub bardzo szybki oddech: 112. Gorący, spuchnięty staw, także bez gorączki, oraz gorączka z bólem kręgosłupa: SOR dziś. W pozostałych sytuacjach zgłoś się dziś do lekarza, a wieczorem, w nocy i w weekend do nocnej i świątecznej opieki zdrowotnej. Pęcherzyki w jednym pasie mogą być półpaścem: lek działa najlepiej w ciągu 3 dni od wysypki, a przy oku lub na twarzy liczy się każdy dzień.',
   },
   // ----- TEN TYDZIEŃ -----
+  {
+    id: 'g-glowa-50', groups: ['glowa'], places: ['czolo', 'skron', 'ciemie', 'potylica', 'podstawa-czaszki', 'oko'], urgency: 'tydzien',
+    q: 'Masz ponad 50 lat i taki ból głowy masz pierwszy raz w życiu?',
+    title: 'Nowy ból głowy po pięćdziesiątce',
+    what: 'Umów lekarza w tym tygodniu, zanim ktokolwiek zacznie masować. Najczęściej przyczyna jest niegroźna, ale w tym wieku nowy ból głowy trzeba sprawdzić. Jeszcze dziś jedź do lekarza, gdy dochodzi ból szczęki przy żuciu, tkliwa skroń albo gorsze widzenie.',
+  },
   {
     id: 'g-noc', groups: ['biodro', 'udo', 'kolano', 'podudzie', 'stopa'], sports: IMPACT, urgency: 'tydzien',
     q: 'Boli w nocy albo gdy leżysz i nic nie robisz?',

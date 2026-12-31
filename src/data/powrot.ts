@@ -9,8 +9,8 @@ export const minutes = (r: Rung) => (r.run + r.walk) * r.times;
 export const READY = ['30 minut szybkiego marszu bez bólu', '20 wspięć na palce na bolącej nodze, bez przerwy', 'Dwa spokojne poranki z rzędu: bez bólu przy pierwszych krokach'];
 export type Felt = 'dobrze' | 'troche' | 'zle';
 export const FELT: { id: Felt; name: string; tone: 'ok' | 'warn' | 'stop'; then: string }[] = [
-  { id: 'dobrze', name: 'Bez bólu albo do 3/10, rano spokojnie', tone: 'ok', then: 'Zaliczone. Po dwóch takich treningach przejdź dalej.' },
-  { id: 'troche', name: 'Ponad 3/10 albo rano gorzej', tone: 'warn', then: 'Odpocznij 2 dni i cofnij się o jeden stopień.' },
+  { id: 'dobrze', name: 'Bez bólu albo do 2/10, rano spokojnie', tone: 'ok', then: 'Zaliczone. Po dwóch takich treningach przejdź dalej.' },
+  { id: 'troche', name: '3/10 lub więcej albo rano gorzej', tone: 'warn', then: 'Odpocznij 2 dni i cofnij się o jeden stopień.' },
   { id: 'zle', name: 'Utykam albo boli w spoczynku', tone: 'stop', then: 'Nie biegaj. Pokaż to lekarzowi lub fizjoterapeucie w tym tygodniu.' },
 ];
 export interface Back { step: number; good: number; hold: boolean; ready: boolean[]; last: string | null }

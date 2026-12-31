@@ -5,20 +5,23 @@ export const URGENT: { when: string; tone: 'stop' | 'warn' | 'main'; act: string
     { t: 'Nagła duszność albo omdlenie', d: 'szczególnie gdy wcześniej spuchła jedna łydka' },
     { t: 'Opadający kącik ust, bełkotliwa mowa, nagle słaba ręka lub noga' },
     { t: 'Nagły, najsilniejszy w życiu ból głowy' },
+    { t: 'Głowa boli kilka osób w domu z piecykiem lub kominkiem', d: 'możliwy czad: najpierw wyjdźcie na zewnątrz' },
     { t: 'Po uderzeniu w głowę', d: 'utrata przytomności, wymioty, drgawki, coraz większa senność' },
     { t: 'Uraz szyi lub pleców i drętwienie albo brak siły', d: 'nie ruszaj tej osoby' },
     { t: 'Przegrzanie na treningu', d: 'bardzo gorące ciało i splątanie: chłodź wodą i dzwoń' } ] },
   { when: 'Jedź na SOR jeszcze dziś', tone: 'warn', act: 'Nie masuj tego miejsca.', list: [
     { t: 'Drętwieje krocze, trudno oddać mocz albo słabną nogi', d: 'przy bólu krzyża: od razu, także w nocy' },
     { t: 'Jedna łydka spuchnięta, ciepła i bolesna', d: 'możliwy zakrzep' },
+    { t: 'Głęboki ból pachwiny lub biodra przy każdym kroku', d: 'zwłaszcza po dołożeniu kilometrów: możliwe pęknięcie szyjki kości udowej. Nie biegaj i nie sprawdzaj podskokami' },
     { t: 'Po urazie nie da się zrobić czterech kroków', d: 'albo kość jest krzywa, zimna, blada' },
     { t: 'Gorący, spuchnięty staw i gorączka' },
     { t: 'Nagły brak siły', d: 'opada stopa lub dłoń' },
+    { t: 'Po pięćdziesiątce: ból skroni i szczęki przy żuciu albo gorsze widzenie', d: 'możliwe zapalenie tętnicy, zagraża wzrokowi' },
     { t: 'Trzask z tyłu kostki i nie da się stanąć na palcach', d: 'możliwe zerwane ścięgno Achillesa' },
     { t: 'Po wysiłku mocz jak cola, a mięśnie bardzo bolą i puchną' } ] },
-  { when: 'Umów lekarza w tym tygodniu', tone: 'main', act: 'Do tego czasu nie biegaj.', list: [
+  { when: 'Umów lekarza w tym tygodniu', tone: 'main', act: 'Do tego czasu nie masuj tego miejsca i nie biegaj, jeśli to noga.', list: [
+    { t: 'Nowy ból głowy po 50. roku życia', d: 'taki, jakiego wcześniej nie było' },
     { t: 'Boli jeden punkt na kości, coraz mocniej przy bieganiu', d: 'albo w nocy i w spoczynku: możliwe złamanie z przeciążenia' },
-    { t: 'Ból w pachwinie przy każdym kroku lub podskoku' },
     { t: 'Ból w nocy, który nie zależy od pozycji', d: 'z chudnięciem, gorączką albo po przebytym nowotworze' },
     { t: 'Mrowienie lub osłabienie, które nie mija od kilku dni' } ] },
   { when: 'Umów fizjoterapeutę', tone: 'main', act: 'Możesz dalej robić to, co nie nasila bólu.', list: [

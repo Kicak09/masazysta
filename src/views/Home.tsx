@@ -1,22 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Side } from '../types';
 import type { BodyPose, Picked } from '../scene/stage';
-import { MUSCLE } from '../data';
+import { CONDITION, MUSCLE, POINT_MUSCLE } from '../data';
 import { search } from '../data/szukaj';
 import { Found } from '../components/Found';
 import { base, DELICATE, nazwa } from '../data/nazwy';
 import { useApp, dateText } from '../hooks/app';
 import { useStage } from '../hooks/stage';
 import { EMPTY as BARE } from '../scene/empty';
-import { pending } from '../state';
+import { pending, type Entry } from '../state';
 import { Sheet } from '../components/Sheet';
 import { Icon, Note, Scale } from '../components/ui';
 
+/** Którym ruchem sprawdzano ból, żeby następnego dnia zapytać o ten sam. */
+const retestOf = (e: Entry): string | null => CONDITION[e.ref]?.retest ?? POINT_MUSCLE[e.ref]?.retest ?? null;
+const AFTER = [['Biurko', 'biurko'], ['Bieganie', 'bieganie'], ['Pływanie', 'plywanie'], ['Rower', 'rower']] as const;
 const LAYERS = ['Skóra', 'Mięśnie', 'Głębiej', 'Głęboko', 'Kości'];
 const POSES: { id: BodyPose; name: string }[] = [{ id: 'stoi', name: 'Stoi' }, { id: 'brzuch', name: 'Na brzuchu' }, { id: 'plecy', name: 'Na plecach' }];
 export function Home() {
   const { state, dispatch } = useApp(); const { stage } = useStage(); const [layer, setLayer] = useState(0), [pose, setPose] = useState<BodyPose>('stoi'), [nerves, setNerves] = useState(false), [p, setP] = useState<Picked | null>(null), [open, setOpen] = useState<string | null>(null), [q, setQ] = useState('');
-  const wait = pending(state);
+  const wait = pending(state), same = wait ? retestOf(wait) : null, asking = q.trim().length > 1;
   useEffect(() => { if (!stage) return; stage.onPick = (x) => { setP(x); setOpen(x?.part ? base(x.part) : null); }; return () => { stage.onPick = null; }; }, [stage]);
   const glow = open && p ? p.under.map((x) => x.id).concat(p.part ?? []).find((x) => base(x) === open) ?? null : null;
   useEffect(() => { if (!stage) return; stage.set({ ...BARE, pose, layer, vessels: nerves && layer > 0, zones: nerves, glow: glow ? [glow] : [], marks: p ? [{ at: p.at, r: 0.012, color: '#0f766e', a: 0.95, style: 2 }] : [] }); }, [stage, pose, layer, nerves, glow, p]);
@@ -29,24 +32,25 @@ export function Home() {
         <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel/92 p-1 shadow-sm" role="radiogroup" aria-label="Warstwa ciała">{LAYERS.map((l, i) => <button key={l} type="button" role="radio" aria-checked={layer === i} onClick={() => setLayer(i)} className={`min-h-9 shrink-0 rounded-full px-2.5 text-[0.9rem] font-semibold ${layer === i ? 'bg-main text-white' : ''}`}>{l}</button>)}</div>
       </div>
       <Tools2 nerves={nerves} onNerves={() => setNerves(!nerves)} />
-      <Sheet id={p ? 'pick' : 'start'}>
+      <Sheet id={p ? 'pick' : 'start'} size={!p && asking ? 'true' : 'mid'}>
         <div className="space-y-4">
-          {wait && <Note tone="main" title="Jak jest dzisiaj?"><p className="mb-3">{wait.title}, {dateText(wait.at)}: było {wait.before}, po pracy {wait.after}.</p><Scale label="Ile boli dziś ten sam ruch?" value={null} onChange={(n) => dispatch({ t: 'next', id: wait.id, next: n })} /></Note>}
+          {wait && !asking && <Note tone="main" title="Jak jest dzisiaj?"><p className="mb-3">{wait.title}, {dateText(wait.at)}: było {wait.before}, po pracy {wait.after}.</p>{same && <p className="mb-3"><b>Zrób ten sam ruch:</b> {same.charAt(0).toLowerCase()}{same.slice(1)}</p>}<Scale label="Ile boli dziś?" value={null} onChange={(n) => dispatch({ t: 'next', id: wait.id, next: n })} /></Note>}
           {p ? <>
             <div className="flex items-start justify-between gap-2"><h1 className="text-2xl">Pod palcem, od góry</h1><button type="button" className="hud-btn shadow-none" aria-label="Zamknij" onClick={() => { setP(null); setOpen(null); }}><Icon name="close" className="size-5" /></button></div>
             <ol className="overflow-hidden rounded-2xl border border-line">{under.map((x) => { const b = base(x.id), m = MUSCLE[b], bad = DELICATE.has(b); return <li key={x.id} className={`border-b border-line last:border-b-0 ${open === b ? 'bg-main/8' : ''}`}>
               <button type="button" className="flex min-h-13 w-full items-center gap-3 px-3 py-2 text-left" onClick={() => setOpen(open === b ? null : b)}><span className="num w-14 shrink-0 text-base text-mute">{(x.depth / 0.01).toFixed(1).replace('.', ',')} cm</span><span className={`flex-1 font-semibold ${bad ? 'text-stop' : ''}`}>{nazwa(x.id)}{bad && ', nie uciskaj'}</span>{m && <Icon name="down" className={`size-5 text-mute ${open === b ? 'rotate-180' : ''}`} />}</button>
               {open === b && m && <div className="space-y-3 px-3 pb-3"><p className="lat">{m.lat}</p><p>{m.feels}</p><div className="flex flex-wrap gap-2">{m.look ? <a className="btn btn-quiet" href={`#/punkt/${m.points[0]!.id}/${side}/gabinet`}>Obejrzyj, bez uciskania</a> : m.points.map((pt) => <a key={pt.id} className="btn btn-main" href={`#/punkt/${pt.id}/${side}/gabinet`}>{m.points.length > 1 ? pt.name : 'Pokaż, jak pracować'}</a>)}</div></div>}</li>; })}{!under.length && <li className="p-3">Tu nie ma nic do pracy. Stuknij obok.</li>}</ol>
           </> : <>
-            <div><h1 className="text-2xl">Gabinet</h1><p className="mt-1 text-mute">Stuknij w ciało, a pokażę, co masz pod palcem i jak z tym pracować.</p></div>
-            <a href="#/boli" className="btn btn-main min-h-14 w-full text-lg">Coś boli, sprawdź co robić<Icon name="next" className="size-5" /></a>
+            {!asking && <><div><h1 className="text-2xl">Gabinet</h1><p className="mt-1 text-mute">Stuknij w ciało, a pokażę, co masz pod palcem i jak z tym pracować.</p></div>
+            <a href="#/boli" className="btn btn-main min-h-14 w-full text-lg">Coś boli, sprawdź co robić<Icon name="next" className="size-5" /></a></>}
+            <div><label className="mb-1.5 block font-semibold" htmlFor="szukaj">Czego szukasz?</label><div className="flex gap-2"><input id="szukaj" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="np. ból głowy, C7, strzałkowy" autoComplete="off" enterKeyHint="search" />{asking && <button type="button" className="btn btn-quiet px-3" aria-label="Wyczyść" onClick={() => setQ('')}><Icon name="close" className="size-5" /></button>}</div>
+            {found.length > 0 && <Found list={found} />}{asking && !found.length && <p className="mt-2 text-mute">Nie mam nic pod tą nazwą. Napisz krócej, np. „łydka”, albo stuknij miejsce na ciele.</p>}</div>
+            {!asking && <><div><p className="mb-1.5 font-semibold">Rozluźnij się po</p><div className="grid grid-cols-4 gap-2">{AFTER.map(([t, id]) => <a key={id} href={`#/po/${id}`} className="grid min-h-12 place-items-center rounded-xl border border-line bg-raised text-base font-semibold text-main active:bg-line">{t}</a>)}</div></div>
             <a href="#/pilne" className="btn btn-quiet w-full"><Icon name="warn" className="size-5 text-stop" />Kiedy 112, kiedy lekarz</a>
-            {state.log[0] && <a href="#/dziennik" className="flex min-h-11 items-center justify-between font-semibold text-main">Ostatnio: {state.log[0].title}<Icon name="next" className="size-5" /></a>}
+            {state.log[0] && <a href="#/dziennik" className="flex min-h-11 items-center justify-between font-semibold text-main">Ostatnio: {state.log[0].title}<Icon name="next" className="size-5" /></a>}</>}
           </>}
-          <div className="flex gap-2" role="radiogroup" aria-label="Pozycja">{POSES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={pose === x.id} className="chip flex-1 justify-center px-2 text-base" onClick={() => setPose(x.id)}>{x.name}</button>)}</div>
-          {!p && <div><label className="mb-1.5 block font-semibold" htmlFor="szukaj">Czego szukasz?</label><input id="szukaj" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="np. ból głowy, C7, strzałkowy" autoComplete="off" enterKeyHint="search" />
-            {found.length > 0 && <Found list={found} />}{q.trim().length > 1 && !found.length && <p className="mt-2 text-mute">Nie mam nic pod tą nazwą. Napisz krócej, np. „łydka”, albo stuknij miejsce na ciele.</p>}
-            <a href="#/miesnie" className="mt-2 inline-flex min-h-11 items-center font-semibold text-main">Wszystkie mięśnie</a><a href="#/kosci" className="mt-2 ml-5 inline-flex min-h-11 items-center font-semibold text-main">Kości pod palcem</a></div>}
+          {(p || !asking) && <div className="flex gap-2" role="radiogroup" aria-label="Pozycja">{POSES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={pose === x.id} className="chip flex-1 justify-center px-2 text-base" onClick={() => setPose(x.id)}>{x.name}</button>)}</div>}
+          {!p && !asking && <div><a href="#/miesnie" className="inline-flex min-h-11 items-center font-semibold text-main">Wszystkie mięśnie</a><a href="#/kosci" className="ml-5 inline-flex min-h-11 items-center font-semibold text-main">Kości pod palcem</a></div>}
         </div>
       </Sheet>
     </>

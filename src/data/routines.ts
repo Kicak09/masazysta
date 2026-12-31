@@ -3,6 +3,7 @@ import type { Routine } from '../types';
 /**
  * Procedury po treningu. Każdy krok to jedno zadanie dla rąk albo jeden ruch.
  * `both`: ten sam krok na prawą i lewą stronę, `sec` liczy się na jedną stronę.
+ * `set`: zmiana miejsca lub pozycji. Zegar czeka na „Gotowe”.
  * `clip`: ruch dla osoby, która robi to sama. `to` i `stop`: droga dłoni i granica, przy której się kończy.
  */
 const ASK_LEGS = ['Jedna noga spuchnięta, ciepła albo wyraźnie grubsza', 'Ostry ból w jednym punkcie, siniak albo trzask podczas treningu', 'Gorączka, choroba albo świeża rana'];
@@ -24,33 +25,35 @@ export const ROUTINES: Routine[] = [
     steps: [
       { name: 'Przód uda: długie ruchy', t: 'Jedź całą dłonią znad rzepki w stronę biodra. Najpierw lekko, potem wolniej i głębiej, do 4 na 10.', warn: 'Zdejmij dłoń w połowie uda. Dalej jest pachwina.', sec: 60, both: true, point: 'prosty-uda-2', from: [-97, -158, 500], to: [-102, -160, 645], stop: 'Tu zdejmij dłoń', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
       { name: 'Przód uda: ugniatanie', t: 'Unoś mięsień od kości i przekazuj z ręki do ręki. Na koniec tylko głaszcz.', sec: 45, both: true, point: 'obszerny-boczny-2', two: true, grip: 'dlon', motion: 'ugniatanie', pose: 'plecy' },
-      { name: 'Łydka: długie ruchy', t: 'Osoba przewraca się na brzuch, pod kostki daj ręcznik. Jedź znad pięty w stronę kolana.', warn: 'Zdejmij nacisk przed dołem pod kolanem.', sec: 60, both: true, point: 'brzuchaty-1', from: [-80, 2, 170], to: [-78, 10, 345], stop: 'Tu zdejmij nacisk', grip: 'dlon', motion: 'wzdluz', pose: 'brzuch' },
+      { name: 'Łydka: długie ruchy', set: 'Osoba przewraca się na brzuch. Pod kostki daj ręcznik.', t: 'Jedź znad pięty w stronę kolana.', warn: 'Zdejmij nacisk przed dołem pod kolanem.', sec: 60, both: true, point: 'brzuchaty-1', from: [-80, 2, 170], to: [-78, 10, 345], stop: 'Tu zdejmij nacisk', grip: 'dlon', motion: 'wzdluz', pose: 'brzuch' },
       { name: 'Łydka: ugniatanie', t: 'Chwyć brzusiec całymi dłońmi, unieś lekko od kości i ugniataj na boki.', sec: 45, both: true, point: 'brzuchaty-2', two: true, grip: 'dlon', motion: 'ugniatanie', pose: 'brzuch' },
       { name: 'Tył uda', t: 'Całą dłonią jedź wolno znad kolana w stronę pośladka.', sec: 30, both: true, point: 'dwuglowy-uda-1', from: [-95, 0, 480], to: [-92, 5, 700], grip: 'dlon', motion: 'wzdluz', pose: 'brzuch' },
       { name: 'Bok pośladka', t: 'Oprzyj luźną pięść w górnej, zewnętrznej części pośladka i zataczaj wolne koła. Pochylaj się, nie pchaj.', warn: 'Omijaj środek pośladka, tam biegnie nerw.', sec: 30, both: true, point: 'posladkowy-sredni-2', grip: 'piesc', motion: 'ugniatanie', pose: 'brzuch' },
     ],
   },
   {
-    id: 'biurko-solo', sport: null, who: 'sam', name: 'Po biurku, samodzielnie',
-    claim: 'Kark i barki zwykle robią się na ten wieczór luźniejsze. Dowodów na dłuższy efekt nie ma, dlatego do ucisku dodajemy ruch.', need: ['Krzesło', 'Piłka tenisowa', 'Ściana'], ask: ['Drętwieje albo słabnie ręka', 'Ból głowy albo szyi jest nagły i zupełnie nowy', 'Kark boli po upadku lub wypadku'],
+    id: 'biurko-solo', sport: 'biurko', who: 'sam', name: 'Po biurku, samodzielnie',
+    claim: 'Kark, barki i krzyż zwykle robią się na ten wieczór luźniejsze. Dowodów na dłuższy efekt ucisku nie ma, dlatego dodajemy ruch.', need: ['Krzesło', 'Piłka tenisowa', 'Ściana', 'Mata lub dywan'], ask: ['Drętwieje albo słabnie ręka lub noga', 'Ból głowy albo szyi jest nagły i zupełnie nowy', 'Kark boli po upadku lub wypadku'],
     steps: [
       { name: 'Obrót głowy', t: 'Obracaj głowę spokojnie w obie strony. Zapamiętaj, dokąd sięga wzrok.', sec: 30, move: 'obrot-glowy' },
       { name: 'Kaptur własną dłonią', t: 'Złap wałek między szyją a barkiem i powoli przechyl głowę w drugą stronę.', warn: 'Nie wciskaj palców w dół nad obojczykiem.', sec: 40, both: true, clip: 'kaptur-sobie' },
       { name: 'Pod czaszką', t: 'Oprzyj opuszki tuż pod brzegiem czaszki. Trzymaj, oddychaj, nie ciągnij.', sec: 45, clip: 'potylica-sobie' },
-      { name: 'Piłka przy łopatce', t: 'Oprzyj się o piłkę, między łopatką a kręgosłupem, i lekko uginaj kolana.', warn: 'Nie na sam kręgosłup.', sec: 40, both: true, clip: 'pilka-lopatka' },
-      { name: 'Klatka przy futrynie', t: 'Oprzyj przedramię o futrynę i zrób mały krok do przodu.', sec: 30, both: true, move: 'rozciaganie-futryna' },
-      { name: 'Cofanie brody', t: 'Cofnij brodę poziomo, jak do podwójnego podbródka. Bez zadzierania głowy.', sec: 30, move: 'broda-siad' },
-      { name: 'Obrót głowy jeszcze raz', t: 'Porównaj: sięgasz wzrokiem dalej, tak samo czy bliżej?', sec: 20, move: 'obrot-glowy' },
+      { name: 'Piłka przy łopatce', t: 'Oprzyj się o piłkę, między łopatką a kręgosłupem, i lekko uginaj kolana.', warn: 'Nie na sam kręgosłup.', sec: 40, both: true, clip: 'pilka-lopatka', set: 'Stań tyłem do ściany i weź piłkę.' },
+      { name: 'Klatka przy futrynie', t: 'Oprzyj przedramię o futrynę i zrób mały krok do przodu.', sec: 30, both: true, move: 'rozciaganie-futryna', set: 'Podejdź do futryny drzwi.' },
+      { name: 'Krzyż: kot', t: 'Na wydechu zaokrąglij plecy, na wdechu opuść brzuch. Powoli, tylko do wygodnego.', sec: 60, move: 'kot', set: 'Uklęknij na macie i oprzyj dłonie pod barkami.' },
+      { name: 'Krzyż: mostek', t: 'Ściśnij pośladki, unieś biodra, zatrzymaj na oddech i wolno opuść.', warn: 'Ból schodzi do nogi: przerwij.', sec: 45, move: 'mostek', set: 'Połóż się na plecach, kolana zgięte.' },
+      { name: 'Obrót głowy jeszcze raz', t: 'Porównaj: sięgasz wzrokiem dalej, tak samo czy bliżej?', sec: 20, move: 'obrot-glowy', set: 'Usiądź z powrotem na krześle.' },
     ],
   },
   {
-    id: 'biurko-wieczor', sport: null, who: 'para', name: 'Po biurku, we dwoje',
-    claim: 'Kark i barki zwykle robią się na ten wieczór luźniejsze i mniej tkliwe. Dowodów na dłuższy efekt nie ma.', need: ['Trochę olejku'], ask: ['Drętwieje albo słabnie ręka', 'Ból głowy albo szyi jest nagły i zupełnie nowy', 'Zawroty głowy', 'Ból w klatce, zwłaszcza przy wysiłku'],
+    id: 'biurko-wieczor', sport: 'biurko', who: 'para', name: 'Po biurku, we dwoje',
+    claim: 'Kark, barki i krzyż zwykle robią się na ten wieczór luźniejsze i mniej tkliwe. Dowodów na dłuższy efekt nie ma.', need: ['Trochę olejku', 'Poduszka pod brzuch'], ask: ['Drętwieje albo słabnie ręka lub noga', 'Ból głowy albo szyi jest nagły i zupełnie nowy', 'Zawroty głowy', 'Ból w klatce, zwłaszcza przy wysiłku'],
     steps: [
-      { name: 'Plecy: długie ruchy', t: 'Najpierw obróćcie głowę w obie strony i zapamiętajcie zakres. Potem osoba kładzie się na brzuchu. Jedź całą dłonią od pasa do barków, obok kręgosłupa.', sec: 45, both: true, point: 'najdluzszy-piersiowy', from: [-38, 0, 1000], to: [-46, 20, 1300], grip: 'dlon', motion: 'wzdluz', pose: 'brzuch' },
+      { name: 'Krzyż', t: 'Jedź wolno przedramieniem od kości krzyżowej w górę, obok kręgosłupa. Skończ, zanim dojdziesz do żeber.', warn: 'Nie naciskaj na sam kręgosłup ani pod ostatnie żebra.', sec: 45, both: true, point: 'najdluzszy-ledzwie', from: [-36, 8, 905], to: [-38, 6, 1000], stop: 'Tu skończ', grip: 'przedramie', motion: 'wzdluz', pose: 'brzuch', set: 'Obróćcie głowę w obie strony i zapamiętajcie zakres. Potem osoba kładzie się na brzuchu, poduszka pod brzuch.' },
+      { name: 'Plecy: długie ruchy', t: 'Jedź całą dłonią od pasa do barków, obok kręgosłupa.', sec: 45, both: true, point: 'najdluzszy-piersiowy', from: [-38, 0, 1000], to: [-46, 20, 1300], grip: 'dlon', motion: 'wzdluz', pose: 'brzuch' },
       { name: 'Brzeg łopatki', t: 'Połóż opuszki między łopatką a kręgosłupem, bliżej łopatki. Dociskaj w stronę żeber i jedź powoli wzdłuż jej brzegu.', sec: 40, both: true, point: 'rownolegloboczny-1', grip: 'opuszki', motion: 'wzdluz', pose: 'brzuch' },
       { name: 'Górny róg łopatki', t: 'Ustaw kciuk tuż nad górnym rogiem łopatki. Dociśnij do pierwszego oporu i czekaj, aż ból osłabnie.', warn: 'Nie schodź na przód szyi.', sec: 45, both: true, point: 'dzwigacz-1', grip: 'kciuk', motion: 'ucisk', pose: 'brzuch' },
-      { name: 'Kaptur', t: 'Osoba przewraca się na plecy, Ty siadasz za głową. Weź kaptur w szczyptę, unieś go i czekaj, najwyżej 5 na 10.', warn: 'Nie wciskaj kciuka w dół nad obojczykiem.', sec: 45, both: true, point: 'trapez-1', grip: 'szczypta', motion: 'ucisk', pose: 'plecy' },
+      { name: 'Kaptur', set: 'Osoba przewraca się na plecy, a Ty siadasz za głową.', t: 'Weź kaptur w szczyptę, unieś go i czekaj, najwyżej 5 na 10.', warn: 'Nie wciskaj kciuka w dół nad obojczykiem.', sec: 45, both: true, point: 'trapez-1', grip: 'szczypta', motion: 'ucisk', pose: 'plecy' },
       { name: 'Klatka', t: 'Płaską dłonią przesuwaj powoli od mostka w stronę barku, tuż pod obojczykiem, na wydechu.', warn: 'Omijaj pierś.', sec: 30, both: true, point: 'piersiowy-1', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
       { name: 'Kołyska pod czaszką', t: 'Wsuń dłonie pod głowę, opuszki tuż pod brzegiem czaszki. Głowa leży na dłoniach, żadnego ciągnięcia. Na koniec sprawdźcie obrót głowy.', sec: 150, point: 'podpotyliczne-1', grip: 'kolyska', motion: 'trzymanie', pose: 'plecy' },
     ],
@@ -72,7 +75,7 @@ export const ROUTINES: Routine[] = [
       { name: 'Kaptur', t: 'Najpierw obie ręce w górę: zapamiętajcie zakres. Potem osoba leży na brzuchu. Ściskaj kaptur wolno, odcinek po odcinku, od szyi do barku.', sec: 40, both: true, point: 'trapez-1', grip: 'szczypta', motion: 'ugniatanie', pose: 'brzuch' },
       { name: 'Łopatka', t: 'Oprzyj luźną pięść dwa palce pod grzebieniem łopatki i powoli dociskaj.', sec: 40, both: true, point: 'podgrzebieniowy-1', grip: 'piesc', motion: 'ucisk', pose: 'brzuch' },
       { name: 'Tylny fałd pachy', t: 'Chwyć fałd w szczyptę, odsuń go od żeber, ściskaj i puszczaj.', warn: 'Nie wciskaj palców w głąb pachy.', sec: 40, both: true, point: 'najszerszy-1', grip: 'szczypta', motion: 'ugniatanie', pose: 'brzuch' },
-      { name: 'Klatka', t: 'Osoba przewraca się na plecy. Płaską dłonią jedź od mostka w stronę barku. Na koniec znowu ręce w górę i porównajcie.', warn: 'Mrowienie w ręce: puść.', sec: 40, both: true, point: 'piersiowy-1', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
+      { name: 'Klatka', set: 'Osoba przewraca się na plecy.', t: 'Płaską dłonią jedź od mostka w stronę barku. Na koniec znowu ręce w górę i porównajcie.', warn: 'Mrowienie w ręce: puść.', sec: 40, both: true, point: 'piersiowy-1', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
     ],
   },
   {
@@ -91,7 +94,7 @@ export const ROUTINES: Routine[] = [
     steps: [
       { name: 'Przód uda: długie ruchy', t: 'Osoba leży na plecach. Jedź całą dłonią znad rzepki do połowy uda, wracaj bez nacisku.', warn: 'Zdejmij dłoń w połowie uda. Dalej jest pachwina.', sec: 45, both: true, point: 'prosty-uda-2', from: [-97, -158, 500], to: [-102, -160, 645], stop: 'Tu zdejmij dłoń', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
       { name: 'Bok biodra', t: 'Od twardego guzka z przodu biodra zejdź trzy palce w bok i w dół. Oprzyj luźną pięść i wolno krąż.', warn: 'Nie schodź do pachwiny.', sec: 25, both: true, point: 'naprezacz-1', grip: 'piesc', motion: 'ugniatanie', pose: 'plecy' },
-      { name: 'Bok pośladka', t: 'Osoba przewraca się na brzuch. Oprzyj nasadę dłoni w górnej, zewnętrznej części pośladka i przenoś na nią ciężar na wydechu.', sec: 30, both: true, point: 'posladkowy-sredni-2', grip: 'nasada', motion: 'ucisk', pose: 'brzuch' },
+      { name: 'Bok pośladka', set: 'Osoba przewraca się na brzuch.', t: 'Oprzyj nasadę dłoni w górnej, zewnętrznej części pośladka i przenoś na nią ciężar na wydechu.', sec: 30, both: true, point: 'posladkowy-sredni-2', grip: 'nasada', motion: 'ucisk', pose: 'brzuch' },
       { name: 'Łydka: ugniatanie', t: 'Ugniataj brzusiec całymi dłońmi.', warn: 'Dół pod kolanem zostaw w spokoju.', sec: 30, both: true, point: 'brzuchaty-2', two: true, grip: 'dlon', motion: 'ugniatanie', pose: 'brzuch' },
       { name: 'Plecy obok kręgosłupa', t: 'Jedź całą dłonią od pasa do łopatek, na wydechu. Przy ostatnich żebrach najwyżej 3 na 10.', sec: 30, both: true, point: 'najdluzszy-piersiowy', from: [-38, 0, 1000], to: [-46, 20, 1300], grip: 'dlon', motion: 'wzdluz', pose: 'brzuch' },
       { name: 'Kaptur', t: 'Ściskaj kaptur delikatnie, w rytmie oddechu.', sec: 30, both: true, point: 'trapez-1', grip: 'szczypta', motion: 'ugniatanie', pose: 'brzuch' },

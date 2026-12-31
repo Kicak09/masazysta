@@ -8,7 +8,7 @@ export type Grip = 'kciuk' | 'kciuki' | 'opuszki' | 'szczypta' | 'dlon' | 'nasad
 export type Motion = 'ucisk' | 'wzdluz' | 'w-poprzek' | 'trzymanie' | 'ugniatanie';
 /** teraz = 112, dzis = SOR lub nocna pomoc, tydzien = lekarz/fizjo w tym tygodniu, sam = można pracować samodzielnie. */
 export type Urgency = 'teraz' | 'dzis' | 'tydzien' | 'sam';
-export type Sport = 'bieganie' | 'plywanie' | 'rower' | 'silownia' | 'pilka' | 'rakieta' | 'wspinaczka' | 'skoki' | 'narty' | 'walka' | 'gory' | 'wiosla' | 'taniec';
+export type Sport = 'bieganie' | 'plywanie' | 'rower' | 'silownia' | 'pilka' | 'rakieta' | 'wspinaczka' | 'skoki' | 'narty' | 'walka' | 'gory' | 'wiosla' | 'taniec' | 'biurko';
 export type Group = 'glowa' | 'szyja' | 'bark' | 'reka' | 'plecy' | 'przod' | 'biodro' | 'udo' | 'kolano' | 'podudzie' | 'stopa';
 
 /** Miejsce na ciele: środek (mm, prawa strona, x lewo+, y tył+, z góra+) i promień. Do wskazania palcem, malowania bólu i map emocji. */
@@ -97,7 +97,7 @@ export interface Technique {
   demo: { point: string; grip: Grip; motion: Motion; pose: Pose };
 }
 export interface Zone { id: string; name: string; what: string; harm: string; instead: string }
-export interface RoutineStep { name: string; t: string; warn?: string; sec: number; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
+export interface RoutineStep { name: string; t: string; warn?: string; sec: number; set?: string; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
 export interface Routine { id: string; sport: Sport | null; who: 'sam' | 'para'; name: string; claim: string; need: string[]; ask: string[]; steps: RoutineStep[] }
 export type GearId = 'pistolet' | 'pilka' | 'walek' | 'banki' | 'noze' | 'hak' | 'olejek' | 'cieplo' | 'zimno' | 'tasma' | 'klin' | 'mata' | 'orbita' | 'kompresja' | 'tens' | 'pas';
 export interface Gear {

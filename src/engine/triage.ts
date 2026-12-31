@@ -3,11 +3,14 @@ import { CONDITIONS, POINT_MUSCLE, TEST } from '../data';
 import { GATES, IMPACT } from '../data/gates';
 import { PLACE } from '../data/places';
 import type { Opt } from '../data/vocab';
+import { daily } from '../data/biurko';
 
 /** Odpowiedzi z wywiadu. Puste pole znaczy „nie wiem” i niczego nie odejmuje. */
 export interface Case { sport: Sport | null; side: Side; places: string[]; spread: Spread | null; onset: Onset | null; moves: string[]; when: string[]; signs: string[]; gates: string[]; tests: Record<string, 'tak' | 'nie' | 'nie-wiem'>;
   /** Pytania bezpieczeństwa, na które padło „nic z tego”. */
-  clear?: string[] }
+  clear?: string[];
+  /** Boli kark: czy boli też głowa. Bez „tak” nie podajemy bólu głowy. */
+  head?: boolean }
 export const newCase = (p: Partial<Case> = {}): Case => ({ sport: null, side: 'R', places: [], spread: null, onset: null, moves: [], when: [], signs: [], gates: [], tests: {}, ...p });
 export interface Match { c: Condition; score: number; why: string[]; place: number }
 export type Fit = 'mocno' | 'dosc' | 'slabo';
@@ -35,24 +38,32 @@ const TRAUMA: Record<string, string[]> = {
 export const denied = (id: string, k: Case): boolean => !!k.clear?.some((g) => TRAUMA[g]?.includes(id)) && k.onset !== 'nagle' && !k.signs.some((x) => ['trzask', 'siniak'].includes(x));
 const hit = (have: string[] | undefined, said: string[]) => said.filter((x) => have?.includes(x));
 
+/** Problemy, które z definicji są bólem głowy. Ktoś, kto wskazał sam kark, nie powinien ich dostać. */
+const HEADACHE = new Set(['g-napieciowy', 'g-glowa-trapez', 'g-glowa-mos', 'g-glowa-ciemie', 'g-szyjnopochodny', 'g-migrena', 'g-neuralgia-potyliczna']);
+export const headAsk = (places: string[]): boolean => { const g = groupsOf(places); return g.includes('szyja') && !g.includes('glowa'); };
+/** Opisy pisane tylko dla trenujących: bez sportu wygrywa ich ogólny odpowiednik. */
+const SPORTY = new Set(['k-krzyz-sport', 'g-szyja-plywaka', 'g-szyja-kolarza']);
 export function score(c: Condition, k: Case): Match | null {
+  if ((HEADACHE.has(c.id) && !k.head && !groupsOf(k.places).includes('glowa')) || (SPORTY.has(c.id) && daily(k.sport))) return null;
   const place = placeWeight(c, k.places); if (!place) return null; if (denied(c.id, k) && !Object.entries(k.tests).some(([t, r]) => r === 'tak' && (c.tests?.[t]?.[0] ?? 0) > 0)) return null; let s = place * 1.6; const why: string[] = [];
   const m = hit(c.moves, k.moves), w = hit(c.when, k.when), g = hit(c.signs, k.signs);
   s += Math.min(6, m.length * 2) - Math.min(1.5, (k.moves.length - m.length) * 0.4); s += Math.min(4, w.length * 2) - Math.min(1, (k.when.length - w.length) * 0.4); s += Math.min(5, g.length * 2) - Math.min(1.5, (k.signs.length - g.length) * 0.5);
   why.push(...m.map((x) => `m:${x}`), ...w.map((x) => `w:${x}`), ...g.map((x) => `s:${x}`));
   if (k.spread && c.spread) s += c.spread.includes(k.spread) ? 1.2 : -1; if (k.onset && c.onset) s += c.onset === k.onset ? 1 : -2.2; if (k.sport && c.sports) s += c.sports.includes(k.sport) ? 1 : -0.8;
   for (const [t, r] of Object.entries(k.tests)) { const v = c.tests?.[t]; if (!v || r === 'nie-wiem') continue; s += r === 'tak' ? v[0] : v[1]; if ((r === 'tak' ? v[0] : v[1]) > 0) why.push(`t:${t}`); }
+  // Jedna spuchnięta łydka bez wyraźnego powodu: najpierw zakrzep, a rozpad mięśni tylko z drugą nogą albo ciemnym moczem.
+  if (k.signs.includes('obrzek') && !k.signs.includes('obie-strony') && k.places.some((p) => p.startsWith('lydka') || p === 'kolano-tyl') && k.onset !== 'nagle') { if (c.id === 's-zakrzep') s += 4; if (c.id === 'i-rabdo' && k.tests['ti-mocz'] !== 'tak') s -= 4; }
   if (c.key && !c.key.some((x) => k.signs.includes(x) || k.tests[x] === 'tak')) s -= 3.5;
   return { c, score: Math.round(s * 10) / 10, why, place };
 }
 export const rank = (k: Case, all = CONDITIONS): Match[] => all.map((c) => score(c, k)).filter((x): x is Match => !!x).sort((a, b) => b.score - a.score);
 
 export const groupsOf = (places: string[]): Group[] => [...new Set(places.map((p) => PLACE[p]!.group))];
-export function gatesFor(places: string[], sport: Sport | null = null): Gate[] { const g = groupsOf(places); return GATES.filter((x) => (!x.sports || (!!sport && x.sports.includes(sport))) && (x.groups === 'all' || x.groups.some((y) => g.includes(y))) && (!x.places || x.places.some((p) => places.includes(p)))); }
+export function gatesFor(at: string[], sport: Sport | null = null, head = false): Gate[] { const places = head ? [...at, 'potylica'] : at, g = groupsOf(places); return GATES.filter((x) => (!x.sports || (!!sport && x.sports.includes(sport))) && (x.groups === 'all' || x.groups.some((y) => g.includes(y))) && (!x.places || x.places.some((p) => places.includes(p)))); }
 /** Tylko te odpowiedzi, które mają sens dla tego miejsca i sportu. Najpierw te, które coś rozróżniają. */
 export function optionsFor(list: Opt[], k: Case, field: 'moves' | 'when' | 'signs'): Opt[] {
-  const g = groupsOf(k.places), near = rank({ ...newCase(), places: k.places, sport: k.sport }); const use = (id: string) => near.reduce((n, x) => n + (x.c[field]?.includes(id) ? x.place : 0), 0);
-  return list.filter((o) => (o.groups === 'all' || o.groups.some((x) => g.includes(x))) && (!o.sports || !k.sport || o.sports.includes(k.sport)) && (!o.sports || !!k.sport)).map((o) => ({ o, n: use(o.id) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).map((x) => x.o);
+  const g = groupsOf(k.places), near = rank({ ...newCase(), places: k.places, sport: k.sport, ...(k.head ? { head: true } : {}) }), none = daily(k.sport); const use = (id: string) => near.reduce((n, x) => n + (x.c[field]?.includes(id) ? x.place : 0), 0);
+  return list.filter((o) => !(none && o.day === null) && (o.groups === 'all' || o.groups.some((x) => g.includes(x))) && (!o.sports || !k.sport || o.sports.includes(k.sport)) && (!o.sports || !!k.sport)).map((o) => ({ o, n: use(o.id) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).map((x) => x.o);
 }
 
 const grave = (c: Condition) => c.urgency !== 'sam';
@@ -78,7 +89,7 @@ export function nextTest(k: Case, max = 4): Test | null {
 const TWINS: string[][] = [['g-krzyz', 'k-krzyz-sport'], ['g-rwa', 'k-rwa-kulszowa'], ['g-krzyz-wyprost', 'i-kregoszczelina'], ['k-biodrowo-ledzwiowy', 'i-biodro-tancerza'], ['s-piszczel-zlamanie', 'k-zmeczeniowe-piszczel'], ['s-zakwasy', 'i-zakwasy-gora']];
 const twin = (a: string, b: string) => TWINS.some((t) => t.includes(a) && t.includes(b));
 export function decide(k: Case): Verdict {
-  const gate = gatesFor(k.places, k.sport).filter((g) => k.gates.includes(g.id)).sort((a, b) => SOON[a.urgency] - SOON[b.urgency])[0] ?? null; const all = rank(k), top = all[0] ?? null, r = all.filter((x) => x === top || !top || !twin(x.c.id, top.c.id)); const none: Verdict = { kind: 'nie-wiem', gate, top: null, also: [], rule: [], fit: 'slabo', hands: false, reason: 'Odpowiedzi nie pasują wyraźnie do niczego, co znam.' };
+  const gate = gatesFor(k.places, k.sport, k.head).filter((g) => k.gates.includes(g.id)).sort((a, b) => SOON[a.urgency] - SOON[b.urgency])[0] ?? null; const all = rank(k), top = all[0] ?? null, r = all.filter((x) => x === top || !top || !twin(x.c.id, top.c.id)); const none: Verdict = { kind: 'nie-wiem', gate, top: null, also: [], rule: [], fit: 'slabo', hands: false, reason: 'Odpowiedzi nie pasują wyraźnie do niczego, co znam.' };
   if (gate) return { ...none, kind: gate.urgency === 'tydzien' ? 'lekarz' : 'pilne', reason: gate.title }; if (!top) return none;
   const lead = top.score - (r[1]?.score ?? 0); const fit: Fit = top.score >= 10 && lead >= 2 ? 'mocno' : top.score >= 7 ? 'dosc' : 'slabo';
   // Groźny problem blisko czoła, którego nic nie potwierdza poza miejscem, nie blokuje pracy; potwierdzony dwiema odpowiedziami już tak.

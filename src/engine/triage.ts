@@ -62,8 +62,10 @@ const SPORTY = new Set(['k-krzyz-sport', 'g-szyja-plywaka', 'g-szyja-kolarza']);
 export function score(c: Condition, k: Case): Match | null {
   if ((HEADACHE.has(c.id) && !k.head && !groupsOf(k.places).includes('glowa')) || (SPORTY.has(c.id) && daily(k.sport))) return null;
   const place = placeWeight(c, k.places, k.dots); if (!place) return null; if (denied(c.id, k) && !Object.entries(k.tests).some(([t, r]) => r === 'tak' && (c.tests?.[t]?.[0] ?? 0) > 0)) return null; let s = place * 1.6; const why: string[] = [];
-  const m = hit(c.moves, k.moves), w = hit(c.when, k.when), g = hit(c.signs, k.signs);
-  s += Math.min(6, m.length * 2) - Math.min(1.5, (k.moves.length - m.length) * 0.4); s += Math.min(4, w.length * 2) - Math.min(1, (k.when.length - w.length) * 0.4); s += Math.min(5, g.length * 2) - Math.min(1.5, (k.signs.length - g.length) * 0.5);
+  // „Tylko gdy na tym leżę” to ból od ucisku, nie ból nocny, który każe myśleć o pękniętej kości. Chyba że boli też lądowanie albo każdy krok.
+  const lain = nightAsk(k) && k.night === 'bok' && !k.moves.some((x) => x === 'ladowanie' || x === 'kazdy-krok'), moves = lain && !k.moves.includes('lezenie-bok') ? [...k.moves, 'lezenie-bok'] : k.moves, when = lain ? k.when.filter((x) => x !== 'noc') : k.when;
+  const m = hit(c.moves, moves), w = hit(c.when, when), g = hit(c.signs, k.signs);
+  s += Math.min(6, m.length * 2) - Math.min(1.5, (moves.length - m.length) * 0.4); s += Math.min(4, w.length * 2) - Math.min(1, (when.length - w.length) * 0.4); s += Math.min(5, g.length * 2) - Math.min(1.5, (k.signs.length - g.length) * 0.5);
   why.push(...m.map((x) => `m:${x}`), ...w.map((x) => `w:${x}`), ...g.map((x) => `s:${x}`));
   if (k.spread && c.spread) s += c.spread.includes(k.spread) ? 1.2 : -1; if (k.onset && c.onset) s += c.onset === k.onset ? 1 : -2.2; if (k.sport && c.sports) s += c.sports.includes(k.sport) ? 1 : -0.8;
   for (const [t, r] of Object.entries(k.tests)) { const v = c.tests?.[t]; if (!v || r === 'nie-wiem') continue; s += r === 'tak' ? v[0] : v[1]; if ((r === 'tak' ? v[0] : v[1]) > 0) why.push(`t:${t}`); }
@@ -113,7 +115,8 @@ export function nextTest(k: Case, max = 4): Test | null {
 const TWINS: string[][] = [['g-krzyz', 'k-krzyz-sport'], ['g-rwa', 'k-rwa-kulszowa'], ['g-krzyz-wyprost', 'i-kregoszczelina'], ['k-biodrowo-ledzwiowy', 'i-biodro-tancerza'], ['s-piszczel-zlamanie', 'k-zmeczeniowe-piszczel'], ['s-zakwasy', 'i-zakwasy-gora']];
 const twin = (a: string, b: string) => TWINS.some((t) => t.includes(a) && t.includes(b));
 /** Bok biodra boli w nocy na dwa sposoby: tylko od leżenia na nim (ścięgna) albo zawsze (kość). Bez tej odpowiedzi nie ma planu biegania. */
-export const nightAsk = (k: Case): boolean => k.when.includes('noc') && roots(k.places).includes('biodro-bok') && !!k.sport && IMPACT.includes(k.sport);
+const sideHip = (k: Case): boolean => k.places.some((p) => p === 'biodro-bok' || !!PLACE[p]?.as?.includes('biodro-bok') || (PLACE[p]?.mix?.['biodro-bok'] ?? 0) >= 0.5);
+export const nightAsk = (k: Case): boolean => k.when.includes('noc') && sideHip(k) && !!k.sport && IMPACT.includes(k.sport);
 /** Testy były do zrobienia, a żaden nie dostał odpowiedzi: pewność nie może być najwyższa. */
 export const untested = (k: Case): boolean => !Object.values(k.tests).some((a) => a !== 'nie-wiem') && !!nextTest({ ...k, tests: {} });
 /** Zaznaczono samo miejsce, bez tego, kiedy i przy czym boli. */
@@ -136,7 +139,7 @@ export function decide(k: Case): Verdict {
   const legs = k.signs.includes('obie-strony') && k.signs.some((x) => ['mrowienie', 'slabosc', 'promieniuje'].includes(x)) && groupsOf(k.places).some((x) => ['plecy', 'biodro', 'udo', 'podudzie'].includes(x));
   if (NERVE.has(top.c.id) && (legs || k.signs.includes('slabosc'))) return { kind: 'pilne', gate, top, also, rule, fit, hands: false, reason: top.c.name, soon: legs ? 'teraz' : 'dzis', because: legs ? 'Mrowienie, słabość lub ból schodzący do obu nóg naraz może znaczyć ucisk wielu nerwów w kręgosłupie. Liczą się godziny.' : 'Nowe osłabienie razem z bólem od nerwu trzeba sprawdzić jeszcze dziś, zanim ktoś zacznie masować.' };
   // Ból w nocy lub w spoczynku przy bieganiu i skakaniu: najpierw kość, dopiero potem mięśnie. Wyjątek: boczne biodro, które boli od leżenia na nim.
-  const rest = k.when.includes('noc') && !!k.sport && IMPACT.includes(k.sport) && groupsOf(k.places).some((x) => ['biodro', 'udo', 'kolano', 'podudzie', 'stopa'].includes(x)) && !(k.night === 'bok' && roots(k.places).includes('biodro-bok')) && !(k.night === undefined && top.c.id === 'k-kretarz' && k.moves.includes('lezenie-bok')) && top.c.id !== 's-kurcz';
+  const rest = k.when.includes('noc') && !!k.sport && IMPACT.includes(k.sport) && groupsOf(k.places).some((x) => ['biodro', 'udo', 'kolano', 'podudzie', 'stopa'].includes(x)) && !(k.night === 'bok' && sideHip(k)) && !(k.night === undefined && top.c.id === 'k-kretarz' && k.moves.includes('lezenie-bok')) && top.c.id !== 's-kurcz';
   if (rest && top.c.urgency === 'sam') return { kind: 'lekarz', gate, top, also, rule, fit, hands: false, reason: top.c.name, soon: soon.soon ?? 'tydzien', because: 'Boli w nocy lub w spoczynku. Zwykłe przeciążenie wtedy cichnie, więc najpierw trzeba wykluczyć pęknięcie zmęczeniowe kości.' };
   if (top.c.urgency === 'teraz' || top.c.urgency === 'dzis') return { kind: 'pilne', gate, top, also, rule, fit, hands: false, reason: top.c.name, ...soon };
   if (top.c.id === CHEST && k.tests[HEART] !== 'nie') return { kind: 'lekarz', gate, top, also, rule, fit, hands: false, reason: top.c.name, ...soon, ...(k.tests[HEART] === 'tak' ? { soon: 'teraz' as const } : {}), because: k.tests[HEART] === 'tak' ? 'Twoja odpowiedź w teście o serce pasuje do bólu, który idzie z serca lub płuc.' : 'Ból klatki może iść od serca. Bez jasnej odpowiedzi na test o serce nie pokażę pracy na klatce. Cofnij się i odpowiedz.' };

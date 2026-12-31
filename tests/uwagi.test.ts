@@ -59,3 +59,10 @@ it('miejsca pośrodku ciała domyślnie znaczą obie strony', () => { expect(isB
 describe('sprawdzian z mięśni', () => {
   it('każdy mięsień z puli ma przyczepy, także z dodatkowych kart', () => { for (const m of [...MUSCLES.filter((x) => !x.advanced && !x.look), ...EXTRAS]) { const s = facts(m.id); expect(s, m.id).toBeTruthy(); expect(Array.isArray(s.a) && Array.isArray(s.b) && s.from.length > 3 && s.to.length > 3, m.id).toBe(true); } });
 });
+
+describe('bok biodra biegacza w nocy', () => {
+  const base: Partial<Case> = { sport: 'bieganie', places: ['biodro-bok'], onset: 'stopniowo', when: ['noc'], moves: ['stanie-jedna'], signs: ['zmiana-treningu'] };
+  it.each([null, 'palec', 'dlon', 'linia'] as const)('boli tylko od leżenia na boku (%s): zwykły plan, bez SOR', (spread) => { for (const places of [['biodro-bok'], ['biodro-bok', 'rzepka'], ['biodro-bok-tyl'], ...(spread === 'dlon' ? [] : [['udo-bok-gora']])]) { // cała dłoń na górze uda może znaczyć kość udową, tam ostrożność zostaje
+     const v = decide(newCase({ ...base, places, spread, night: 'bok' })); expect(v.kind, places.join()).toBe('praca'); expect(v.top!.c.id).toBe('k-kretarz'); } });
+  it('w każdej pozycji albo przy lądowaniu: najpierw lekarz', () => { expect(decide(newCase({ ...base, night: 'kazda' })).kind).toBe('lekarz'); for (const m of ['ladowanie', 'kazdy-krok']) { const v = decide(newCase({ ...base, spread: 'dlon', night: 'bok', moves: ['stanie-jedna', m] })); expect(['lekarz', 'pilne'], m).toContain(v.kind); expect(v.hands).toBe(false); } });
+});

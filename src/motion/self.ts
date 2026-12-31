@@ -1,7 +1,6 @@
 import { qs, rx, type V3 } from './math';
 import { carry, J, legTo, solve, type LimbPose, type Pose } from './rig';
 import { CHAIR, clip, fig4, foot, lowest, MAT, MATZ, names, near, reach, settle, shot, sit, stand, tempo, wallAt, both2 } from './clips';
-import { forearm, TABLE } from './tests';
 import { SOLE } from './gait';
 import type { Help, Motion, Prop } from './types';
 
@@ -15,6 +14,9 @@ function lean(z: number, up: number, leg: (p: { at: V3; q: Pose['q'] & {} }, hip
 }
 const flat = (p: Parameters<typeof legTo>[0], s: 'R' | 'L', z: number, x = 0.02): LimbPose => { const t = foot(s, { x, z: z - 0.02, y: MAT - SOLE }); return legTo(p, s, t.at, t.q); };
 const out = (p: Parameters<typeof legTo>[0], s: 'R' | 'L', y: number, z: number, x = 0.085): LimbPose => ({ ...legTo(p, s, [s === 'R' ? -x : x, y, z], qs(rx(-74))), kostka: { grzbiet: -8 } });
+/** Przedramię leży całe na blacie, dłonią w dół, a blat stoi tuż przy boku. */
+const DESK: Prop = { kind: 'stopien', at: [-0.375, SOLE, 0.33], size: [0.4, 0.855, 0.56] };
+const rested = (): Pose => sit({ lean: 12, arms: { R: { ramie: { zgiecie: 14, bok: 12 }, lokiec: 70, dlon: { zgiecie: 4, skret: 84 }, palce: 18 } }, trunk: { szyja: [10, 0, 0], glowa: [8, 0, 0] } });
 const P = (x: number, y: number, z: number): V3 => [x / 1000, z / 1000, -y / 1000];
 const MAKE: Record<string, () => Motion> = {
   /* Wałek jedzie po łydce od połowy brzuśca do miejsca na dłoń pod kolanem: 10 cm skóry, czyli 20 cm ruchu ciała. Druga stopa stoi obok, poza wałkiem. */
@@ -40,9 +42,9 @@ const MAKE: Record<string, () => Motion> = {
   'klatka-sobie': () => { const t = tempo([1, 4, 'Jedź płasko od mostka w stronę barku'], [1, 2, 'Oddychaj, lekki nacisk'], [0, 3, 'Wracaj bez nacisku'], [0, 0.8, 'Jeszcze raz']); return own('klatka-sobie', t, () => sit({}), [{ pose: 'dlon', at: P(-95, -186, 1290), push: [0.1, 0, -1], from: [0.9, -0.35, 0.3], hand: 'L', slide: (k) => [0.035 - 0.075 * t.s(k), 0.012 * t.s(k), 0] }], near(-12, 8, 1.35, [-0.04, 1.02, 0])); },
   'potylica-sobie': () => own('potylica-sobie', tempo([1, 3, 'Opuszki tuż pod brzegiem czaszki'], [1, 8, 'Trzymaj: głowa ciężka, żadnego ciągnięcia'], [0, 2.5, 'Puść'], [0, 1.2, 'Zawroty? Od razu przestań']), (s) => sit({ trunk: { szyja: [2 + 2 * s, 0, 0], glowa: [2 + 5 * s, 0, 0] } }), [{ pose: 'opuszki', at: P(-27, -34, 1482), push: [0.1, 0.35, 1], from: [-0.8, 0.12, 0.62], hand: 'R' }, { pose: 'opuszki', at: P(27, -34, 1482), push: [-0.1, 0.35, 1], from: [0.8, 0.12, 0.62], hand: 'L' }], near(-150, 8, 1.3, [0, 1.16, -0.02])),
   'zwacz-sobie': () => { const t = tempo([1, 2, 'Opuszki na policzkach, przed kątem żuchwy'], [1, 5, 'Małe koła, zęby rozłączone'], [0, 2, 'Puść'], [0, 1, 'Wargi razem, zęby osobno']); const c = (m: number) => (k: number): V3 => [0, Math.sin(k * 40) * 0.005 * t.s(k), Math.cos(k * 40) * 0.005 * t.s(k) * m]; return own('zwacz-sobie', t, () => sit({}), [{ pose: 'opuszki', at: P(-62, -132, 1486), push: [1, 0, -0.1], from: [-0.45, -0.8, 0.45], hand: 'R', slide: c(1) }, { pose: 'opuszki', at: P(62, -132, 1486), push: [-1, 0, -0.1], from: [0.45, -0.8, 0.45], hand: 'L', slide: c(1) }], near(-22, 4, 1.1, [0, 1.14, 0])); },
-  'przedramie-sobie': () => { const t = tempo([1, 4, 'Jedź od łokcia w stronę nadgarstka'], [1, 1, 'Zatrzymaj się na twardym miejscu'], [0, 3, 'Wracaj bez nacisku'], [0, 0.8, 'Jeszcze raz']); return own('przedramie-sobie', t, () => forearm(4, true), [{ pose: 'opuszki', at: P(-262, -58, 1000), push: [0.9, 0, 0.3], from: [0.85, 0.5, -0.2], hand: 'L', slide: (k) => [-0.006 * t.s(k), -0.075 * t.s(k), 0.02 * t.s(k)] }], near(-34, 34, 1.25, [-0.2, 0.8, 0.2]), [CHAIR, TABLE]); },
+  'przedramie-sobie': () => { const t = tempo([1, 4, 'Jedź od łokcia w stronę nadgarstka'], [1, 1, 'Zatrzymaj się na twardym miejscu'], [0, 3, 'Wracaj bez nacisku'], [0, 0.8, 'Jeszcze raz']); return own('przedramie-sobie', t, rested, [{ pose: 'opuszki', at: P(-264, -60, 975), push: [0.9, 0, 0.3], from: [0.85, 0.5, -0.2], hand: 'L', slide: (k) => [-0.006 * t.s(k), -0.075 * t.s(k), 0.02 * t.s(k)] }], near(-34, 40, 1.2, [-0.24, 0.88, 0.22]), [CHAIR, DESK]); },
   /* Ta sama praca w drugą stronę: przy masażu po sporcie jedzie się w stronę łokcia. */
-  'przedramie-w-gore': () => { const t = tempo([1, 4, 'Jedź od nadgarstka w stronę łokcia'], [1, 1, 'Zatrzymaj się na twardym miejscu'], [0, 3, 'Wracaj bez nacisku'], [0, 0.8, 'Jeszcze raz']); return own('przedramie-w-gore', t, () => forearm(4, true), [{ pose: 'opuszki', at: P(-262, -58, 1000), push: [0.9, 0, 0.3], from: [0.85, 0.5, -0.2], hand: 'L', slide: (k) => [-0.006 * (1 - t.s(k)), -0.075 * (1 - t.s(k)), 0.02 * (1 - t.s(k))] }], near(-34, 34, 1.25, [-0.2, 0.8, 0.2]), [CHAIR, TABLE]); },
+  'przedramie-w-gore': () => { const t = tempo([1, 4, 'Jedź od nadgarstka w stronę łokcia'], [1, 1, 'Zatrzymaj się na twardym miejscu'], [0, 3, 'Wracaj bez nacisku'], [0, 0.8, 'Jeszcze raz']); return own('przedramie-w-gore', t, rested, [{ pose: 'opuszki', at: P(-264, -60, 975), push: [0.9, 0, 0.3], from: [0.85, 0.5, -0.2], hand: 'L', slide: (k) => [-0.006 * (1 - t.s(k)), -0.075 * (1 - t.s(k)), 0.02 * (1 - t.s(k))] }], near(-34, 40, 1.2, [-0.24, 0.88, 0.22]), [CHAIR, DESK]); },
   'golen-sobie': () => { const t = tempo([1, 4, 'Jedź w górę mięśnia, tuż obok kości'], [1, 1, 'Zatrzymaj się na tkliwym miejscu'], [0, 3, 'Wracaj bez nacisku'], [0, 0.8, 'Jeszcze raz']); return own('golen-sobie', t, () => fig4({}, 0), [{ pose: 'opuszki', at: P(-106, -109, 320), push: [0.35, 0, -1], from: [-0.2, 0.75, -0.6], hand: 'R', slide: (k) => [0.004 * (1 - t.s(k)), -0.12 * (1 - t.s(k)), -0.012 * (1 - t.s(k))] }], near(-6, 30, 1.35, [0, 0.62, 0.2])); },
 };
 /** `hands` to dłonie tej samej osoby. */

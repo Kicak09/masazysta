@@ -10,7 +10,8 @@ import { Plat } from './plat';
 import type { Dent, Settler } from './uklada';
 import type { Signs } from './znaki';
 
-export interface Rub { zone: ZoneId; stroke: StrokeId; side: Side }
+/** `szybko`: po pierwszym wolnym pokazie ruch idzie tyle razy szybciej. */
+export interface Rub { zone: ZoneId; stroke: StrokeId; side: Side; szybko?: number }
 interface Spot { p: THREE.Vector3; d: THREE.Vector3; at: THREE.Vector3; from: THREE.Vector3; h: Hold; dent: Dent; push: THREE.Vector3; deep: number }
 /** Ta sama dłoń ze złączonymi palcami i kciukiem odwiedzionym tylko o tyle stopni. */
 const tidy = (p: PoseDef, thumb: number, close: number): PoseDef => ({ ...p, bend: { ...p.bend, wskazujacy1: [p.bend.wskazujacy1![0], 13], srodkowy1: [p.bend.srodkowy1![0], 3], serdeczny1: [p.bend.serdeczny1![0], -7], maly1: [p.bend.maly1![0], -17], kciuk1: [p.bend.kciuk1![0], thumb] }, free: { ...p.free, kciuk: close } });

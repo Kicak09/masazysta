@@ -74,6 +74,14 @@ const RIG: Record<string, { n: string; t: string; w: string; lie: Lie; mid?: tru
 export const RIG_COVER: Record<string, [number, number, number?]> = { 'm-lydka-ruch': [0.6, 1.02], 'm-udo-tyl-ruch': [0.78, 1.02], 'm-posladek-ruch': [0.76, 1.0], 'm-miednica-kolysanie': [0.72, 1.0], 'm-noga-wstrzasanie': [0.78, 1.02], 'm-noga-kolysanie': [0.78, 1.02], 'm-reka-wstrzasanie': [0.7, 1.0], 'm-klatka-ruch': [0.7, 1.0], 'm-przedramie-ruch': [0.7, 1.0, 0.18] };
 /** Czego nie przekraczać przy ruchu stawu: ten sam czerwony znak co przy zwykłym masażu tego miejsca. */
 export const RIG_STOP: Record<string, ZoneId> = { 'm-lydka-ruch': 'lydka', 'm-udo-tyl-ruch': 'lydka', 'm-udo-przod-ruch': 'udo-przod', 'm-posladek-ruch': 'posladek', 'm-bok-plecow-ruch': 'bok-plecow', 'm-przedramie-ruch': 'przedramie' };
+/** Znaki „Stop” w pracy na sobie (strona prawa, mm atlasu): gdzie wałek, piłka albo palce mają się zatrzymać. */
+export const SELF_STOP: Record<string, { at: [number, number, number]; t: string }[]> = {
+  'walek-lydka': [{ at: [-78, 4, 396], t: 'Stop: dół pod kolanem' }, { at: [-82, 12, 95], t: 'Stop: Achilles' }],
+  'walek-tyl-uda': [{ at: [-78, 4, 396], t: 'Stop: dół pod kolanem' }], 'walek-udo': [{ at: [-95, -138, 445], t: 'Stop: rzepka' }],
+  'pilka-stopa': [{ at: [-80, -12, 4], t: 'Stop: pięta' }], 'pilka-posladek': [{ at: [-66, 60, 785], t: 'Stop: tu biegnie duży nerw' }],
+  'golen-sobie': [{ at: [-136, -70, 385], t: 'Stop: tu biegnie nerw' }], 'przedramie-w-gore': [{ at: [-216, -112, 1058], t: 'Stop: zgięcie łokcia' }],
+  'kaptur-sobie': [{ at: [-62, -92, 1372], t: 'Stop: dół nad obojczykiem' }],
+};
 /** Jak mocno, 0–5, gdy dłoń dociska i trzyma. Przy kołysaniu i potrząsaniu dłonie nie uciskają. */
 const RIG_MOC: Record<string, number> = { 'walek-lydka': 3, 'walek-udo': 3, 'walek-tyl-uda': 3, 'pilka-posladek': 3, 'pilka-stopa': 3, 'pilka-lopatka': 3, 'golen-sobie': 2, 'kaptur-sobie': 3, 'klatka-sobie': 2, 'przedramie-w-gore': 2, 'm-lydka-ruch': 4, 'm-udo-tyl-ruch': 4, 'm-udo-przod-ruch': 4, 'm-posladek-ruch': 4, 'm-klatka-ruch': 2, 'm-bok-plecow-ruch': 3, 'm-przedramie-ruch': 3 };
 export const rigForce = (id: string, zdanie: string): number => (/^(Odpuść|Wróć|Wracaj|Jeszcze raz|Puść|Głowa wraca|Chwila|Osoba prostuje)/.test(zdanie) ? 1 : RIG_MOC[id] ?? 1);
@@ -121,7 +129,7 @@ const legs = (p: Part[]) => p.some((x) => (x.rub && LEGS.includes(x.rub.zone)) |
 const asks = (p: Part[]) => [...(legs(p) ? ASK_NOGI : []), ...(arms(p) ? (legs(p) ? ASK_RECE.slice(0, 3) : ASK_RECE) : legs(p) ? [] : ASK_NOGI.slice(1))];
 const po = (d: DyscId, styl: Styl, parts: Part[], id: string = `${d}-${styl}`, over: Partial<{ n: string; czuc: string; kiedy: Kiedy[]; max: 3 | 5 | 10 }> = {}): Routine => { const s = STYL[styl], k = over.kiedy ?? s.kiedy, x = DYSC.find((y) => y.id === d)!; return { id, sport: SPORT[d] ?? null, who: 'para', name: `${x.po}: ${cap(over.n ?? s.n)}`, claim: `${k.includes('po') ? CLAIM.po : CLAIM.jutro}${BRAK.includes(d) ? ` ${CLAIM.brak}` : ''}`, need: needOf(parts), ask: [...asks(parts), ...(k.includes('po') ? [LATE[0]!] : []), ...(k.includes('jutro') ? [LATE[1]!] : [])], steps: lay(parts), masaz: { dla: [d], kiedy: k, czuc: over.czuc ?? s.czuc, max: over.max ?? s.max, ...(s.uwaga ? { uwaga: s.uwaga } : {}) } }; };
 const przed = (id: string, n: string, czuc: string, dla: DyscId[], parts: Part[], claim: string = CLAIM.przed, uwaga?: string): Routine => ({ id, sport: null, who: 'para', name: n, claim, need: needOf(parts), ask: asks(parts), steps: lay(parts), masaz: { dla, kiedy: ['przed'], czuc, max: 3, ...(uwaga ? { uwaga } : {}) } });
-const SZYBKO = ' Teraz szybciej i lekko: jeden ruch na sekundę. Na ekranie ruch jest zwolniony, żeby było go widać.';
+const SZYBKO = ' Szybko i lekko: jeden ruch na sekundę. Ekran najpierw pokazuje go wolno, a po chwili w prawdziwym tempie.';
 const fast = (p: Part): Part => ({ ...p, rytm: 1, t: `${p.t.split('. ')[0]}.${SZYBKO}` });
 
 const PO: Routine[] = [

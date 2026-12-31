@@ -35,11 +35,11 @@ export const TYPY: Record<Rodzaj, Typ> = {
     poza: ['Relaksacja 10–15 minut dziennie: napinanie i puszczanie po kolei.', 'Spokojny bieg, rower lub szybki marsz 2–3 razy w tygodniu po 30–50 minut, z długą rozgrzewką. Oceń po 8–12 tygodniach.', 'Stałe pory snu i posiłków.', 'Ustal z lekarzem lek na napad, a przy częstych napadach leczenie, które im zapobiega.'],
     nie: ['W napadzie nie uciskaj mocno głowy ani karku i nie rozciągaj szyi.', 'Bez zapachów i olejków.', 'Nie odstawiaj leków od lekarza bez rozmowy z nim.'], lekarz: 'Migrena przez 4 dni w miesiącu lub więcej, lek nie pomaga albo napad trwa ponad 3 dni. Nowe zaburzenia widzenia, mowy lub czucia: od razu.', ev: 'C',
     dowod: 'Ruch zmniejsza migrenę od pół dnia do paru dni w miesiącu, zależnie od badania. Masaż i praca na mięśniach mogą zmniejszać częstość napadów, ale pewność jest bardzo niska. Relaksacja poprawiała codzienne funkcjonowanie, a liczba dni z bólem zostawała taka sama. Są trzy słabe badania dotyku w napadzie i nie dowodzą, że masaż go przerywa.',
-    zrodla: [{ t: 'Relaksacja z aplikacją, 94 osoby, 2025', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12531881/' }, Z('Ruch, relaksacja i lek, 91 osób, 2011', '10.1177/0333102411419681')] },
+    zrodla: [{ t: 'Relaksacja z aplikacją, 94 osoby (69 w analizie), 2025', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12531881/' }, Z('Ruch, relaksacja i lek, 91 osób, 2011', '10.1177/0333102411419681')] },
   napieciowy: { n: 'Napięciowy ból głowy', med: 'Ból głowy typu napięciowego', krotko: 'Ściska jak opaska, z obu stron, bez mdłości', para: 'glowa-napieciowy-para', sam: 'glowa-napieciowy-sam', cwicz: ['broda', 'lopatki-lezac', 'rece-bokiem'],
     co: 'Najczęstszy ból głowy. Dokładna przyczyna nie jest znana. Mięśnie głowy i karku bywają przy nim tkliwe, ale nie wiadomo, czy to one go wywołują.',
     odroznij: 'Mdłości, niechęć do światła i ból, który każe się położyć, pasują raczej do migreny.',
-    teraz: ['Odejdź od ekranu, przejdź się kilka minut, opuść barki i rozluźnij szczękę.', 'Zwykły lek przeciwbólowy wzięty rzadko i zgodnie z ulotką jest w porządku.', 'Zestaw we dwoje albo w pojedynkę: najwyżej 4 na 10.'],
+    teraz: ['Odejdź od ekranu, przejdź się kilka minut, opuść barki i rozluźnij szczękę.', 'Zwykły lek przeciwbólowy wzięty rzadko i zgodnie z ulotką jest w porządku. W ciąży i przy lekach na krzepliwość: tylko po rozmowie z lekarzem.', 'Zestaw we dwoje albo w pojedynkę: najwyżej 4 na 10.'],
     poza: ['Ćwiczenia szyi i łopatek 3 razy w tygodniu przez co najmniej 6 tygodni.', 'Regularny ruch i 10–20 minut relaksacji kilka razy w tygodniu.', 'Zmieniaj pozycję co 30–60 minut.', 'Licz dni z lekiem: dzienniczek zrobi to za Ciebie.'],
     nie: ['Nie odchylaj głowy mocno w tył i nie nastawiaj szyi.', 'Bez pistoletu do masażu na szyi.'], lekarz: 'Boli 15 dni w miesiącu lub więcej albo ćwiczenia przez 6–8 tygodni nic nie zmieniły.', ev: 'B',
     dowod: 'Najlepiej zbadane są ćwiczenia: skinienie i praca łopatek. Masaż dawał podobny spadek liczby dni z bólem jak zabieg udawany, za to częściej poczucie poprawy.',
@@ -74,10 +74,18 @@ export const TYPY: Record<Rodzaj, Typ> = {
 export const DODATKI: Record<Dokladka, { n: string; t: string }> = {
   leki: { n: 'Leki mogą podtrzymywać ból', t: 'Zwykły lek przeciwbólowy przez 15 dni w miesiącu, a tryptan, lek złożony albo kilka różnych leków razem przez 10 dni, może sam wywoływać ból głowy. Zapytaj lekarza, jak bezpiecznie to zmniejszyć. Nie odstawiaj nagle samodzielnie.' },
   przewlekly: { n: 'Ból jest przewlekły', t: '15 dni w miesiącu lub więcej przez ponad 3 miesiące to powód, żeby lekarz dobrał leczenie. Sam masaż tu nie wystarczy.' },
-  szyja: { n: 'Szyja może się dokładać', t: 'Kark często boli razem z migreną. Między napadami można ćwiczyć szyję, ale samej migreny to zwykle nie zatrzymuje.' },
+  szyja: { n: 'Szyja może się dokładać', t: 'Kark często boli razem z głową, także przy migrenie. Szyję można ćwiczyć w spokojniejsze dni, ale samej migreny to zwykle nie zatrzymuje.' },
   zuchwa: { n: 'Szczęka może się dokładać', t: 'Rozłącz zęby kilka razy dziennie i rozluźnij szczękę. Lekkie koła na skroni i policzku są w porządku między napadami.' },
-  aura: { n: 'Masz aurę: powiedz o tym lekarzowi', t: 'Przy aurze tabletki, plaster lub krążek z estrogenem trochę zwiększają ryzyko udaru. Lekarz dobierze inną metodę. Objaw, który pojawia się nagle, dotyczy mowy lub siły ręki albo trwa ponad godzinę: 112.' },
+  aura: { n: 'Masz aurę: powiedz o tym lekarzowi', t: 'Przy aurze tabletki, plaster lub krążek z estrogenem wyraźnie zwiększają ryzyko udaru, choć nadal jest on rzadki. Lekarz dobierze inną metodę. Objaw, który pojawia się nagle, dotyczy mowy lub siły ręki albo trwa ponad godzinę: 112.' },
   zatoki: { n: '„Zatokowy” ból to często migrena', t: 'Zatoki bolą zwykle przy gorączce i gęstym, żółtym katarze. Gdy tego nie ma, a ból wraca, częściej jest to migrena.' },
 };
 /** Gdzie zwykle boli: miejsca na modelu, prawa strona albo obie. */
 export const MIEJSCA_BOLU: Record<Rodzaj, { p: string[]; obie: boolean }> = { migrena: { p: ['skron', 'oko'], obie: false }, napieciowy: { p: ['czolo', 'skron'], obie: true }, szyjny: { p: ['podstawa-czaszki', 'potylica', 'skron'], obie: false }, zuchwa: { p: ['skron', 'zuchwa'], obie: false }, klaster: { p: ['oko'], obie: false }, neuralgia: { p: ['potylica'], obie: false }, ucisk: { p: ['czolo', 'skron'], obie: true }, wysilkowy: { p: ['skron', 'czolo'], obie: true } };
+
+export const BEZ_NLPZ = 'Ibuprofenu ani aspiryny nie bierz bez zgody lekarza. Zapytaj go, jaki lek na ból głowy jest dla Ciebie bezpieczny.';
+const LEK = /\blek(u|iem)?\b/i, RUCH = /^(Zestaw|Obracaj|Lekkie koła|Delikatne koła)|Ćwiczenia szyi|„SNAG”|^Otwieraj usta/;
+/** Rady dopasowane do osoby: bez pracy przy szyi, gdy nie wolno, i bez zachęty do leku, który może zaszkodzić. */
+export function rady(l: string[], o: { bezRak?: boolean; leki?: boolean; ostroznie?: boolean }): string[] {
+  const w = l.filter((x) => !o.bezRak || !RUCH.test(x)).map((x) => (LEK.test(x) && !x.startsWith('Licz') && !x.startsWith('Ustal') && !x.startsWith('Pytaj') && !x.startsWith('Lekarz') ? (o.leki ? 'Nie zwiększaj liczby dni z lekiem. Ustal plan z lekarzem.' : o.ostroznie ? BEZ_NLPZ : x) : x));
+  return o.leki && o.ostroznie && !w.includes(BEZ_NLPZ) ? [...w, BEZ_NLPZ] : w;
+}

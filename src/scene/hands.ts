@@ -18,7 +18,7 @@ export interface PoseDef {
 }
 /** Jak ułożyć dłoń, żeby leżała na ciele, a nie w nim. */
 export interface Fit { k: number; wrist: number; twist: number; pitch: number; roll: number; lift: number; close: number[] }
-export const POSES: Record<Exclude<Grip, 'kciuki' | 'kolyska' | 'oburacz'> | 'palec' | 'dwa' | 'talia' | 'chwyt' | 'grzbiet' | 'wglab' | 'objecie', PoseDef> = {
+export const POSES: Record<Exclude<Grip, 'kciuki' | 'kolyska' | 'oburacz'> | 'palec' | 'dwa' | 'dwie' | 'talia' | 'chwyt' | 'grzbiet' | 'wglab' | 'objecie', PoseDef> = {
   palec: { bend: { wskazujacy1: [30, 0], wskazujacy2: [8], wskazujacy3: [-4], srodkowy1: [70, 0], srodkowy2: [78], srodkowy3: [40], serdeczny1: [76, -2], serdeczny2: [80], serdeczny3: [40], maly1: [80, -4], maly2: [78], maly3: [40], kciuk1: [24, 4], kciuk2: [22], kciuk3: [30], dlon: [-8] }, pad: ['wskazujacy'], on: ['wskazujacy3'], k: 0.4, r: 0.017, deep: 0.8 },
   /* Dwa palce jeden nad drugim: po jednym na sąsiednich kolcach. */
   dwa: { bend: { wskazujacy1: [30, -3], wskazujacy2: [8], wskazujacy3: [-4], srodkowy1: [36, 3], srodkowy2: [18], srodkowy3: [2], serdeczny1: [76, -2], serdeczny2: [80], serdeczny3: [40], maly1: [80, -4], maly2: [78], maly3: [40], kciuk1: [24, 4], kciuk2: [22], kciuk3: [30], dlon: [-8] }, pad: ['wskazujacy'], on: ['wskazujacy3'], k: 0.4, r: 0.017, deep: 0.8 },
@@ -26,6 +26,8 @@ export const POSES: Record<Exclude<Grip, 'kciuki' | 'kolyska' | 'oburacz'> | 'pa
   talia: { bend: { ...four(-2, -10, -10, -2), kciuk1: [-8, -52], kciuk2: [0], kciuk3: [0], dlon: [-34] }, pad: ['kciuk'], on: ['kciuk3'], k: 0, r: 0.02, deep: 0.4, normal: [0, 0, 1], free: { wskazujacy: 0.3, srodkowy: 0.3, serdeczny: 0.3, maly: 0.3 } },
   kciuk: { bend: { ...four(52, 46, 22), kciuk1: [-8, -34, 0], kciuk2: [-10], kciuk3: [-14], dlon: [-6] }, pad: ['kciuk'], on: ['kciuk3'], k: 0.52, r: 0.02, deep: 1, free: { wskazujacy: 0.42, srodkowy: 0.45, serdeczny: 0.48, maly: 0.5 }, shape: [6, 34, 4, 22] },
   opuszki: { bend: { ...four(26, 4, -8), kciuk1: [4, 4], kciuk2: [6], dlon: [-10] }, pad: ['srodkowy'], on: ['srodkowy3'], k: 0.42, r: 0.03, deep: 0.85, free: { wskazujacy: 0.5, serdeczny: 0.55, maly: 0.55, kciuk: 0.5 }, shape: [4, 16, -8, 12] },
+  /* Dwie płaskie opuszki obok siebie, reszta schowana: policzek, gdzie na cztery palce nie ma miejsca. */
+  dwie: { bend: { wskazujacy1: [27, 2], wskazujacy2: [4], wskazujacy3: [-8], srodkowy1: [26, 0], srodkowy2: [4], srodkowy3: [-8], serdeczny1: [70, -2], serdeczny2: [84], serdeczny3: [44], maly1: [74, -4], maly2: [84], maly3: [44], kciuk1: [22, 4], kciuk2: [22], kciuk3: [28], dlon: [-10] }, pad: ['srodkowy'], on: ['srodkowy3'], k: 0.42, r: 0.022, deep: 0.85, free: { wskazujacy: 0.5 }, shape: [4, 16, -8, 12] },
   /* Opuszki wchodzą prawie wzdłuż przedramienia: za brzeg talerza biodrowego. */
   wglab: { bend: { ...four(20, 12, 8), kciuk1: [8, 2], kciuk2: [8], dlon: [4] }, pad: ['srodkowy'], on: ['srodkowy3'], k: 0.7, r: 0.03, deep: 0.85, free: { wskazujacy: 0.5, serdeczny: 0.5, maly: 0.5, kciuk: 0.55 }, shape: [6, 18, 2, 12] },
   /* Cała dłoń obejmuje kończynę: palce zawijają się z tyłu, kciuk leży z przodu. */

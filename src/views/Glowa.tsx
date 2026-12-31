@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Gate } from '../types';
 import { TEST } from '../data';
-import { BUDZI, CECHY, CZAS, DODATKI, KRESY, MIEJSCA_BOLU, NAGLY, RAZY, TYPY, UPAL, ZDROWIE } from '../data/glowa';
+import { BEZ_NLPZ, rady, BUDZI, CECHY, CZAS, DODATKI, KRESY, MIEJSCA_BOLU, NAGLY, RAZY, TYPY, UPAL, ZDROWIE } from '../data/glowa';
 import { ROUTINES, total } from '../data/routines';
 import { EXERCISE } from '../data/exercises';
 import { alarmy, nowa, podsumuj, wynik, type BolDzien, type Cecha, type Glowa as Odp, type Rodzaj, type Tak, type Wynik } from '../engine/glowa';
@@ -88,30 +88,31 @@ export function GlowaStart() {
 }
 
 /** Plan dla jednego rodzaju: co teraz, czym pomóc rękami, co zmienia ból na dłużej. */
-function Plan({ id, rece = 'tak', leki, od }: { id: Rodzaj; rece?: Wynik['rece']; leki?: boolean; od?: 'wynik' }) {
-  const t = TYPY[id], teraz = leki ? t.teraz.map((x) => (/\blek\b/i.test(x) ? 'Nie zwiększaj liczby dni z lekiem. Ustal plan z lekarzem.' : x)) : t.teraz, [solo, setSolo] = useAlone(), zestaw = solo ? t.sam : t.para;
+function Plan({ id, rece = 'tak', leki = false, ostroznie = false, od }: { id: Rodzaj; rece?: Wynik['rece']; leki?: boolean; ostroznie?: boolean; od?: 'wynik' }) {
+  const t = TYPY[id], bezRak = rece === 'zgoda' || rece === 'nie', o = { bezRak, leki, ostroznie }, teraz = rady(t.teraz, o), poza = rady(t.poza, { bezRak }), cwicz = (t.cwicz ?? []).filter((e) => !bezRak || e === 'oddech'), [solo, setSolo] = useAlone(), zestaw = solo ? t.sam : t.para;
   return <div className="space-y-5">
     <div><h3 className="mb-1.5 font-bold">Teraz</h3><Items list={teraz} /></div>
-    {rece === 'zgoda' && (zestaw || t.napad) && <Note tone="warn" title="Rękami dopiero po zgodzie lekarza">Masz coś, przy czym praca na szyi i głowie wymaga jego zgody. Pozostałe rady możesz stosować od razu.</Note>}
+    {rece === 'zgoda' && (zestaw || t.napad) && <Note tone="warn" title="Rękami dopiero po zgodzie lekarza">Masz coś, przy czym masaż i ćwiczenia szyi wymagają jego zgody, więc nie ma ich na tej liście. Rady poniżej i powyżej możesz stosować od razu.</Note>}
+    {rece === 'nie' && (zestaw || t.napad) && <Note tone="warn" title="Bez masażu do wizyty">Najpierw lekarz musi sprawdzić, skąd ten ból. Potem odpowiedz na pytania jeszcze raz.</Note>}
     {rece === 'napad' && <div className="space-y-2"><a className={W} href="#/glowa/napad">Napad trwa teraz: co robić</a><p>Masaż i ćwiczenia zostaw na czas, gdy ból osłabnie.</p></div>}
     {(zestaw || t.napad) && (rece === 'tak' || rece === 'lekko') && <div className="space-y-2"><h3 className="font-bold">Rękami</h3>
       {(zestaw || t.napad) && <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Z kim">{([[false, 'We dwoje'], [true, 'W pojedynkę']] as const).map(([v, n]) => <button key={n} type="button" role="radio" aria-checked={solo === v} onClick={() => setSolo(v)} className={`min-h-12 rounded-xl border-2 font-semibold ${solo === v ? 'border-main bg-main text-white' : 'border-line bg-panel'}`}>{n}</button>)}</div>}
       {zestaw && <a className={W} href={`#/po/${zestaw}`}><Icon name="play" />{t.napad ? 'Między napadami' : 'Prowadź krok po kroku'}, {minut(zestaw)} min</a>}{t.napad && <a className="btn btn-quiet w-full" href="#/glowa/napad">Napad trwa teraz</a>}</div>}
-    <div><h3 className="mb-1.5 font-bold">Co zmienia ból na dłużej</h3><Items list={t.poza} />{t.cwicz && <div className="mt-2">{t.cwicz.map((e) => <Row key={e} href={`/cwiczenia/${e}`} title={EXERCISE[e]!.name} sub={EXERCISE[e]!.cue} />)}</div>}</div>
+    <div><h3 className="mb-1.5 font-bold">Co zmienia ból na dłużej</h3><Items list={poza} />{cwicz.length > 0 && <div className="mt-2">{cwicz.map((e) => <Row key={e} href={`/cwiczenia/${e}`} title={EXERCISE[e]!.name} sub={EXERCISE[e]!.cue} />)}</div>}</div>
     <Note tone="warn" title="Czego nie robić"><Items list={t.nie} /></Note>
     <Note tone="main" title="Kiedy do lekarza">{t.lekarz}</Note>
     <div>{od && <Fold title="Co to za ból?"><p>{t.co}</p><p className="mt-2">{t.odroznij}</p></Fold>}{t.ev ? <Evidence ev={t.ev} note={t.dowod} /> : <Fold title="Czy to działa? Badania" tag={<span className="rounded-md border border-mute px-1.5 py-0.5 text-sm font-semibold text-mute">Brak badań</span>}><p>{t.dowod}</p></Fold>}{t.zrodla.length > 0 && <ul className="mt-2 space-y-1">{t.zrodla.map((x) => <li key={x.t}><a className="inline-flex min-h-11 items-center text-main underline" href={x.url} target="_blank" rel="noreferrer">{x.t}</a></li>)}</ul>}</div>
   </div>;
 }
-export function GlowaTyp({ id }: { id: Rodzaj }) { useGlowa(true, id); const t = TYPY[id]; return <><Tools back={{ href: '/glowa', label: 'Ból głowy' }} /><Sheet id={`glowa-typ-${id}`} size="mid"><div className="space-y-5"><div><h1 className="text-2xl">{t.n}</h1><p className="text-base text-mute">{t.med}</p></div><p>{t.co}</p><p>{t.odroznij}</p><Plan id={id} /></div></Sheet></>; }
+export function GlowaTyp({ id }: { id: Rodzaj }) { useGlowa(true, id); const t = TYPY[id], k = useApp().state.glowa, v = k?.clear ? wynik(k) : null; return <><Tools back={{ href: '/glowa', label: 'Ból głowy' }} /><Sheet id={`glowa-typ-${id}`} size="mid"><div className="space-y-5"><div><h1 className="text-2xl">{t.n}</h1><p className="text-base text-mute">{t.med}</p></div><p>{t.co}</p><p>{t.odroznij}</p><Plan id={id} rece={v?.rece === 'zgoda' ? 'zgoda' : 'tak'} ostroznie={v?.ostroznie ?? false} leki={v?.leki ?? false} /></div></Sheet></>; }
 
 /** Napad: najpierw bezpieczeństwo i dotyk, dopiero potem cokolwiek innego. */
 export function GlowaNapad() {
-  const [solo] = useAlone(); useGlowa();
+  const [solo] = useAlone(), k = useApp().state.glowa, w = k ? wynik(k) : null; useGlowa();
   return <><Tools back={{ href: '/glowa', label: 'Ból głowy' }} plain /><Sheet id="glowa-napad" size="true"><div className="space-y-5"><h1 className="text-2xl">Boli mocno teraz</h1>
     <Note tone="stop" title="112, jeśli choć jedno się zgadza"><Items list={[NAGLY, 'Opada kącik ust, ręka lub noga jest słaba, mowa niewyraźna.', 'Podwójne widzenie, opadła powieka, drgawki, splątanie lub utrata przytomności.', 'Gorączka i sztywny kark albo ból po urazie głowy.', 'Ciąża albo do 6 tygodni po porodzie: silny ból, gorsze widzenie, ból pod żebrami lub nagły obrzęk.', 'Boli też innych domowników albo mija na dworze: to może być czad. Najpierw wyjdźcie.', 'Bolesne, czerwone oko i gorsze widzenie.', UPAL]} /></Note>
     <p><b>Ten ból jest inny niż Twoje zwykłe?</b> Lekarz jeszcze dziś. <a className="text-main underline" href="#/glowa/pilne">Sprawdź pytania</a></p>
-    <div><h2 className="mb-2 text-xl">To znany Ci ból</h2><Items num list={['Weź swój lek od lekarza, na początku napadu. Zwykły lek zgodnie z ulotką.', 'Ciemno, cicho, bez zapachów. Miska i woda obok.', 'Chłodny okład przez materiał na czoło i kark, do 10–15 minut, jeśli jest przyjemny.']} /></div>
+    <div><h2 className="mb-2 text-xl">To znany Ci ból</h2><Items num list={[w?.ostroznie ? BEZ_NLPZ : w?.leki ? 'Leki bierzesz ostatnio bardzo często. Zanim weźmiesz kolejny, zapytaj lekarza lub farmaceutę.' : 'Weź swój lek od lekarza, na początku napadu. Zwykły lek zgodnie z ulotką.', 'Ciemno, cicho, bez zapachów. Miska i woda obok.', 'Chłodny okład przez materiał na czoło i kark, do 10–15 minut, jeśli jest przyjemny.']} />{!w?.leki && !w?.ostroznie && <p className="mt-2 text-mute">W tym miesiącu lek był już przez 15 dni (tryptan lub lek złożony przez 10)? Albo ciąża lub leki na krzepliwość? Najpierw zapytaj lekarza lub farmaceutę.</p>}</div>
     <div className="space-y-2"><a className={W} href={`#/po/glowa-napad-${solo ? 'sam' : 'para'}`}><Icon name="play" />Prowadź spokojnie, {minut(`glowa-napad-${solo ? 'sam' : 'para'}`)} min</a><a className="btn btn-quiet w-full" href={`#/po/glowa-napad-${solo ? 'para' : 'sam'}`}>{solo ? 'Ktoś jest ze mną' : 'Nie ma nikogo obok'}</a></div>
     <Note tone="warn" title="Dotyk może teraz boleć">W czasie migreny skóra często robi się nadwrażliwa: bolą włosy, okulary, poduszka. Wtedy nie dotykajcie głowy ani szyi. Mocny ucisk, rozciąganie i ćwiczenia zostawcie na dzień bez bólu.</Note>
     <a className="flex min-h-11 items-center justify-between font-semibold text-main" href="#/glowa/dziennik">Zapisz ten dzień w dzienniczku<Icon name="next" className="size-5" /></a></div></Sheet></>;
@@ -133,7 +134,7 @@ export function GlowaWynik() {
     {b && <a href={`#/glowa/typ/${b.id}`} className="flex items-center gap-2 rounded-xl border border-line p-3"><span className="flex-1">Może też: <b>{TYPY[b.id].n}</b><span className="block text-base text-mute">{b.za.slice(0, 3).join(', ')}</span></span><Icon name="next" className="size-5" /></a>}
     {v.malo && <Note tone="main" title="Prowadź dzienniczek">Cztery tygodnie zapisów powiedzą więcej niż jedna rozmowa.{v.brak.length > 0 && ` Zwróć uwagę: ${v.brak.slice(0, 4).join(', ')}.`} <a className="font-semibold text-main underline" href="#/glowa/dziennik">Otwórz dzienniczek</a></Note>}
     {v.dokladki.map((d) => <Note key={d} tone={d === 'leki' || d === 'aura' ? 'warn' : 'main'} title={DODATKI[d].n}>{DODATKI[d].t}</Note>)}
-    {v.lekarz !== 'dzis' && (a ? <Plan id={a.id} rece={v.rece} leki={v.leki} od="wynik" /> : <><Note tone="warn" title="Za mało danych, żeby dobrać masaż">Prowadź dzienniczek przez 4 tygodnie. Silny albo częsty ból pokaż lekarzowi w tym tygodniu.</Note>{k.teraz === 'napad' && <a className={W} href="#/glowa/napad">Boli mocno teraz: co robić</a>}</>)}
+    {v.lekarz !== 'dzis' && (a ? <Plan id={a.id} rece={v.rece} leki={v.leki} ostroznie={v.ostroznie} od="wynik" /> : <><Note tone="warn" title="Za mało danych, żeby dobrać masaż">Prowadź dzienniczek przez 4 tygodnie. Silny albo częsty ból pokaż lekarzowi w tym tygodniu.</Note>{k.teraz === 'napad' && <a className={W} href="#/glowa/napad">Boli mocno teraz: co robić</a>}</>)}
     <Note tone="warn" title="To nie jest rozpoznanie">{!v.lekarz && 'Nie widać powodu do pilnej pomocy, ale pytaniami nie da się go wykluczyć. '}Jeśli ból się zmieni, nasili albo dojdzie coś nowego, odpowiedz jeszcze raz.</Note>
     <div><h2 className="mb-1.5 text-xl">Zabierz do lekarza</h2><p>Ile dni boli, ile dni bierzesz lek, jak długo trwa ból i co mu towarzyszy.</p><Row href="/glowa/dziennik" title="Dzienniczek bólu głowy" sub={p.dni ? `Ostatnie ${p.ile} dni: ból ${p.bol}, lek ${p.lek}` : 'Zacznij dziś: jeden zapis to kilka stuknięć'} /></div>
     {k.dwa && <button type="button" className="btn btn-quiet w-full" onClick={() => go('/glowa/jaki')}>Odpowiedz o drugim rodzaju bólu</button>}

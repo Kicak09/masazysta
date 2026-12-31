@@ -220,6 +220,13 @@ export const GATES: Gate[] = [
     what: 'Bez masażu. Nie stawaj na tej stopie i zgłoś się dziś do lekarza, choćby prawie nie bolało. Ciepła, spuchnięta stopa może mieć złamania, których nie czuć. Gorączka, czarna skóra, ropa lub szybko rosnące zaczerwienienie: od razu SOR.',
   },
   {
+    id: 'g-neuro', groups: ['glowa'], places: ['czolo', 'skron', 'ciemie', 'potylica', 'podstawa-czaszki', 'oko'], urgency: 'dzis',
+    q: 'Od dni lub tygodni pojawia się albo narasta osłabienie ręki lub nogi, kłopot z mową, widzeniem, pamięcią lub chodzeniem, zmienia się zachowanie albo rano są wymioty?',
+    head: 'Od dni lub tygodni pojawia się albo narasta', any: ['osłabienie lub drętwienie ręki, nogi albo twarzy', 'kłopot z mową, pamięcią lub chodzeniem', 'gorsze widzenie', 'zmiana zachowania albo duża senność', 'poranne wymioty'],
+    title: 'Objawy, które wymagają badania jeszcze dziś',
+    what: 'Jedź dziś na SOR albo do nocnej pomocy, nawet jeśli objawy są słabe. Lekarz zbada układ nerwowy i zdecyduje o zdjęciu głowy. Do tego czasu bez masażu i bez prowadzenia samochodu. Objaw przyszedł nagle albo szybko się nasila: 112.',
+  },
+  {
     id: 'g-goraczka', groups: 'all', urgency: 'dzis',
     q: 'Masz gorączkę, dreszcze lub objawy infekcji, albo skóra czy staw tutaj są gorące, czerwone, z wysypką lub ropą?',
     head: 'Zakażenie', any: ['gorączka, dreszcze lub objawy infekcji', 'skóra lub staw tutaj są gorące i czerwone', 'wysypka lub ropa'],

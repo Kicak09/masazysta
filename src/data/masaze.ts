@@ -75,6 +75,8 @@ export const RIG_COVER: Record<string, [number, number, number?]> = { 'm-lydka-r
 /** Czego nie przekraczać przy ruchu stawu: ten sam czerwony znak co przy zwykłym masażu tego miejsca. */
 export const RIG_STOP: Record<string, ZoneId> = { 'm-lydka-ruch': 'lydka', 'm-udo-tyl-ruch': 'lydka', 'm-udo-przod-ruch': 'udo-przod', 'm-posladek-ruch': 'posladek', 'm-bok-plecow-ruch': 'bok-plecow', 'm-przedramie-ruch': 'przedramie' };
 /** Znaki „Stop” w pracy na sobie (strona prawa, mm atlasu): gdzie wałek, piłka albo palce mają się zatrzymać. */
+/** Dokładne miejsce, w które trafia palec w ruchu na sobie. */
+export const TU: Record<string, { at: [number, number, number]; t: string }> = { 'g-nadgarstek': { at: [-262, -132, 872], t: 'Tu uciskaj' } };
 export const SELF_STOP: Record<string, { at: [number, number, number]; t: string }[]> = {
   'walek-lydka': [{ at: [-78, 4, 396], t: 'Stop: dół pod kolanem' }, { at: [-82, 12, 95], t: 'Stop: Achilles' }],
   'walek-tyl-uda': [{ at: [-78, 4, 396], t: 'Stop: dół pod kolanem' }], 'walek-udo': [{ at: [-95, -138, 445], t: 'Stop: rzepka' }],
@@ -84,7 +86,7 @@ export const SELF_STOP: Record<string, { at: [number, number, number]; t: string
 };
 /** Jak mocno, 0–5, gdy dłoń dociska i trzyma. Przy kołysaniu i potrząsaniu dłonie nie uciskają. */
 const RIG_MOC: Record<string, number> = { 'walek-lydka': 3, 'walek-udo': 3, 'walek-tyl-uda': 3, 'pilka-posladek': 3, 'pilka-stopa': 3, 'pilka-lopatka': 3, 'golen-sobie': 2, 'kaptur-sobie': 3, 'klatka-sobie': 2, 'przedramie-w-gore': 2, 'm-lydka-ruch': 4, 'm-udo-tyl-ruch': 4, 'm-udo-przod-ruch': 4, 'm-posladek-ruch': 4, 'm-klatka-ruch': 2, 'm-bok-plecow-ruch': 3, 'm-przedramie-ruch': 3 };
-export const rigForce = (id: string, zdanie: string): number => (/^(Odpuść|Wróć|Wracaj|Jeszcze raz|Puść|Głowa wraca|Chwila|Osoba prostuje)/.test(zdanie) ? 1 : RIG_MOC[id] ?? 1);
+export const rigForce = (id: string, zdanie: string): number => (/^Bez nacisku/.test(zdanie) ? 0 : /^(Odpuść|Wróć|Wracaj|Jeszcze raz|Puść|Głowa wraca|Chwila|Osoba prostuje)/.test(zdanie) ? 1 : RIG_MOC[id] ?? (id.startsWith('s-noz') ? 2 : 1));
 export const RIG_IDS = Object.keys(RIG), RIG_LEG = (id: string): boolean => !!RIG[id]?.noga;
 
 /* ---------- układanie programu ---------- */

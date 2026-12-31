@@ -21,6 +21,7 @@ import { J, JOINTS, solve, type LimbPose, type Pose } from '../src/motion/rig';
 import { SELF_CLIPS, selfClip } from '../src/motion/self';
 import { SIDE_WAY, sideMotion } from '../src/motion/boku';
 import { emoClip } from '../src/motion/solo';
+import { SPEC_CLIPS, specClip } from '../src/motion/spec';
 import { GLOWA_CLIPS, glowaClip } from '../src/motion/glowa';
 import { SELF_WAY, selfMotion } from '../src/motion/sobie';
 import { jointClip, jointShot } from '../src/motion/stawy';
@@ -45,7 +46,7 @@ function audit(m: Motion): string[] {
     if (s.p.some((x) => x[1] < -0.04)) bad.push(`${k.toFixed(2)}: staw pod podłogą`);
     if (prev) { const jump = Math.max(...s.p.map((x, j) => Math.hypot(x[0] - prev![j]![0]!, x[1] - prev![j]![1]!, x[2] - prev![j]![2]!))); const v = jump / (m.dur / N); if (v > 2.6 && !m.phase) bad.push(`${k.toFixed(2)}: skok ${v.toFixed(1)} m/s`); } prev = s.p; was = p; }
   void was; const a = solve(m.pose(0)).p, z = solve(m.pose(1)).p; const gap = Math.max(...a.map((x, j) => Math.hypot(x[0] - z[j]![0], x[1] - z[j]![1], x[2] - z[j]![2]))); if (gap > 0.02) bad.push(`pętla się nie zamyka: ${(gap * 100).toFixed(0)} cm`);
-  for (const h of m.hands ?? []) { const d = off(h.at); if (d > 0.033) bad.push(`dłoń ${(d * 100).toFixed(1)} cm od skóry`); if (Math.hypot(...h.push) < 0.5) bad.push('dłoń bez kierunku'); }
+  for (const h of m.hands ?? []) { const n = Math.hypot(...h.push), d = off(h.jedzie ? (h.at.map((v, e) => v + (h.push[e]! / n) * 0.04) as [number, number, number]) : h.at); /* dłoń trzyma narzędzie, więc jest nad skórą */ if (d > 0.033) bad.push(`dłoń ${(d * 100).toFixed(1)} cm od skóry`); if (Math.hypot(...h.push) < 0.5) bad.push('dłoń bez kierunku'); }
   if (m.cues?.some((c) => c.text.length > 62)) bad.push('za długi podpis: ' + m.cues.find((c) => c.text.length > 62)!.text); return [...new Set(bad)];
 }
 const every = (l: string[], get: (id: string) => Motion | null) => it.each(l)('%s', (id) => { const m = get(id); expect(m, 'brak ruchu').not.toBeNull(); expect(audit(m!)).toEqual([]); });
@@ -56,6 +57,7 @@ describe('ruch technik na stawach', () => { every(STAWY.map((j) => j.id), (id) =
 it('każdy krok techniki na stawie ma swój obraz: najpierw próba bez trzymania, potem chwyt, potem ruch', () => {
   for (const j of STAWY.filter((x) => x.who !== 'fizjo')) { const l = j.steps.map((_, i) => jointShot(j.id, i)!); expect(new Set(l.map((m) => m.id)).size, j.id).toBeGreaterThan(1); if (j.who === 'para') { expect(l[0]!.hands ?? [], j.id).toEqual([]); expect(l.some((m) => m.id.includes('chwyt')), j.id).toBe(true); } }
 });
+describe('techniki specjalne', () => { every(SPEC_CLIPS, specClip); });
 describe('ruch do bólów głowy', () => { every(GLOWA_CLIPS, glowaClip); });
 describe('praca na sobie', () => {
   every(SELF_CLIPS, selfClip); const own = MUSCLES.filter((m) => !m.look);

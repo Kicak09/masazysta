@@ -30,7 +30,7 @@ export type Prop =
 export interface Anchor { on: V3 }
 export interface View { az: number; el: number; d: number; at: V3 }
 /** Dłoń drugiej osoby: trzyma, daje opór albo uciska miejsce, które jedzie razem z ciałem. `at` i `push` ze stania, `from` (skąd wychodzi przedramię) w układzie sceny. `own`: to ręka osoby na modelu, jej ramię dochodzi do dłoni samo. `dent`: o ile metrów skóra ugina się pod palcami, `wide`: jak szeroko, `say`: własny podpis dłoni, `lies`: dłoń leży na drugiej dłoni i sama skóry nie ugina. */
-export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'palec' | 'dwa' | 'talia' | 'opuszki' | 'szczypta' | 'chwyt' | 'nasada' | 'grzbiet' | 'wglab' | 'objecie'; hand?: 'R' | 'L'; part?: string; own?: true; fix?: true; say?: string; /** Pcha w tę stronę: przy dłoni jest strzałka. */ pcha?: true; /** W tej części ruchu to osoba lekko pcha w dłoń: strzałka idzie od ciała do dłoni. */ opor?: [number, number]; /** Dłoń leży na ręczniku, a nie na skórze. */ recznik?: true; dent?(k: number): number; wide?: number; lies?: true; show?(k: number): number; slide?(k: number): V3 }
+export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'palec' | 'dwa' | 'talia' | 'opuszki' | 'szczypta' | 'chwyt' | 'nasada' | 'grzbiet' | 'wglab' | 'objecie'; hand?: 'R' | 'L'; part?: string; own?: true; fix?: true; jedzie?: true; say?: string; /** Pcha w tę stronę: przy dłoni jest strzałka. */ pcha?: true; /** W tej części ruchu to osoba lekko pcha w dłoń: strzałka idzie od ciała do dłoni. */ opor?: [number, number]; /** Dłoń leży na ręczniku, a nie na skórze. */ recznik?: true; dent?(k: number): number; wide?: number; lies?: true; show?(k: number): number; slide?(k: number): V3 }
 /** Jeden ruch w pętli. `pose(k)` dostaje część cyklu 0–1. */
 export interface Motion {
   id: string; dur: number; pose(k: number): Pose; lift?: number;
@@ -38,11 +38,13 @@ export interface Motion {
   person?: true;
   /** Kierunek pokazują strzałki przy dłoniach, więc bez łuku przy głowie albo stopie. */
   bezLuku?: true;
+  /** W tych częściach cyklu nic się nie rusza: strzałka przy ciele znika. */
+  cisza?: [number, number][];
   /** Strzałka pokazuje drogę bioder, a nie rąk. */
   biodra?: true;
   /** Drobne potrząsanie: mała strzałka w obie strony przy dłoniach, a w czasie odciągu krótka strzałka w stronę masującego. */
   /** Łuk ruchu rysowany w tym miejscu ciała (staw i punkt w staniu), gdy koniec ręki albo nogi wypada poza kadr. */
-  luk?: { j: string; p: V3 };
+  luk?: { j: string; p: V3; oba?: true };
   drobno?: { koniec: string; bok: V3; obok: V3; ciag: V3; od: number; do: number; ciagOd: number };
   /** Osoba, która pracuje, klęczy obok. */
   kleczy?: true;

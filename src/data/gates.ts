@@ -186,8 +186,8 @@ export const GATES: Gate[] = [
   },
   {
     id: 'g-oko', groups: ['glowa'], places: ['oko', 'czolo', 'skron'], urgency: 'dzis',
-    q: 'Oko jest czerwone i boli, nagle widzisz gorzej lub podwójnie albo pojawiły się błyski, męty czy zasłona?',
-    head: 'Oko', any: ['czerwone i boli', 'nagle widzisz gorzej lub podwójnie', 'tęczowe obwódki wokół świateł', 'nowe błyski, męty albo zasłona'],
+    q: 'Oko jest czerwone i boli, nagle widzisz gorzej albo pojawiły się błyski, męty czy zasłona?',
+    head: 'Oko', any: ['czerwone i boli', 'nagle widzisz gorzej', 'tęczowe obwódki wokół świateł', 'nowe błyski, męty albo zasłona'], note: 'Nie chodzi o Twoją zwykłą aurę przed migreną.',
     title: 'Pilny problem z okiem',
     what: 'Nie uciskaj oka ani okolicy. Jedź dziś na ostry dyżur okulistyczny lub SOR. Przy nagłej utracie widzenia, podwójnym widzeniu albo kolorowych obwódkach wokół świateł z wymiotami dzwoń pod 112.',
   },

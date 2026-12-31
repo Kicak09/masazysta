@@ -1,6 +1,7 @@
 import type { Routine } from '../types';
 import { MASAZE } from './masaze';
 import { ZESTAWY_GLOWA } from './glowa-zestawy';
+import { ZESTAWY_SPEC } from './specjalne';
 
 /**
  * Procedury po treningu. Każdy krok to jedno zadanie dla rąk albo jeden ruch.
@@ -81,6 +82,7 @@ export const ROUTINES: Routine[] = [
   },
   ...MASAZE,
   ...ZESTAWY_GLOWA,
+  ...ZESTAWY_SPEC,
 ];
 /** Ile trwa całość razem z przerwami na zmianę strony. */
 export const GAP = 6;

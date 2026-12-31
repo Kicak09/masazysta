@@ -61,7 +61,7 @@ function index(): Entry[] {
   if (made) return made; const e = (kind: HitKind, id: string, title: string, sub: string, href: string, ...say: (string | undefined)[]): Entry => ({ kind, id, title, sub, href, name: words(title), words: words(title, sub, ...say) });
   return (made = [
     ...PLACES.map((p) => e('boli', p.id, p.name, 'Dobierz pytania, testy i pomoc', `/boli/tu/${p.id}`, p.group === 'bark' ? 'bark' : p.group, PLACE_SAY[p.id])),
-    ...CONDITIONS.filter((c) => Object.keys(c.places).length > 0).map((c) => { const id = Object.entries(c.places).sort((a, b) => b[1] - a[1])[0]![0]; return e('boli', c.id, c.name, 'Sprawdź w „Co boli?”', `/boli/tu/${id}`, COND_SAY[c.id], MORE_SAY[c.id]); }),
+    ...CONDITIONS.filter((c) => Object.keys(c.places).length > 0).map((c) => { const id = Object.entries(c.places).sort((a, b) => b[1] - a[1])[0]![0]; const g = GLOWA_TYP[c.id]; return e('boli', c.id, c.name, g ? 'Dział „Ból głowy”: wywiad, testy i plan' : 'Sprawdź w „Co boli?”', g ?? `/boli/tu/${id}`, COND_SAY[c.id], MORE_SAY[c.id]); }),
     ...MUSCLES.map((m) => e('miesien', m.id, m.pl, m.lat, `/punkt/${m.points[0]!.id}/R/gabinet`, MUSCLE_SAY[m.id], m.points.map((p) => p.name).join(' '))),
     ...EXTRAS.map((m) => e('miesien', m.id, m.pl, m.lat, `/nauka/${m.id}`, EXTRA_SAY[m.id])),
     ...BONES.map((b) => ({ ...e('kosc', b.id, b.name, [b.pro, b.lat].filter(Boolean).join(', '), `/kosci/${b.id}`, ...(b.say ?? []), BONE_SAY[b.id], MORE_SAY[b.id], /^(c|th|l)\d+$/.test(b.id) ? 'wyrostek kolczysty kolce kregu' : ''), ...(b.pro ? { pro: b.pro } : {}), ...(TENDON.has(b.id) ? { tendon: true as const } : {}) })),
@@ -80,6 +80,8 @@ function index(): Entry[] {
   ]);
 }
 /** Gdy ktoś pisze, że boli, mięśnie, kości i testy schodzą pod „więcej”. */
+/** Bóle głowy mają własny dział z dokładniejszym wywiadem. */
+const GLOWA_TYP: Record<string, string> = { 'g-migrena': '/glowa/typ/migrena', 'g-napieciowy': '/glowa/typ/napieciowy', 'g-szyjnopochodny': '/glowa/typ/szyjny', 'g-neuralgia-potyliczna': '/glowa/typ/neuralgia' };
 const HELPS = new Set<HitKind>(['boli', 'procedura', 'emocja', 'cwiczenie']), ACHE = new Set(['zacisnieta', 'zacisniete', 'zaciskam', 'zaciskanie', 'zgrzytam', 'zgrzytanie', 'migrena', 'korzonki', 'lumbago', 'postrzal', 'sztywny', 'sztywna', 'dretwieje', 'mrowieje', 'kluje', 'ciagnie', 'spiety', 'spieta', 'spiete']);
 const SKIP = new Set(['boli', 'bol', 'mnie', 'moje', 'moj', 'miesien', 'miesnie', 'kosc', 'w', 'na', 'po', 'z', 'od', 'mam', 'jak', 'gdzie', 'jest', 'm', 'mm', 'musculus', 'musculi']);
 export function search(q: string, max = 10): Hit[] {

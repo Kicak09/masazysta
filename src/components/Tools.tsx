@@ -17,10 +17,11 @@ export function Tools({ whole, views, view, onView, side, onSide, motion, replay
   const pause = (on: boolean) => { stage?.pause(on); setPaused(on); };
   return (
     <div className="stage-tools flex flex-col items-start gap-2">
-      <div className="flex w-full flex-wrap items-center gap-2">
+      <div className="flex w-full flex-wrap items-center gap-1.5">
         {back && <a className="hud-btn" href={`#${back.href}`}><Icon name="back" className="size-5" />{back.label}</a>}
         {side && onSide && <Sides side={side} onSide={onSide} />}
-        {moved && <button type="button" className="hud-btn" onClick={() => stage?.recenter()}><Icon name="target" className="size-5" />Wróć</button>}
+        {whole && <button type="button" className="hud-btn" aria-pressed={far} aria-label={far ? 'Wróć do zbliżenia' : 'Pokaż całe ciało'} onClick={() => { stage?.far(!far); setFar(!far); }}><Icon name="body" className="size-5" /></button>}
+        {moved && <button type="button" className="hud-btn" aria-label="Wróć do zbliżenia, które było na początku" onClick={() => stage?.recenter()}><Icon name="target" className="size-5" /><span className={whole ? 'max-sm:hidden' : ''}>Wróć</span></button>}
       </div>
       {views && view && onView && <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel/92 p-1 shadow-sm" role="radiogroup" aria-label="Co widać">{VIEWS.filter((v) => views.includes(v.id)).map((v) => <button key={v.id} type="button" role="radio" aria-checked={view === v.id} onClick={() => onView(v.id)} className={`min-h-9 shrink-0 rounded-full px-3 text-[0.95rem] font-semibold ${view === v.id ? 'bg-main text-white' : 'text-ink'}`}>{v.name}</button>)}</div>}
       {!plain && <div className="flex max-w-full flex-wrap gap-2">
@@ -29,7 +30,6 @@ export function Tools({ whole, views, view, onView, side, onSide, motion, replay
         <button type="button" className="hud-btn" aria-label="Obróć w lewo" onClick={() => stage?.nudge({ az: -30 })}><Icon name="back" className="size-5" /></button>
         <button type="button" className="hud-btn" aria-label="Obróć w prawo" onClick={() => stage?.nudge({ az: 30 })}><Icon name="next" className="size-5" /></button>
         <HandButton />
-        {whole && <button type="button" className="hud-btn" aria-pressed={far} aria-label={far ? 'Wróć do zbliżenia' : 'Pokaż całe ciało'} onClick={() => { stage?.far(!far); setFar(!far); }}><Icon name="body" className="size-5" /></button>}
         <button type="button" className={`hud-btn ${motion ? 'max-sm:hidden' : ''}`} aria-label="Przybliż" onClick={() => stage?.nudge({ zoom: 0.78 })}><Icon name="plus" className="size-5" /></button>
         <button type="button" className={`hud-btn ${motion ? 'max-sm:hidden' : ''}`} aria-label="Oddal" onClick={() => stage?.nudge({ zoom: 1.28 })}><Icon name="minus" className="size-5" /></button>
       </div>}

@@ -41,7 +41,7 @@ export function spotsOf(stage: Stage, id: string | undefined, side: Side, names:
 /** Skąd patrzeć na mięsień w nauce, gdy kierunek ucisku pokazałby go zza kości albo zza tułowia. Stopnie: 0 to przód, 180 tył, prawa strona ciała na minusie. */
 const FACE: Record<string, number> = { 'flexores-carpi': -8, 'palmaris-longus': -8, 'pronator-teres': -8, 'tibialis-posterior': 168, 'flexores-longi-pedis': 168, popliteus: 172, soleus: 176, plantaris: 176, 'obliquus-externus': -48, 'obliquus-internus': -48, transversus: -48, subscapularis: -14, subclavius: -10, coracobrachialis: 6, 'extensor-hallucis-longus': -24, 'fibularis-tertius': -48 };
 /** Jak duży jest guzek: promień koloru na kości, w metrach. */
-const BUMP: Record<string, number> = { 'kretarz-wiekszy': 0.028, 'guz-kulszowy': 0.026, 'kat-dolny': 0.022, 'guz-pietowy': 0.026, rzepka: 0.026, 'glowa-strzalki': 0.02, lokiec: 0.02, 'kolec-tylny': 0.018, 'kolec-przedni': 0.018, sutkowaty: 0.02, lodkowata: 0.013, kruczy: 0.014, 'guzek-mniejszy': 0.012, 'guzek-wiekszy': 0.018 };
+const BUMP: Record<string, number> = { kretarz: 0.028, 'guz-kulszowy': 0.026, 'kat-dolny': 0.022, 'guz-pietowy': 0.026, rzepka: 0.026, 'glowa-strzalki': 0.02, lokiec: 0.02, 'kolec-tylny': 0.018, 'kolec-przedni': 0.018, sutkowaty: 0.02, lodkowata: 0.013, 'podporka-skokowa': 0.011, 'guzek-listera': 0.009, 'gesia-stopka': 0.02, kruczy: 0.014, 'guzek-mniejszy': 0.012, 'guzek-wiekszy': 0.018 };
 /** Ruchy, przy których łopatka jedzie pod skórą, a palec zostaje. */
 const SLIDES = new Set(['reka-siad-gora', 'bark-siad-gora', 'bark-siad-przod', 'dlon-na-plecach']);
 const RED = '#c2362b', TEAL = '#0f766e', BLUE = '#3d6fb0';
@@ -91,7 +91,7 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
   const clock = s.timer && <Timer key={`${id}-${i}`} sec={s.timer.sec} {...(s.timer.reps ? { reps: s.timer.reps } : {})} {...(s.timer.hint ? { hint: s.timer.hint } : {})} onRun={setBusy} />;
   return (
     <>
-      <Tools views={views} view={view} onView={setPick} side={side} {...(mid ? {} : { onSide })} whole={!clip && !last && !s.hands} motion={(!!s.route || !!clip || (!!s.hands && view !== 'okno')) && !last} back={back} />
+      <Tools views={views} view={view} onView={setPick} side={side} {...(mid ? {} : { onSide })} whole={!clip && !last && !s.hands && !s.ends} motion={(!!s.route || !!clip || (!!s.hands && view !== 'okno')) && !last} back={back} />
       <Sheet id={`${id}-${i}`} size={last ? 'true' : 'mid'} top={last ? 64 : clip ? 132 : 100} foot={
         <div className="flex items-center gap-2">
           <button type="button" className="btn btn-quiet" onClick={() => step(i - 1)} disabled={i === 0} aria-label="Poprzedni krok"><Icon name="back" className="size-5" /></button>
@@ -105,6 +105,7 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
             {i === 0 && sub}
             {s.hands && <div className="flex items-center gap-2"><p className="flex flex-1 flex-wrap gap-x-2 rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep"><span>{GRIP[s.hands.grip]}:</span><span className="font-normal">{s.hands.via ? 'jeden długi, wolny ruch po strzałce' : MOTION[s.hands.motion]}</span></p>{!clip && s.pose !== 'stoi' && <button type="button" className="hud-btn min-h-12 shrink-0 shadow-none" aria-pressed={far} onClick={() => { stage?.far(!far); setFar(!far); }}>{far ? 'Z bliska' : 'Jak stać'}</button>}</div>}
             {cue && !last && <div className="flex items-center gap-2"><p className="flex-1 rounded-xl bg-main/8 px-3 py-2 text-lg font-semibold text-deep" aria-live="off">{cue}</p>{(clip?.views?.length ?? 0) > 1 && <button type="button" className="hud-btn min-h-12 shadow-none" aria-pressed={far} onClick={() => setFar(!far)}>{far ? 'Z bliska' : clip?.place ? 'Jak stać' : 'Całość'}</button>}</div>}
+            {s.ends && <Ends key={`${id}-${i}`} stage={stage} id={s.ends.id} at={s.at} side={side} onBones={() => setPick('kosci')} />}
             {s.first}
             {s.clock === 'top' && clock}
             <div className="space-y-3">{s.body}</div>
@@ -116,5 +117,11 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
       </Sheet>
     </>
   );
+}
+/** Najazd na jeden przyczep: na stopie i dłoni całość jest za mała, żeby coś odczytać. */
+function Ends({ stage, id, at, side, onBones }: { stage: Stage | null; id: string | undefined; at: string; side: Side; onBones: () => void }) {
+  const [on, setOn] = useState<'a' | 'b' | null>(null), s = id ? SPOTS[id] : undefined; if (!stage || !s) return null; const list = (k: 'a' | 'b') => (s[k] ?? []).map((p) => stage.boneSpot(p, side)); if (!list('a').length && !list('b').length) return null;
+  const go = (k: 'a' | 'b') => { const v = list(k), c = v.reduce((x, y) => x.add(y), v[0]!.clone().multiplyScalar(0)).divideScalar(v.length), wide = Math.max(0, ...v.map((q) => q.distanceTo(c))); if (on === k) { setOn(null); stage.recenter(); return; } setOn(k); onBones(); stage.closer(c, stage.point(at, side).d.clone().negate(), Math.max(0.42, wide * 5)); };
+  return <div className="flex gap-2" role="group" aria-label="Pokaż z bliska">{(['a', 'b'] as const).filter((k) => list(k).length).map((k) => <button key={k} type="button" aria-pressed={on === k} aria-label={`${k === 'a' ? 'Początek' : 'Koniec'} z bliska`} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border-2 px-2 font-semibold ${on === k ? 'border-main bg-main text-white' : 'border-main/40 text-main'}`} onClick={() => go(k)}><i className="size-3.5 rounded-full" style={{ background: k === 'a' ? '#db6b0f' : '#0f766e', boxShadow: '0 0 0 2px #fff' }} />{k === 'a' ? 'Początek' : 'Koniec'}<Icon name="plus" className="size-4" /></button>)}</div>;
 }
 export const muscleOf = (p: string) => POINT_MUSCLE[p];

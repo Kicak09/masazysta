@@ -19,8 +19,8 @@ export const TEST_LAY: Record<string, Lay> = {
 };
 /** Ułożenie, w którym dana kość jest najłatwiejsza do znalezienia. */
 export const BONE_LAY: Record<string, Lay> = {
-  c7: 'kark-w-dol', c2: 'kark-w-dol', potylica: 'siad', kretarz: 'na-boku', 'szczyt-kretarza': 'na-boku', 'szpara-przysrodkowa': 'kolano-zgiete', 'szpara-boczna': 'kolano-zgiete', 'nadklykiec-boczny-uda': 'kolano-zgiete', 'guzek-gerdyego': 'kolano-zgiete', 'glowa-strzalki': 'kolano-zgiete', guzowatosc: 'kolano-zgiete',
-  'kostka-przysrodkowa': 'kostka-na-kolanie', lodkowata: 'kostka-na-kolanie', 'guz-pietowy': 'kostka-na-kolanie', lokiec: 'lokiec-zgiety', 'nadklykiec-boczny': 'dlon-w-dol', 'glowa-promieniowa': 'dlon-w-dol', grochowata: 'dlon-w-gore', 'wyrostek-promieniowy': 'dlon-w-dol', 'wyrostek-lokciowy-dol': 'dlon-w-dol',
+  c7: 'kark-w-dol', c2: 'kark-w-dol', potylica: 'siad', kretarz: 'na-boku', 'szczyt-kretarza': 'na-boku', 'szpara-przysrodkowa': 'kolano-zgiete', 'szpara-boczna': 'kolano-zgiete', 'nadklykiec-boczny-uda': 'kolano-zgiete', 'guzek-gerdyego': 'kolano-zgiete', 'glowa-strzalki': 'kolano-zgiete', guzowatosc: 'kolano-zgiete', 'gesia-stopka': 'kolano-zgiete',
+  'kostka-przysrodkowa': 'kostka-na-kolanie', lodkowata: 'kostka-na-kolanie', 'podporka-skokowa': 'kostka-na-kolanie', 'guzek-listera': 'dlon-w-dol', 'guz-pietowy': 'kostka-na-kolanie', lokiec: 'lokiec-zgiety', 'nadklykiec-boczny': 'dlon-w-dol', 'glowa-promieniowa': 'dlon-w-dol', grochowata: 'dlon-w-gore', 'wyrostek-promieniowy': 'dlon-w-dol', 'wyrostek-lokciowy-dol': 'dlon-w-dol',
 };
 export function testRoute(t: Test): Route | null {
   if (ASK.has(t.id)) return null; const turn = t.id === 'ts-ottawa' || t.id === 't-szpara' ? { turn: true as const } : {}; const [via, stop] = VIA[t.id] ?? [[]]; const legs = via.map((x) => ({ to: b(x) })); return { ...turn, from: null, legs: stop ? legs : [...legs, { to: { k: 'mm', at: PLACE[t.focus]!.at } }] };

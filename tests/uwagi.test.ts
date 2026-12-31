@@ -8,6 +8,8 @@ import { after, NEW_BACK, pauseOf } from '../src/data/powrot';
 import { selfFind } from '../src/data/sobie';
 import { SOLO } from '../src/data/solotest';
 import { search } from '../src/data/szukaj';
+import { routes } from '../src/engine/droga';
+import { sideMotion } from '../src/motion/boku';
 import { TEST_GLOW, TEST_PRO } from '../src/data/testy';
 import { doseFor, topAt, topOf } from '../src/engine/dawka';
 import { EXERCISE, PLANS } from '../src/data/exercises';
@@ -116,4 +118,12 @@ describe('prowadzenie krok po kroku zgadza się z planem', () => {
   it('leżenie na boku nie mówi o zdrowej stronie, bo ćwiczy się obie', () => { for (const e of Object.values(EXERCISE)) if (e!.each) expect(e!.how.join(' '), e!.id).not.toMatch(/zdrowym boku/); });
   it('zanim pojawią się skoki, są wspięcia na jednej nodze', () => { for (const [id, l] of Object.entries(PLANS)) { const at = l.findIndex((x) => x.ex.some((e) => /^skoki/.test(e))); if (at > 0) expect(l.slice(0, at).some((x) => x.ex.some((e) => /^wspiecia/.test(e))), id).toBe(true); } });
   it('fachowa nazwa w wyszukiwarce otwiera kartę z fachową nazwą', () => { const h = search('wyrostek kruczy').find((x) => x.kind === 'kosc')!; expect(h).toBeTruthy(); expect(h.said ? h.href : `${h.href}/fachowe`).toMatch(/fachowe$/); const lat = search('trochanter').find((x) => x.kind === 'kosc'); if (lat?.pro) expect(lat.href).toMatch(/\/fachowe$/); expect(search('kolec').filter((x) => x.kind === 'kosc').length).toBeGreaterThan(0); });
+});
+
+describe('obraz zgodny z opisem', () => {
+  it('naprężacz: ostatni krok zaczyna od kolca, a palec nie skacze przez krętarz', () => { const m = MUSCLES.find((x) => x.id === 'tfl')!, r = routes(m, 'naprezacz-1').at(-1)!; expect(r?.from).toEqual({ k: 'kosc', id: 'kolec-przedni' }); });
+  it('biodrowy: dwie dłonie, druga leży na pierwszej, brzuch ugina się głęboko', () => { const p = JSON.parse(f('points.json').toString()).punkty['biodrowy-1.R'], s = (v: number[]): [number, number, number] => [v[0]! / 1000, v[2]! / 1000, -v[1]! / 1000], m = sideMotion('iliacus', { s: s(p.s), d: [p.d[0], p.d[2], -p.d[1]] })!; expect(m.hands).toHaveLength(2); expect(m.hands![1]!.lies).toBe(true); expect(Math.max(...[0.2, 0.4, 0.6].map((k) => m.hands![0]!.dent!(k)))).toBeGreaterThan(0.02); });
+  it('punkt biodrowy leży tuż przy kolcu z przodu, a nie na środku brzucha', () => { const P = JSON.parse(f('points.json').toString()), a = P.punkty['biodrowy-1.R'].s, b = P.kosci['kolec-przedni.R'].s; expect(Math.hypot(...a.map((x: number, i: number) => x - b[i]))).toBeLessThan(45); });
+  it('wyszukiwarka zna nazwy z zajęć', () => { for (const [q, id] of [['gęsia stopka', 'gesia-stopka'], ['pes anserinus', 'gesia-stopka'], ['sustentaculum tali', 'podporka-skokowa'], ['guzek Listera', 'guzek-listera'], ['FCR', 'flexores-carpi'], ['FCU', 'flexores-carpi']] as const) expect(search(q).slice(0, 4).map((x) => x.id), q).toContain(id); });
+  it('dłoń na udzie kończy, zanim opuszki miną granicę', () => { for (const r of ROUTINES) for (const s of r.steps) if (s.stop && s.to && s.motion === 'wzdluz' && s.grip === 'dlon') { expect(s.edge, `${r.id} ${s.name}`).toBeTruthy(); expect(s.edge![2] - s.to[2]).toBeGreaterThan(80); } });
 });

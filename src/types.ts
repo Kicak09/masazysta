@@ -106,7 +106,7 @@ export interface Technique {
   demo: { point: string; grip: Grip; motion: Motion; pose: Pose; cross?: true };   // cross: skrzyżowane ręce
 }
 export interface Zone { id: string; name: string; what: string; harm: string; instead: string }
-export interface RoutineStep { name: string; sub?: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; mid?: true; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
+export interface RoutineStep { name: string; sub?: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; mid?: true; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; edge?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
 export interface Routine { id: string; sport: Sport | null; who: 'sam' | 'para'; name: string; claim: string; need: string[]; ask: string[]; steps: RoutineStep[] }
 export type GearId = 'pistolet' | 'pilka' | 'walek' | 'banki' | 'noze' | 'hak' | 'olejek' | 'cieplo' | 'zimno' | 'tasma' | 'klin' | 'mata' | 'orbita' | 'kompresja' | 'tens' | 'pas';
 export interface Gear {

@@ -14,7 +14,7 @@ const isAnchor = (a: Anchor | V3): a is Anchor => !Array.isArray(a);
 
 /** Sprzęt do ćwiczeń. Siedzi w tym samym układzie co ciało, więc stopa i podłoże zawsze się zgadzają. */
 /** Zwinięty ręcznik: spirala tkaniny, lekko spłaszczona ciężarem głowy, z paskiem przy brzegu. */
-function towel(r: number, len: number): THREE.Mesh[] {
+export function towel(r: number, len: number): THREE.Mesh[] {
   const N = 150, turns = 3.6, thick = 0.82 * ((r - 0.004) / turns), at = (i: number, off: number): [number, number] => { const t = i / N, a = t * turns * Math.PI * 2, q = 0.004 + (r - 0.004) * t - off; return [Math.cos(a) * q * 1.12, Math.sin(a) * q * 0.94]; }; const s = new THREE.Shape();
   for (let i = 0; i <= N; i++) { const [x, y] = at(i, 0); if (i) s.lineTo(x, y); else s.moveTo(x, y); } for (let i = N; i >= 0; i--) { const [x, y] = at(i, Math.min(thick, 0.004 + (r - 0.004) * (i / N))); s.lineTo(x, y); }
   const part = (l: number, x: number, c: string, k = 1) => { const g = new THREE.ExtrudeGeometry(s, { depth: l, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, -l / 2); g.rotateX(-Math.PI / 2); g.scale(k, 1, k); g.translate(0, x, 0); const m = new THREE.Mesh(g, mat(c, 1)); m.castShadow = m.receiveShadow = true; return m; };
@@ -61,7 +61,7 @@ export class Props {
       const hold = new THREE.Group(); this.helper = hold; g.add(hold); const m = mat('#dbe6e2', 0.9), P = p, V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), H = V(...p.hips), f = V(...p.face).normalize(), side = V(0, 1, 0).cross(f), up = V(0, 1, 0).applyAxisAngle(side, (-p.lean * Math.PI) / 180);
       const bone = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number) => { const d = b.clone().sub(a), l = d.length(), c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1, 20), m); c.castShadow = true; c.position.copy(a).addScaledVector(d, 0.5); c.scale.y = l; c.quaternion.setFromUnitVectors(V(0, 1, 0), d.divideScalar(l || 1)); hold.add(c); return c; }, ball = (at: THREE.Vector3, r: number, s?: [number, number, number]) => { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), m); c.castShadow = true; c.position.copy(at); if (s) { c.scale.set(...s); c.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, side.clone().cross(up))); } hold.add(c); return c; };
       const at = (o: number, h: number, z = 0) => H.clone().addScaledVector(side, o).addScaledVector(up, h).addScaledVector(f, z);
-      ball(H, 0.15, [1.05, 0.8, 0.72]); ball(at(0, 0.33), 0.17, [1.05, 1.25, 0.68]); ball(at(0, 0.16), 0.135, [1, 1.2, 0.72]); bone(at(0, 0.46), at(0, 0.6), 0.052, 0.05); ball(at(0, 0.7, 0.015), 0.1, [0.86, 1.18, 1]);
+      ball(H, 0.15, [1.05, 0.8, 0.72]).userData.core = true; ball(at(0, 0.33), 0.17, [1.05, 1.25, 0.68]); ball(at(0, 0.16), 0.135, [1, 1.2, 0.72]); bone(at(0, 0.46), at(0, 0.6), 0.052, 0.05); ball(at(0, 0.7, 0.015), 0.1, [0.86, 1.18, 1]);
       for (const s of [-1, 1]) { const h = at(0.09 * s, -0.04), fl = FLOOR + 0.06, top = h.y - fl, stands = p.legs === 'stoi', kn = V(h.x, stands ? fl + 0.4 : fl, h.z).addScaledVector(f, stands ? 0.12 : Math.sqrt(Math.max(0.0004, 0.42 * 0.42 - Math.min(0.41, top) ** 2))).addScaledVector(side, 0.04 * s), an = stands ? V(h.x, fl, h.z).addScaledVector(f, 0.02).addScaledVector(side, 0.05 * s) : kn.clone().addScaledVector(f, -0.4); bone(h, kn, 0.078, 0.052); ball(kn, 0.053); bone(kn, an, 0.05, 0.034); ball(an.clone().addScaledVector(f, stands ? 0.06 : -0.04), 0.05, [0.8, 0.7, 1.7]); }
       const sh = [-1, 1].map((s) => at(0.185 * s, 0.45)); for (const x of sh) ball(x, 0.062);
       p.arms.forEach((a, i) => { const s = sh[P.arms.length > 1 ? i : 0]!, fore = bone(V(0, 0, 0), V(0, 1, 0), 0.04, 0.03), upper = bone(V(0, 0, 0), V(0, 1, 0), 0.05, 0.042), el = ball(V(0, 0, 0), 0.042); this.live.push((c) => { const w = c(V(...a.on)), d = w.clone().sub(s), l = d.length(), n = d.clone().normalize(), half = Math.min(l / 2, 0.29), drop = V(0, -1, 0).addScaledVector(n, n.y).normalize().multiplyScalar(Math.sqrt(Math.max(0.002, 0.29 * 0.29 - half * half))); const e = s.clone().addScaledVector(d, 0.5).add(drop); const end = e.clone().lerp(w, 0.55); const put = (o: THREE.Mesh, x: THREE.Vector3, y: THREE.Vector3) => { const v = y.clone().sub(x), k = v.length(); o.position.copy(x).addScaledVector(v, 0.5); o.scale.y = k; o.quaternion.setFromUnitVectors(V(0, 1, 0), v.divideScalar(k || 1)); }; put(upper, s, e); put(fore, e, end); el.position.copy(e); }); });
@@ -86,6 +86,8 @@ export class Props {
   /** Przesuwa taśmę bieżni i rzeczy trzymane przez ciało. */
   /** Sylwetka pomagającego: chowa się przy zbliżeniu, żeby nie zasłaniała dłoni. */
   helper: THREE.Group | null = null;
+  /** Z bliska zostają tylko biodra, bo na nich trzyma się pas. */
+  near(on: boolean): void { for (const o of this.helper?.children ?? []) o.visible = !on || o.userData.core === true; }
   step(carry: Carry, beltMetres: number, phase: Phase | undefined, k: number): void { for (const s of this.shoes) s.update(this.rig); for (const f of this.live) f(carry, phase, k); if (this.belt) this.belt.offset.y = (this.belt.offset.y - beltMetres / 1.2 + 1000) % 1; }
 }
 

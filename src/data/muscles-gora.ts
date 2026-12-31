@@ -839,7 +839,7 @@ export const MUSCLES_GORA: Muscle[] = [
     find: [
       { t: 'Znajdź ostatnie żebro.', on: 'zebro12' },
       { t: 'Znajdź górny brzeg biodra. Pracujesz tylko w miękkiej przerwie między nimi.', on: 'grzebien-biodrowy' },
-      { t: 'Znajdź zewnętrzny brzeg grubego prostownika przy kręgosłupie i zsuń się z niego w bok.' },
+      { t: 'Jedź palcem od kręgosłupa w bok po grubym wale mięśnia. Po około czterech palcach wał się kończy i palec wpada w miękkie. Zatrzymaj się na tym brzegu.' },
       { t: 'Punkt pierwszy leży palec poniżej żebra. Samego żebra nie dotykaj.', pt: [0] },
       { t: 'Punkt drugi leży tuż nad biodrem.', pt: [1] },
       { t: 'Palce kieruj ku kręgosłupowi, nigdy w górę.' },

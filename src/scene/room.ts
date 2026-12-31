@@ -18,7 +18,7 @@ const planks = () => canvasTex(1024, 1024, (c) => {
 }, 3, 4);
 
 export const TOP = 0.74;                                     // wysokość blatu
-export interface Room { group: THREE.Group; table: THREE.Group; foot: THREE.Group; head: THREE.Object3D; end: THREE.Object3D; pillow: THREE.Object3D; knees: THREE.Object3D; ankles: THREE.Object3D; extras: THREE.Object3D[] }
+export interface Room { group: THREE.Group; table: THREE.Group; foot: THREE.Group; end: THREE.Object3D; pillow: THREE.Object3D; brow: THREE.Object3D; knees: THREE.Object3D; ankles: THREE.Object3D; extras: THREE.Object3D[] }
 /** Jasny gabinet: stół z opuszczaną częścią pod stopy, okno, szafka z ręcznikami, roślina. */
 export function buildRoom(): Room {
   const g = new THREE.Group(); const W = 5, L = 7, H = 2.75;
@@ -50,16 +50,15 @@ export function buildRoom(): Room {
   const table = new THREE.Group(), pad = std('#5f8a80', 0.62), under = std('#d2ab7c', 0.5); const T = 0.075;
   table.add(box(0.74, T, 1.22, pad, 0, TOP - T / 2, 0.05, 0.045), box(0.66, 0.05, 1.16, under, 0, TOP - T - 0.025, 0.05));
   const foot = new THREE.Group(); foot.position.set(0, TOP - T / 2, 0.665); foot.add(box(0.74, T, 0.27, pad, 0, 0, 0.14, 0.045)); table.add(foot);
-  // Zagłówek z otworem na twarz.
-  const s = new THREE.Shape(); s.absellipse(0, 0, 0.165, 0.185, 0, Math.PI * 2, false, 0); const hole = new THREE.Path(); hole.absellipse(0, 0.005, 0.066, 0.095, 0, Math.PI * 2, true, 0); s.holes.push(hole);
-  const hg = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelSize: 0.022, bevelThickness: 0.022, bevelSegments: 5, curveSegments: 40 }); hg.rotateX(-Math.PI / 2); const head = new THREE.Mesh(hg, pad); head.position.set(0, TOP - 0.052, -0.765); head.castShadow = head.receiveShadow = true; table.add(head);
   /* Podparcie głowy opuszczone o kilka centymetrów: mieszczą się na nim dłonie i przedramiona osoby siedzącej za głową. */
   const end = box(0.74, 0.05, 0.56, pad, 0, TOP - 0.075, -0.83, 0.03); table.add(end);
-  const pillow = box(0.3, 0.062, 0.24, std('#f1ede3', 0.95), 0, TOP + 0.012, -0.72, 0.05); table.add(pillow);
+  const cloth = std('#f1ede3', 0.95), pillow = box(0.34, 0.092, 0.26, cloth, 0, TOP - 0.004, -0.72, 0.05); table.add(pillow);
+  /* Zwykłe łóżko albo stół nie ma otworu na twarz: czoło leży na złożonym ręczniku, a nos zostaje wolny. */
+  const brow = box(0.3, 0.052, 0.085, cloth, 0, TOP - 0.024, -0.785, 0.02); table.add(brow);
   /* Zwinięty ręcznik: na plecach pod kolanami, na brzuchu pod kostkami. */
   const roll = (r: number, len: number, z: number) => { const o = new THREE.Group(); o.add(...rolled(r, len)); o.rotation.z = Math.PI / 2; o.position.set(0, TOP + r, z); table.add(o); return o; }; const knees = roll(0.022, 0.52, 0.372), ankles = roll(0.047, 0.5, 0.6);
   for (const z of [-0.42, 0.5]) for (const x of [-0.28, 0.28]) { const l = box(0.05, TOP - T - 0.05, 0.05, under, x, (TOP - T - 0.05) / 2, z); table.add(l); } for (const z of [-0.42, 0.5]) table.add(box(0.56, 0.04, 0.03, under, 0, 0.22, z)); table.add(box(0.03, 0.04, 0.92, under, -0.28, 0.22, 0.04), box(0.03, 0.04, 0.92, under, 0.28, 0.22, 0.04)); g.add(table);
-  return { group: g, table, foot, head, end, pillow, knees, ankles, extras: [...new Set(extras)] };
+  return { group: g, table, foot, end, pillow, brow, knees, ankles, extras: [...new Set(extras)] };
 }
 export function makeEnvironment(r: THREE.WebGLRenderer): THREE.Texture {
   const s = new THREE.Scene(); const m = (c: string, i: number) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide });

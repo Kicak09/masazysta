@@ -163,7 +163,7 @@ export const EMOTIONS: Emotion[] = [
     breathSolo: 'Nie poganiaj oddechu. Gdy przyjdzie westchnienie, pozwól mu wyjść. Osobno, 5 minut dziennie: wdech nosem, drugi krótki wdech na szczycie i długi wydech ustami. W jednym badaniu po miesiącu poprawiało to nastrój bardziej niż medytacja.',
     say: ['Oddaj mi ciężar głowy.', 'Nie musisz jej trzymać.', 'Przez najbliższe dziesięć minut nic od Ciebie nie zależy.'],
     watch: 'Osoba „pomaga” i sama podnosi głowę: połóż ją z powrotem i poczekaj. Drętwienie albo ból strzelający w dół ręki: puść od razu i nie wracaj dziś w to miejsce.',
-    done: ['Barki leżą dalej od uszu niż na początku.', 'Głowa robi się ciężka w Twoich dłoniach.', 'Pojawia się westchnienie albo senność.', 'Tkliwe miejsce na kapturze boli mniej przy tym samym nacisku.'],
+    done: ['Barki leżą dalej od uszu niż na początku.', 'Osoba oddaje Ci ciężar głowy.', 'Pojawia się westchnienie albo senność.', 'Tkliwe miejsce na kapturze boli mniej przy tym samym nacisku.'],
     ev: 'B', evNote: 'To, że stres napina barki, jest dobrze zmierzone. Dotyk obniża też napięcie i lęk, a dotyk głowy wypadał lepiej niż dotyk ręki. W badaniu 60 kobiet 10 minut masażu szyi i głowy albo barków uspokajało pracę serca bardziej niż sam odpoczynek, ale odprężone czuły się tak samo także te, które tylko odpoczywały. Nie wiadomo jednak, czy rozluźnienie akurat barków zmniejsza stres bardziej niż masaż gdzie indziej.',
   },
   {

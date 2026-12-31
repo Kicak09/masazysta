@@ -101,7 +101,7 @@ export const MUSCLES_GORA: Muscle[] = [
     feels: 'Ucisk wokół głowy jak opaska, ból od podstawy czaszki, czasem za oczami.',
     pose: 'plecy', poseNote: 'Siedzisz za głową, przedramiona leżą na stole. Głowa osoby spoczywa w Twoich dłoniach.',
     points: [
-      { id: 'podpotyliczne-1', name: 'Obok pierwszego kolca pod czaszką (C2)', refers: ['potylica', 'skron', 'czolo', 'oko'], refersText: 'Tył i bok głowy, zwykle po obu stronach. U dzieci opisano też czoło i miejsce za oczami.' },
+      { id: 'podpotyliczne-1', name: 'Obok pierwszego guza kości pod czaszką', refers: ['potylica', 'skron', 'czolo', 'oko'], refersText: 'Tył i bok głowy, zwykle po obu stronach. U dzieci opisano też czoło i miejsce za oczami.' },
       { id: 'podpotyliczne-2', name: 'Wyżej, tuż pod brzegiem czaszki', refers: ['potylica', 'skron'], refersText: 'Tył i bok głowy, nad uchem.' },
     ],
     grip: 'kolyska', motion: 'trzymanie',
@@ -124,7 +124,7 @@ export const MUSCLES_GORA: Muscle[] = [
   {
     id: 'splenius', pl: 'Płatowaty głowy i szyi', lat: 'musculus splenius capitis, musculus splenius cervicis',
     feels: 'Ból na czubku głowy po jednej stronie i sztywny bok karku.',
-    pose: 'brzuch', poseNote: 'Twarz w otworze stołu albo czoło na dłoniach, szyja prosto.',
+    pose: 'brzuch', poseNote: 'Czoło na złożonym ręczniku, nos wolny, szyja prosto.',
     points: [{ id: 'plat-1', name: 'Bok karku, pod czaszką', refers: ['ciemie', 'oko', 'kat-szyi'], refersText: 'Czubek głowy po tej samej stronie. Część szyjna według map boli za okiem i w kącie szyi.' }],
     grip: 'opuszki', motion: 'ucisk',
     find: [
@@ -146,7 +146,7 @@ export const MUSCLES_GORA: Muscle[] = [
     id: 'semispinalis-capitis', pl: 'Półkolcowy głowy', lat: 'musculus semispinalis capitis',
     feels: 'Ból z tyłu głowy ze sztywnym karkiem, czasem aż wokół oka.',
     pose: 'brzuch', poseNote: 'Na plecach też się da: wtedy opuszki wchodzą od spodu, w stronę sufitu.',
-    points: [{ id: 'polkolcowy-1', name: 'Gruby wałek obok pierwszego kolca (C2)', refers: ['potylica', 'skron', 'oko'], refersText: 'Tył i bok głowy oraz okolica oka.' }],
+    points: [{ id: 'polkolcowy-1', name: 'Gruby wałek tuż pod czaszką', refers: ['potylica', 'skron', 'oko'], refersText: 'Tył i bok głowy oraz okolica oka.' }],
     grip: 'kciuk', motion: 'ucisk',
     find: [
       { t: 'Od środka potylicy zsuń palec w dół, aż miniesz brzeg czaszki.', on: 'potylica' },
@@ -284,7 +284,7 @@ export const MUSCLES_GORA: Muscle[] = [
   {
     id: 'occipitalis', pl: 'Potyliczny', lat: 'musculus occipitofrontalis, venter occipitalis',
     feels: 'Ból z tyłu głowy i głęboko za okiem.',
-    pose: 'brzuch', poseNote: 'Twarz w otworze stołu albo czoło na dłoniach. Można też na plecach, z głową w Twoich dłoniach.',
+    pose: 'brzuch', poseNote: 'Czoło na złożonym ręczniku, nos wolny. Można też na plecach, z głową w Twoich dłoniach.',
     points: [{ id: 'potyliczny-1', name: 'Dołek z tyłu czaszki', refers: ['potylica', 'oko'], refersText: 'Tył głowy i głęboko za okiem.' }],
     grip: 'opuszki', motion: 'w-poprzek',
     find: [
@@ -763,7 +763,7 @@ export const MUSCLES_GORA: Muscle[] = [
     pose: 'brzuch', poseNote: 'Poduszka pod brzuchem, ręce wzdłuż ciała.',
     points: [
       { id: 'najdluzszy-piersiowy', name: 'Środek pleców', refers: ['plecy-srodek', 'ledzwie', 'posladek'], refersText: 'Obok kręgosłupa i w dół, w stronę lędźwi i pośladka.' },
-      { id: 'najdluzszy-ledzwie', name: 'Lędźwie', refers: ['ledzwie', 'posladek', 'udo-tyl'], refersText: 'Lędźwie, pośladek i tył uda.' },
+      { id: 'najdluzszy-ledzwie', name: 'Krzyż, przy kręgosłupie', refers: ['ledzwie', 'posladek', 'udo-tyl'], refersText: 'Lędźwie, pośladek i tył uda.' },
     ],
     grip: 'przedramie', motion: 'wzdluz',
     find: [
@@ -808,13 +808,13 @@ export const MUSCLES_GORA: Muscle[] = [
     feels: 'Głęboki, jednostronny ból tuż przy kręgosłupie, jakby bolała sama kość.',
     pose: 'brzuch', poseNote: 'Poduszka pod brzuchem, plecy całkiem luźne. Można też na boku.',
     points: [
-      { id: 'wielodzielny-1', name: 'Rowek obok L4–L5', refers: ['ledzwie', 'posladek', 'kosc-krzyzowa'], refersText: 'Dół lędźwi, pośladek i kość krzyżowa, według map czasem też brzuch.' },
+      { id: 'wielodzielny-1', name: 'Rowek przy kręgosłupie, na wysokości bioder', refers: ['ledzwie', 'posladek', 'kosc-krzyzowa'], refersText: 'Dół lędźwi, pośladek i kość krzyżowa, według map czasem też brzuch.' },
       { id: 'wielodzielny-2', name: 'Przy kości krzyżowej', refers: ['kosc-krzyzowa', 'dolek-krzyzowy', 'posladek'], refersText: 'Kość krzyżowa i pośladek, według map także w stronę kości ogonowej.' },
     ],
     grip: 'kciuki', motion: 'ucisk',
     find: [
-      { t: 'Połóż dłonie na górnych brzegach bioder i wyciągnij kciuki do środka: spotkają się mniej więcej na wysokości kręgu L4.', on: 'l4', pt: [0] },
-      { t: 'Zejdź z guzka kręgu palec w bok, do rowka między kręgosłupem a grubym prostownikiem. To punkt pierwszy. Poziom jest przybliżony, bo L4 łatwo pomylić z sąsiednim kręgiem.', pt: [0] },
+      { t: 'Połóż dłonie na górnych brzegach bioder i wyciągnij kciuki do środka: spotkają się na kolcu na wysokości bioder. To zwykle kręg L4.', on: 'l4', pt: [0] },
+      { t: 'Zejdź z guzka kręgu palec w bok, do rowka między kręgosłupem a grubym prostownikiem. To punkt pierwszy. Poziom jest przybliżony: łatwo trafić na sąsiedni kręg.', pt: [0] },
       { t: 'Punkt drugi: znajdź kość pod dołkiem nad pośladkiem. Punkt leży tuż poniżej jej wysokości, palec w bok od środka kości krzyżowej.', on: 'kolec-tylny', to: [[0, 12, 905]], pt: [1] },
     ],
     check: 'Poproś o lekkie uniesienie przeciwnej ręki nad stół: pod kciukiem pojawia się delikatne napęcznienie.',

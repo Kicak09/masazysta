@@ -371,7 +371,7 @@ export const TECHNIQUES: Technique[] = [
     stop: 'Mrowienie, ostry ból lub ból kości.',
     myth: 'Nie rozluźniasz powięzi. Po rolowaniu jednej łydki ból maleje także w drugiej, więc działa głównie układ nerwowy.',
     ev: 'A', evNote: 'W większości badań co najmniej 90 sekund na mięsień zmniejszało bolesność na krótko. Trwalszy zakres ruchu wymagał ponad 4 tygodni, a na wyniki sportowe to nie wpływa.',
-    demo: { point: 'obszerny-boczny-1', grip: 'przedramie', motion: 'wzdluz', pose: 'plecy' },
+    demo: { point: 'polsciegnisty-1', grip: 'przedramie', motion: 'wzdluz', pose: 'brzuch' },
   },
   {
     id: 'we-dwoje', name: 'Program we dwoje', aka: 'stały masaż karku i barków w domu',

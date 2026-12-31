@@ -313,6 +313,7 @@ export const BELT: Gear = {
   dose: 'Tyle, ile trwa seria: 6–10 powtórzeń, przy dobrej reakcji do 3 serii po 10.',
   settings: 'Siła: najmniejsza, która zmienia ból. Kierunek: prostopadle do kończyny, wzdłuż powierzchni stawu.',
   done: 'Bolesny ruch idzie dalej lub mniej boli już przy pierwszych powtórzeniach. Jeśli nie, zmień kąt albo miejsce pasa.',
+  brief: ['Na szyi, kręgosłupie, w pasze, dole pod kolanem, na żylakach i ranach. Wcale przy sztucznym stawie, osteoporozie i świeżym urazie.', 'Mrowienie, drętwienie, tętno pod pasem lub ból skóry: poluzuj od razu.'],
   stop: [
     'Nigdy na szyi, na kręgosłupie, w pasze ani w dole pod kolanem.',
     'Mrowienie, drętwienie, tętno pod pasem lub ból skóry: poluzuj od razu.',

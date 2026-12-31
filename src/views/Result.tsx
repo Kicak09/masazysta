@@ -18,12 +18,14 @@ import { useAlone } from '../hooks/sam';
 import { score, useKeep } from '../hooks/ocena';
 import { INSTEAD } from '../data/sobie';
 import { prosto } from '../data/nazwy';
+import { first as firstOf } from '../data/zdania';
 import { selfMotion } from '../motion/sobie';
 import { EMPTY as BARE } from '../scene/empty';
 import { Sheet } from '../components/Sheet';
 import { Tools } from '../components/Tools';
 import { ExCard } from './Exercises';
 import { usual } from '../engine/trening';
+import { planOrder } from '../engine/prowadz';
 import { doseFor } from '../engine/dawka';
 import { FROM, LADDER_FIRST, ladderWhy, nextDose, sayDose } from '../engine/jutro';
 import type { SportId } from '../data/powrot';
@@ -41,7 +43,6 @@ const LEGS = ['biodro', 'udo', 'kolano', 'podudzie', 'stopa'];
 const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1), name = (list: Opt[], id: string, day: boolean) => { const o = list.find((x) => x.id === id); return o ? said(o, day) : id; };
 const why = (m: Match, k: Case): string[] => m.why.map((w) => { const [t, id] = [w[0], w.slice(2)]; return t === 'm' ? name(MOVES, id, daily(k.sport)) : t === 'w' ? name(WHENS, id, daily(k.sport)) : t === 's' ? name(SIGNS, id, daily(k.sport)) : `Test „${TEST[id]!.name}”: ${k.tests[id] === 'tak' ? 'tak' : 'nie'}`; });
 /** Pierwsze zdanie opisu na wierzchu, reszta pod „Dlaczego tak myślę”. */
-const firstOf = (t: string): [string, string] => { const m = /^(.+?[.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„])([\s\S]*)$/.exec(t); return m ? [m[1]!, m[2]!] : [t, '']; };
 const DESK_MIN = Math.round(total(ROUTINES.find((r) => r.id === 'biurko-solo')!) / 60);
 type Tab = 'dzis' | 'cwicz' | 'ruch';
 
@@ -65,7 +66,7 @@ export function Result({ k: all, onBack }: { k: Case; onBack: () => void }) {
   const store = useKeep(all, v), save = () => { store(before, after); setKept(true); };
   const [solo, setSolo] = useAlone(); const dose = c && v.hands && pts[0] ? pts.map((p) => doseFor(c, POINT_MUSCLE[p]!)) : [], top = Math.max(0, ...dose.map((d) => d.top));
   const own = (p: string): 'ucisk' | 'ruch' | null => { const m = POINT_MUSCLE[p]!, q = stage?.point(p, 'R'); return q && selfMotion(m.id, { s: [q.s.x, q.s.y, q.s.z], d: [q.d.x, q.d.y, q.d.z] }) ? (INSTEAD(m) ? 'ruch' : 'ucisk') : null; };
-  const rows = solo ? pts.map((p) => ({ p, own: own(p) })).sort((a, b) => +!a.own - +!b.own) : pts.map((p) => ({ p, own: null }));
+  const rows = solo ? pts.map((p) => ({ p, own: own(p) })).sort((a, b) => +!a.own - +!b.own) : (c ? planOrder(c, pts) : pts).map((p) => ({ p, own: null }));
   const thin = sparse(all), noTests = untested(k), can = !!known && v.hands && pts.length > 0 && at === 'dzis' && (!solo || rows.some((x) => x.own)) && o === null, lead1 = c ? firstOf(c.what) : ['', ''];
   const again = <div className="flex gap-2"><button type="button" className="btn btn-quiet flex-1" onClick={onBack}><Icon name="back" className="size-5" />Popraw odpowiedzi</button><button type="button" className="btn btn-quiet flex-1" onClick={() => { kept0.drop('przed', 'po', 'karta', 'od', 'wpis', 'seria'); dispatch({ t: 'draft', draft: null }); go('/boli'); }}>Zacznij od nowa</button></div>;
   const missed = !all.clear && gatesFor(k.places, k.sport, k.head).length > 0 && !all.gates.length;

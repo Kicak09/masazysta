@@ -5,7 +5,8 @@ import { STUDIES } from '../data/badania';
 import { useMemo, useState } from 'react';
 import type { GearId, Side } from '../types';
 import { MUSCLES, MUSCLE } from '../data';
-import { GEAR, GEAR_FOR } from '../data/gear';
+import { GEAR, GEAR_FOR, LYDKA } from '../data/gear';
+import { first as firstOf } from '../data/zdania';
 import { BELT, JOINT_RULES, JOINTS } from '../data/joints';
 import { URGENT } from '../data/pilne';
 import { jointClip, jointShot } from '../motion/stawy';
@@ -71,7 +72,8 @@ export function Gear() {
   const card = (g: (typeof all)[number]) => <Fold key={g.id} title={g.name} tag={<span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-sm font-semibold ${V[g.verdict].c}`}>{has(g.id) ? 'Masz' : V[g.verdict].t}</span>}><div className="space-y-3">
     {GEAR_SHOWN.includes(g.id) && <a className="btn btn-main w-full" href={`#/sprzet/${g.id}`}><Icon name="play" className="size-5" />Zobacz w ruchu</a>}
     {!has(g.id) && g.verdict !== 'odpusc' && <Note tone="main" title="Kup"><p>{g.buy[0]}</p>{g.price && <p className="mt-1">{g.price.replace(/ \([^)]*\)/, '')} <span className="text-base text-mute">Ceny z grudnia 2026.</span></p>}</Note>}
-    {g.aka && <p className="text-base text-mute">{g.aka}</p>}<p>{g.short}</p><p><b>{V[g.verdict].t}.</b> {g.why}</p><div><p className="mb-1 font-semibold">Do czego</p><Items list={g.good} /></div><div><p className="mb-1 font-semibold">Jak używać</p><Items list={g.steps} num /></div><p><b>Ile.</b> {g.dose}{g.settings && ` ${g.settings}`}</p><p><b>Po czym poznasz, że wystarczy.</b> {g.done}</p><Note tone="stop" title="Nie używaj"><Items list={g.stop} /></Note>{!has(g.id) && g.verdict !== 'odpusc' && g.buy.length > 1 && <div><p className="mb-1 font-semibold">Przy zakupie</p><Items list={g.buy.slice(1)} /></div>}
+    <p>{g.short} {firstOf(g.why)[0]}</p><p><b>Ile.</b> {firstOf(g.dose)[0]}</p><p><b>Gdzie nie.</b> {g.brief[0]}</p><p><b>Kiedy przerwać.</b> {g.brief[1]}</p>{g.stop.includes(LYDKA) && <Note tone="stop">{LYDKA}</Note>}
+    <div><Fold title="Do czego i jak używać"><Items list={g.good} /><p className="mt-3 mb-1 font-semibold">Krok po kroku</p><Items list={g.steps} num /></Fold><Fold title="Komu nie wolno i reszta ostrzeżeń"><Items list={g.stop} /></Fold><Fold title="Więcej o wyborze i dawce">{g.aka && <p className="text-base text-mute">{g.aka}</p>}<p className="mt-2">{g.why}</p><p className="mt-2">{g.dose}{g.settings && ` ${g.settings}`}</p><p className="mt-2">{g.done}</p>{!has(g.id) && g.verdict !== 'odpusc' && g.buy.length > 1 && <div className="mt-3"><p className="mb-1 font-semibold">Przy zakupie</p><Items list={g.buy.slice(1)} /></div>}</Fold></div>
     <MuscleUses id={g.id} /><Evidence ev={g.ev} note={g.evNote} /></div></Fold>;
   return <Page title="Sprzęt" lead="Stuknij, co masz. Przy każdym mięśniu pokażę wtedy, jak tego użyć." back="/wiecej">
     <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Co masz">{all.map((g) => <button key={g.id} type="button" role="checkbox" aria-checked={has(g.id)} className="chip" onClick={() => dispatch({ t: 'gear', id: g.id })}>{has(g.id) && <Icon name="check" className="size-4" />}{OWN[g.id] ?? g.name}</button>)}</div>

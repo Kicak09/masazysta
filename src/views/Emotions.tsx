@@ -5,7 +5,8 @@ import { SOMATICS } from '../data/somatics';
 import { PLACE } from '../data/places';
 import { useApp, uid } from '../hooks/app';
 import { Player, type PStep } from '../components/Player';
-import { EV, Evidence, Fold, Icon, Items, Note, Page, Row } from '../components/ui';
+import { EV, Evidence, Fold, Icon, Items, Note, Page } from '../components/ui';
+import { Peek } from '../components/Figure';
 import { emoClip } from '../motion/solo';
 import { useStage } from '../hooks/stage';
 import { EMPTY as BARE } from '../scene/empty';
@@ -16,7 +17,7 @@ import { HINT } from './Guide';
 const Crisis = () => <ul className="space-y-3">{CRISIS.map((c) => <li key={c.name}>{/\d{3}/.test(c.num) ? <a className="font-bold text-stop underline" href={`tel:${c.num.replace(/\s/g, '')}`}>{c.num}</a> : <b>{c.num}</b>} <b>{c.name}.</b> {c.when}</li>)}</ul>;
 export const Emotions = () => (
   <Page title="Emocje w ciele" lead="Gdzie ludzie je czują i jak pomóc dotykiem, we dwoje albo w pojedynkę.">
-    <div className="rounded-2xl bg-panel px-4">{EMOTIONS.map((e) => <Row key={e.id} href={`/emocje/${e.id}`} title={e.name} sub={e.short} />)}</div>
+    <div className="rounded-2xl bg-panel px-4">{EMOTIONS.map((e) => <a key={e.id} href={`#/emocje/${e.id}`} className="flex min-h-14 items-center gap-3 border-b border-line py-3 last:border-b-0 active:bg-raised"><Peek get={() => emoClip(e.solo[0]!.clip)} className="size-20 shrink-0" /><span className="min-w-0 flex-1"><b className="block text-lg leading-snug">{e.name}</b><span className="block text-base leading-snug text-mute">{e.short}</span></span><Icon name="next" className="size-5 text-mute" /></a>)}</div>
     <h2 className="mt-8 mb-2 text-xl">Zanim położysz dłonie</h2><ol className="space-y-3">{EMOTION_FRAME.map((f, i) => <li key={f.t} className="flex gap-3"><span className="num grid size-7 shrink-0 place-items-center rounded-full bg-main text-sm font-bold text-white">{i + 1}</span><p><b>{f.t}.</b> {f.d}</p></li>)}</ol>
     <div className="mt-6 rounded-2xl bg-panel px-4"><Fold title="Co jest prawdą, a co legendą"><Items list={EMOTION_TRUTH} /></Fold><Fold title="Gdy emocji robi się za dużo"><Items list={GROUNDING} num /></Fold><Fold title="Telefony, gdy ktoś jest w kryzysie"><Crisis /></Fold></div>
     <h2 className="mt-8 mb-1 text-xl">Metody pracy z emocjami przez ciało</h2><p className="mb-3 text-mute">Co z nich brać do domu, a co zostawić terapeucie.</p>

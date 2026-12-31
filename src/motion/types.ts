@@ -29,8 +29,8 @@ export type Prop =
 /** Miejsce na ciele, które jedzie razem z ruchem. */
 export interface Anchor { on: V3 }
 export interface View { az: number; el: number; d: number; at: V3 }
-/** Dłoń drugiej osoby: trzyma, daje opór albo uciska miejsce, które jedzie razem z ciałem. `at` i `push` ze stania, `from` (skąd wychodzi przedramię) w układzie sceny. `own`: to ręka osoby na modelu, jej ramię dochodzi do dłoni samo. `dent`: o ile metrów skóra ugina się pod palcami, `wide`: jak szeroko, `lies`: dłoń leży na drugiej dłoni i sama skóry nie ugina. */
-export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'palec' | 'dwa' | 'talia' | 'opuszki' | 'szczypta' | 'chwyt' | 'nasada' | 'grzbiet' | 'wglab' | 'objecie'; hand?: 'R' | 'L'; part?: string; own?: true; fix?: true; dent?(k: number): number; wide?: number; lies?: true; show?(k: number): number; slide?(k: number): V3 }
+/** Dłoń drugiej osoby: trzyma, daje opór albo uciska miejsce, które jedzie razem z ciałem. `at` i `push` ze stania, `from` (skąd wychodzi przedramię) w układzie sceny. `own`: to ręka osoby na modelu, jej ramię dochodzi do dłoni samo. `dent`: o ile metrów skóra ugina się pod palcami, `wide`: jak szeroko, `say`: własny podpis dłoni, `lies`: dłoń leży na drugiej dłoni i sama skóry nie ugina. */
+export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'palec' | 'dwa' | 'talia' | 'opuszki' | 'szczypta' | 'chwyt' | 'nasada' | 'grzbiet' | 'wglab' | 'objecie'; hand?: 'R' | 'L'; part?: string; own?: true; fix?: true; say?: string; dent?(k: number): number; wide?: number; lies?: true; show?(k: number): number; slide?(k: number): V3 }
 /** Jeden ruch w pętli. `pose(k)` dostaje część cyklu 0–1. */
 export interface Motion {
   id: string; dur: number; pose(k: number): Pose; lift?: number;
@@ -44,6 +44,8 @@ export interface Motion {
   hands?: Help[];
   /** Gdzie stoi osoba, której dłonie widać. Wtedy z daleka widać całą jej sylwetkę. */
   place?: 'stol' | 'mata' | 'krzeslo';
+  /** Ile razy wolniej płynie film w tej chwili ruchu (1 to normalnie): w ważnym momencie prawie staje. */
+  linger?(k: number): number;
   /** Jak mocno napina się podświetlony mięsień (0–1): jaśnieje i pęcznieje. */
   flex?(k: number): number;
   /** Fazy z krótkim podpisem, żeby było wiadomo, co teraz robić. */

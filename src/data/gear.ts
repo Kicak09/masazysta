@@ -1,7 +1,7 @@
 import type { Gear, GearUse } from '../types';
 
 /** Przypomnienie przy wszystkim, co trafia na nogi. */
-const LYDKA = 'Jedna łydka spuchnięta, ciepła, czerwona albo boląca bez jasnej przyczyny: niczego na nią nie kładź, lekarz jeszcze dziś, a przy duszności lub bólu w klatce 112.';
+export const LYDKA = 'Jedna łydka spuchnięta, ciepła, czerwona albo boląca bez jasnej przyczyny: niczego na nią nie kładź, lekarz jeszcze dziś, a przy duszności lub bólu w klatce 112.';
 const KREW = 'Leki przeciwkrzepliwe, skaza krwotoczna, łatwe siniaki: najpierw zgoda lekarza.';
 
 /** Kolejność: od najbardziej do najmniej wartego kupienia. Źródła: docs/research/11-sprzet.md. */
@@ -20,6 +20,7 @@ export const GEAR: Gear[] = [
     ],
     dose: 'Około 90 sekund na mięsień, ból najwyżej 3–4/10. Trwalsza gibkość wymaga regularnej pracy przez ponad 4 tygodnie.',
     done: 'To samo miejsce boli mniej przy tym samym nacisku, a przysiad lub skłon idzie swobodniej.',
+    brief: ['Na szyi, krzyżu, kościach, w pachwinie, w dole pod kolanem i na świeżym urazie.', 'Mrowienie, ból samej kości albo ból ponad 4 na 10.'],
     stop: [LYDKA, 'Dół pod kolanem, pachwina, głowa strzałki, kości, lędźwie i szyja: tych miejsc nie roluj.', 'Świeży uraz, złamanie, otwarta rana, stan zapalny: poczekaj i pokaż to lekarzowi.', 'Mrowienie albo ból samej kości: przerwij.'],
     buy: ['Gładki, średnio twardy, 33–45 cm. Kolce i wypustki nie są potrzebne.', 'Kij wybierz zamiast wałka, jeśli trudno Ci podpierać się na rękach albo zabierasz sprzęt na wyjazd.', 'Za wibracje nie dopłacaj: zakres ruchu poprawia się podobnie bez nich.'],
     price: 'Wałek około 29–35 zł, kij około 15–60 zł (oferty z wyszukiwarki, grudzień 2026).',
@@ -39,6 +40,7 @@ export const GEAR: Gear[] = [
     ],
     dose: '30–60 sekund na punkt, 1–3 punkty, raz dziennie.',
     done: 'Ból w tym miejscu słabnie, choć opierasz się tak samo.',
+    brief: ['Na kręgosłupie, brzuchu, szyi z przodu i z boku, w pasze, pachwinie i dole pod kolanem.', 'Mrowienie, prąd lub drętwienie: od razu zejdź. Na pośladku nie leż całym ciężarem.'],
     stop: ['Mrowienie, prąd lub drętwienie: od razu zejdź. Opisano uszkodzenie nerwu kulszowego po masowaniu pośladka piłką, więc nie kładź się na niej całym ciężarem.', 'Kręgosłup, żebra po urazie, brzuch, szyja z przodu i z boku, pacha, pachwina, dół pod kolanem.', 'Bolesny punkt pod piętą lub pojedynczy bolesny punkt na kości stopy.'],
     buy: ['Na początek zwykła piłka tenisowa.', 'Twarda piłka lacrosse, około 6 cm, dopiero gdy tenisowa jest za miękka.', 'Podwójna piłka omija kręgosłup. Zastąpią ją dwie tenisowe sklejone taśmą.'],
     price: 'Około 13–25 zł za sztukę (oferty z wyszukiwarki, grudzień 2026).',
@@ -57,6 +59,7 @@ export const GEAR: Gear[] = [
     ],
     dose: 'Tyle, żeby dłoń sunęła, ale czuła mięsień pod skórą.',
     done: 'Skóra się nie marszczy przed dłonią i nie piecze.',
+    brief: ['Na ranach i chorej skórze, a olejku z orzechów lub migdałów przy alergii na orzechy.', 'Pieczenie, swędzenie lub wysypka: zmyj wodą z mydłem.'],
     stop: ['Wysypka, pieczenie, swędzenie: zmyj wodą z mydłem i zmień produkt.', 'Uszkodzona lub zakażona skóra.', 'Olejek orzechowy lub migdałowy przy alergii na orzechy.', 'Po masażu stóp wytrzyj podeszwy, żeby nikt się nie poślizgnął.'],
     buy: ['Bezzapachowy, z krótkim składem. Olejki eteryczne niczego tu nie poprawiają, a mogą uczulać.', 'Oliwka daje najwięcej poślizgu i jest dobra na plecy oraz całe nogi.', 'Balsam lub krem trzyma trochę mocniej i jest lepszy do wolnej, głębszej pracy oraz przy owłosionej skórze.'],
     price: 'Około 25 zł za 500 ml oliwki zapachowej, około 65 zł za litr bezzapachowej (oferty z wyszukiwarki, grudzień 2026).',
@@ -76,6 +79,7 @@ export const GEAR: Gear[] = [
     ],
     dose: 'Przez całą sesję.',
     done: 'Noga lub ręka leży ciężko, a osoba nie pomaga i nie poprawia się co chwilę.',
+    brief: ['Na plecach ani na brzuchu w zaawansowanej ciąży: wtedy leżenie na boku.', 'Drętwienie albo ból w tym ułożeniu: zmień je od razu.'],
     stop: ['Drętwienie albo ból w ułożeniu: zmień je od razu.', 'W zaawansowanej ciąży osoba leży na boku, nie na brzuchu ani na płasko.'],
     buy: ['Półwałek około 60 × 15 × 10 cm, z pokryciem, które da się przetrzeć.', 'Na próbę wystarczy ciasno zwinięty koc lub ręcznik.', 'Stół składany kup dopiero, gdy masujecie się regularnie. Liczy się regulacja wysokości i stabilność.'],
     price: 'Półwałek około 40–50 zł, prosty stół składany około 270–590 zł (oferty z wyszukiwarki, grudzień 2026).',
@@ -94,6 +98,7 @@ export const GEAR: Gear[] = [
     ],
     dose: 'W praktyce 10–20 minut. Badania nie dają jednej najlepszej liczby.',
     done: 'Mięsień jest ciepły i mniej sztywny, a pierwszy ruch łatwiejszy.',
+    brief: ['Na świeżym urazie przez 2–3 doby, na gorącym lub spuchniętym miejscu, na ranie i przy słabym czuciu skóry.', 'Pieczenie albo bardzo czerwona skóra. Nie zasypiaj z okładem.'],
     stop: ['Świeży uraz, stłuczenie, naderwanie lub skręcenie: przez pierwsze 2–3 doby bez ciepła.', 'Gorące, spuchnięte miejsce, stan zapalny, gorączka, rana.', LYDKA, 'Słabsze czucie, na przykład przy cukrzycy. Nie zasypiaj z okładem: niska temperatura działająca długo też parzy.'],
     buy: ['Kompres żelowy ciepło–zimno, około 10 × 26 cm lub większy, z pokrowcem.', 'Jeśli termofor, to nowy, z pokrowcem. Nie zalewaj go wrzątkiem i wymień, gdy guma parcieje.'],
     price: 'Kompres około 17–39 zł, termofor około 15–31 zł (oferty z wyszukiwarki, grudzień 2026).',
@@ -115,6 +120,7 @@ export const GEAR: Gear[] = [
     dose: '1–2 minuty na mięsień, najwyżej 3. Nie zaraz po wyczerpującym treningu, lepiej następnego dnia. Nie tuż przed sprintem ani ciężką siłownią.',
     settings: 'Miękka kula, niski lub średni bieg. W badaniach używano od 35 do 53 uderzeń na sekundę, a między 35 a 45 różnicy prawie nie było, więc szybciej nie znaczy lepiej. Twardy „pocisk” zostaw w pudełku.',
     done: 'Mięsień jest ciepły, a ruch w stawie idzie trochę dalej niż przed.',
+    brief: ['Na szyi, karku, głowie, klatce, brzuchu, kręgosłupie, kościach, w pachwinie i dole pod kolanem. Wcale przy rozruszniku serca, zakrzepicy i lekach na krzepnięcie krwi, chyba że lekarz pozwoli.', 'Ostry ból, drętwienie albo siniak. Ciemny mocz, duży obrzęk lub osłabienie: lekarz jeszcze dziś.'],
     stop: [
       'Szyja, kark, głowa i twarz: nigdy. Opisano rozwarstwienie tętnicy kręgowej i udar po używaniu na szyi oraz uszkodzenia siatkówki po używaniu przy oczach.',
       'Klatka piersiowa, brzuch, boki lędźwi, pachwina, pacha, dół pod kolanem, kręgosłup, kości i stawy. Opisano krwawienie w klatce piersiowej i krwiak brzucha.',
@@ -139,6 +145,7 @@ export const GEAR: Gear[] = [
     ],
     dose: '30–60 sekund na punkt, najwyżej 3 punkty.',
     done: 'Punkt boli mniej, a skręt głowy lub uniesienie ręki idzie łatwiej.',
+    brief: ['Na szyi, kręgosłupie, brzuchu, w dołku nad obojczykiem, w pasze i pachwinie. Przy lekach na krzepnięcie krwi najpierw zapytaj lekarza.', 'Mrowienie w ręce, prąd albo ból kości: puść.'],
     stop: ['Szyja, dołek nad obojczykiem, kręgosłup, brzuch, pacha i pachwina. Długa dźwignia łatwo daje za duży nacisk.', 'Mrowienie w ręce, prąd albo ból kości: puść.', KREW],
     buy: ['Sztywny, z okrągłymi, gładkimi końcówkami i dwoma uchwytami.', 'Ostre lub wąskie końcówki omijaj.'],
     price: 'Około 65 zł, znaleziono tylko jedną aktualną ofertę (grudzień 2026).',
@@ -158,6 +165,7 @@ export const GEAR: Gear[] = [
     ],
     dose: 'Na czas chodzenia lub treningu, zwykle do 1–2 dni.',
     done: 'Ruch, który bolał, boli mniej zaraz po naklejeniu.',
+    brief: ['Na uszkodzonej skórze i przy uczuleniu na plaster.', 'Swędzenie, pęcherze, sine albo zimne palce: zdejmij od razu.'],
     stop: ['Swędzenie, pęcherze, pieczenie: zdejmij od razu.', 'Palce sinieją, drętwieją lub są zimne: taśma jest za ciasna.', 'Uszkodzona skóra i uczulenie na plaster.'],
     buy: ['Sztywna taśma bawełniana około 3,8 cm i miękki podkład.', 'Elastyczną 5 cm × 5 m wybierz najtańszą, jeśli po prostu ją lubisz.'],
     price: 'Elastyczna około 10–30 zł za rolkę (grudzień 2026). Dla sztywnej nie znaleziono wiarygodnego przedziału.',
@@ -175,6 +183,7 @@ export const GEAR: Gear[] = [
     ],
     dose: 'W praktyce kilka godzin po długim wysiłku. Buty w badaniach: 20–30 minut przy około 80 mmHg.',
     done: 'W skarpetach jest wygodniej, a następnego dnia nogi bolą mniej niż bez nich. Na wynik sportowy nie licz.',
+    brief: ['Na szyi i tułowiu (guma), na ranach, a przy chorobie tętnic lub cukrzycy z gorszym czuciem tylko po rozmowie z lekarzem.', 'Drętwienie, sine lub zimne palce: zdejmij od razu.'],
     stop: [LYDKA, 'Drętwienie, sine lub zimne palce: zdejmij od razu.', 'Choroba tętnic nóg, cukrzyca z gorszym czuciem, rany: tylko po rozmowie z lekarzem.', 'Gumy nie owijaj na szyi ani tułowiu. Na nodze zdejmij ją przy pierwszym drętwieniu.'],
     buy: ['Skarpety dobierz do obwodu łydki, a nie tylko do rozmiaru buta.', 'Buty pneumatyczne najpierw wypróbuj w gabinecie lub klubie.', 'Gumy FlossBand nie kupuj z myślą o bólu.'],
     price: 'Skarpety około 70–280 zł, guma około 33 zł, buty od około 430 do ponad 4000 zł (oferty z wyszukiwarki, grudzień 2026).',
@@ -193,6 +202,7 @@ export const GEAR: Gear[] = [
     ],
     dose: '2–3 minuty na okolicę, do 10–15 minut łącznie. To praktyka, dawki nie zbadano.',
     done: 'Skóra jest ciepła, a mięsień miększy w dotyku. Lekkie mrowienie skóry od drgań mija w kilka minut.',
+    brief: ['Na szyi, głowie, brzuchu, kręgosłupie, kościach, w pachwinie i dole pod kolanem. Przy lekach na krzepnięcie krwi lub rozruszniku serca najpierw zapytaj lekarza.', 'Ostry ból, siniak albo drętwienie.'],
     stop: ['Szyja, głowa, brzuch, kręgosłup, kości, pachwina i dół pod kolanem: tak samo jak przy pistolecie.', LYDKA, `${KREW} Przy rozruszniku serca najpierw zapytaj lekarza.`, 'Uszkodzona skóra, świeży uraz, słabe czucie.'],
     buy: ['Jeśli kupujesz pierwszy sprzęt, wybierz wałek i piłkę.', 'W tym, co masz, sprawdź całą obudowę i kabel oraz to, czy głowica jest gładka.'],
     price: 'Około 60–175 zł (oferty z wyszukiwarki, grudzień 2026).',
@@ -211,6 +221,7 @@ export const GEAR: Gear[] = [
     ],
     dose: 'Zwykle 20–45 minut. Źródła podają różne czasy, trzymaj się instrukcji swojego modelu.',
     done: 'Ból jest mniejszy w trakcie i krótko po. To przygłuszenie, nie naprawa.',
+    brief: ['Na szyi, twarzy, klatce i chorej skórze. Przy rozruszniku serca, padaczce i w ciąży tylko za zgodą lekarza.', 'Pieczenie pod elektrodą. Nie używaj w kąpieli, w aucie i podczas snu.'],
     stop: ['Rozrusznik serca, kardiowerter, padaczka, ciąża: nie używaj bez zgody lekarza.', 'Szyja, usta, okolica oczu, klatka piersiowa, skóra uszkodzona lub bez czucia.', 'W kąpieli, podczas jazdy, pracy z maszynami i snu.', 'Nowy, silny ból bez rozpoznania: najpierw lekarz.'],
     buy: ['Wystarczy proste urządzenie z trybem TENS i regulacją siły. Tryb EMS napina mięśnie i nie służy do ulgi.', 'Sprawdź cenę zapasowych elektrod, bo się zużywają.'],
     price: 'Około 50–270 zł (oferty z wyszukiwarki, grudzień 2026).',
@@ -224,6 +235,7 @@ export const GEAR: Gear[] = [
     steps: ['Wyjmij kompres z lodówki lub zamrażarki i zawiń go w ręcznik.', 'Połóż na obolałe miejsce i sprawdzaj skórę co kilka minut.', 'Zdejmij, gdy skóra zdrętwieje.'],
     dose: 'W praktyce 10–15 minut, potem przerwa.',
     done: 'Miejsce boli mniej. Efekt mija szybko.',
+    brief: ['Prosto na skórę, przy chorobie Raynauda, uczuleniu na zimno i słabym czuciu.', 'Biała skóra, silne pieczenie albo drętwienie.'],
     stop: ['Lód prosto na skórę: ryzyko odmrożenia.', 'Zaburzenia krążenia, choroba Raynauda, uczulenie na zimno, słabe czucie.', 'Tuż przed treningiem: znieczulony mięsień gorzej ostrzega.'],
     buy: ['Jeden kompres żelowy ciepło–zimno. Mrożony groszek w ręczniku też działa.'],
     ev: 'A', evNote: 'Zimno przyłożone do godziny po wysiłku zmniejszało zakwasy przez pierwszą dobę, później już nie. Różnicy między ciepłem a zimnem nie wykazano. Nie ma dobrych dowodów, że lód przyspiesza gojenie.',
@@ -244,6 +256,7 @@ export const GEAR: Gear[] = [
     dose: 'Do 5 minut, najwyżej 10. Dłużej rośnie ryzyko pęcherzy. Ta sama skóra dopiero, gdy ślady znikną.',
     settings: 'Bańki z pompką: jedno, dwa lekkie pociągnięcia na początek. Silikonowe: ściśnij do połowy, nie do końca.',
     done: 'Skóra jest ciepła i różowa, a osoba mówi, że jest luźniej. Kolor śladu o niczym nie świadczy.',
+    brief: ['Na szyi z przodu i z boku, twarzy, brzuchu, kręgosłupie, kościach, w pasze, pachwinie i dole pod kolanem. Nie przy lekach na krzepnięcie krwi, żylakach, zakrzepicy i w ciąży.', 'Ból, pęcherz, zawroty głowy lub zimny pot: zdejmij wszystkie i połóż osobę.'],
     stop: [
       'Szyja z przodu i z boku, twarz, głowa, brzuch, kręgosłup, kości, pachwina, pacha, dół pod kolanem.',
       `${KREW} Żylaki, zakrzepica, choroby skóry, ciąża: bez baniek.`,
@@ -267,6 +280,7 @@ export const GEAR: Gear[] = [
     ],
     dose: 'Zacznij od 5–10 minut. W badaniach najczęściej 15–30 minut dziennie.',
     done: 'Kłucie przechodzi w ciepło, a oddech zwalnia.',
+    brief: ['Na uszkodzonej skórze, z przodu szyi i przy słabym czuciu. Przy lekach na krzepnięcie krwi najpierw zapytaj lekarza.', 'Ból zamiast ciepła. Nie stawaj na niej całym ciężarem.'],
     stop: ['Uszkodzona skóra, choroby skóry, słabsze czucie, cukrzyca z powikłaniami.', KREW, 'Ciąża: producenci odradzają.', 'Nie stawaj na macie całym ciężarem i nie kładź na niej szyi z przodu.'],
     buy: ['Tańsza wystarczy. Gęstsze kolce są łagodniejsze.', 'Pokrowiec, który da się zdjąć i wyprać.'],
     price: 'Około 50–160 zł (oferty z wyszukiwarki, grudzień 2026).',
@@ -287,6 +301,7 @@ export const GEAR: Gear[] = [
     dose: 'Najwyżej 1–2 minuty na jeden mięsień, ból do 3–4/10. Następny raz, gdy skóra wygląda normalnie.',
     settings: 'Nie ma ustalonego kąta, siły ani liczby ruchów: eksperci przyznają, że nie ma w tej sprawie zgody.',
     done: 'Skóra jest różowa i ciepła, a miejsce mniej tkliwe. Różowy kolor to koniec pracy, kropki i pręgi to już za dużo.',
+    brief: ['Na szyi, twarzy, brzuchu, w pasze, pachwinie, zgięciu łokcia, dole pod kolanem i tam, gdzie kość jest tuż pod skórą. Nie na ranach i żylakach ani przy lekach na krzepnięcie krwi.', 'Ostry ból, pręgi albo krew.'],
     stop: [
       'Szyja, twarz, brzuch, pacha, pachwina, zgięcie łokcia, dół pod kolanem i wszystkie miejsca, gdzie kość jest tuż pod skórą.',
       `Otwarte rany, otarcia, złamania, żylaki, zakrzepica. ${KREW}`,

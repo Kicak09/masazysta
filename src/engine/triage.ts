@@ -179,7 +179,7 @@ function judge(k: Case): Verdict {
 export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new Set(v.top.c.hands)].filter((p) => !POINT_MUSCLE[p]?.look && !v.drop?.includes(p)) : []; }
 
 /** Sam ruch do porównania, jednym krótkim zdaniem: skalę widać obok, a dalsze uwagi są niżej. */
-export const retestMove = (t: string): string => t.split(/(?<=[^0-9])\. (?=[A-ZŁŚŻ])/)[0]!.replace(/(?:,? i|[,:])?\s*(?:oceń |jego |trudność i |uczucie )?(?:ból|ile boli|ile ma w skali|ile|siła|twardości|ocen[aę])(?: w guzku| skroni| czoła lub ucha| czubka głowy)?\s*(?:od )?0(?:–| do )10.*$/, '').replace(/\.$/, '');
+export const retestMove = (t: string): string => t.split(/(?<=[^0-9])\. (?=[A-ZŁŚŻ])/)[0]!.replace(/(?:,? i|[,:])?\s*(?:oceń |jego |trudność i |uczucie )?(?:ból|ile boli|ile ma w skali|ile|siła|twardości|ocen[aę])(?: w guzku| skroni| czoła lub ucha|(?: czubka)? głowy)?\s*(?:od )?0(?:–| do )10.*$/, '').replace(/\.$/, '');
 export const retestMore = (t: string): string => t.split(/(?<=[^0-9])\. (?=[A-ZŁŚŻ])/).slice(1).join('. ');
 /** Ocena po pracy: ten sam ruch, ból 0–10 przed i po. */
 export function outcome(before: number, after: number, all = false): { id: 'lepiej' | 'bez-zmian' | 'gorzej' | 'brak'; title: string; text: string } {

@@ -37,7 +37,7 @@ export function Pain({ sub }: { sub: string | undefined }) {
   const put = (p: Partial<Case>, next: string = step) => dispatch({ t: 'draft', draft: { k: { ...k, ...p }, step: next } });
   const [back, setBack] = useState(() => k.places.some((p) => PLACE[p]!.at[1] > -40)); const [near, setNear] = useState<string[]>([]); const [none, setNone] = useState(() => !!k.clear); const [forgot, setForgot] = useState(false), [close, setClose] = useState(k.places.length > 0), [adding, setAdding] = useState(false), tapped = useRef<string | null>(null);
   const test = useMemo(() => (step === 'testy' ? nextTest(k) : null), [step, k]); const [area, setArea] = useState<Place['group'] | null>(null); const picking = step === 'miejsce', zoom = step !== 'sport' && (!picking || (close && k.places.length > 0));
-  const focus = picking ? k.places.at(-1) : k.places[0]; const set = (places: string[], side: Side = k.side, dots: Case['dots'] = k.dots, both = k.both) => put({ places, side, both, dots: Object.fromEntries(Object.entries(dots ?? {}).filter(([p]) => places.includes(p))), gates: [], tests: {}, clear: undefined });
+  const focus = picking ? k.places.at(-1) : k.places[0]; const set = (places: string[], side: Side = k.side, dots: Case['dots'] = k.dots, mid: { both: Case['both'] } = { both: k.both }) => put({ places, side, both: mid.both, dots: Object.fromEntries(Object.entries(dots ?? {}).filter(([p]) => places.includes(p))), gates: [], tests: {}, clear: undefined });
   /** Przejście do części ciała: kamera podjeżdża, a miejsce wskazuje już palec. */
   const visit = (g: Place['group']) => { const a = AREA[g], m = k.side === 'L' ? -1 : 1, rear = a.rear ?? back; setArea(g); setBack(rear); if (stage) stage.look({ at: stage.place('brzuch', 'R').at.clone().set(a.at[0] * m, a.at[1], a.at[2]), d: a.d, az: rear ? 180 : a.az ? a.az * m : 0, el: a.el ?? 4 }); };
 
@@ -51,7 +51,7 @@ export function Pain({ sub }: { sub: string | undefined }) {
   }, [stage, step, focus, k.side, zoom, test?.id]); // eslint-disable-line
   useEffect(() => {
     if (!stage || step !== 'miejsce') return;
-    stage.onPick = (p) => { if (!p) return; const mine: Side = p.at.x <= 0 ? 'R' : 'L', side = adding || (close && k.places.length > 1) ? k.side : mine; const d = nearest(stage, p, side); const hit = d[0]!.id; setNear(d.slice(0, 4).filter((x) => x.away < 0.13 && x.gap < 0.04).map((x) => x.id)); const rest = adding ? k.places : k.places.slice(0, -1); set([...rest.filter((x) => x !== hit), hit].slice(-3), side, { ...k.dots, [hit]: dotOf(p, d) }, k.both || rest.length ? k.both : oneSide(p, hit)); tapped.current = hit; if (!stage.close) stage.zoomTo(p.at, p.at.y > 0.6 && p.at.y < 0.96 && p.n.z > 0.6 ? (side === 'R' ? -38 : 38) : 0, p.n); setAdding(false); setClose(true); };
+    stage.onPick = (p) => { if (!p) return; const mine: Side = p.at.x <= 0 ? 'R' : 'L', side = adding || (close && k.places.length > 1) ? k.side : mine; const d = nearest(stage, p, side); const hit = d[0]!.id; setNear(d.slice(0, 4).filter((x) => x.away < 0.13 && x.gap < 0.04).map((x) => x.id)); const rest = adding ? k.places : k.places.slice(0, -1); set([...rest.filter((x) => x !== hit), hit].slice(-3), side, { ...k.dots, [hit]: dotOf(p, d) }, { both: k.both || rest.length ? k.both : oneSide(p, hit) }); tapped.current = hit; if (!stage.close) stage.zoomTo(p.at, p.at.y > 0.6 && p.at.y < 0.96 && p.n.z > 0.6 ? (side === 'R' ? -38 : 38) : 0, p.n); setAdding(false); setClose(true); };
     stage.onRear = setBack; return () => { stage.onPick = null; stage.onRear = null; };
   }, [stage, step, k, adding, close]); // eslint-disable-line
 
@@ -88,7 +88,7 @@ export function Pain({ sub }: { sub: string | undefined }) {
     <>
       <Tools back={{ href: '/', label: 'Gabinet' }} plain={step !== 'miejsce'} />
       <Sheet id={step} size={step === 'miejsce' || step === 'sport' ? 'mid' : 'true'} foot={<div className="flex gap-2">{i > 0 && <button type="button" className="btn btn-quiet" onClick={prev}><Icon name="back" className="size-5" />Wstecz</button>}<button type="button" className="btn btn-main flex-1" disabled={!canGo} onClick={forward}>{step === 'pilne' && urgent ? 'Co robić?' : step === 'miejsce' && !k.places.length ? 'Zaznacz miejsce' : 'Dalej'}</button></div>}>
-        <div className="space-y-4"><h1 className="text-2xl">{title}</h1>{body}</div>
+        <div className="space-y-4"><div>{step !== 'miejsce' && step !== 'sport' && <p className="text-base text-mute">Krok {i} z {ORDER.length - 2}</p>}<h1 className="text-2xl">{title}</h1></div>{body}</div>
       </Sheet>
     </>
   );

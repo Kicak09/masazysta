@@ -116,6 +116,7 @@ export interface Gear {
   good: string[];                                            // do czego się nadaje
   steps: string[]; dose: string; settings?: string;
   done: string; stop: string[];                              // kiedy i gdzie nie używać
+  brief: [string, string];                                   // to samo w dwóch zdaniach: gdzie nie, kiedy przerwać
   buy: string[]; price?: string;                             // na co patrzeć przy zakupie; cena orientacyjna, tylko jeśli znaleziona
   ev: Ev; evNote: string;
 }

@@ -12,9 +12,9 @@ export const ROUTINES: Routine[] = [
     id: 'bieganie-solo', sport: 'bieganie', who: 'sam', name: 'Po bieganiu, samodzielnie',
     claim: 'Rolowanie daje mały efekt: nogi są trochę mniej obolałe, wyraźniej po dobie. Regeneracja nie przyspiesza.', need: ['Wałek', 'Piłka tenisowa'], ask: ASK_LEGS,
     steps: [
-      { name: 'Łydka na wałku', t: 'Tocz się od połowy łydki do miejsca na szerokość dłoni pod kolanem. Najwyżej 4 na 10.', warn: 'Nie wjeżdżaj na Achillesa ani pod kolano.', sec: 45, both: true, clip: 'walek-lydka' },
-      { name: 'Przód uda na wałku', t: 'Oprzyj się na przedramionach i tocz powoli znad rzepki w stronę biodra.', warn: 'Na rzepkę nie wjeżdżaj.', sec: 45, both: true, clip: 'walek-udo' },
-      { name: 'Tył uda na wałku', t: 'Tocz się znad kolana w stronę pośladka. Noga luźna.', sec: 45, both: true, clip: 'walek-tyl-uda' },
+      { name: 'Łydka na wałku', set: 'Usiądź na macie, łydka na wałku. Druga stopa stoi na macie, dłonie z tyłu.', t: 'Tocz się od połowy łydki do miejsca na szerokość dłoni pod kolanem. Drugą stopą i rękami odciążasz, najwyżej 4 na 10.', warn: 'Nie wjeżdżaj na Achillesa ani pod kolano.', sec: 45, both: true, clip: 'walek-lydka' },
+      { name: 'Przód uda na wałku', set: 'Przewróć się na brzuch, wałek pod udem. Oprzyj się na przedramionach.', t: 'Tocz się powoli znad rzepki w stronę biodra. Druga noga leży obok wałka i pomaga się odepchnąć.', warn: 'Na rzepkę nie wjeżdżaj.', sec: 45, both: true, clip: 'walek-udo' },
+      { name: 'Tył uda na wałku', set: 'Usiądź z powrotem, wałek pod udem. Druga stopa stoi na macie.', t: 'Tocz się znad kolana w stronę pośladka. Noga na wałku jest luźna, druga i ręce niosą ciężar.', sec: 45, both: true, clip: 'walek-tyl-uda' },
       { name: 'Pośladek na piłce przy ścianie', set: 'Wstań i podejdź z piłką do ściany.', t: 'Stań tyłem do ściany, lekko bokiem, z piłką na zewnętrznej części pośladka. Uginaj kolana i zatrzymaj się na tkliwym miejscu.', warn: 'Prąd albo mrowienie w nodze: odejdź od piłki.', sec: 45, both: true, clip: 'pilka-posladek' },
       { name: 'Piłka pod stopą', set: 'Usiądź na krześle.', t: 'Tocz piłkę od miejsca za palcami do miejsca tuż przed piętą.', warn: 'Na samą piętę nie wjeżdżaj.', sec: 30, both: true, clip: 'pilka-stopa' },
     ],
@@ -24,7 +24,7 @@ export const ROUTINES: Routine[] = [
     claim: 'U 78 biegaczy 10 minut masażu ud obniżyło ból o 0,7 punktu na 10. Siła, zmęczenie i wyniki się nie zmieniły.', need: ['Zwinięty ręcznik pod kostki', 'Trochę olejku'], ask: ASK_LEGS,
     steps: [
       { name: 'Przód uda: długie ruchy', t: 'Jedź całą dłonią po strzałce, tuż znad rzepki do połowy uda. Najpierw lekko, potem wolniej i głębiej, do 4 na 10.', warn: 'Zdejmij dłoń w połowie uda. Dalej jest pachwina.', sec: 60, both: true, point: 'prosty-uda-2', from: [-104, -150, 478], to: [-112, -152, 612], stop: 'Tu zdejmij dłoń', grip: 'dlon', motion: 'wzdluz', pose: 'plecy' },
-      { name: 'Przód uda: ugniatanie', t: 'Połóż obie dłonie w poprzek uda. Jedna zbiera mięsień i unosi go od kości, druga w tym czasie puszcza. Na zmianę, bardzo wolno.', sec: 45, both: true, point: 'prosty-uda-2', two: true, grip: 'dlon', motion: 'ugniatanie', pose: 'plecy' },
+      { name: 'Przód uda: ugniatanie', t: 'Połóż obie dłonie w poprzek uda. Jedna zbiera mięsień i unosi go od kości, druga w tym czasie puszcza. Na zmianę, bardzo wolno.', warn: 'Zostań w dolnej połowie uda, od czerwonej kropki w stronę kolana.', sec: 45, both: true, point: 'prosty-uda-2', to: [-112, -152, 640], stop: 'Nie wyżej', two: true, grip: 'dlon', motion: 'ugniatanie', pose: 'plecy' },
       { name: 'Łydka: długie ruchy', set: 'Osoba przewraca się na brzuch. Pod kostki daj ręcznik.', t: 'Jedź całą dłonią po strzałce, znad pięty w stronę kolana.', warn: 'Zdejmij nacisk przed dołem pod kolanem.', sec: 60, both: true, point: 'brzuchaty-1', from: [-80, 2, 170], to: [-78, 10, 345], stop: 'Tu zdejmij nacisk', grip: 'dlon', motion: 'wzdluz', pose: 'brzuch' },
       { name: 'Łydka: ugniatanie', t: 'Połóż obie dłonie w poprzek łydki. Jedna zbiera brzusiec i unosi go od kości, druga puszcza. Na zmianę, bardzo wolno.', sec: 45, both: true, point: 'brzuchaty-2', two: true, grip: 'dlon', motion: 'ugniatanie', pose: 'brzuch' },
       { name: 'Tył uda', t: 'Całą dłonią jedź wolno znad kolana w stronę pośladka.', sec: 30, both: true, point: 'dwuglowy-uda-1', from: [-95, 0, 480], to: [-92, 5, 700], grip: 'dlon', motion: 'wzdluz', pose: 'brzuch' },
@@ -43,6 +43,17 @@ export const ROUTINES: Routine[] = [
       { name: 'Krzyż: kot', t: 'Na wydechu zaokrąglij plecy, na wdechu opuść brzuch. Powoli, tylko do wygodnego.', sec: 60, move: 'kot', set: 'Uklęknij na macie i oprzyj dłonie pod barkami.' },
       { name: 'Krzyż: mostek', t: 'Ściśnij pośladki, unieś biodra, zatrzymaj na oddech i wolno opuść.', warn: 'Ból schodzi do nogi: przerwij.', sec: 45, move: 'mostek', set: 'Połóż się na plecach, kolana zgięte.' },
       { name: 'Obrót głowy jeszcze raz', t: 'Porównaj: sięgasz wzrokiem dalej, tak samo czy bliżej?', sec: 20, move: 'obrot-glowy', set: 'Usiądź z powrotem na krześle.' },
+    ],
+  },
+  {
+    id: 'lozko-solo', sport: 'biurko', who: 'sam', name: 'W łóżku, samodzielnie',
+    claim: 'Wersja na wieczór bez sił: leżysz i nic nie uciskasz, więc trudno tu coś zrobić źle. To rozluźnienie na chwilę, nie leczenie.', need: ['Łóżko albo dywan', 'Płaska poduszka'], ask: ['Drętwieje albo słabnie ręka lub noga', 'Ból głowy albo szyi jest nagły i zupełnie nowy', 'Kark boli po upadku lub wypadku'],
+    steps: [
+      { name: 'Długi wydech', t: 'Wdech nosem do brzucha, potem wydech dłuższy niż wdech. Jeśli robi się nieprzyjemnie, oddychaj po swojemu.', sec: 60, move: 'oddech' },
+      { name: 'Broda do szyi', t: 'Głowa leży. Cofnij brodę, jak do drugiego podbródka, i puść po kilku sekundach. Zęby luźno.', sec: 60, move: 'broda' },
+      { name: 'Kolano do klatki', t: 'Załóż kostkę na drugie udo i przyciągnij nogi do siebie, aż poczujesz pośladek. Tylko do wygodnego.', warn: 'Boli kolano albo pachwina: opuść ten krok.', sec: 40, both: true, move: 'rozciaganie-posladka' },
+      { name: 'Mały mostek', t: 'Ściśnij pośladki, unieś biodra o dłoń, opuść na długim wydechu. Zrób tyle, ile jest przyjemne.', warn: 'Ból schodzi do nogi: przerwij.', sec: 40, move: 'mostek' },
+      { name: 'Długi wydech jeszcze raz', t: 'Kolana zgięte, dłonie na brzuchu. Możesz tak zasnąć.', sec: 45, move: 'oddech' },
     ],
   },
   {

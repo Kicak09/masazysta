@@ -773,7 +773,7 @@ export const MUSCLES_GORA: Muscle[] = [
       { t: 'Punkt drugi leży na tym samym wałku, dwa palce nad wysokością górnego brzegu biodra.', on: 'grzebien-biodrowy', to: [[-32, -9, 967]], pt: [1] },
     ],
     check: 'Poproś o lekkie uniesienie głowy i klatki: wałek pod dłonią twardnieje.',
-    press: 'Zacznij od wolnych, długich pociągnięć przedramieniem wzdłuż wałka. Potem najczulsze miejsce przytrzymaj kciukiem 30–60 s, w głąb i lekko na zewnątrz, od kręgosłupa. Najwyżej 5/10, a na wysokości ostatnich żeber i tuż pod nimi najwyżej 3/10.',
+    press: 'Jedź przedramieniem wolno wzdłuż wałka, obok kręgosłupa, nigdy po kości. Najwyżej 5/10, a na wysokości ostatnich żeber i tuż pod nimi najwyżej 3/10. Zostało jedno tkliwe miejsce? Dopiero wtedy przytrzymaj je kciukiem 30–60 s, w głąb i lekko na zewnątrz.',
     sec: 60, reps: 2,
     done: [BOL, 'Przedramię zapada się w mięsień bez dokładania siły.', 'Skłon do przodu jest swobodniejszy.'],
     retest: 'Skłon do przodu: jak nisko sięgają palce i co czuć w plecach.',

@@ -1,6 +1,6 @@
 import { add, len, mul as scale, sub, unit, type V3 } from './math';
 import { carry, influence, J, JOINTS, solve, type LimbPose, type Pose } from './rig';
-import { clip, crook, MATX, MATZ, names, onSide, PILLOW_SIDE, prone, shot, sit, stand, supine, tempo } from './clips';
+import { CHAIR, clip, crook, fig4, MATX, MATZ, names, onSide, PILLOW_SIDE, prone, shot, sit, stand, supine, tempo } from './clips';
 import { forearm, raise, TABLE } from './tests';
 import { mirror } from './mirror';
 import type { Help, Motion, Prop, View } from './types';
@@ -90,8 +90,14 @@ const K: Record<string, Kind> = {
   'kolano-siad': { pose: (s) => sit({ legs: { R: { biodro: { zgiecie: 88 }, kolano: 88 - 58 * s, kostka: { grzbiet: 0 } } } }), props: [STOOL] },
   'noga-stoi-skret': { pose: (s) => stand({ d: [0.045, -0.004, 0], free: { R: { biodro: { zgiecie: 4, bok: 3, rot: 26 - 52 * s }, kolano: 4, kostka: { grzbiet: 0 } } } }) },
   'biodro-zgiecie': { pose: (s) => onSide({ legs: { R: { biodro: { zgiecie: 8 + 78 * s }, kolano: 12 + 74 * s } } }), props: [MATX, PILLOW_SIDE] },
+  /* te same ułożenia, w których się szuka kości */
+  'bok-skret': { pose: (s) => onSide({ legs: { R: { biodro: { zgiecie: 44, bok: 4, rot: -26 * s }, kolano: 62 }, L: { biodro: { zgiecie: 36 }, kolano: 60 } } }), props: [MATX, PILLOW_SIDE] },
+  'obrot-lezac': { pose: (s) => supine(arm({ ramie: { zgiecie: 4, bok: 14, rot: 34 - 64 * s }, lokiec: 88, palce: 20 })), props: [MATZ] },
+  'podeszwa-siad': { pose: (s) => fig4({ grzbiet: -12, srodek: 24 * s }), props: [CHAIR] },
   wspiecie: { pose: (s) => stand({ d: [0, 0.075 * s, 0.03 * s], feet: { R: { up: 32 * s }, L: { up: 32 * s } } }) },
 };
+/** Ruch robi daleka część ciała, a patrzeć trzeba na palec: kadr zostaje przy nim. */
+const TIGHT = new Set(['noga-stoi-skret', 'bok-skret', 'obrot-lezac', 'obrot-siad']);
 export type CheckKind = keyof typeof K; export const CHECKS = Object.keys(K);
 /** Mięsień: jaki ruch go napina. Bez wpisu apka pokazuje sam mięsień (np. gdy skurczu nie da się wyczuć). */
 export const MUSCLE_CHECK: Record<string, string> = {
@@ -110,12 +116,12 @@ function both(m: Motion, p: V3, d: number, extra?: V3): { at: V3; d: number } {
   if (extra) { const e = carry(b, jointAt(extra), extra); if (!far || len(sub(e, p)) > len(sub(far, p))) far = e; } if (!far) return { at: p, d }; const l = len(sub(far, p)); return l < 0.16 ? { at: p, d } : { at: add(p, scale(sub(far, p), 0.46)), d: Math.min(2, Math.max(d, 0.42 + l * 1.75)) };
 }
 /** Ruch z palcem na miejscu. `at` i `push`: miejsce na skórze i kierunek nacisku w staniu, strona prawa. */
-export function checkMotion(kind: string, at: V3, push: V3, o: { finger?: Help['pose']; d?: number; say?: [string, string]; side?: 'R' | 'L' } = {}): Motion {
-  const k = K[kind]!, j = jointAt(at), t = tempo([1, 1.6, o.say?.[0] ?? 'Teraz ruch: napina się'], [1, 1.4, o.say?.[0] ?? 'Teraz ruch: napina się'], [0, 1.4, o.say?.[1] ?? 'Rozluźnij: mięknie'], [0, 1.2, o.say?.[1] ?? 'Rozluźnij: mięknie']); let m = clip(`spr:${kind}:${at.map((x) => x.toFixed(2)).join()}`, t, (s) => k.pose(s), { props: k.props ?? [] });
+export function checkMotion(kind: string, at: V3, push: V3, o: { finger?: Help['pose']; from?: V3; d?: number; say?: [string, string]; side?: 'R' | 'L' } = {}): Motion {
+  const k = K[kind]!, j = jointAt(at), t = tempo([1, 1.6, o.say?.[0] ?? 'Teraz ruch: napina się'], [1, 1.4, o.say?.[0] ?? 'Teraz ruch: napina się'], [0, 1.4, o.say?.[1] ?? 'Rozluźnij: mięknie'], [0, 1.2, o.say?.[1] ?? 'Rozluźnij: mięknie']); let m = clip(`spr:${kind}:${o.finger ?? ''}:${at.map((x) => x.toFixed(2)).join()}`, t, (s) => k.pose(s), { props: k.props ?? [] });
   if (k.table) m = raise(m, 0.62); const s = solve(m.pose(0.36)), p = carry(s, j, at), n = unit(sub(p, carry(s, j, add(at, scale(push, 0.02)))));
   const flat = len([n[0], 0, n[2]]); const inner = p[1] < 0.75 && n[0] * p[0] < 0 && Math.abs(n[0]) > 0.45; const el = inner ? 46 : Math.max(k.table ? 4 : 8, Math.min(52, (Math.asin(Math.max(-1, Math.min(1, n[1]))) * 180) / Math.PI)); const az = flat > 0.55 && !(k.props?.includes(STOOL) && n[1] > 0.45) ? (Math.atan2(n[0], n[2]) * 180) / Math.PI : p[0] < 0.02 ? -112 : 112; const near: View = k.look ? { az: k.look[0], el: k.look[1], d: k.look[2], at: p } : { az: az - 24, el: el + 6, d: o.d ?? 0.95, at: p };
-  const bone = o.finger === 'palec'; if (!k.look) { near.d = bone ? 0.52 : 0.7; if (!k.still) { const w = both(m, p, near.d, k.hand?.at), l = len(sub(w.at, p)); near.at = add(p, scale(sub(w.at, p), bone ? 0.45 : 0.95)); near.d = bone ? Math.min(0.95, near.d + l * 0.9) : Math.min(1.45, Math.max(near.d, w.d)); } near.at = add(near.at, [0, near.d * 0.03, 0]); if (bone && Math.abs(at[0]) < 0.02) near.az += 78; }
+  const bone = !!o.finger && o.finger !== 'opuszki' || !!o.from; if (!k.look) { near.d = bone ? 0.52 : 0.7; if (!k.still) { const w = both(m, p, near.d, k.hand?.at), l = len(sub(w.at, p)); near.at = add(p, scale(sub(w.at, p), bone ? (TIGHT.has(kind) ? 0.12 : 0.45) : 0.95)); near.d = bone ? Math.min(TIGHT.has(kind) ? 0.78 : 0.95, near.d + l * 0.9) : Math.min(1.45, Math.max(near.d, w.d)); } near.at = add(near.at, [0, near.d * 0.03, 0]); if (bone && Math.abs(at[0]) < 0.02) near.az += o.from ? -44 : 78; }
   const head = s.p[J.glowa]!, foot = s.p[J['stopa.R']]!, mid = scale(add(head, foot), 0.5), wide = shot(az - 34, Math.min(30, el), Math.min(3.9, 1.5 + len(sub(head, foot)) * 1.15), [mid[0] * 0.5, Math.max(0.35, mid[1]), mid[2]]); const from = unit(add(scale(n, 0.75), add([p[0] < -0.02 ? -0.35 : 0.3, 0.55, 0], flat > 0.8 ? [0, 0.1, 0] : [0, 0, 0.35])));
-  const views = names(['Z bliska', near], ['Cała postać', wide]); const hands: Help[] = [{ pose: o.finger ?? 'opuszki', at, push, from, hand: 'R' }, ...(k.hand ? [{ ...k.hand, hand: 'L' as const }] : [])]; const out: Motion = { ...m, hands, flex: (x) => t.s(x), views, view: near, ...(k.look ? {} : { probe: true as const }) }; return o.side === 'L' ? mirror(out) : out;
+  const views = names(['Z bliska', near], ['Cała postać', wide]); const hands: Help[] = [{ pose: o.finger ?? 'opuszki', at, push, from: o.from ? unit(sub(carry(s, j, add(at, scale(o.from, 0.02))), p)) : from, hand: 'R', ...(o.from ? { fix: true as const } : {}) }, ...(k.hand ? [{ ...k.hand, hand: 'L' as const }] : [])]; const out: Motion = { ...m, hands, flex: (x) => t.s(x), views, view: near, ...(k.look ? {} : { probe: true as const }) }; return o.side === 'L' ? mirror(out) : out;
 }
 void J;

@@ -11,6 +11,8 @@ import { EMPTY as BARE } from '../scene/empty';
 import { pending, type Entry } from '../state';
 import { nextDay } from '../engine/nazajutrz';
 import { decide, groupsOf } from '../engine/triage';
+import { PLACE } from '../data/places';
+import { nearest } from './Pain';
 import { Sheet } from '../components/Sheet';
 import { Morning, RunMorning, TodayCard } from '../components/Morning';
 import { Icon, Note, Scale } from '../components/ui';
@@ -28,7 +30,7 @@ export function Home() {
   useEffect(() => { if (!stage) return; stage.set({ ...BARE, pose, layer, vessels: nerves && layer > 0, zones: nerves, glow: glow ? [glow] : [], marks: p ? [{ at: p.at, r: 0.012, color: '#0f766e', a: 0.95, style: 2 }] : [] }); }, [stage, pose, layer, nerves, glow, p]);
   useEffect(() => { if (!stage) return; const at = stage.point('trapez-1', 'R').s.clone(); if (pose === 'stoi') stage.look({ at: at.set(0, 0.92, 0), d: 3.35, az: 22, el: 5 }); else stage.look({ at: at.set(0, 0.95, 0), d: 2.9, az: 35, el: 38 }); }, [stage, pose]);
   const under = useMemo(() => { const seen = new Set<string>(); return (p?.under ?? []).filter((x) => { const b = base(x.id); if (seen.has(b)) return false; seen.add(b); return true; }); }, [p]);
-  const found = useMemo(() => search(q), [q]); const side: Side = p && p.at.x > 0 ? 'L' : 'R';
+  const found = useMemo(() => search(q), [q]); const side: Side = p && p.at.x > 0 ? 'L' : 'R', here = useMemo(() => { const x = p && stage && pose === 'stoi' ? nearest(stage, p, p.at.x > 0 ? 'L' : 'R')[0] : null; return x && x.away < 0.13 ? PLACE[x.id]! : null; }, [p, stage, pose]);
   return (
     <>
       <div className="stage-tools flex flex-col items-start gap-2">
@@ -42,8 +44,9 @@ export function Home() {
           {!wait && !told && !asking && !p && <><Morning /><RunMorning /></>}
           {p ? <>
             <div className="flex items-start justify-between gap-2"><h1 className="text-2xl">Pod palcem, od góry</h1><button type="button" className="hud-btn shadow-none" aria-label="Zamknij" onClick={() => { setP(null); setOpen(null); }}><Icon name="close" className="size-5" /></button></div>
+            {here && <a href={`#/boli/tu/${here.id}/${side}`} className="btn btn-main min-h-14 w-full text-lg">Boli mnie tutaj<Icon name="next" className="size-5" /></a>}{here && <p className="text-base text-mute">{here.name}. Albo wybierz mięsień i pracuj od razu:</p>}
             <ol className="overflow-hidden rounded-2xl border border-line">{under.map((x) => { const b = base(x.id), m = MUSCLE[b], bad = DELICATE.has(b); return <li key={x.id} className={`border-b border-line last:border-b-0 ${open === b ? 'bg-main/8' : ''}`}>
-              <button type="button" className="flex min-h-13 w-full items-center gap-3 px-3 py-2 text-left" onClick={() => setOpen(open === b ? null : b)}><span className="num w-14 shrink-0 text-base text-mute">{(x.depth / 0.01).toFixed(1).replace('.', ',')} cm</span><span className={`flex-1 font-semibold ${bad ? 'text-stop' : ''}`}>{nazwa(x.id)}{bad && ', nie uciskaj'}</span>{m && <Icon name="down" className={`size-5 text-mute ${open === b ? 'rotate-180' : ''}`} />}</button>
+              <button type="button" className="flex min-h-13 w-full items-center gap-3 px-3 py-2 text-left" onClick={() => setOpen(open === b ? null : b)}><span className="num w-16 shrink-0 text-base whitespace-nowrap text-mute">{(x.depth / 0.01).toFixed(1).replace('.', ',')} cm</span><span className={`flex-1 font-semibold ${bad ? 'text-stop' : ''}`}>{nazwa(x.id)}{bad && ', nie uciskaj'}</span>{m && <Icon name="down" className={`size-5 text-mute ${open === b ? 'rotate-180' : ''}`} />}</button>
               {open === b && m && <div className="space-y-3 px-3 pb-3"><p className="lat">{m.lat}</p><p>{m.feels}</p><div className="flex flex-wrap gap-2">{m.look ? <a className="btn btn-quiet" href={`#/punkt/${m.points[0]!.id}/${side}/gabinet`}>Obejrzyj, bez uciskania</a> : m.points.map((pt) => <a key={pt.id} className="btn btn-main" href={`#/punkt/${pt.id}/${side}/gabinet`}>{m.points.length > 1 ? pt.name : 'Pokaż, jak pracować'}</a>)}</div></div>}</li>; })}{!under.length && <li className="p-3">Tu nie ma nic do pracy. Stuknij obok.</li>}</ol>
           </> : <>
             {!asking && <><div><h1 className="text-2xl">Gabinet</h1><p className="mt-1 text-mute">Stuknij w ciało, a pokażę, co masz pod palcem i jak z tym pracować.</p></div>

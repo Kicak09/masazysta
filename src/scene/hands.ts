@@ -14,8 +14,12 @@ interface PoseDef {
   /** Kierunek nacisku: mieszanka normalnej opuszki (1-k) i osi przedramienia (k). */
   k: number; normal?: [number, number, number]; r: number; deep: number; reach?: string;
 }
-export const POSES: Record<Exclude<Grip, 'kciuki' | 'kolyska' | 'oburacz'> | 'palec' | 'chwyt' | 'grzbiet' | 'wglab' | 'objecie', PoseDef> = {
+export const POSES: Record<Exclude<Grip, 'kciuki' | 'kolyska' | 'oburacz'> | 'palec' | 'dwa' | 'talia' | 'chwyt' | 'grzbiet' | 'wglab' | 'objecie', PoseDef> = {
   palec: { bend: { wskazujacy1: [30, 0], wskazujacy2: [8], wskazujacy3: [-4], srodkowy1: [70, 0], srodkowy2: [78], srodkowy3: [40], serdeczny1: [76, -2], serdeczny2: [80], serdeczny3: [40], maly1: [80, -4], maly2: [78], maly3: [40], kciuk1: [24, 4], kciuk2: [22], kciuk3: [30], dlon: [-8] }, pad: ['wskazujacy'], on: ['wskazujacy3'], k: 0.4, r: 0.017, deep: 0.8 },
+  /* Dwa palce jeden nad drugim: po jednym na sąsiednich kolcach. */
+  dwa: { bend: { wskazujacy1: [30, -3], wskazujacy2: [8], wskazujacy3: [-4], srodkowy1: [36, 3], srodkowy2: [18], srodkowy3: [2], serdeczny1: [76, -2], serdeczny2: [80], serdeczny3: [40], maly1: [80, -4], maly2: [78], maly3: [40], kciuk1: [24, 4], kciuk2: [22], kciuk3: [30], dlon: [-8] }, pad: ['wskazujacy'], on: ['wskazujacy3'], k: 0.4, r: 0.017, deep: 0.8 },
+  /* Dłoń płasko na boku miednicy, kciuk odwiedziony w stronę kręgosłupa. */
+  talia: { bend: { ...four(-2, -10, -10, -2), kciuk1: [-8, -52], kciuk2: [0], kciuk3: [0], dlon: [-34] }, pad: ['kciuk'], on: ['kciuk3'], k: 0, r: 0.02, deep: 0.4, normal: [0, 0, 1] },
   kciuk: { bend: { ...four(52, 46, 22), kciuk1: [-8, -34, 0], kciuk2: [-10], kciuk3: [-14], dlon: [-6] }, pad: ['kciuk'], on: ['kciuk3'], k: 0.52, r: 0.02, deep: 1 },
   opuszki: { bend: { ...four(26, 4, -8), kciuk1: [4, 4], kciuk2: [6], dlon: [-10] }, pad: ['srodkowy'], on: ['srodkowy3'], k: 0.42, r: 0.03, deep: 0.85 },
   /* Opuszki wchodzą prawie wzdłuż przedramienia: za brzeg talerza biodrowego. */

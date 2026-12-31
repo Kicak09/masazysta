@@ -6,7 +6,7 @@ import { Icon } from './ui';
 export type View = 'skora' | 'okno' | 'miesnie' | 'kosci' | 'nerwy';
 export const VIEWS: { id: View; name: string }[] = [{ id: 'skora', name: 'Skóra' }, { id: 'okno', name: 'Okno' }, { id: 'miesnie', name: 'Mięśnie' }, { id: 'kosci', name: 'Kości' }, { id: 'nerwy', name: 'Nerwy' }];
 /** Pasek nad sceną: pauza, obracanie, powrót kamery, strona ciała i rodzaj podglądu. Działa na każdym kroku. */
-export function Tools({ whole, views, view, onView, side, onSide, motion, back, plain }: { whole?: boolean; plain?: boolean; views?: View[]; view?: View; onView?: (v: View) => void; side?: Side; onSide?: (s: Side) => void; motion?: boolean; back?: { href: string; label: string } }) {
+export function Tools({ whole, views, view, onView, side, onSide, motion, replay, back, plain }: { whole?: boolean; plain?: boolean; views?: View[]; view?: View; onView?: (v: View) => void; side?: Side; onSide?: (s: Side) => void; motion?: boolean; replay?: boolean; back?: { href: string; label: string } }) {
   const { stage } = useStage(); const [moved, setMoved] = useState(false), [paused, setPaused] = useState(false), [far, setFar] = useState(false);
   useEffect(() => { if (!stage) return; stage.onMoved = setMoved; stage.onLook = () => setFar(false); stage.pause(false); setPaused(false); return () => { stage.onMoved = null; stage.onLook = null; stage.pause(false); }; }, [stage]);
   const pause = (on: boolean) => { stage?.pause(on); setPaused(on); };
@@ -20,7 +20,7 @@ export function Tools({ whole, views, view, onView, side, onSide, motion, back, 
       {views && view && onView && <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel/92 p-1 shadow-sm" role="radiogroup" aria-label="Co widać">{VIEWS.filter((v) => views.includes(v.id)).map((v) => <button key={v.id} type="button" role="radio" aria-checked={view === v.id} onClick={() => onView(v.id)} className={`min-h-9 shrink-0 rounded-full px-3 text-[0.95rem] font-semibold ${view === v.id ? 'bg-main text-white' : 'text-ink'}`}>{v.name}</button>)}</div>}
       {!plain && <div className="flex max-w-full flex-wrap gap-2">
         {motion && <button type="button" className="hud-btn" aria-pressed={paused} onClick={() => pause(!paused)}><Icon name={paused ? 'play' : 'pause'} className="size-5" />{paused ? 'Rusz' : 'Zatrzymaj'}</button>}
-        {motion && <button type="button" className="hud-btn" aria-label="Pokaż ruch od początku" onClick={() => { pause(false); stage?.restart(); }}><Icon name="replay" className="size-5" /></button>}
+        {(motion || replay) && <button type="button" className="hud-btn" aria-label="Pokaż ruch od początku" onClick={() => { pause(false); stage?.restart(); }}><Icon name="replay" className="size-5" /></button>}
         <button type="button" className="hud-btn" aria-label="Obróć w lewo" onClick={() => stage?.nudge({ az: -30 })}><Icon name="back" className="size-5" /></button>
         <button type="button" className="hud-btn" aria-label="Obróć w prawo" onClick={() => stage?.nudge({ az: 30 })}><Icon name="next" className="size-5" /></button>
         {whole && <button type="button" className="hud-btn" aria-pressed={far} aria-label={far ? 'Wróć do zbliżenia' : 'Pokaż całe ciało'} onClick={() => { stage?.far(!far); setFar(!far); }}><Icon name="body" className="size-5" /></button>}

@@ -1,5 +1,5 @@
 import { EXERCISE } from '../data/exercises';
-import { dawn, LADDERS, sayRung } from '../data/powrot';
+import { dawn, pauseOf, LADDERS, sayRung } from '../data/powrot';
 import type { AppState } from '../state';
 import { HURT, type Run } from './buty';
 import { advise, amount, history, usual } from './trening';
@@ -16,6 +16,7 @@ export function today(s: Pick<AppState, 'back' | 'runs' | 'shoes' | 'done'>, now
   if (b && b.picked && !b.hold && b.step < LADDERS.bieganie.rungs.length) {
     const r = LADDERS.bieganie.rungs[b.step]!, href = '/powrot/bieganie';
     if (b.wait) return dawn(b, now) ? { run: 'Najpierw oceń ostatni trening.', note: 'Od tego zależy, czy dziś iść dalej, czy krok w tył.', href, go: 'Oceń trening', ex } : { run: 'Bieg na dziś zrobiony.', note: 'Rano zapytam, jak jest.', href, go: 'Otwórz plan', ex };
+    const off = pauseOf(b, now); if (off) return { run: 'Dziś bez biegania.', note: off.kind === 'tydzien' ? 'Pierwszy stopień jeszcze za trudny. Do końca przerwy tylko marsz i ćwiczenia.' : 'Pierwszy stopień zabolał drugi raz. Pokaż to fizjoterapeucie, zanim spróbujesz znowu.', href, go: 'Otwórz plan', ex };
     if (b.last && now - Date.parse(b.last) < 20 * H) return { run: 'Dziś bez biegania.', note: 'Plan idzie co drugi dzień. Rower i pływanie bez bólu są w porządku.', href, go: 'Otwórz plan', ex };
     return { run: `${sayRung('bieganie', r)}.`, note: `Bardzo spokojnie, tak żeby dało się rozmawiać.${shoe}`, href, go: 'Prowadź mnie', ex };
   }

@@ -1,4 +1,4 @@
-import type { Case, Verdict } from '../engine/triage';
+import { isBoth, type Case, type Verdict } from '../engine/triage';
 import { PLACE } from '../data/places';
 import { useApp, uid } from './app';
 /** Oceny bólu do bieżącego wyniku: wspólne dla ekranu wyniku i prowadzonego planu, znikają po zamknięciu karty. */
@@ -16,6 +16,6 @@ export function useKeep(k: Case | null, v: Verdict | null): (before: number | nu
   const { state, dispatch } = useApp();
   return (before, after) => {
     if (!k?.places[0]) return; const mem = score(k.places), c = v?.top?.c, was = state.log.find((e) => e.id === mem.text('wpis') && e.next === null), id = was?.id ?? uid(), p = PLACE[k.places[0]]!; mem.set('wpis', id);
-    dispatch({ t: 'log', e: { id, at: was?.at ?? new Date().toISOString(), kind: 'bol', ref: c?.id ?? v?.gate?.id ?? '', title: `${p.name}${c ? `: ${c.name}` : ''}`, side: p.mid ? null : k.side, before, after, next: null, note: was?.note ?? '' } });
+    dispatch({ t: 'log', e: { id, at: was?.at ?? new Date().toISOString(), kind: 'bol', ref: c?.id ?? v?.gate?.id ?? '', title: `${p.name}${c ? `: ${c.name}` : ''}`, side: isBoth(k) ? null : k.side, before, after, next: null, note: was?.note ?? '' } });
   };
 }

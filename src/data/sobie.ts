@@ -28,6 +28,8 @@ export function selfCheck(m: Muscle): string {
 /** Po czym poznasz ulgę, gdy pracujesz na sobie: bez dłoni drugiej osoby i bez „zapytaj o liczbę”. */
 export function selfDone(m: Muscle): string[] {
   if (INSTEAD(m)) return ['Ten ruch idzie swobodniej albo trochę dalej.', 'Boli mniej niż przed chwilą.'];
-  if (m.id === 'suboccipitales' || m.id === 'semispinalis-capitis') return ['Głowa robi się ciężka i sama osiada na ręczniku.', 'Czoło i szczęka się rozluźniają.', 'Broda łatwiej idzie do klatki.'];
+  if (m.id === 'suboccipitales' || m.id === 'semispinalis-capitis') return ['Pod czaszką boli mniej niż na początku.', 'Broda łatwiej idzie do klatki.', 'Głowa robi się ciężka i sama osiada na ręczniku.'];
   const own = m.done.filter((x) => !/kciuk|przedrami|dło[nń]|pięś|palec|palc|opuszk|chwy|stole|stołu|osob|zapytaj|ból/i.test(x)); return ['To samo miejsce boli mniej, choć naciskasz tak samo.', ...(own.length ? own : ['Miejsce robi się mniej twarde.'])];
 }
+/** Droga palców powiedziana do kogoś, kto szuka na sobie. */
+export const selfFind = (t: string): string => t.replace('Osoba odchyla głowę:', 'Odchyl głowę:').replace(/Poproś osobę, by sama wskazała (kość łonową po tej stronie)\. Potem niech lekko ściśnie kolana:/, 'Znajdź $1. Lekko ściśnij kolana:').replace('Poproś, by osoba oparła piętę o drugą goleń i lekko uniosła udo.', 'Oprzyj piętę o drugą goleń i lekko unieś udo.').replace('palce osoby:', 'palce stopy:').replace('Chwyć go między kciuk z tyłu a palce z przodu:', 'Chwyć go palcami drugiej ręki:');

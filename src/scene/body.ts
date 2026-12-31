@@ -112,3 +112,9 @@ export function nearestSkin(body: BodyData, p: THREE.Vector3): { at: THREE.Vecto
   const { pos, nor } = body.skin; let bi = 0, bd = Infinity; for (let i = 0; i < pos.length; i += 3) { const x = pos[i]! - p.x, y = pos[i + 1]! - p.y, z = pos[i + 2]! - p.z, q = x * x + y * y + z * z; if (q < bd) { bd = q; bi = i; } }
   return { at: new THREE.Vector3(pos[bi]!, pos[bi + 1]!, pos[bi + 2]!), n: new THREE.Vector3(nor[bi]!, nor[bi + 1]!, nor[bi + 2]!) };
 }
+/** Kolec kręgu ma z tyłu pionowy grzbiet, a nie jeden punkt. Pod palcem jest jego środek, więc bierzemy środek najbardziej wysuniętych 3 mm. */
+export function spineTip(pos: ArrayLike<number>, v0: number, n: number): THREE.Vector3 {
+  let z = 9; const mid = (i: number) => Math.abs(pos[i * 3]!) < 0.012; for (let i = v0; i < v0 + n; i++) if (mid(i)) z = Math.min(z, pos[i * 3 + 2]!);
+  let lo = 9, hi = -9, x = 0, k = 0; for (let i = v0; i < v0 + n; i++) if (mid(i) && pos[i * 3 + 2]! < z + 0.003) { lo = Math.min(lo, pos[i * 3 + 1]!); hi = Math.max(hi, pos[i * 3 + 1]!); x += pos[i * 3]!; k++; }
+  return new THREE.Vector3(x / k, (lo + hi) / 2, z);
+}

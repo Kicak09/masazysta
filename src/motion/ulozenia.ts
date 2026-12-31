@@ -7,7 +7,7 @@ import type { Motion, Prop } from './types';
 
 /** Ułożenia, w których szuka się miejsca palcem. Ciało leży lub siedzi nieruchomo, a palec idzie po nim swoją drogą. */
 export type Lay = 'kolano-zgiete' | 'kolano-luzne' | 'siad' | 'kostka-na-kolanie' | 'stopa-na-krzesle' | 'na-boku' | 'dlon-w-gore' | 'dlon-w-dol' | 'lokiec-zgiety' | 'kark-w-dol' | 'reka-na-krzyzu' | 'goldeb';
-const DESK = 0.76, TABLE: Prop[] = [{ kind: 'stopien', at: [-0.12, DESK - 0.03, 0.42], size: [0.92, 0.03, 0.56] }, ...[-0.52, 0.28].flatMap((x) => [0.2, 0.64].map((z): Prop => ({ kind: 'stopien', at: [x, SOLE, z], size: [0.05, DESK - SOLE - 0.03, 0.05] })))];
+export const DESK = 0.76, DESK_PROPS: Prop[] = [{ kind: 'stopien', at: [-0.12, DESK - 0.03, 0.42], size: [0.92, 0.03, 0.56] }, ...[-0.52, 0.28].flatMap((x) => [0.2, 0.64].map((z): Prop => ({ kind: 'stopien', at: [x, SOLE, z], size: [0.05, DESK - SOLE - 0.03, 0.05] })))];
 const desk = (skret: number, zgiecie: number, at: V3 = [-0.34, DESK + 0.045, 0.42]): Pose => reach(sit({ trunk: { ledzwie: [6, 0, 0], klatka: [6, 0, 0], szyja: [6, 0, 0] } }), { R: at, L: [0.24, DESK + 0.045, 0.36] }, 24, { dlon: { zgiecie, skret }, palce: 10 });
 const loose: LimbPose = { biodro: { zgiecie: 14, rot: -8 }, kolano: 26, kostka: { grzbiet: -20 } };
 const CUSHION = (p: Pose): Prop => { const s = solve(p), k = s.p[J['podudzie.R']]!; return { kind: 'poduszka', at: [k[0], SOLE, k[2] - 0.02], size: [0.24, Math.max(0.05, k[1] - 0.075 - SOLE), 0.16] }; };
@@ -24,7 +24,7 @@ const MAKE: Record<Lay, () => { pose: Pose; props: Prop[] }> = {
   'stopa-na-krzesle': () => { const p = sit({ legs: { R: { biodro: { zgiecie: 84, bok: 6 }, kolano: 22, kostka: { grzbiet: -8 } } } }), f = solve(p).p[J['stopa.R']]!; return { pose: p, props: [CHAIR, { kind: 'poduszka', at: [f[0], SOLE, f[2] - 0.02], size: [0.34, Math.max(0.1, f[1] - 0.055 - SOLE), 0.34] }] }; },
   'na-boku': () => ({ pose: onSide({ legs: { R: { biodro: { zgiecie: 44, bok: 4 }, kolano: 62 }, L: { biodro: { zgiecie: 36 }, kolano: 60 } } }), props: [MATX, PILLOW_SIDE] }),
   'dlon-w-gore': () => ({ pose: sit({ arms: { R: { ramie: { zgiecie: 24, bok: 58, rot: -10 }, lokiec: 38, dlon: { skret: -50, zgiecie: 6 }, palce: 16 }, L: { ramie: { zgiecie: 26, bok: 4 }, lokiec: 62, palce: 16 } } }), props: [CHAIR] }),
-  'dlon-w-dol': () => ({ pose: desk(92, -30), props: [CHAIR, ...TABLE] }),
+  'dlon-w-dol': () => ({ pose: desk(92, -30), props: [CHAIR, ...DESK_PROPS] }),
   'lokiec-zgiety': () => ({ pose: stand({ arms: { R: { ramie: { zgiecie: 30, bok: 34, rot: 6 }, lokiec: 88, palce: 24 }, L: { ramie: { zgiecie: 4, bok: 8 }, lokiec: 10, palce: 14 } } }), props: [] }),
   'kark-w-dol': () => ({ pose: sit({ trunk: { ledzwie: [2, 0, 0], klatka: [8, 0, 0], szyja: [24, 0, 0], glowa: [12, 0, 0] } }), props: [CHAIR] }),
   'reka-na-krzyzu': () => { const p = prone({}); return { pose: { ...p, R: { ...p.R, ramie: { zgiecie: -26, bok: 14, rot: 62 }, lokiec: 78, palce: 20 } }, props: [MATZ] }; },

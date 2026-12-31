@@ -44,7 +44,7 @@ export const low = (t: string): string => (/^(Achilles|[A-ZŻŹĆŁŚÓ]{1,3}\d|
 /** Krótka nazwa miejsca do wyliczanki: bez dopowiedzenia po przecinku. */
 export const brief = (t: string): string => low(t.split(/[,:(]/)[0]!.trim());
 export const GRIP: Record<Grip, string> = { kciuk: 'Jeden kciuk', kciuki: 'Kciuk na kciuku', opuszki: 'Opuszki palców', szczypta: 'Szczypta: mięsień między palcami', dlon: 'Cała dłoń', nasada: 'Nasada dłoni', piesc: 'Kostki pięści', przedramie: 'Przedramię', lokiec: 'Łokieć', kolyska: 'Palce pod czaszką, dłonie jak kołyska', oburacz: 'Obie dłonie, z dwóch stron' };
-export const MOTION: Record<Motion, string> = { ucisk: 'naciśnij i trzymaj', wzdluz: 'powoli przesuwaj wzdłuż włókien', 'w-poprzek': 'przecieraj krótko w poprzek włókien', trzymanie: 'trzymaj bez nacisku', ugniatanie: 'ugniataj spokojnie' };
+export const MOTION: Record<Motion, string> = { ucisk: 'naciśnij i trzymaj', wzdluz: 'powoli przesuwaj wzdłuż włókien', 'w-poprzek': 'przecieraj krótko w poprzek włókien', trzymanie: 'trzymaj w miejscu, nie dociskaj', ugniatanie: 'ugniataj spokojnie' };
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const czas = (s: number) => (s < 90 ? `${s} s` : `${Math.round(s / 30) / 2} min`.replace('.', ','));
 

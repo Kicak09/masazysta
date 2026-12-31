@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { PLACE } from '../data/places';
-import { decide, outcome, plan, retestMove } from '../engine/triage';
+import { decide, isBoth, outcome, plan, retestMove } from '../engine/triage';
 import { hasCalf, planRoutine } from '../engine/prowadz';
 import { POINT_MUSCLE } from '../data';
 import { selfMotion, setup } from '../motion/sobie';
@@ -16,7 +16,7 @@ const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1), BACK = { href
 /** „Prowadź nas”: plan z wyniku odtwarzany krok po kroku, z oceną tego samego ruchu przed pracą i po niej. */
 export function PlanGuide({ only }: { only?: string | undefined }) {
   const { state } = useApp(); const { stage } = useStage(); const all = state.draft?.k; const k = useMemo(() => (all && only && all.places.includes(only) ? { ...all, places: [only] } : all), [all, only]); const v = useMemo(() => (k?.places.length ? decide(k) : null), [k]); const [solo] = useAlone();
-  const mem = score(all?.places ?? []); const [before, setBefore] = useState(() => mem.get('przed')), [after, setAfter] = useState<number | null>(null); const mid = !!k?.places[0] && !!PLACE[k.places[0]]!.mid, [who, setWho] = useState<'R' | 'L' | 'obie'>(() => (k && (mid || k.signs.includes('obie-strony')) ? 'obie' : k?.side ?? 'R')), side = who === 'obie' ? k?.side ?? 'R' : who; const keep = useKeep(all ?? null, v);
+  const mem = score(all?.places ?? []); const [before, setBefore] = useState(() => mem.get('przed')), [after, setAfter] = useState<number | null>(null); const mid = !!k?.places[0] && !!PLACE[k.places[0]]!.mid, [who, setWho] = useState<'R' | 'L' | 'obie'>(() => (k && (isBoth(k) || k.signs.includes('obie-strony')) ? 'obie' : k?.side ?? 'R')), side = who === 'obie' ? k?.side ?? 'R' : who; const keep = useKeep(all ?? null, v);
   const r = useMemo(() => { if (!v?.top || !v.hands) return null; const able = (p: string) => { if (!stage) return true; const q = stage.point(p, 'R'), m = selfMotion(POINT_MUSCLE[p]!.id, { s: [q.s.x, q.s.y, q.s.z], d: [q.d.x, q.d.y, q.d.z] }); return m ? setup(m) : false; }; const x = planRoutine(v.top.c, plan(v), solo, able, who === 'obie'); return { ...x, ask: hasCalf(x) ? CLOT : [] }; }, [v, solo, stage, who]);
   if (!k || !v?.top || !r?.steps.length) return <Page title="Nie ma jeszcze planu" lead="Najpierw odpowiedz na pytania w „Co boli?”." back="/boli"><a className="btn btn-main w-full" href="#/boli">Co boli?</a></Page>;
   const c = v.top.c, o = before !== null && after !== null ? outcome(before, after, true) : null;

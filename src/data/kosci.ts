@@ -10,3 +10,13 @@ export const START: Record<string, [number, number, number]> = {
 
 /** Kość, do której należy miejsce, gdy prosta w głąb trafia obok niej albo w sąsiednią. */
 export const PART_OF: Record<string, string> = { 'guz-kulszowy': 'biodrowa', 'szczyt-kretarza': 'udowa', 'szpara-boczna': 'piszczel', 'szpara-przysrodkowa': 'piszczel', achilles: 'pietowa', kruczy: 'lopatka', barkowy: 'lopatka', obojczyk: 'obojczyk', 'podstawa-piatej': 'stopa', 'kostka-przysrodkowa': 'piszczel', 'kolec-przedni-dolny': 'biodrowa', 'guzek-mniejszy': 'ramienna', 'glowa-promieniowa': 'promieniowa', grochowata: 'nadgarstek' };
+
+/** Czym się szuka, gdy nie jednym palcem. `from`: skąd wchodzi przedramię (scena, prawa strona ciała: x−, góra y+, przód z+). `both`: druga dłoń w lustrze, `off`: ile od środka ciała. */
+export interface Hold { pose: 'dwa' | 'talia' | 'kciuk' | 'opuszki'; from: [number, number, number]; both?: number }
+export const HOLD: Record<string, Hold> = {
+  c7: { pose: 'dwa', from: [-1, 0.15, -0.35] },
+  l4: { pose: 'talia', from: [-0.25, -1, -0.3], both: 0.012 },
+  'kolec-tylny': { pose: 'kciuk', from: [-0.3, -1, -0.35] },
+  kretarz: { pose: 'opuszki', from: [-0.35, 1, -0.45] },
+  'kat-dolny': { pose: 'opuszki', from: [-0.5, 1, -0.5] },
+};

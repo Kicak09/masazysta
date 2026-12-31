@@ -54,7 +54,7 @@ POINTS = {
     'plaszczkowaty-1': ('soleus', (-58, 0, 200), mix(T, M)), 'plaszczkowaty-2': ('soleus', (-112, 0, 330), mix(T, B)),
     'piszczelowy-przedni-1': ('tibialis-anterior', (-98, -100, 300), mix(F, B)), 'piszczelowy-przedni-2': ('tibialis-anterior', (-95, -100, 250), mix(F, B)),
     'strzalkowy-1': ('fibulares', (-125, -60, 298), B), 'strzalkowy-2': ('fibulares', (-115, -50, 175), mix(B, T)),
-    'piszczelowy-tylny-1': ('tibialis-posterior', (-58, -50, 200), mix(M, T)),
+    'piszczelowy-tylny-1': ('tibialis-posterior', (-66, -53, 180), (-0.985, -0.174, 0)),
     'prostownik-palcow-stopy-1': ('extensores-digitorum-pedis', (-115, -90, 270), mix(F, B)),
     'odwodziciel-palucha-1': ('abductor-hallucis', (-55, -90, 25), mix(M, D)), 'zginacz-krotki-palcow-1': ('flexor-digitorum-brevis', (-82, -110, 0), D), 'czworoboczny-podeszwy-1': ('quadratus-plantae', (-78, -75, 0), D),
 }

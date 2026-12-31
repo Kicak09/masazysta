@@ -4,6 +4,7 @@ export const URGENT: { when: string; tone: 'stop' | 'warn' | 'main'; act: string
     { t: 'Ból lub ucisk w klatce', d: 'zwłaszcza z dusznością, zimnym potem, bólem ręki, żuchwy albo pleców' },
     { t: 'Nagła duszność albo omdlenie', d: 'szczególnie gdy wcześniej spuchła jedna łydka' },
     { t: 'Opadający kącik ust, bełkotliwa mowa, nagle słaba ręka lub noga' },
+    { t: 'Nagle podwójne widzenie, utrata wzroku albo zataczanie się', d: 'także gdy to pierwszy raz i nic nie boli' },
     { t: 'Nagły, najsilniejszy w życiu ból głowy' },
     { t: 'Gorączka i sztywny kark', d: 'broda nie sięga klatki, razi światło, trudno zebrać myśli albo są plamki, które nie bledną' },
     { t: 'Drętwieje krocze, trudno oddać mocz albo słabną obie nogi', d: 'przy bólu krzyża. Możesz też od razu jechać na SOR' },
@@ -13,6 +14,7 @@ export const URGENT: { when: string; tone: 'stop' | 'warn' | 'main'; act: string
     { t: 'Przegrzanie na treningu', d: 'bardzo gorące ciało i splątanie: chłodź wodą i dzwoń' } ] },
   { when: 'Jedź na SOR jeszcze dziś', tone: 'warn', act: 'Nie masuj tego miejsca.', list: [
     { t: 'Jedna łydka spuchnięta albo cieplejsza niż druga', d: 'wystarczy jedno z dwóch, gdy nie było urazu: możliwy zakrzep, także u osoby wysportowanej. To samo, gdy łydka boli bez powodu po operacji, gipsie, długiej podróży lub porodzie' },
+    { t: 'Nowy, nietypowy ból szyi po jednej stronie, a z nim ból głowy', d: 'zwłaszcza po urazie, szarpnięciu albo infekcji: możliwe pęknięcie ściany tętnicy szyjnej. Nie masuj i nie rozciągaj karku' },
     { t: 'Głęboki ból pachwiny lub biodra przy każdym kroku', d: 'zwłaszcza po dołożeniu kilometrów: możliwe pęknięcie szyjki kości udowej. Nie biegaj i nie sprawdzaj podskokami' },
     { t: 'Po urazie nie da się zrobić czterech kroków', d: 'albo kość jest krzywa, zimna, blada' },
     { t: 'Gorący, spuchnięty staw i gorączka' },

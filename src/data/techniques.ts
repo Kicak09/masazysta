@@ -191,7 +191,7 @@ export const TECHNIQUES: Technique[] = [
     stop: 'Pieczenie skóry, narastający ból albo brak zmiany po kilku minutach.',
     myth: 'Dłonie nie roztapiają powięzi. Z obliczeń wynika, że gęste powięzie są na to za mocne, a uczucie puszczania pochodzi najpewniej z układu nerwowego, który obniża napięcie.',
     ev: 'B', evNote: 'Przy przewlekłym bólu lędźwi efekt jest mały: jedno podsumowanie widzi mniejszy ból, drugie tylko lepszą sprawność. Jedna sesja nie wystarczała.',
-    demo: { point: 'najdluzszy-ledzwie', grip: 'dlon', motion: 'trzymanie', pose: 'brzuch' },
+    demo: { point: 'najdluzszy-ledzwie', grip: 'dlon', motion: 'trzymanie', pose: 'brzuch', cross: true },
   },
   {
     id: 'rolowanie-skory', name: 'Rolowanie fałdu skóry', aka: 'fałd Kiblera, masaż tkanki łącznej',

@@ -20,7 +20,7 @@ import { J, JOINTS, solve, type LimbPose, type Pose } from '../src/motion/rig';
 import { SELF_CLIPS, selfClip } from '../src/motion/self';
 import { SIDE_WAY, sideMotion } from '../src/motion/boku';
 import { ownClip, SELF_WAY, selfMotion } from '../src/motion/sobie';
-import { jointClip } from '../src/motion/stawy';
+import { jointClip, jointShot } from '../src/motion/stawy';
 import { TEST_CLIPS, testClip } from '../src/motion/tests';
 import type { Motion } from '../src/motion/types';
 import { decode, dirToScene, nearestSkin, toScene } from '../src/scene/body';
@@ -50,6 +50,9 @@ const every = (l: string[], get: (id: string) => Motion | null) => it.each(l)('%
 describe('ruch ćwiczeń', () => { every(CLIP_IDS, clipOf); it('każde ćwiczenie ma ruch', () => { expect(EXERCISES.filter((e) => !clipOf(e.id)).map((e) => e.id)).toEqual([]); }); });
 describe('ruch testów', () => { every(TEST_CLIPS, (id) => testClip(id)); it('każdy test pokazuje ruch, drogę palca albo jest samym pytaniem', () => { expect(TESTS.filter((t) => !testClip(t.id) && !testRoute(t) && !ASK.has(t.id)).map((t) => t.id)).toEqual([]); }); });
 describe('ruch technik na stawach', () => { every(STAWY.map((j) => j.id), (id) => jointClip(id)); });
+it('każdy krok techniki na stawie ma swój obraz: najpierw próba bez trzymania, potem chwyt, potem ruch', () => {
+  for (const j of STAWY.filter((x) => x.who !== 'fizjo')) { const l = j.steps.map((_, i) => jointShot(j.id, i)!); expect(new Set(l.map((m) => m.id)).size, j.id).toBeGreaterThan(1); if (j.who === 'para') { expect(l[0]!.hands ?? [], j.id).toEqual([]); expect(l.some((m) => m.id.includes('chwyt')), j.id).toBe(true); } }
+});
 describe('praca na sobie', () => {
   every(SELF_CLIPS, selfClip); const own = MUSCLES.filter((m) => !m.look);
   it('każdy mięsień ma swój sposób', () => { expect(own.filter((m) => !SELF_WAY[m.id]).map((m) => m.id)).toEqual([]); });

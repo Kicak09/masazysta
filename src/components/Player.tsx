@@ -17,9 +17,10 @@ import { GRIP, Icon, MOTION, Timer } from './ui';
 export interface Glide { hold: string; move: string; dir: [number, number, number]; spin?: boolean }
 export interface PStep {
   t: string; body: ReactNode; pose: BodyPose; at: string;       // at: punkt pracy albo miejsce na ciele
-  d?: number; view?: View; label?: string; land?: { id: string; name: string } | undefined; hands?: { grip: Grip; motion: Motion; both?: boolean | undefined; two?: boolean | undefined };
+  d?: number; view?: View; label?: string; land?: { id: string; name: string } | undefined; hands?: { grip: Grip; motion: Motion; both?: boolean | undefined; two?: boolean | undefined; cross?: boolean | undefined };
   places?: string[]; tense?: string[]; timer?: { sec: number; reps?: number; hint?: string[] }; glide?: Glide; route?: Route;                  // route: droga palca po skórze
   bone?: string; check?: { kind: string; say?: [string, string]; bare?: true }; tags?: [string, string][]; move?: Clip;   // bone: guzek zamiast punktu; check: mały ruch z palcem na miejscu; move: osoba w ruchu (strona prawa)
+  dots?: string;                                               // punkt kostny zaznaczony plamką po obu stronach, np. dołeczki nad pośladkami
   ends?: { a: string[]; b: string[] };                          // nauka: kości początku i końca mięśnia, w dwóch kolorach
   block?: boolean;                                             // dopóki true, nie da się przejść dalej
   lay?: Lay | Clip;                                                   // ułożenie, w którym palec szuka miejsca
@@ -40,7 +41,7 @@ function show(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
   const clip = clipFor(stage, s, side);
   if (clip || s.bone) {
     const b = s.bone ? stage.boneAt(s.bone, side) : null, m = !b && stage.hasPoint(s.at) ? stage.point(s.at, side).m : ''; const layer = view === 'skora' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4, r = s.route;
-    return { pose: clip ? 'stoi' : s.pose, layer, window: null, glow: m && layer ? [m] : [], bones: s.glide && layer === 4 ? [stage.part(s.glide.move, side)].filter((x): x is string => !!x) : b?.part && layer === 4 && clip ? [b.part] : [], held: s.glide && layer === 4 ? stage.part(s.glide.hold, side) : null, only: view === 'miesnie' && !!m, marks: b && clip && !layer ? [{ at: b.at, r: 0.013, color: TEAL, a: 1, style: 2 }] : [], labels: clip && s.tags?.length ? s.tags.map(([id, text]) => ({ at: stage.land(id, side), text })) : s.label && !clip ? [{ at: b ? b.at : stage.point(s.at, side).s, text: s.label }] : [], ring: null, trace: r && !clip ? { id: `${s.at}|${s.t}`, side, route: r } : null, work: null, hands: true, zones: view === 'nerwy', vessels: view === 'nerwy', arrows: [], tension: 1, move: clip };
+    return { pose: clip ? 'stoi' : s.pose, layer, window: null, glow: m && layer ? [m] : [], bones: s.glide && layer === 4 ? [stage.part(s.glide.move, side)].filter((x): x is string => !!x) : b?.part && layer === 4 && clip ? [b.part] : [], held: s.glide && layer === 4 ? stage.part(s.glide.hold, side) : null, only: view === 'miesnie' && !!m, marks: b && clip && !layer ? [{ at: b.at, r: 0.013, color: TEAL, a: 1, style: 2 }] : s.dots && !layer ? (['R', 'L'] as const).map((x) => ({ at: stage.boneAt(s.dots!, x).at, r: 0.017, color: '#6b3216', a: 0.55, style: 0 as const })) : [], labels: clip && s.tags?.length ? s.tags.map(([id, text]) => ({ at: stage.land(id, side), text })) : s.label && !clip ? [{ at: b ? b.at : stage.point(s.at, side).s, text: s.label }] : [], ring: null, trace: r && !clip ? { id: `${s.at}|${s.t}`, side, route: r } : null, work: null, hands: true, zones: view === 'nerwy', vessels: view === 'nerwy', arrows: [], tension: 1, move: clip };
   }
   const real = stage.hasPoint(s.at), p = stage.point(s.at, side), m = p.m || null; const labels: Label[] = [], marks: Mark[] = [];
   if (s.land) { const at = stage.land(s.land.id, side); labels.push({ at, text: s.land.name }); marks.push({ at, r: 0.014, color: TEAL, a: 1, style: 2 }); }

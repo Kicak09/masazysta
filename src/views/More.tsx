@@ -5,7 +5,7 @@ import { MUSCLES, MUSCLE } from '../data';
 import { GEAR, GEAR_FOR } from '../data/gear';
 import { BELT, JOINT_RULES, JOINTS } from '../data/joints';
 import { URGENT } from '../data/pilne';
-import { jointClip } from '../motion/stawy';
+import { jointClip, jointShot } from '../motion/stawy';
 import { METHOD_VERDICTS, PRESSURE_SCALE, RELEASE_SIGNS, STOP_SIGNALS, TECHNIQUES } from '../data/techniques';
 import { ZONES } from '../data/zones';
 import { PART, PARTS } from '../data/grupy';
@@ -31,7 +31,7 @@ export const Muscles = () => { const [q, setQ] = useState(''); const list = sear
 export const Techniques = () => <Page title="Techniki" back="/wiecej"><Card>{TECHNIQUES.map((t) => <Row key={t.id} href={`/techniki/${t.id}`} title={t.name} sub={t.short} tag={<Tag ev={t.ev} />} />)}</Card></Page>;
 export function TechniqueGuide({ id }: { id: string }) {
   const t = TECHNIQUES.find((x) => x.id === id)!; const [side, setSide] = useState<Side>('R');
-  const steps = useMemo<PStep[]>(() => [{ t: t.name, pose: t.demo.pose, at: t.demo.point, d: 0.8, hands: { grip: t.demo.grip, motion: t.demo.motion }, body: <>{t.aka && <p className="text-mute">{t.aka}</p>}<p>{t.short}</p><p><b>Kiedy.</b> {t.use}</p><Items list={t.steps} num /><Note tone="main" title="Ile">{t.dose}</Note><p><b>Po czym poznasz, że działa.</b> {t.done}</p><Note tone="stop" title="Przerwij, gdy">{t.stop}</Note>{t.myth && <Fold title="Mit"><p>{t.myth}</p></Fold>}<Evidence ev={t.ev} note={t.evNote} /></> }], [t]);
+  const steps = useMemo<PStep[]>(() => [{ t: t.name, pose: t.demo.pose, at: t.demo.point, d: t.demo.cross ? 1.1 : 0.8, hands: { grip: t.demo.grip, motion: t.demo.motion, cross: t.demo.cross }, body: <>{t.aka && <p className="text-mute">{t.aka}</p>}<p>{t.short}</p><p><b>Kiedy.</b> {t.use}</p><Items list={t.steps} num /><Note tone="main" title="Ile">{t.dose}</Note><p><b>Po czym poznasz, że działa.</b> {t.done}</p><Note tone="stop" title="Przerwij, gdy">{t.stop}</Note>{t.myth && <Fold title="Mit"><p>{t.myth}</p></Fold>}<Evidence ev={t.ev} note={t.evNote} /></> }], [t]);
   return <Player id={`tech-${id}`} title="Technika" steps={steps} back={{ href: '/techniki', label: 'Techniki' }} side={side} onSide={setSide} />;
 }
 
@@ -48,7 +48,7 @@ export function JointGuide({ id, from }: { id: string; from?: string | undefined
     const first: PStep = { ...s0, t: pro ? 'Co robi fizjoterapeuta' : 'Zobacz całość', body: <>{pro && <Note tone="stop" title="Nie rób tego w domu">Opis jest po to, żeby było wiadomo, o co zapytać w gabinecie.</Note>}<p>{j.short}</p></> };
     const set: PStep = { ...s0, t: 'Ustawienie', view: 'kosci', body: <>{legend}<p>{j.setup}</p></> };
     const last: PStep = { ...s0, t: 'Po czym poznasz i co dalej', body: <><p>{j.done}</p><Note tone="main" title="Sprawdź">{j.retest}</Note><Note tone="stop" title="Przerwij albo nie zaczynaj, gdy"><Items list={j.stop} /></Note><Evidence ev={j.ev} note={j.evNote} /></> };
-    return [first, set, ...j.steps.map((t, i): PStep => ({ ...s0, t: `Ruch ${i + 1} z ${j.steps.length}`, view: i === 1 ? 'kosci' : 'skora', body: <><p>{t}</p>{i === 1 && legend}{i === j.steps.length - 1 && <><p><b>Ruch osoby.</b> {j.motion}</p><Note tone="main" title="Ile">{j.dose}</Note></>}</> })), last];
+    return [first, set, ...j.steps.map((t, i): PStep => ({ ...s0, ...(jointShot(id, i) ? { move: jointShot(id, i)! } : {}), t: `Ruch ${i + 1} z ${j.steps.length}`, view: 'skora', body: <><p>{t}</p>{i === j.steps.length - 1 && <><p><b>Ruch osoby.</b> {j.motion}</p><Note tone="main" title="Ile">{j.dose}</Note></>}</> })), last];
   }, [j, clip]); // eslint-disable-line
   return <Player id={`staw-${id}`} title={`${j.name} (${WHO[j.who].toLowerCase()})`} steps={steps} back={from === 'boli' ? { href: '/boli/wynik', label: 'Plan' } : { href: '/stawy', label: 'Stawy' }} side={side} onSide={setSide} />;
 }

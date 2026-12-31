@@ -97,7 +97,7 @@ export interface Technique {
   id: string; name: string; aka?: string; short: string;
   use: string; steps: string[]; dose: string; done: string; stop: string; myth?: string;
   ev: Ev; evNote: string;
-  demo: { point: string; grip: Grip; motion: Motion; pose: Pose };
+  demo: { point: string; grip: Grip; motion: Motion; pose: Pose; cross?: true };   // cross: skrzyżowane ręce
 }
 export interface Zone { id: string; name: string; what: string; harm: string; instead: string }
 export interface RoutineStep { name: string; t: string; warn?: string; sec: number; set?: string; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }

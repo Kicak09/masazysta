@@ -28,7 +28,13 @@ export const GATES: Gate[] = [
     id: 'g-udar', groups: ['glowa', 'szyja'], urgency: 'teraz',
     q: 'Nagle opadł kącik ust lub powieka, bełkocze mowa, słabnie lub drętwieje jedna strona ciała, gorzej widzisz albo Cię zatacza?',
     title: 'Podejrzenie udaru lub rozwarstwienia tętnicy',
-    what: 'Dzwoń pod 112, nawet jeśli objawy już słabną albo minęły. Zapamiętaj godzinę, o której się zaczęło. Nie masuj, nie skręcaj i nie nastawiaj szyi. Tak samo postąp przy sztywnym karku z gorączką, światłowstrętem lub splątaniem.',
+    what: 'Dzwoń pod 112, nawet jeśli objawy już słabną albo minęły. Zapamiętaj godzinę, o której się zaczęło. Nie masuj, nie skręcaj i nie nastawiaj szyi.',
+  },
+  {
+    id: 'g-opony', groups: ['glowa', 'szyja'], places: ['czolo', 'skron', 'ciemie', 'potylica', 'podstawa-czaszki', 'oko', 'kark', 'szyja-bok', 'kat-szyi'], urgency: 'teraz',
+    q: 'Masz gorączkę, a do tego nie możesz przygiąć brody do klatki, razi Cię światło, trudno Ci zebrać myśli albo na skórze są ciemne plamki, które nie bledną pod szklanką?',
+    title: 'Podejrzenie zapalenia opon mózgowych',
+    what: 'Dzwoń pod 112. Liczą się godziny, nawet jeśli objawy przypominają grypę i nie ma ich kompletu. Nie masuj, nie rozciągaj i nie ruszaj szyją na siłę. Nie zostawaj w samotności.',
   },
   {
     id: 'g-czad', groups: ['glowa'], places: ['czolo', 'skron', 'ciemie', 'potylica'], urgency: 'teraz',

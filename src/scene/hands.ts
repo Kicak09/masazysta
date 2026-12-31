@@ -69,5 +69,7 @@ export class Hand {
   }
   /** Własna ręka: kolor skóry i koniec przy nadgarstku. */
   set own(on: boolean) { (this.mat.userData.own as { value: number }).value = on ? 1 : 0; if (on) this.mat.color.setRGB(0.689, 0.396, 0.271); else this.mat.color.set('#e4ebe8'); }
+  /** Krótkie przedramię: w dużym zbliżeniu zostaje sama dłoń z nadgarstkiem. */
+  set short(on: boolean) { (this.mat.userData.cut as { value: number }).value = on ? -0.15 : -0.335; }
   set fade(a: number) { (this.mat.userData.fade as { value: number }).value = a; this.root.visible = a > 0.01; }
 }

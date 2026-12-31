@@ -17,7 +17,7 @@ export const MUSCLES_DOL: Muscle[] = [
       { t: 'Idź od niego w stronę środka brzucha na szerokość dwóch, trzech palców.' },
       { t: 'Zegnij palce i zahacz opuszki za krawędź kości, jakby zaglądały do środka miski. Mięsień wyściela wewnętrzną ścianę miednicy.' },
     ],
-    check: 'Poproś o uniesienie kolana o centymetr: mięsień napnie się pod opuszkami. Przy lekkim uniesieniu głowy powinien zostać miękki, bo wtedy pracuje jego sąsiad, lędźwiowy.',
+    check: 'Poproś o uniesienie kolana o centymetr: mięsień napnie się pod opuszkami. Potem poproś o lekkie uniesienie głowy: wtedy pracuje ściana brzucha, a biodrowy ma zostać miękki. Coś się napięło? Jesteś za blisko środka brzucha.',
     press: 'Jedna dłoń leży luźno, druga na niej i to ona naciska. Zagłębiaj się na wydechach, w głąb i na zewnątrz, w stronę wewnętrznej ściany kości. Zatrzymaj się na pierwszym oporze, ból najwyżej 3/10.',
     sec: 45, reps: 2,
     done: ['Brzuch mięknie i palce osiadają głębiej bez dokładania siły.', STALY, 'Udo leży niżej, bliżej stołu.'],

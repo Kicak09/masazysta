@@ -97,12 +97,12 @@ export function vesselMaterial(u: Uniforms): THREE.MeshStandardMaterial {
 /** Dłonie terapeuty: jasne, żeby nie myliły się z ciałem. Koniec ramienia znika w punktach. */
 export function handMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: '#e4ebe8', roughness: 0.55, metalness: 0, side: THREE.DoubleSide });
-  m.userData.fade = { value: 1 }; m.userData.own = { value: 0 }; m.customProgramCacheKey = () => 'dlon';
+  m.userData.fade = { value: 1 }; m.userData.own = { value: 0 }; m.userData.cut = { value: -0.335 }; m.customProgramCacheKey = () => 'dlon';
   m.onBeforeCompile = (s) => {
-    s.uniforms.uFade = m.userData.fade as { value: number }; s.uniforms.uMine = m.userData.own as { value: number };
+    s.uniforms.uFade = m.userData.fade as { value: number }; s.uniforms.uMine = m.userData.own as { value: number }; s.uniforms.uCut = m.userData.cut as { value: number };
     s.vertexShader = 'varying float vY;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = position.y;');
-    s.fragmentShader = 'varying float vY; uniform float uFade; uniform float uMine;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      if (uMine > .5 && vY < -.03) discard; float al = uFade * (uMine > .5 ? 1. : smoothstep(-.335, -.235, vY)); vec2 cell = floor(gl_FragCoord.xy); if (al < .999 && fract(52.9829189 * fract(dot(cell, vec2(.06711056, .00583715)))) >= al) discard;`)
+    s.fragmentShader = 'varying float vY; uniform float uFade; uniform float uMine; uniform float uCut;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      if (uMine > .5 && vY < -.03) discard; float al = uFade * (uMine > .5 ? 1. : smoothstep(uCut, uCut + .1, vY)); vec2 cell = floor(gl_FragCoord.xy); if (al < .999 && fract(52.9829189 * fract(dot(cell, vec2(.06711056, .00583715)))) >= al) discard;`)
       .replace('#include <opaque_fragment>', 'outgoingLight += (uMine > .5 ? diffuseColor.rgb * vec3(.26, .11, .08) : vec3(.05, .16, .15)) * pow(1. - saturate(dot(normalize(vViewPosition), normal)), 2.);\n#include <opaque_fragment>');
   };
   return m;

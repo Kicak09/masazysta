@@ -33,6 +33,8 @@ export interface Motion {
   still?: true;
   /** Bieg: która noga jest w podporze i w jakiej części. */
   phase?(k: number, side: 'L' | 'R'): { stance: boolean; k: number };
+  /** Palec badającego leży na sprawdzanym miejscu: scena sama wybiera ujęcie i stronę, z której wchodzi ręka, żeby nic go nie zasłaniało. */
+  probe?: true;
   props?: Prop[]; belt?: number; view: View; views?: { name: string; view: View }[];
   hands?: Help[];
   /** Jak mocno napina się podświetlony mięsień (0–1): jaśnieje i pęcznieje. */

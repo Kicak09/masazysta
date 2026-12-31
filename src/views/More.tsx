@@ -14,6 +14,7 @@ import { Found } from '../components/Found';
 import { EXERCISE } from '../data/exercises';
 import { amount, DAWNS } from '../engine/trening';
 import { useApp, dateText } from '../hooks/app';
+import { BEFORE, notNow } from '../engine/przeciw';
 import { Player, type PStep } from '../components/Player';
 import { EV, Evidence, Fold, Icon, Items, Note, Page, Row, czas } from '../components/ui';
 
@@ -21,6 +22,7 @@ const Card = ({ children }: { children: React.ReactNode }) => <div className="ro
 const Tag = ({ ev }: { ev: keyof typeof EV }) => <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-sm font-semibold ${EV[ev].c}`}>{EV[ev].t}</span>;
 
 export const More = () => <Page title="Więcej">
+  <Card><Row href="/pilne" title="Kiedy 112, kiedy lekarz" sub="Objawy, przy których się nie masuje" /></Card><div className="h-5" />
   <Card><Row href="/kosci" title="Znajdź kość palcem" sub="Kolce, guzki i brzegi kości, z drogą palca i ruchem na sprawdzenie" /><Row href="/kosci/kregi" title="Policz kręgi" /><Row href="/nauka" title="Na zajęcia" sub="Przyczepy, nerw i czynność mięśni, kości w kolorze na modelu" /><Row href="/cwicz/kosci" title="Sprawdź się" sub="Seria pytań z kości i mięśni, także po łacinie" /></Card><div className="h-5" />
   <Card><Row href="/techniki" title="Techniki" sub="Tkanki głębokie, punkty spustowe, powięź i inne, krok po kroku" /><Row href="/stawy" title="Stawy w ruchu, bez bólu" sub="Mobilizacja z ruchem, także z pasem (koncepcja Mulligana)" /><Row href="/metody" title="Która metoda działa?" sub="Rolfing, bańki, kinezjologia i inne, uczciwie" /><Row href="/sprzet" title="Sprzęt" sub="Co masz, jak tego użyć i co warto dokupić" /><Row href="/miesnie" title="Wszystkie mięśnie" /></Card>
   <div className="mt-5"><Card><Row href="/dziennik" title="Dziennik" sub="Ból przed i po, i jak było następnego dnia" /><Row href="/zasady" title="Zasady i miejsca, których nie uciskasz" /><Row href="/zrodla" title="Skąd to wiem" sub="Badania, ograniczenia i licencja modelu" /></Card></div>
@@ -42,14 +44,15 @@ export const Joints = () => <Page title="Stawy w ruchu, bez bólu" lead="Ktoś d
   <h2 className="mt-6 mb-2 text-xl">Techniki</h2><Card>{JOINTS.map((j) => <Row key={j.id} href={`/stawy/${j.id}`} title={j.name} sub={`${WHO[j.who]}${j.belt ? ', z pasem' : ''}. ${j.short}`} />)}</Card></Page>;
 export function JointGuide({ id, from }: { id: string; from?: string | undefined }) {
   const j = JOINTS.find((x) => x.id === id)!; const [side, setSide] = useState<Side>('R'); const spin = j.id.includes('obrot'), pro = j.who === 'fizjo';
-  const clip = jointClip(id); const legend = <p className="flex flex-wrap gap-x-4 gap-y-1 text-base"><span className="flex items-center gap-2"><i className="size-4 rounded-full bg-[#db6b0f]" />trzymana</span><span className="flex items-center gap-2"><i className="size-4 rounded-full bg-main" />przesuwana, w stronę strzałki</span></p>;
+  const [bad, setBad] = useState<boolean | null>(null); const clip = jointClip(id); const legend = <p className="flex flex-wrap gap-x-4 gap-y-1 text-base"><span className="flex items-center gap-2"><i className="size-4 rounded-full bg-[#db6b0f]" />trzymana</span><span className="flex items-center gap-2"><i className="size-4 rounded-full bg-main" />przesuwana, w stronę strzałki</span></p>;
   const steps = useMemo<PStep[]>(() => {
     const s0 = { pose: 'stoi' as const, at: j.place, d: 0.7, glide: { hold: j.hold, move: j.move, dir: j.glide, spin }, ...(clip ? { move: clip } : {}) };
+    const no = notNow(j.stop); const gate: PStep[] = pro ? [] : [{ ...s0, t: 'Zanim zaczniesz', d: 1.1, block: bad !== false, body: <><p>Czy jest choć jedno z tych?</p><Items list={no} /><div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Przeciwwskazania">{([['Nic z tego', false], ['Tak, coś jest', true]] as const).map(([t, v]) => <button key={t} type="button" role="radio" aria-checked={bad === v} className={`min-h-12 rounded-xl border-2 font-bold ${bad === v ? (v ? 'border-stop bg-stop text-white' : 'border-main bg-main text-white') : 'border-line'}`} onClick={() => setBad(v)}>{t}</button>)}</div>{bad === false && <p className="font-semibold text-main">Dobrze. Możesz iść dalej.</p>}{bad && <Note tone="stop" title="Ta technika nie jest dla Ciebie">Pokaż to miejsce lekarzowi lub fizjoterapeucie, zanim ktoś będzie przesuwał ten staw.</Note>}</> }];
     const first: PStep = { ...s0, t: pro ? 'Co robi fizjoterapeuta' : 'Zobacz całość', body: <>{pro && <Note tone="stop" title="Nie rób tego w domu">Opis jest po to, żeby było wiadomo, o co zapytać w gabinecie.</Note>}<p>{j.short}</p></> };
     const set: PStep = { ...s0, t: 'Ustawienie', view: 'kosci', body: <>{legend}<p>{j.setup}</p></> };
-    const last: PStep = { ...s0, t: 'Po czym poznasz i co dalej', body: <><p>{j.done}</p><Note tone="main" title="Sprawdź">{j.retest}</Note><Note tone="stop" title="Przerwij albo nie zaczynaj, gdy"><Items list={j.stop} /></Note><Evidence ev={j.ev} note={j.evNote} /></> };
-    return [first, set, ...j.steps.map((t, i): PStep => ({ ...s0, ...(jointShot(id, i) ? { move: jointShot(id, i)! } : {}), t: `Ruch ${i + 1} z ${j.steps.length}`, view: 'skora', body: <><p>{t}</p>{i === j.steps.length - 1 && <><p><b>Ruch osoby.</b> {j.motion}</p><Note tone="main" title="Ile">{j.dose}</Note></>}</> })), last];
-  }, [j, clip]); // eslint-disable-line
+    const last: PStep = { ...s0, t: 'Po czym poznasz i co dalej', body: <><p>{j.done}</p><Note tone="main" title="Sprawdź">{j.retest}</Note><Note tone="stop" title="Przerwij, gdy"><Items list={j.stop.filter((x) => !BEFORE(x))} /></Note><Evidence ev={j.ev} note={j.evNote} /></> };
+    return [...gate, first, set, ...j.steps.map((t, i): PStep => ({ ...s0, ...(jointShot(id, i) ? { move: jointShot(id, i)! } : {}), t: `Ruch ${i + 1} z ${j.steps.length}`, view: 'skora', body: <><p>{t}</p>{i === j.steps.length - 1 && <><p><b>Ruch osoby.</b> {j.motion}</p><Note tone="main" title="Ile">{j.dose}</Note></>}</> })), last];
+  }, [j, clip, bad]); // eslint-disable-line
   return <Player id={`staw-${id}`} title={`${j.name} (${WHO[j.who].toLowerCase()})`} steps={steps} back={from === 'boli' ? { href: '/boli/wynik', label: 'Plan' } : { href: '/stawy', label: 'Stawy' }} side={side} onSide={setSide} />;
 }
 

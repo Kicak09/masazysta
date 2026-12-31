@@ -169,7 +169,11 @@ export class Stage {
   private helpers(): void {
     const m = this.show.move, o = this.rig.on && m?.hands && this.held?.length === m.hands.length ? this.held : null; const mine = [0, 0]; if (o) m!.hands!.forEach((x) => (mine[x.hand === 'L' ? 1 : 0] = 1)); this.u.uOwn.value.set(mine[0]!, mine[1]!); this.hands.forEach((h, i) => (h.own = !!mine[i]));
     if (!m?.hands || !this.rig.on) return; const k = this.moveT / m.dur; if (o) { m.hands.forEach((x, i) => { const h = this.hands[x.hand === 'L' ? 1 : 0]!, f = o[i]!; h.place(POSES[x.pose], new THREE.Vector3(...f.at), new THREE.Vector3(...f.push), new THREE.Vector3(...f.from)); h.follow(f.arm, TO_BODY); h.fade = 1; }); return; }
-    m.hands.forEach((x, i) => { const h = this.hands[(x.hand ?? (i ? 'L' : 'R')) === 'R' ? 0 : 1]!, at = new THREE.Vector3(...x.at).add(new THREE.Vector3(...(x.slide?.(k) ?? [0, 0, 0]))), d = new THREE.Vector3(...x.push).normalize(); const p = this.rig.carry(at), q = this.rig.carry(at.clone().addScaledVector(d, 0.02)).sub(p).normalize(); h.place(POSES[x.pose], p, q, new THREE.Vector3(...x.from).normalize()); h.fade = x.show ? x.show(k) : 1; });
+    m.hands.forEach((x, i) => { const h = this.hands[(x.hand ?? (i ? 'L' : 'R')) === 'R' ? 0 : 1]!, at = new THREE.Vector3(...x.at).add(new THREE.Vector3(...(x.slide?.(k) ?? [0, 0, 0]))), d = new THREE.Vector3(...x.push).normalize(); const p = this.rig.carry(at), q = this.rig.carry(at.clone().addScaledVector(d, 0.02)).sub(p).normalize(); h.short = !!m.probe; h.place(POSES[x.pose], p, q, (m.probe && !i && this.arm) || new THREE.Vector3(...x.from).normalize()); h.fade = x.show ? x.show(k) : 1; });
+  }
+  /** Ujęcie ruchu. Gdy palec sprawdza miejsce, szuka kąta, z którego je widać, i strony, z której wejdzie ręka. */
+  lookMove(m: Move, v: View, cut = false): void {
+    if (!m.probe || !m.hands?.[0]) { this.view3(v, cut); return; } const x = m.hands[0], a = new THREE.Vector3(...x.at), b = a.clone().addScaledVector(new THREE.Vector3(...x.push).normalize(), 0.02); this.rig.set(m.pose(0.36)); const p = this.rig.carry(a), n = p.clone().sub(this.rig.carry(b)).normalize(), path = [{ p, n }]; const c = v === m.view ? this.seek({ t: this.toWorld(new THREE.Vector3(...v.at)), az: v.az, el: v.el, d: v.d }, path) : null; if (c || !this.arm) this.enter(c ?? { t: p, az: v.az, el: v.el, d: v.d }, path); this.moveNext = true; this.look({ at: new THREE.Vector3(...v.at), d: v.d, az: c?.az ?? v.az, el: c?.el ?? v.el }, cut);
   }
   view3(v: View, cut = false): void { this.look({ at: new THREE.Vector3(...v.at), d: v.d, az: v.az, el: v.el }, cut); }
   /** Siła nacisku 0–1 sterowana z zewnątrz (ćwiczenie). null = scena sama pokazuje pracę. */
@@ -221,7 +225,7 @@ export class Stage {
     const lift = live && w!.motion === 'wzdluz' ? smooth(((tt % 11) / 11 - 0.8) / 0.08) * (1 - smooth(((tt % 11) / 11 - 0.92) / 0.08)) : 0; if (lift && (tt % 11) / 11 > 0.86) k = -1;
     const breathe = live && this.press === null ? 1 + 0.06 * Math.sin(t * 1.2) + (w!.motion === 'ugniatanie' ? 0.35 * Math.sin(tt * 1.5 + 1.2) : 0) : 1;
     for (let i = 0; i < 4; i++) this.u.uD.value[i]!.w = 0;
-    this.hands.forEach((h) => (h.fade = 0)); this.helpers();
+    this.hands.forEach((h) => { h.fade = 0; h.short = false; }); this.helpers();
     this.contacts.forEach((c, i) => {
       const ph = tt * 1.25 + (i ? Math.PI : 0), up = w?.two && live ? Math.max(0, Math.sin(ph)) : 0; const kk = w?.two ? (live ? -Math.cos(ph) : 0) : w?.cross ? (live ? -1 + 2 * smooth((tt % 26) / 20) : 0) : k; const x = ((kk + 1) / 2) * (c.path.length - 1), a = Math.min(c.path.length - 2, Math.floor(x)); const s = c.path[a]!.clone().lerp(c.path[a + 1]!, x - a); if (c.turn && live) s.addScaledVector(c.turn, Math.cos(tt * 1.5) * smooth(tt)); /* Ugniatanie: jedna dłoń chwyta, unosi mięsień od kości i oddaje go drugiej. */ const amp = w?.two ? this.pressNow * (0.002 - 0.013 * up) : c.amp * this.pressNow * breathe * (1 - lift);
       this.u.uC.value[i]!.set(s.x, s.y, s.z, c.r); this.u.uD.value[i]!.set(c.d.x, c.d.y, c.d.z, amp); if (!w || !this.show.hands) return;
@@ -235,7 +239,7 @@ export class Stage {
   /** Skąd sięga terapeuta: z boku stołu, a do głowy i karku od szczytu. */
   private reach(s: THREE.Vector3, d: THREE.Vector3, w: Work, side: Side): THREE.Vector3 {
     const x = side === 'R' ? -1 : 1; const out = this.show.pose === 'brzuch' ? -1 : 1; if (w.grip === 'kolyska') return new THREE.Vector3(x * 0.12, 1, -0.05); if (w.both && s.y > 0.3 && s.y < 1.3) return new THREE.Vector3(s.x < 0 ? -0.6 : -0.12, -1, 0.42 * out); if (d.x * x > 0.45) return new THREE.Vector3(x * 0.1, -0.5, out);
-    if (s.y > 1.3) return new THREE.Vector3(x * 0.45, 1, 0.1 * out); if (Math.abs(d.x) > 0.8 && this.show.pose !== 'stoi') return new THREE.Vector3(x * 0.2, -0.55, out); if (w.grip === 'przedramie' || w.grip === 'lokiec') return new THREE.Vector3(x, 0.15, 0.25 * out); return new THREE.Vector3(x, -0.35, 0.25 * out);
+    if (s.y > 1.3) return new THREE.Vector3(x * 0.45, 1, 0.1 * out); if (Math.abs(d.x) > 0.8 && this.show.pose !== 'stoi') return new THREE.Vector3(x * 0.2, -0.55, out); if (w.grip === 'przedramie' && this.show.pose === 'brzuch' && Math.abs(s.x) < 0.06 && s.y > 0.85) return new THREE.Vector3(x * 0.12, -1, 0.3 * out); /* przy kręgosłupie przedramię leży wzdłuż wałka, nigdy w poprzek kolców */ if (w.grip === 'przedramie' || w.grip === 'lokiec') return new THREE.Vector3(x, 0.15, 0.25 * out); return new THREE.Vector3(x, -0.35, 0.25 * out);
   }
 
   /* ---------- kamera ---------- */

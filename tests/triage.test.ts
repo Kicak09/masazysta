@@ -47,7 +47,7 @@ describe('silnik doboru', () => {
   it('droga palców pomija punkty, których nikt teraz nie szuka', () => { for (const m of MUSCLES) for (const p of m.points) expect(pathTo(m, p.id).length, p.id).toBeGreaterThan(0); const g = MUSCLES.find((m) => m.id === 'gastrocnemius')!; expect(pathTo(g, 'brzuchaty-1').some((f) => /trzeci/.test(f.t))).toBe(false); });
   it('ten sam problem nie pojawia się dwa razy', () => { const v = decide(newCase({ sport: 'silownia', places: ['ledzwie'], onset: 'stopniowo', moves: ['dzwiganie', 'sklon', 'siedzenie'] })); const ids = [v.top!.c.id, ...v.also.map((x) => x.c.id)]; expect(ids.includes('g-krzyz') && ids.includes('k-krzyz-sport')).toBe(false); });
   it('ocena po pracy', () => { expect(outcome(6, 3).id).toBe('lepiej'); expect(outcome(6, 5).id).toBe('bez-zmian'); expect(outcome(4, 6).id).toBe('gorzej'); });
-  it('biegacz też dostaje najwyżej 7 pytań', () => { for (const p of PLACES) expect(gatesFor([p.id], 'bieganie').length, p.id).toBeLessThan(9); });
+  it('biegacz też dostaje najwyżej 7 pytań', () => { for (const p of PLACES) expect(gatesFor([p.id], 'bieganie').length, p.id).toBeLessThan(p.group === 'glowa' ? 10 : 9); });
   it('ból w nocy u biegacza zawsze zatrzymuje pracę i odsyła do lekarza', () => {
     for (const p of ['golen-brzeg', 'golen-kosc', 'stopa-grzbiet', 'punkt-n', 'udo-przod', 'biodro-przod', 'pachwina', 'pieta-boki', 'kolano-wewn', 'lydka-wewn']) {
       expect(gatesFor([p], 'bieganie').some((g) => g.id === 'g-noc'), p).toBe(true); const v = decide(newCase({ sport: 'bieganie', places: [p], onset: 'stopniowo', moves: ['ladowanie'], when: ['noc'] })); expect(v.hands, `${p} ${v.top?.c.id}`).toBe(false); expect(['pilne', 'lekarz', 'nie-wiem'], p).toContain(v.kind); }

@@ -1,0 +1,3 @@
+/** Co wyklucza technikę, zanim się zacznie. Reszta listy mówi, kiedy przerwać w trakcie. */
+export const BEFORE = (x: string) => !/^(Ból przy przesunięciu|Mrowienie|Tętno|Pas |Drętwienie|Guma|Szczypanie|Nie dociskaj|Zawroty|Ból głowy rośnie w trakcie|Nigdy nie ciągnij|Ręcznik uciska)/.test(x);
+export const notNow = (l: string[]): string[] => l.filter(BEFORE).flatMap((x) => (x.startsWith('Nie rób tego przy') ? ['Świeży uraz, podejrzenie złamania, gorący lub mocno spuchnięty staw', 'Osteoporoza, nowotwór, zapalna choroba stawów albo bardzo wiotkie stawy', 'Ciąża albo leki rozrzedzające krew: najpierw zapytaj lekarza'] : [x]));

@@ -14,7 +14,7 @@ export const EV: Record<Ev, { t: string; d: string; c: string }> = {
   C: { t: 'Praktyka, mało badań', d: 'Tak robią terapeuci, badań prawie nie ma.', c: 'border-warn text-warn' }, D: { t: 'Badania temu przeczą', d: 'Sprawdzono i nie działa tak, jak się mówi.', c: 'border-stop text-stop' },
 };
 /** `advice`: ocena dotyczy zalecenia (np. „nie masuj, idź do lekarza”), a nie tego, że masaż pomaga. */
-export const Evidence = ({ ev, note, advice }: { ev: Ev; note: string; advice?: boolean }) => (
+export const Evidence = ({ ev, note, advice, mute }: { ev: Ev; note: string; advice?: boolean; mute?: boolean }) => mute ? <Fold title="Skąd to zalecenie"><p>{note}</p></Fold> : (   // mute: ocena dotyczy masażu, więc przy „nie masuj, do lekarza” tylko by myliła
   <Fold title={advice ? 'Skąd to zalecenie' : 'Czy to działa? Badania'} tag={<span className={`rounded-md border px-1.5 py-0.5 text-sm font-semibold ${EV[ev].c}`}>{EV[ev].t}</span>}><p>{note}</p><p className="mt-2 text-base text-mute">{EV[ev].t}: {EV[ev].d.charAt(0).toLowerCase() + EV[ev].d.slice(1)}</p></Fold>
 );
 export const Fold = ({ title, tag, children, open }: { title: string; tag?: ReactNode; children: ReactNode; open?: boolean }) => (

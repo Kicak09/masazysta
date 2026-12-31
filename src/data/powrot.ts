@@ -11,7 +11,7 @@ const r = (...a: [number, number, number][]): Rung[] => a.map(([run, walk, times
 const DAYS = 'Dwa dobre treningi: stopień wyżej. Gorszy ranek: stopień niżej.';
 export const LADDERS: Record<SportId, Ladder> = {
   bieganie: { id: 'bieganie', title: 'Powrót do biegania', lead: 'Bieg przeplatany marszem, co drugi dzień.', rungs: r([1, 2, 10], [2, 2, 7], [3, 2, 6], [4, 1, 6], [6, 1, 4], [9, 1, 3], [14, 1, 2], [30, 0, 1]),
-    ready: ['30 minut szybkiego marszu bez bólu', '20 wspięć na palce na bolącej nodze, bez przerwy', 'Dwa spokojne poranki z rzędu: bez bólu przy pierwszych krokach'], other: 'Rower i pływanie bez bólu możesz robić dalej.',
+    ready: ['30 minut szybkiego marszu bez bólu', '20 wspięć na palce na bolącej nodze, bez przerwy', 'Dwa spokojne poranki z rzędu: pierwsze kroki najwyżej 2/10 i nie gorzej niż zwykle'], other: 'Rower i pływanie bez bólu możesz robić dalej.',
     ask: 'Ile minut biegniesz teraz bez bólu?', free: [{ name: 'Jeszcze nie biegam', v: 0 }, { name: 'Około 10', v: 10 }, { name: 'Około 20', v: 20 }, { name: 'Około 30', v: 30 }, { name: '45 i więcej', v: 45 }], skip: 'Najbliższy bieg skróć o jedną piątą i sprawdź ranek. Spokojnie? Wróć do swojego dystansu.',
     hold: 'Utykanie albo ból w spoczynku mogą znaczyć pęknięcie zmęczeniowe kości. Nie biegaj i pokaż to lekarzowi lub fizjoterapeucie w tym tygodniu.', tip: 'Biegnij tak wolno, żeby dało się rozmawiać.',
     rules: ['Trenuj co drugi dzień. W dni bez biegu ćwicz siłę.', 'Ból do 2/10 w biegu jest w porządku, jeśli rano jest spokojnie.', DAYS, 'Najpierw po płaskim i miękko. Górki, tempo i nowe buty dopiero po ostatnim stopniu.'], next: 'Biegasz 30 minut bez przerwy. Teraz dokładaj dystans, na końcu tempo i górki.' },
@@ -35,7 +35,8 @@ export const sizeRung = (s: SportId, x: Rung): string => (s === 'plywanie' ? `Ra
 export const BREAKS: { name: string; top: number }[] = [{ name: 'Do 2 tygodni', top: 9 }, { name: '2–6 tygodni', top: 3 }, { name: 'Dłużej', top: 1 }];
 /** Od którego stopnia zacząć: około 80% tego, co idzie bez bólu, a po długiej przerwie niżej. null: drabinka niepotrzebna. */
 export function startAt(s: SportId, free: number, top: number): number | null {
-  const l = LADDERS[s]; if (free >= l.free.at(-1)!.v && top >= 9) return null; let k = 0; l.rungs.forEach((x, i) => { if (work(x) <= free * 0.8) k = i; }); return Math.min(k, top);
+  const l = LADDERS[s]; if (free >= work(l.rungs.at(-1)!) && top >= 9) return null;   // cały plan już umie, a przerwa była krótka
+  let k = 0; l.rungs.forEach((x, i) => { if (work(x) <= free * 0.8) k = i; }); return Math.min(k, top);
 }
 /** Ile tygodni zostało, jeśli każdy trening pójdzie dobrze: dwa treningi na stopień, co drugi dzień. */
 export const weeksLeft = (b: Pick<Back, 'step' | 'good'>, s: SportId): number => Math.max(1, Math.ceil(((LADDERS[s].rungs.length - b.step) * 2 - b.good) * 2 / 7));
@@ -45,7 +46,7 @@ export function climb(from: number, goal: number): { km: number; easy: boolean }
 }
 export const FELT: { id: Felt; name: string; tone: 'ok' | 'warn' | 'stop'; then: string }[] = [
   { id: 'dobrze', name: 'Bez bólu albo do 2/10, rano spokojnie', tone: 'ok', then: 'Zaliczone. Po dwóch takich treningach przejdź dalej.' },
-  { id: 'troche', name: '3/10 lub więcej albo rano gorzej', tone: 'warn', then: 'Odpocznij 2 dni i cofnij się o jeden stopień.' },
+  { id: 'troche', name: '3/10 lub więcej albo rano gorzej', tone: 'warn', then: 'Plan cofnął się już o jeden stopień. Odpocznij 2 dni i zrób to, co widzisz powyżej.' },
   { id: 'zle', name: 'Utykam, boli w spoczynku albo w nocy', tone: 'stop', then: 'Przerwij plan. Pokaż to lekarzowi lub fizjoterapeucie w tym tygodniu.' },
 ];
 /** `wait`: kiedy skończył się trening, który czeka na ocenę następnego ranka. `picked`: stopień startowy już wybrany. */

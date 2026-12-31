@@ -391,7 +391,7 @@ export const CONDITIONS_STOPA: Condition[] = [
     fix: ['Wracaj do biegania stopniowo: marsz z truchtem, potem coraz dłuższe odcinki, pod warunkiem że ból nie rośnie.', 'Nie licz na skróty: dodatkowe ćwiczenia łydek i skarpety uciskowe nie przyspieszyły powrotu w badaniu 74 sportowców.', 'Nie rób pojedynczego biegu dłuższego o ponad 10% od najdłuższego z ostatnich 30 dni. W badaniu 5205 biegaczy takie skoki szły w parze z większą liczbą urazów.'],
     sport: 'Zmień: skróć biegi o jedną trzecią do połowy i przerwij, gdy ból rośnie w trakcie. Jeśli boli chodzenie, zrób przerwę i sprawdź, czy to nie kość.',
     time: 'Od kilku tygodni do kilku miesięcy. Oceń po 2 tygodniach.',
-    retest: 'Naciśnij te same zaznaczone punkty przy brzegu kości: ból 0–10 i długość bolesnego pasa. Najwięcej mówi następny bieg.',
+    retest: 'Jeśli zwykłe chodzenie nie boli, zrób 5 lekkich podskoków na obu nogach. Najwięcej mówi następny bieg.',
     ev: 'C', evNote: 'Nie znaleziono badań nad masażem przy tym problemie. Rozluźnianie łydki to praktyka i co najwyżej chwilowa ulga.',
     doctorIf: 'Ból w jednym punkcie, w nocy, w spoczynku lub przy chodzeniu: przestań biegać i idź do lekarza w tym tygodniu. Bez poprawy po 2 tygodniach mniejszego biegania także.',
   },

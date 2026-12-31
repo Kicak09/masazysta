@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CONDITIONS, MUSCLES, TESTS } from '../src/data';
+import { CONDITIONS, MUSCLES, POINT_MUSCLE, TESTS } from '../src/data';
 import { PLACE, PLACES } from '../src/data/places';
 import { MOVES, SIGNS, WHENS } from '../src/data/vocab';
 import { EMOTIONS } from '../src/data/emotions';
@@ -89,4 +89,13 @@ describe('treść', () => {
   });
   it('metody somatyczne mają unikalne id', () => { uniq(SOMATICS); });
   it('strefy mają opis i odwrotnie', () => { if (ZONES.length) { expect([...zones].filter((z) => !has(P.strefy, z))).toEqual([]); expect(Object.keys(P.strefy).filter((k) => k.endsWith('.R') && !zones.has(k.slice(0, -2)))).toEqual([]); } });
+});
+
+describe('dawka zależna od bólu', () => {
+  it('lekki plan nigdy nie pozwala na siłę ani czas jak przy zdrowym mięśniu', async () => {
+    const { doseFor, topOf } = await import('../src/engine/dawka'); let n = 0;
+    for (const c of CONDITIONS.filter((x) => x.massage !== 'nie')) for (const p of c.hands) { const m = POINT_MUSCLE[p]!; if (m.look) continue; const d = doseFor(c, m); expect(d.top, `${c.id} ${p}`).toBeLessThanOrEqual(topOf(m.press)); if (c.massage !== 'lekko') { expect(d.press).toBe(m.press); continue; } n++; expect(d.top, `${c.id} ${p}`).toBeLessThanOrEqual(4); expect(d.sec, `${c.id} ${p}`).toBeGreaterThanOrEqual(15); expect(d.sec, `${c.id} ${p}`).toBeLessThanOrEqual(120); expect(Math.max(...[...d.press.matchAll(/(\d)(?:\/10| na 10)/g)].map((x) => +x[1]!), 0), `${c.id} ${p}: ${d.press}`).toBeLessThanOrEqual(d.top); }
+    expect(n).toBeGreaterThan(80);
+  });
+  it('technika na stawie zaczyna się od pytania, kiedy jej nie robić', async () => { const { notNow } = await import('../src/engine/przeciw'); for (const j of JOINTS.filter((x) => x.who !== 'fizjo')) { const l = notNow(j.stop); expect(l.length, j.id).toBeGreaterThan(1); expect(l.join(' '), j.id).not.toMatch(/puść od razu/); } });
 });

@@ -19,7 +19,7 @@ const toggle = (a: string[], id: string) => (a.includes(id) ? a.filter((x) => x 
 
 /** Wejście z wyszukiwarki: miejsce jest już wybrane, pytamy tylko o resztę. */
 export function PainAt({ place }: { place: string }) {
-  const { dispatch } = useApp(); useEffect(() => { dispatch({ t: 'draft', draft: { k: { ...newCase(), places: [place] }, step: 'miejsce' } }); location.replace('#/boli/miejsce'); }, [place]); // eslint-disable-line
+  const { dispatch } = useApp(); useEffect(() => { dispatch({ t: 'draft', draft: { k: { ...newCase(), places: [place] }, step: 'sport' } }); location.replace('#/boli/sport'); }, [place]); // eslint-disable-line
   return null;
 }
 export function Pain({ sub }: { sub: string | undefined }) {

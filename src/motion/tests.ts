@@ -21,7 +21,9 @@ const seat = (R: LimbPose, o: Parameters<typeof sit>[0] = {}): Pose => sit({ ...
 /** Leży na plecach, bark odwiedziony, łokieć zgięty: obrót przedramienia. rot 0 = palce do sufitu. */
 const lieArm = (bok: number, rot: number, elbow = 90): LimbPose => ({ ramie: { zgiecie: 0, bok, rot }, lokiec: elbow, palce: 10 });
 const EDGE: Prop = { kind: 'stopien', at: [0, SOLE, 0.06], size: [0.72, 0.42, 1.36] };
-export const raise = (m: Motion, y: number): Motion => ({ ...m, pose: (k) => { const p = m.pose(k); return { ...p, at: add(p.at!, [0, y, 0]) }; }, props: [...(m.props ?? []).filter((p) => p.kind !== 'mata'), { kind: 'stopien', at: [0, SOLE, -0.02], size: [0.74, y + MAT - SOLE, 1.5] }], view: up(m.view, y), views: m.views?.map((v) => ({ ...v, view: up(v.view, y) })) }); void EDGE;
+/** Stół do masażu pod osobą: miękki blat i cztery nogi, `top` to wysokość blatu. */
+const couch = (top: number): Prop[] => [{ kind: 'poduszka', at: [0, top - 0.08, -0.02], size: [0.74, 0.08, 1.5], color: '#5f8a80' }, ...[-0.3, 0.3].flatMap((x) => [-0.66, 0.62].map((z): Prop => ({ kind: 'stopien', at: [x, SOLE, z], size: [0.055, top - 0.08 - SOLE, 0.055] })))];
+export const raise = (m: Motion, y: number): Motion => ({ ...m, pose: (k) => { const p = m.pose(k); return { ...p, at: add(p.at!, [0, y, 0]) }; }, props: [...(m.props ?? []).filter((p) => p.kind !== 'mata'), ...couch(y + MAT)], view: up(m.view, y), views: m.views?.map((v) => ({ ...v, view: up(v.view, y) })) }); void EDGE;
 const up = (v: Motion['view'], y: number) => ({ ...v, at: add(v.at, [0, y, 0]) });
 
 const MAKE: Record<string, () => Motion | null> = {

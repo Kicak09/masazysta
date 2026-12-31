@@ -9,6 +9,8 @@ import { useApp, dateText } from '../hooks/app';
 import { useStage } from '../hooks/stage';
 import { EMPTY as BARE } from '../scene/empty';
 import { pending, type Entry } from '../state';
+import { nextDay } from '../engine/nazajutrz';
+import { decide } from '../engine/triage';
 import { Sheet } from '../components/Sheet';
 import { Morning } from '../components/Morning';
 import { Icon, Note, Scale } from '../components/ui';
@@ -20,7 +22,7 @@ const LAYERS = ['Skóra', 'Mięśnie', 'Głębiej', 'Głęboko', 'Kości'];
 const POSES: { id: BodyPose; name: string }[] = [{ id: 'stoi', name: 'Stoi' }, { id: 'brzuch', name: 'Na brzuchu' }, { id: 'plecy', name: 'Na plecach' }];
 export function Home() {
   const { state, dispatch } = useApp(); const { stage } = useStage(); const [layer, setLayer] = useState(0), [pose, setPose] = useState<BodyPose>('stoi'), [nerves, setNerves] = useState(false), [p, setP] = useState<Picked | null>(null), [open, setOpen] = useState<string | null>(null), [q, setQ] = useState('');
-  const wait = pending(state), same = wait ? retestOf(wait) : null, asking = q.trim().length > 1;
+  const [told, setTold] = useState<{ e: Entry; n: number } | null>(null); const wait = pending(state), same = wait ? retestOf(wait) : null, asking = q.trim().length > 1;
   useEffect(() => { if (!stage) return; stage.onPick = (x) => { setP(x); setOpen(x?.part ? base(x.part) : null); }; return () => { stage.onPick = null; }; }, [stage]);
   const glow = open && p ? p.under.map((x) => x.id).concat(p.part ?? []).find((x) => base(x) === open) ?? null : null;
   useEffect(() => { if (!stage) return; stage.set({ ...BARE, pose, layer, vessels: nerves && layer > 0, zones: nerves, glow: glow ? [glow] : [], marks: p ? [{ at: p.at, r: 0.012, color: '#0f766e', a: 0.95, style: 2 }] : [] }); }, [stage, pose, layer, nerves, glow, p]);
@@ -35,8 +37,9 @@ export function Home() {
       <Tools2 nerves={nerves} onNerves={() => setNerves(!nerves)} />
       <Sheet id={p ? 'pick' : 'start'} size={!p && asking ? 'true' : 'mid'}>
         <div className="space-y-4">
-          {wait && !asking && <Note tone="main" title="Jak jest dzisiaj?"><p className="mb-3">{wait.title}, {dateText(wait.at)}: było {wait.before}, po pracy {wait.after}.</p>{same && <p className="mb-3"><b>Zrób ten sam ruch:</b> {same.charAt(0).toLowerCase()}{same.slice(1)}</p>}<Scale label="Ile boli dziś?" value={null} onChange={(n) => dispatch({ t: 'next', id: wait.id, next: n })} /></Note>}
-          {!wait && !asking && !p && <Morning />}
+          {wait && !asking && <Note tone="main" title="Jak jest dzisiaj?"><p className="mb-3">{wait.title}, {dateText(wait.at)}: było {wait.before}, po pracy {wait.after}.</p>{same && <p className="mb-3"><b>Zrób ten sam ruch:</b> {same.charAt(0).toLowerCase()}{same.slice(1)}</p>}<Scale label="Ile boli dziś?" value={null} onChange={(n) => { setTold({ e: wait, n }); dispatch({ t: 'next', id: wait.id, next: n }); }} /></Note>}
+          {told && !asking && !p && <Told {...told} />}
+          {!wait && !told && !asking && !p && <Morning />}
           {p ? <>
             <div className="flex items-start justify-between gap-2"><h1 className="text-2xl">Pod palcem, od góry</h1><button type="button" className="hud-btn shadow-none" aria-label="Zamknij" onClick={() => { setP(null); setOpen(null); }}><Icon name="close" className="size-5" /></button></div>
             <ol className="overflow-hidden rounded-2xl border border-line">{under.map((x) => { const b = base(x.id), m = MUSCLE[b], bad = DELICATE.has(b); return <li key={x.id} className={`border-b border-line last:border-b-0 ${open === b ? 'bg-main/8' : ''}`}>
@@ -57,6 +60,11 @@ export function Home() {
       </Sheet>
     </>
   );
+}
+/** Odpowiedź na „Jak jest dzisiaj?”: co ta liczba znaczy i jeden następny krok. */
+function Told({ e, n }: { e: Entry; n: number }) {
+  const { state } = useApp(); const r = nextDay(e.before!, e.after!, n), c = CONDITION[e.ref], k = state.draft?.k, mine = !!c && !!k && k.places.length > 0 && decide(k).top?.c.id === c.id, p = c?.massage !== 'nie' ? c?.hands[0] : undefined; const href = mine ? '#/boli/wynik' : r.work && p ? `#/punkt/${p}/${e.side ?? 'R'}/boli/${c!.id}` : '#/boli';
+  return <Note tone={r.tone} title={r.title}><p className="num">Było {e.before}, po pracy {e.after}, dziś {n}.</p><p className="mt-1">{r.text}</p><a href={href} className="btn btn-main mt-3 w-full">{mine ? 'Otwórz swój plan' : r.work && p ? 'Pokaż, gdzie pracować' : 'Sprawdź jeszcze raz'}<Icon name="next" className="size-5" /></a></Note>;
 }
 function Tools2({ nerves, onNerves }: { nerves: boolean; onNerves: () => void }) {
   return <div className="stage-tools mt-14 flex flex-col items-start gap-2"><button type="button" className="hud-btn" aria-pressed={nerves} onClick={onNerves}><Icon name="warn" className="size-5" />Gdzie nie uciskać</button><Spin /></div>;

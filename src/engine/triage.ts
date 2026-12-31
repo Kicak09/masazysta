@@ -35,7 +35,8 @@ const TRAUMA: Record<string, string[]> = {
   'g-uraz-reka': ['g-bark-uraz', 'i-lokiec-przeprost', 'i-zerwanie-sztanga', 'i-kciuk-narciarza', 'i-zebra-uraz'], 'g-lodeczkowata': ['g-lodeczkowata', 'i-kciuk-narciarza'], 'g-uraz-kolano': ['k-uraz-kolana', 'k-zerwany-wyprost', 'k-wiezadlo-poboczne'],
   'g-uraz-noga': ['s-wiezozrost', 's-zlamanie-kostki', 'k-oderwanie-kulszowe', 'i-stluczenie-uda'], 'g-trzask-achilles': ['s-achilles-zerwanie', 's-lydka-naderwanie'], 'g-uraz-tulow': ['i-zebra-uraz', 'g-kreg'], 'g-uraz-glowa': ['i-duszenie'],
 };
-export const denied = (id: string, k: Case): boolean => !!k.clear?.some((g) => TRAUMA[g]?.includes(id)) && k.onset !== 'nagle' && !k.signs.some((x) => ['trzask', 'siniak'].includes(x));
+/** Pytania o tętnice szyi i udar padają na samym początku. Gdy ktoś odpowie na oba „nie”, zwykły nagły ból karku nie dostaje już alarmu. */
+export const denied = (id: string, k: Case): boolean => (id === 'i-duszenie' && !!k.clear?.includes('g-uraz-glowa')) || (id === 'g-naczynia' && !!k.clear?.includes('g-udar') && k.clear.includes('g-uraz-glowa') && !k.signs.includes('slabosc')) || !!k.clear?.some((g) => TRAUMA[g]?.includes(id)) && k.onset !== 'nagle' && !k.signs.some((x) => ['trzask', 'siniak'].includes(x));
 const hit = (have: string[] | undefined, said: string[]) => said.filter((x) => have?.includes(x));
 
 /** Problemy, które z definicji są bólem głowy. Ktoś, kto wskazał sam kark, nie powinien ich dostać. */
@@ -91,7 +92,8 @@ const twin = (a: string, b: string) => TWINS.some((t) => t.includes(a) && t.incl
 export function decide(k: Case): Verdict {
   const gate = gatesFor(k.places, k.sport, k.head).filter((g) => k.gates.includes(g.id)).sort((a, b) => SOON[a.urgency] - SOON[b.urgency])[0] ?? null; const all = rank(k), top = all[0] ?? null, r = all.filter((x) => x === top || !top || !twin(x.c.id, top.c.id)); const none: Verdict = { kind: 'nie-wiem', gate, top: null, also: [], rule: [], fit: 'slabo', hands: false, reason: 'Odpowiedzi nie pasują wyraźnie do niczego, co znam.' };
   if (gate) return { ...none, kind: gate.urgency === 'tydzien' ? 'lekarz' : 'pilne', reason: gate.title }; if (!top) return none;
-  const lead = top.score - (r[1]?.score ?? 0); const fit: Fit = top.score >= 10 && lead >= 2 ? 'mocno' : top.score >= 7 ? 'dosc' : 'slabo';
+  const lead = top.score - (r[1]?.score ?? 0); const against = Object.entries(k.tests).some(([t, a]) => a === 'nie' && (top.c.tests?.[t]?.[1] ?? 0) < 0);   // test, który mówi „raczej nie to”, odbiera najwyższą pewność
+  const fit: Fit = top.score >= 10 && lead >= 2 && !against ? 'mocno' : top.score >= 7 ? 'dosc' : 'slabo';
   // Groźny problem blisko czoła, którego nic nie potwierdza poza miejscem, nie blokuje pracy; potwierdzony dwiema odpowiedziami już tak.
   // Przy skąpych odpowiedziach pilny problem z tego samego miejsca i tak dostaje ostrzeżenie, gdy zgadza się sport albo początek bólu.
   const signsFor = (x: Match) => x.why.length + (k.sport && x.c.sports?.includes(k.sport) ? 1 : 0) + (k.onset && x.c.onset === k.onset ? 1 : 0);
@@ -116,7 +118,7 @@ export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new S
 /** Ocena po pracy: ten sam ruch, ból 0–10 przed i po. */
 export function outcome(before: number, after: number): { id: 'lepiej' | 'bez-zmian' | 'gorzej' | 'brak'; title: string; text: string } {
   const d = before - after; if (before === 0) return { id: 'brak', title: 'Nie ma czego porównać', text: 'Ruch nie bolał przed pracą. Wybierz inny ruch, który odtwarza ból.' };
-  if (d >= 2) return { id: 'lepiej', title: 'Działa', text: `Ból spadł o ${d} ${d < 5 ? 'punkty' : 'punktów'}. Skończ na dziś, powtórz jutro albo pojutrze. Ulga po masażu zwykle jest krótka, więc zajrzyj do „Co to naprawi na dłużej”.` };
+  if (d >= 2) return { id: 'lepiej', title: 'Działa', text: `Ból spadł o ${d} ${d < 5 ? 'punkty' : 'punktów'}. Skończ na dziś, powtórz jutro albo pojutrze. Ulga po masażu zwykle jest krótka: na dłużej utrwalają ją ćwiczenia.` };
   if (d >= 0) return { id: 'bez-zmian', title: 'Bez wyraźnej zmiany', text: 'Spróbuj jeszcze jednego miejsca z planu. Jeśli też nic nie zmieni, skończ: więcej nacisku nie pomoże.' };
   return { id: 'gorzej', title: 'Gorzej, przerwij', text: 'Nie pracuj dziś więcej w tym miejscu. Jeśli ból nie wróci do poprzedniego poziomu w 24 godziny, pokaż to fizjoterapeucie.' };
 }

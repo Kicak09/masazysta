@@ -1,0 +1,16 @@
+import type { Condition, Grip, Motion, Muscle } from '../types';
+
+/** Praca na mięśniu przy konkretnym bólu. Przy podrażnionym nerwie, kości albo ścięgnie nacisk jest lżejszy i krótszy niż na zdrowym mięśniu. */
+export interface Dose { light: boolean; top: number; sec: number; reps: number; grip: Grip; motion: Motion; press: string; note: string; avoid: string }
+const STRONG: Grip[] = ['kciuk', 'kciuki', 'nasada', 'piesc', 'przedramie', 'lokiec'];
+/** Najwyższa liczba w skali 0–10, na jaką pozwala opis mięśnia. */
+export const topOf = (press: string): number => Math.max(...[...press.matchAll(/(\d)\/10/g)].map((m) => +m[1]!), 0) || 5;
+/** Jedyny czas podany w planie. Przy kilku różnych czasach obowiązuje czas mięśnia, najwyżej minuta. */
+const secOf = (note: string): number | null => { const l = [...note.matchAll(/(?:(\d+)(?:–\d+)? ?(sekund|s\b))|(minut[ęy] na punkt|po minucie)/gi)].map((m) => (m[1] ? +m[1] : 60)); return new Set(l).size === 1 ? l[0]! : null; };
+export function doseFor(c: Condition, m: Muscle): Dose {
+  const usual = topOf(m.press), light = c.massage === 'lekko'; const base = { note: c.handsNote, avoid: c.avoid }; if (!light) return { ...base, light, top: usual, sec: m.sec, reps: m.reps, grip: m.grip, motion: m.motion, press: m.press };
+  const said = /(\d)\/10/.exec(c.handsNote), top = Math.min(usual, said ? +said[1]! : 4), told = secOf(c.handsNote), sec = told && (told >= 30 || m.sec <= 30) ? told : Math.min(m.sec, 60), reps = Math.min(m.reps, 2); const go = m.motion === 'wzdluz' ? 'Jedź bardzo wolno i nie dokładaj siły' : m.motion === 'ucisk' ? 'Zatrzymaj się na pierwszym oporze i czekaj' : 'Ruszaj się wolno, bez dokładania siły';
+  if (!STRONG.includes(m.grip)) return { ...base, light, top, sec, reps, grip: m.grip, motion: m.motion, press: usual <= top ? m.press : `Ten sam chwyt, ale połowa zwykłej siły: najwyżej ${top} na 10. ${m.grip === 'szczypta' ? 'Unieś mięsień i tylko go trzymaj' : go}.` };
+  const own = /(przedramieniem|pięścią|knykciami|kciuk)/i.test(c.handsNote) && !/(bez|zamiast) (punktowego ucisku )?kciuk/i.test(c.handsNote), palm = /dłoni|szerok/i.test(c.handsNote); const grip: Grip = own ? m.grip : palm ? 'dlon' : 'opuszki';
+  return { ...base, light, top, sec, reps, grip, motion: m.motion, press: own ? `Połowa zwykłej siły: najwyżej ${top} na 10. ${go}.` : grip === 'dlon' ? `Cała dłoń zamiast kciuka. Niech leży całym ciężarem, najwyżej ${top} na 10. ${go}.` : `Płaskie opuszki zamiast kciuka. Naciskaj powoli, najwyżej ${top} na 10. ${go}.` };
+}

@@ -3,11 +3,13 @@ import { BONES } from './atlas';
 import { JOINTS } from './joints';
 import { PLACE, PLACES } from './places';
 import { EXERCISES } from './exercises';
+import { EMOTIONS } from './emotions';
+import { ROUTINES } from './routines';
 
 /** Wyszukiwarka: zna mięśnie po polsku i po łacinie, kości, miejsca, dolegliwości i ćwiczenia. Nie wymaga polskich znaków ani właściwej końcówki. */
-export type HitKind = 'boli' | 'kosc' | 'miesien' | 'cwiczenie' | 'staw';
+export type HitKind = 'boli' | 'kosc' | 'miesien' | 'cwiczenie' | 'staw' | 'emocja' | 'procedura';
 export interface Hit { kind: HitKind; id: string; title: string; sub: string; href: string }
-export const KIND: Record<HitKind, string> = { boli: 'Coś boli', kosc: 'Kość', miesien: 'Mięsień', cwiczenie: 'Ćwiczenie', staw: 'Ruch w stawie' };
+export const KIND: Record<HitKind, string> = { boli: 'Coś boli', kosc: 'Kość', miesien: 'Mięsień', cwiczenie: 'Ćwiczenie', staw: 'Ruch w stawie', emocja: 'Emocje w ciele', procedura: 'Procedura krok po kroku' };
 interface Entry extends Hit { words: string[]; name: string[] }
 export const plain = (s: string): string => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const ENDS = ['iego', 'owej', 'owym', 'ami', 'ach', 'ego', 'emu', 'owy', 'owa', 'owe', 'iem', 'ich', 'ych', 'ow', 'om', 'em', 'ie', 'ia', 'ii', 'ej', 'ym', 'im', 'ek', 'ka', 'ki', 'ce', 'cy', 'us', 'is', 'um', 'y', 'i', 'a', 'e', 'o', 'u'];
@@ -25,6 +27,9 @@ const MUSCLE_SAY: Record<string, string> = {
   fibulares: 'peroneus longus brevis fibularis strzalkowe', 'trapezius-gora': 'kaptur trapez kark', 'trapezius-srodek': 'trapez', 'trapezius-dol': 'trapez', scm: 'mos mostkowo obojczykowo sutkowy sternocleidomastoideus szyja', gastrocnemius: 'lydka', soleus: 'lydka', 'gluteus-maximus': 'posladek', 'gluteus-medius': 'posladek biodro', 'gluteus-minimus': 'posladek biodro', piriformis: 'posladek gruszka', tfl: 'biodro naprezacz itb pasmo', 'rectus-femoris': 'czworoglowy quadriceps udo', 'vastus-lateralis': 'czworoglowy quadriceps udo pasmo', 'vastus-medialis': 'czworoglowy quadriceps lza vmo', 'biceps-femoris': 'dwuglowy uda tyl uda hamstring kulszowo goleniowe', semitendinosus: 'tyl uda hamstring kulszowo goleniowe polblony', longissimus: 'prostownik grzbietu ledzwie kregoslup plecy', iliocostalis: 'prostownik grzbietu ledzwie plecy', multifidus: 'ledzwie krzyz kregoslup', 'quadratus-lumborum': 'ledzwie krzyz ql', suboccipitales: 'kark potylica bol glowy', splenius: 'kark szyja', 'semispinalis-capitis': 'kark szyja', 'levator-scapulae': 'kark lopatka szyja', masseter: 'zuchwa szczeka zeby', temporalis: 'skron bol glowy zuchwa', infraspinatus: 'bark stozek rotatory lopatka', supraspinatus: 'bark stozek rotatory', 'teres-minor': 'bark stozek', 'tibialis-anterior': 'golen piszczel', 'tibialis-posterior': 'golen piszczel shin splints', diaphragma: 'oddech przepona zebra', iliacus: 'biodro iliopsoas', psoas: 'biodro iliopsoas ledzwiowy',
 };
 const BONE_SAY: Record<string, string> = { 'kolec-tylny': 'psis sips dolek krzyzowo biodrowy', 'kolec-przedni': 'asis sias', guzowatosc: 'guzek piszczeli osgood', lodkowata: 'guzek kosci lodkowatej navicularis', kretarz: 'trochanter', 'guz-kulszowy': 'guzowatosc kulszowa siedzenie', potylica: 'inion guzek potyliczny' };
+const EMO_SAY: Record<string, string> = {
+  zlosc: 'zly wsciekly nerwy agresja', lek: 'strach stres nerwy panika niepokoj boje', 'napiecie-przed-startem': 'stres trema zawody', stres: 'nerwy napiecie zmeczenie spiety', przeciazenie: 'stres zmeczenie', bezsennosc: 'sen spac nie moge zasnac noc', smutek: 'placz zal strata depresja', samotnosc: 'przytulenie', trauma: 'stres wypadek', gula: 'placz', radosc: 'szczescie',
+};
 /** Słowa, które w anatomii znaczą to samo albo są mylone. */
 const ALIKE: string[][] = [['guzek', 'guz', 'guzowatosc', 'tuberositas', 'tuberculum', 'tuber'], ['kolec', 'wyrostek', 'spina', 'processus', 'kolczysty'], ['brzeg', 'krawedz', 'grzebien', 'margo', 'crista'], ['szpara', 'szczelina'], ['glowa', 'glowka', 'caput']];
 const KIN = new Map(ALIKE.flatMap((g) => g.map((w) => [w, g] as const)));
@@ -39,16 +44,18 @@ function index(): Entry[] {
     e('kosc', 'kregi', 'Policz kręgi', 'Od czaszki do krzyża', '/kosci/kregi', 'kregoslup kolec c7 c6 th1 l5 l3 liczenie'),
     e('boli', 'pilne', 'Kiedy 112, kiedy lekarz', 'Objawy, przy których się nie masuje', '/pilne', 'sor pogotowie alarm zakrzep zawal udar lekarz szpital pilne nagly'),
     ...EXERCISES.map((x) => e('cwiczenie', x.id, x.name, 'Ćwiczenie pokazane w ruchu', `/cwiczenia/${x.id}`)),
+    ...EMOTIONS.map((x) => e('emocja', x.id, x.name, 'Co czuć w ciele i jak pomóc dotykiem', `/emocje/${x.id}`, 'emocje', EMO_SAY[x.id])),
+    ...ROUTINES.map((r) => e('procedura', r.id, r.name, r.who === 'sam' ? 'Robisz to sobie, zegar prowadzi' : 'Pomagasz komuś, zegar prowadzi', `/po/${r.id}`, 'masaz rozluznienie rozluznic', r.sport === 'biurko' ? 'praca komputer siedzenie krzeslo kark plecy' : r.sport ?? undefined)),
     ...JOINTS.map((j) => e('staw', j.id, j.name, 'Ruch w stawie bez bólu', `/stawy/${j.id}`, 'mulligan pas')),
   ]);
 }
 const SKIP = new Set(['boli', 'bol', 'mnie', 'moje', 'moj', 'miesien', 'miesnie', 'kosc', 'w', 'na', 'po', 'z', 'od', 'mam', 'jak', 'gdzie', 'jest', 'm', 'musculus']);
 export function search(q: string, max = 10): Hit[] {
   const raw = plain(q).split(' ').filter(Boolean); let ask = raw.filter((w) => !SKIP.has(w)); const hurts = raw.some((w) => w === 'boli' || w === 'bol'); if (!ask.length) ask = raw; if (ask.join('').length < 2) return [];
-  const hit = (list: string[], w: string): number => { const s = stem(w), alt = SAME[w]; let best = 0; for (const x of list) { const v = x === w ? 4 : x.startsWith(w) ? 3 : s.length >= 3 && x.startsWith(s) ? 2 : alt && x.startsWith(stem(alt)) ? 2 : 0; if (v > best) best = v; } if (!best) for (const k of KIN.get(w) ?? []) if (list.includes(k)) return 1.5; return best; };
+  const hit = (list: string[], w: string): number => { const s = stem(w), alt = SAME[w]; let best = 0; for (const x of list) { const v = x === w ? 4 : x.startsWith(w) ? 3 : alt && x.startsWith(stem(alt)) ? 2.5 : !alt && s.length >= 3 && x.startsWith(s) ? 2 : 0; if (v > best) best = v; } if (!best) for (const k of KIN.get(w) ?? []) if (list.includes(k)) return 1.5; return best; };
   const find = (miss: number) => index().map((e, i) => { let n = 0, lost = 0; for (const w of ask) { const a = hit(e.name, w), b = hit(e.words, w); if (!a && !b) { if (++lost > miss) return null; continue; } n += a ? a + 3 : b; } n += ask.length === 1 && e.name.length && hit([e.name[0]!], ask[0]!) ? 1.5 : 0; if (e.kind === 'boli' && hurts) n += 6; if (e.kind === 'boli' && e.id in PLACE) n += 1.5; if (e.kind === 'cwiczenie' || e.kind === 'staw') n -= 1.5; n -= Math.min(1.5, e.name.length * 0.15); return { e, n, i }; }).filter((x): x is { e: Entry; n: number; i: number } => !!x);
   // Gdy jedno słowo do niczego nie pasuje, pokazujemy najbliższe zamiast pustej listy.
   let out = find(0); if (!out.length && ask.length > 1) out = find(1).filter((x) => x.n >= 4);
   // Z każdego rodzaju bierzemy najlepsze, żeby kości nie zniknęły pod listą dolegliwości.
-  const left: Record<HitKind, number> = { boli: 4, miesien: 4, kosc: 4, cwiczenie: 2, staw: 2 }; return out.sort((a, b) => b.n - a.n || a.i - b.i).filter((x) => left[x.e.kind]-- > 0).slice(0, max).map(({ e }) => ({ kind: e.kind, id: e.id, title: e.title, sub: e.sub, href: e.href }));
+  const left: Record<HitKind, number> = { boli: 4, miesien: 4, kosc: 4, cwiczenie: 2, staw: 2, emocja: 3, procedura: 3 }; return out.sort((a, b) => b.n - a.n || a.i - b.i).filter((x) => left[x.e.kind]-- > 0).slice(0, max).map(({ e }) => ({ kind: e.kind, id: e.id, title: e.title, sub: e.sub, href: e.href }));
 }

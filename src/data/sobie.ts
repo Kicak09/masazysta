@@ -25,3 +25,9 @@ export function selfCheck(m: Muscle): string {
   const s = m.check; if (INSTEAD(m)) return ''; if (!/poproś o /i.test(s) || /Twoj|Twój|Twoic|Ciebie|osob|palpac/.test(s)) return 'Zrób ten sam ruch co model. Mięsień pod palcami twardnieje, a gdy odpuścisz, mięknie.';
   const t = s.replace(/(^|: |, |\. | i | )poproś o /i, (_, p: string) => `${p ? '. ' : ''}Twój ruch: `).replace(', potem o rozluźnienie', ', potem rozluźnienie').replace('Albo o przyciągnięcie', 'Albo przyciągnięcie'); const i = t.indexOf('Twój ruch: ') + 11, j = t.indexOf(': ', i); const u = j > 0 ? `${t.slice(0, j)}. ${t.charAt(j + 2).toUpperCase()}${t.slice(j + 3)}` : t; return u.replace(/przeciw (lekkiemu )?oporowi/g, 'z oporem drugiej ręki');
 }
+/** Po czym poznasz ulgę, gdy pracujesz na sobie: bez dłoni drugiej osoby i bez „zapytaj o liczbę”. */
+export function selfDone(m: Muscle): string[] {
+  if (INSTEAD(m)) return ['Ten ruch idzie swobodniej albo trochę dalej.', 'Boli mniej niż przed chwilą.'];
+  if (m.id === 'suboccipitales' || m.id === 'semispinalis-capitis') return ['Głowa robi się ciężka i sama osiada na ręczniku.', 'Czoło i szczęka się rozluźniają.', 'Broda łatwiej idzie do klatki.'];
+  const own = m.done.filter((x) => !/kciuk|przedrami|dło[nń]|pięś|palec|palc|opuszk|chwy|stole|stołu|osob|zapytaj|ból/i.test(x)); return ['To samo miejsce boli mniej, choć naciskasz tak samo.', ...(own.length ? own : ['Miejsce robi się mniej twarde.'])];
+}

@@ -4,7 +4,7 @@ import type { Condition, Test } from '../types';
 export const TESTS_GORA: Test[] = [
   // Głowa i szyja
   { id: 'tg-ucisk-podpotyliczne', name: 'Ucisk pod czaszką', who: 'para', pose: 'plecy', focus: 'podstawa-czaszki',
-    how: ['Osoba leży na plecach, głowa płasko. Usiądź za jej głową, łokcie oprzyj na stole.', 'Połóż opuszki na kości potylicy i zjedź w dół, aż wpadną w miękki rowek tuż pod czaszką, na szerokość jednego do dwóch palców od środka karku.', 'Pozwól głowie oprzeć się na palcach. Powoli unieś opuszki w stronę sufitu i czaszki, trzymaj 10 s, najwyżej do 5/10.', 'Zapytaj: „Czy to jest ten ból, który znasz? Czy idzie gdzieś dalej?”. Porównaj obie strony.'],
+    how: ['Osoba leży na plecach, głowa płasko. Usiądź za jej głową, łokcie oprzyj na stole.', 'Połóż opuszki na kości potylicy i zjedź w dół, aż wpadną w miękki rowek tuż pod czaszką, na szerokość jednego do dwóch palców od środka karku.', 'Pozwól głowie oprzeć się na palcach. Powoli unieś opuszki w stronę sufitu i czaszki, trzymaj 10 s, najwyżej do 4/10.', 'Zapytaj: „Czy to jest ten ból, który znasz? Czy idzie gdzieś dalej?”. Porównaj obie strony.'],
     positive: 'Ucisk wywołuje znajomy ból głowy: w potylicy, z boku głowy, na czole albo za okiem.',
     worth: 'Pomocna wskazówka, nie dowód. Rozpoznanie własnego bólu jest pewniejsze niż szukanie „guzków”, ale sama tkliwość karku jest częsta i mało mówi.',
     safety: 'Nie szarp i nie odginaj głowy do tyłu. Zawroty lub mdłości: puść i zakończ. Podwójne widzenie, bełkotliwa mowa, opadająca twarz: 112.' },
@@ -19,7 +19,7 @@ export const TESTS_GORA: Test[] = [
     worth: 'Nie wskaże konkretnego mięśnia ani stawu. Za to jest świetny do porównania przed pracą i po niej.',
     safety: 'Ruch robisz wyłącznie samodzielnie, nikt nie pomaga dłońmi. Ból lub mrowienie idące w rękę: przerwij i pokaż się lekarzowi albo fizjoterapeucie.' },
   { id: 'tg-ucisk-trapez', name: 'Uszczypnięcie brzegu „kaptura”', who: 'sam', pose: 'stoi', focus: 'kat-szyi',
-    how: ['Usiądź i oprzyj bolącą rękę na udzie, żeby bark opadł.', 'Drugą ręką złap wolny przedni brzeg mięśnia między szyją a barkiem: kciuk z przodu, palce z tyłu.', 'Unieś go lekko od szyi i ściśnij na 10 s, najwyżej do 5/10. Nie wciskaj palców w dół za obojczykiem.', 'Sprawdź, czy ból rozlewa się na bok szyi, za ucho albo do skroni.'],
+    how: ['Usiądź i oprzyj bolącą rękę na udzie, żeby bark opadł.', 'Drugą ręką złap wolny przedni brzeg mięśnia między szyją a barkiem: kciuk z przodu, palce z tyłu.', 'Unieś go lekko od szyi i ściśnij na 10 s, najwyżej do 4/10. Nie wciskaj palców w dół za obojczykiem.', 'Sprawdź, czy ból rozlewa się na bok szyi, za ucho albo do skroni.'],
     positive: 'Ściśnięcie budzi znajomy ból karku albo bólu głowy, zwłaszcza w skroni.',
     worth: 'Dość dobra wskazówka: ten mięsień jest najlepiej zbadany ze wszystkich, a rozpoznanie własnego bólu to najpewniejszy znak. Dodatni wynik nie wyklucza innej przyczyny.' },
   { id: 'tg-ucisk-mos', name: 'Lekki chwyt mięśnia z boku szyi', who: 'sam', pose: 'plecy', focus: 'szyja-bok',
@@ -57,7 +57,7 @@ export const TESTS_GORA: Test[] = [
     worth: 'W rękach specjalistów to bardzo dobry test bólu mięśni żucia. Domowa wersja jest mniej dokładna, ale nadal wiele mówi.',
     safety: 'Nie uciskaj miejsca, w którym czujesz tętno przed uchem. Obrzęk, gorączka lub szczękościsk: nie testuj, jedź do lekarza.' },
   { id: 'tg-ucisk-dzwigacz', name: 'Ucisk nad górnym rogiem łopatki', who: 'para', pose: 'brzuch', focus: 'kat-szyi',
-    how: ['Osoba leży na brzuchu z dłonią opartą na krzyżu. Łopatka lekko odstanie.', 'Znajdź górny wewnętrzny róg łopatki, najwyższy twardy punkt bliżej kręgosłupa.', 'Przesuń kciuk na szerokość jednego do dwóch palców nad róg i naciśnij w dół i do przodu, najwyżej do 5/10, przez 10 s.', 'Zapytaj, czy to znajomy ból i czy idzie do szyi albo wzdłuż brzegu łopatki.'],
+    how: ['Osoba leży na brzuchu z dłonią opartą na krzyżu. Łopatka lekko odstanie.', 'Znajdź górny wewnętrzny róg łopatki, najwyższy twardy punkt bliżej kręgosłupa.', 'Przesuń kciuk na szerokość jednego do dwóch palców nad róg i naciśnij w dół i do przodu, najwyżej do 4/10, przez 10 s.', 'Zapytaj, czy to znajomy ból i czy idzie do szyi albo wzdłuż brzegu łopatki.'],
     positive: 'Znajomy ból w kącie szyi, przy brzegu łopatki albo z tyłu barku.',
     worth: 'Umiarkowana wskazówka. Najwięcej mówi rozpoznanie własnego bólu, a mniej twardość pod palcem.' },
   { id: 'tg-szyja-czy-bark', name: 'Szyja czy ręka: co budzi ból?', who: 'sam', pose: 'stoi', focus: 'kat-szyi',
@@ -95,7 +95,7 @@ export const TESTS_GORA: Test[] = [
     positive: 'Znajomy ból w wąskiej linii z przodu barku.',
     worth: 'Słaby test: omija około dwie trzecie przypadków. Dodatni jest drobną wskazówką, ujemny niczego nie wyklucza.' },
   { id: 'tg-ucisk-podgrzebieniowy', name: 'Ucisk łopatki, ból z przodu barku?', who: 'para', pose: 'brzuch', focus: 'lopatka',
-    how: ['Osoba leży na brzuchu, ręka zwisa ze stołu.', 'Znajdź poziomy twardy grzebień łopatki i zejdź kciukiem na szerokość dwóch palców poniżej.', 'Naciśnij prosto na kość łopatki, najwyżej do 5/10, i trzymaj 10–20 s. Sprawdź dwa, trzy miejsca w bok.', 'Nie podpowiadaj. Zapytaj: „Gdzie to czujesz?”.'],
+    how: ['Osoba leży na brzuchu, ręka zwisa ze stołu.', 'Znajdź poziomy twardy grzebień łopatki i zejdź kciukiem na szerokość dwóch palców poniżej.', 'Naciśnij prosto na kość łopatki, najwyżej do 4/10, i trzymaj 10–20 s. Sprawdź dwa, trzy miejsca w bok.', 'Nie podpowiadaj. Zapytaj: „Gdzie to czujesz?”.'],
     positive: 'Ucisk łopatki budzi znajomy ból z przodu barku albo w ramieniu.',
     worth: 'Dobra wskazówka, jeśli osoba sama rozpoznaje swój ból. Takie punkty miało w jednym badaniu 77% osób z przewlekłym bólem barku, więc mogą towarzyszyć też innym problemom.' },
   { id: 'tg-bark-obawa', name: 'Uczucie, że bark ucieka', who: 'sam', pose: 'plecy', focus: 'bark-przod',
@@ -156,7 +156,7 @@ export const TESTS_GORA: Test[] = [
     safety: 'Po upadku i przy bólu w dołku: usztywnij nadgarstek i jedź na SOR dziś, nie masuj.' },
   // Plecy, klatka, brzuch
   { id: 'tg-ucisk-rownolegloboczny', name: 'Ucisk między kręgosłupem a łopatką', who: 'para', pose: 'brzuch', focus: 'miedzy-lopatkami',
-    how: ['Osoba leży na brzuchu, ręce luźno wzdłuż ciała.', 'Znajdź wewnętrzny brzeg łopatki i połóż kciuk w połowie drogi między nim a kręgosłupem.', 'Naciskaj powoli w stronę żeber, najwyżej do 5/10, po 10 s. Sprawdź trzy miejsca od góry do dołu.', 'Zapytaj, czy któreś daje dokładnie ten ból.'],
+    how: ['Osoba leży na brzuchu, ręce luźno wzdłuż ciała.', 'Znajdź wewnętrzny brzeg łopatki i połóż kciuk w połowie drogi między nim a kręgosłupem.', 'Naciskaj powoli w stronę żeber, najwyżej do 4/10, po 10 s. Sprawdź trzy miejsca od góry do dołu.', 'Zapytaj, czy któreś daje dokładnie ten ból.'],
     positive: 'Ucisk tego miejsca wywołuje znajomy ból.',
     worth: 'Najcenniejszy jest wynik ujemny: jeśli nic tu nie przypomina Twojego bólu, szukaj źródła w szyi.',
     safety: 'Nie naciskaj na kręgosłup. Przy osteoporozie używaj tylko płaskiej dłoni.' },
@@ -175,7 +175,7 @@ export const TESTS_GORA: Test[] = [
     worth: 'Wspiera ból ze ściany klatki, ale nie jest dowodem. Nigdy nie służy do wykluczania serca.',
     safety: 'Nowy, uciskający lub promieniujący ból w klatce to 112, bez testów.' },
   { id: 'tg-ucisk-prostownik', name: 'Ucisk wałka przy kręgosłupie', who: 'para', pose: 'brzuch', focus: 'ledzwie',
-    how: ['Osoba leży na brzuchu z poduszką pod brzuchem.', 'Znajdź wyrostki kręgosłupa i zsuń się dwa palce w bok, na podłużny wałek mięśnia.', 'Naciskaj powoli w dół i odrobinę na zewnątrz, najwyżej do 5/10. Przejdź od żeber do krzyża.', 'Pytaj, które miejsce daje znajomy ból.'],
+    how: ['Osoba leży na brzuchu z poduszką pod brzuchem.', 'Znajdź wyrostki kręgosłupa i zsuń się dwa palce w bok, na podłużny wałek mięśnia.', 'Naciskaj powoli w dół i odrobinę na zewnątrz, najwyżej do 4/10. Przejdź od żeber do krzyża.', 'Pytaj, które miejsce daje znajomy ból.'],
     positive: 'Ucisk wałka mięśnia wywołuje znajomy ból krzyża.',
     worth: 'Umiarkowana wskazówka. Tkliwe miejsce nie wyklucza podrażnienia nerwu, dlatego pytaj też o nogę.',
     safety: 'Nie naciskaj na wyrostki kręgosłupa ani na końce ostatnich żeber.' },
@@ -220,7 +220,7 @@ export const TESTS_GORA: Test[] = [
     safety: 'Nie rób testu przy silnym, narastającym bólu, gorączce, wymiotach, w ciąży lub po świeżej operacji. Tętno pod palcem: puść.' },
 ];
 
-const GLOWA_LEKARZ = 'W tym tygodniu: nowy ból głowy po 50. roku życia, zmiana dotychczasowego wzorca, ból od kaszlu lub wysiłku albo zmieniający się po wstaniu i położeniu, nowy ból przy nowotworze lub słabej odporności. Także leki: tryptany, kodeina lub tabletki złożone przez 10 i więcej dni w miesiącu, zwykłe przeciwbólowe przez 15 i więcej. Dziś: ból po uderzeniu w głowę, w ciąży lub po porodzie, bolesne czerwone oko. Od razu 112: ból nagły i najsilniejszy w życiu, gorączka ze sztywnym karkiem, kłopot z mową, widzeniem, siłą lub równowagą. Gdy głowa boli też innych domowników albo ból mija na dworze, to może być czad: wyjdźcie na zewnątrz i stamtąd dzwońcie pod 112.';
+const GLOWA_LEKARZ = 'Masz w domu ciśnieniomierz? Zmierz ciśnienie. 180 na 120 albo więcej: odpocznij 5 minut, zmierz jeszcze raz i jeśli dalej tyle jest, zadzwoń do lekarza jeszcze dziś. W tym tygodniu: nowy ból głowy po 50. roku życia, zmiana dotychczasowego wzorca, ból od kaszlu lub wysiłku albo zmieniający się po wstaniu i położeniu, nowy ból przy nowotworze lub słabej odporności. Także leki: tryptany, kodeina lub tabletki złożone przez 10 i więcej dni w miesiącu, zwykłe przeciwbólowe przez 15 i więcej. Dziś: ból po uderzeniu w głowę, w ciąży lub po porodzie, bolesne czerwone oko. Od razu 112: ból nagły i najsilniejszy w życiu, gorączka ze sztywnym karkiem, kłopot z mową, widzeniem, siłą lub równowagą. Gdy głowa boli też innych domowników albo ból mija na dworze, to może być czad: wyjdźcie na zewnątrz i stamtąd dzwońcie pod 112.';
 const BRAK_PRACY = 'Tu nie pracujemy rękami, chodzi o bezpieczeństwo.';
 
 export const CONDITIONS_GORA: Condition[] = [
@@ -950,7 +950,7 @@ export const CONDITIONS_GORA: Condition[] = [
     what: 'Boli w pasie, po jednej lub obu stronach kręgosłupa, po dźwiganiu, długim siedzeniu lub jeździe. Zwykle nie da się wskazać jednej uszkodzonej części i nie jest to potrzebne, żeby poczuć się lepiej.',
     tellApart: 'Ból lub mrowienie poniżej kolana wskazuje na nerw. Ból głównie przy odginaniu do tyłu ma osobny opis. Ból nocny, który puszcza po rozruszaniu, trwający od miesięcy, może być zapalny.',
     hands: ['najdluzszy-ledzwie', 'biodrowo-zebrowy-1', 'wielodzielny-1', 'posladkowy-sredni-1'],
-    handsNote: 'Osoba na brzuchu, poduszka pod brzuchem. Przedramieniem wolno od krzyża do ostatnich żeber, najwyżej do 5/10, a przy żebrach do 3/10, 2–3 minuty na stronę. Potem 30–60 s na 2–3 najtkliwszych miejscach wałka mięśni i na górze pośladka.',
+    handsNote: 'Osoba na brzuchu, poduszka pod brzuchem. Przedramieniem wolno od krzyża do ostatnich żeber, najwyżej do 4/10, a przy żebrach do 3/10, 2–3 minuty na stronę. Potem 30–60 s na 2–3 najtkliwszych miejscach wałka mięśni i na górze pośladka.',
     avoid: 'Nie naciskaj na kręgosłup, na końce ostatnich żeber ani w bok pod żebra, gdzie leżą nerki.',
     now: ['Chodź: kilka krótkich spacerów dziennie jest lepsze niż leżenie.', 'Przyłóż ciepło na krzyż: przy świeżym bólu daje małą, krótką ulgę.', 'Zrób 10 łagodnych odgięć do tyłu, jeśli przynoszą ulgę.', 'Zmieniaj pozycję, zanim zacznie boleć.'],
     fix: ['Chodź codziennie, także gdy ból minie, i wracaj do zwykłych zajęć. W badaniu 701 osób stopniowo wydłużany marsz odsunął nawrót: połowa miała go po 208 dniach, a bez programu po 112.', 'Wzmacniaj plecy i pośladki 2–3 razy w tygodniu: unoszenie bioder w leżeniu i podnoszenie lekkiego ciężaru z dobrą kontrolą. Obciążenie dokładaj stopniowo.', 'Rower: częste wstawanie, wyższa pozycja, jedna mała zmiana ustawień naraz.'],

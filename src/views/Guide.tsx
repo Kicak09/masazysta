@@ -8,7 +8,8 @@ import { GEAR_FOR, GEAR_NEVER, GEAR } from '../data/gear';
 import { PRESSURE_SCALE } from '../data/techniques';
 import { outcome } from '../engine/triage';
 import { doseFor, oneGo, topAt } from '../engine/dawka';
-import { CLOT_ASK, ClotStop } from '../components/Clot';
+import { LegAsk } from '../components/Clot';
+import { tearPart } from '../engine/noga';
 import { gentle, isLeg } from '../engine/prowadz';
 import { findLay } from '../motion/szukanie';
 import type { Stage } from '../scene/stage';
@@ -26,8 +27,8 @@ import { useAlone } from '../hooks/sam';
 
 /** Na co czekać w trakcie. Zmienia się razem z minutnikiem. */
 export const HINT: Record<Motion, string[]> = {
-  ucisk: ['Naciskaj powoli, na wydechu, najwyżej do 5 na 10.', 'Czekaj w miejscu i nie dokładaj siły. Zapytaj: „Ile teraz, od 0 do 10?”.', 'Liczba spada albo mięsień mięknie? Zostań. Rośnie? Zmniejsz nacisk o połowę.', 'Puszczaj tak wolno, jak naciskałeś lub naciskałaś.'],
-  wzdluz: ['Oprzyj się lekko i powoli ruszaj.', 'Jedź bardzo wolno. Twarde miejsce? Zatrzymaj się na dwa oddechy.', 'Zapytaj o liczbę. Powyżej 5 na 10 zmniejsz nacisk.'],
+  ucisk: ['Naciskaj powoli, na wydechu, najwyżej do 4 na 10.', 'Czekaj w miejscu i nie dokładaj siły. Zapytaj: „Ile teraz, od 0 do 10?”.', 'Liczba spada albo mięsień mięknie? Zostań. Rośnie? Zmniejsz nacisk o połowę.', 'Puszczaj tak wolno, jak naciskałeś lub naciskałaś.'],
+  wzdluz: ['Oprzyj się lekko i powoli ruszaj.', 'Jedź bardzo wolno. Twarde miejsce? Zatrzymaj się na dwa oddechy.', 'Zapytaj o liczbę. Powyżej 4 na 10 zmniejsz nacisk.'],
   'w-poprzek': ['Palce i skóra ruszają się razem, bez ślizgania.', 'Krótko i równo, ten sam nacisk.', 'Czułość zwykle maleje po chwili. Rośnie? Przerwij.'],
   trzymanie: ['Dłoń leży i czeka. Niczego nie dociskasz.', 'Poczekaj na głębszy oddech, ciepło albo zmiękczenie.', 'Odejmuj dłoń bardzo wolno.'],
   ugniatanie: ['Unoś mięsień od kości, nie szczyp skóry.', 'Spokojnie i równo, z dłoni do dłoni.', 'Zapytaj: „Więcej czy mniej?”. Na koniec tylko głaszcz.'],
@@ -38,7 +39,6 @@ const BACK: Record<string, { href: string; label: string }> = { boli: { href: '/
 const checkFor = (id: string): NonNullable<PStep['check']> => MUSCLE_CHECK[id] === 'spokoj' ? { kind: 'spokoj', say: id === 'diaphragma' ? ['Wdech: brzeg żeber się rozsuwa', 'Wydech: opada'] : ['Napnij: twardnieje pod palcem', 'Rozluźnij: mięknie'] } : { kind: MUSCLE_CHECK[id]! };
 /** Sprawdzenie widać na stojącym lub siedzącym modelu, choć osoba leży. */
 const upright = (id: string): boolean => { if (!MUSCLE_CHECK[id]) return false; const s = solve(checkMotion(MUSCLE_CHECK[id]!, [-0.1, 1, 0.1], [0, 0, -1]).pose(0)); return s.p[J.klatka]![1] - s.p[J.miednica]![1] > 0.12; };
-const see = (e: HTMLElement | null) => { e?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 const at3 = (stage: Stage, point: string) => { const p = stage.point(point, 'R'); return { s: v3(p.s), d: v3(p.d) }; };
 const v3 = (v: { x: number; y: number; z: number }): [number, number, number] => [v.x, v.y, v.z];
 type Way = { point: string; side0: Side; from?: string | undefined; cond?: string | undefined };   // cond: problem z „Co boli?”, od niego zależy siła i czas
@@ -57,10 +57,8 @@ function Work({ point, side0, from, cond }: Way) {
   const own = useMemo(() => { if (!stage) return null; const p = stage.point(point, 'R'); return selfMotion(m.id, { s: v3(p.s), d: v3(p.d) }); }, [stage, m, point]);
   const find = useMemo(() => scenes(m, point), [m, point]);
   const lies = useMemo(() => { if (!stage || !SIDE_WAY[m.id]) return null; const p = stage.point(point, 'R'); return sideMotion(m.id, { s: v3(p.s), d: v3(p.d) }); }, [stage, m, point]);
-  const [clear, setClear] = useState(false), asks = isLeg(m.id), held = asks ? state.clot : null, clot = held ? true : clear ? false : null;
-  const ask: PStep[] = asks ? [{ t: 'Zanim naciśniesz nogę', pose: m.pose, at: point, d: 1.3, block: clot !== false, body: held ? <ClotStop /> : <><p>Czy jest choć jedno z tych?</p><Items list={CLOT_ASK} />
-    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Objawy zakrzepu"><button type="button" role="radio" aria-checked={clear} className={`min-h-12 rounded-xl border-2 font-bold ${clear ? 'border-main bg-main text-white' : 'border-line'}`} onClick={() => setClear(true)}>Nic z tego</button><button type="button" role="radio" aria-checked={false} className="min-h-12 rounded-xl border-2 border-line font-bold" onClick={() => { setClear(false); dispatch({ t: 'clot', at: new Date().toISOString() }); }}>Tak, coś jest</button></div>
-    {clear && <p ref={see} className="font-semibold text-main">Dobrze. Możesz iść dalej.</p>}</> }] : [];
+  const [clear, setClear] = useState(false), asks = isLeg(m.id), part = tearPart(m.id), held = asks && (!!state.clot || (!!part && state.tear?.part === part)), clot = held ? true : clear ? false : null;
+  const ask: PStep[] = asks ? [{ t: 'Zanim naciśniesz nogę', gate: true, pose: m.pose, at: point, d: 1.3, block: clot !== false, ...(clot === null ? { pass: { label: 'Nic z tego', on: () => setClear(true) } } : {}), body: <LegAsk part={part} ok={clear} /> }] : [];
   const c = cond ? CONDITION[cond] : undefined, dose = c ? doseFor(c, m) : null, top = Math.min(dose?.top ?? 10, topAt(m, point)), lim = (l: string[]) => l.map((x) => x.replace(/(Powyżej|[Nn]ajwyżej|najwyżej do) \d na 10/, `$1 ${top} na 10`));
   // Nad zegarem najwyżej jedno zdanie. Opis całego planu stoi pod przyciskiem Start.
   const today = dose?.light && <p className="rounded-xl border-2 border-warn px-3 py-2 font-semibold">Przy tym bólu lżej: do {dose.top} na 10, {czas(dose.sec)}</p>, whole = c && dose && <Note tone="main" title="W Twoim planie"><p>{dose.note}</p></Note>;

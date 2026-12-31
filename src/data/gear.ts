@@ -18,7 +18,7 @@ export const GEAR: Gear[] = [
       'Kijem pracuj na nodze ustawionej luźno: obie ręce na uchwytach, długie ruchy po samym mięśniu.',
       'Na koniec wykonaj ruch, który przeszkadzał, i porównaj.',
     ],
-    dose: 'Około 90 sekund na mięsień, ból najwyżej 4–5/10. Trwalsza gibkość wymaga regularnej pracy przez ponad 4 tygodnie.',
+    dose: 'Około 90 sekund na mięsień, ból najwyżej 3–4/10. Trwalsza gibkość wymaga regularnej pracy przez ponad 4 tygodnie.',
     done: 'To samo miejsce boli mniej przy tym samym nacisku, a przysiad lub skłon idzie swobodniej.',
     stop: [LYDKA, 'Dół pod kolanem, pachwina, głowa strzałki, kości, lędźwie i szyja: tych miejsc nie roluj.', 'Świeży uraz, złamanie, otwarta rana, stan zapalny: poczekaj i pokaż to lekarzowi.', 'Mrowienie albo ból samej kości: przerwij.'],
     buy: ['Gładki, średnio twardy, 33–45 cm. Kolce i wypustki nie są potrzebne.', 'Kij wybierz zamiast wałka, jeśli trudno Ci podpierać się na rękach albo zabierasz sprzęt na wyjazd.', 'Za wibracje nie dopłacaj: zakres ruchu poprawia się podobnie bez nich.'],

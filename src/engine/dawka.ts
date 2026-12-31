@@ -4,7 +4,7 @@ import type { Condition, Grip, Motion, Muscle } from '../types';
 export interface Dose { light: boolean; top: number; sec: number; reps: number; grip: Grip; motion: Motion; press: string; note: string; avoid: string }
 const STRONG: Grip[] = ['kciuk', 'kciuki', 'nasada', 'piesc', 'przedramie', 'lokiec'];
 /** Najwyższa liczba w skali 0–10, na jaką pozwala opis mięśnia. */
-export const topOf = (press: string): number => Math.max(...[...press.matchAll(/(\d)\/10/g)].map((m) => +m[1]!), 0) || 5;
+export const topOf = (press: string): number => Math.max(...[...press.matchAll(/(\d)\/10/g)].map((m) => +m[1]!), 0) || 4;
 /** Miejsca, w których wolno mniej niż w reszcie mięśnia: obok leży nerka albo nerw kulszowy. */
 const POINT_TOP: Record<string, number> = { 'czworoboczny-1': 3, 'posladkowy-wielki-2': 3 };
 export const topAt = (m: Muscle, point: string): number => POINT_TOP[point] ?? topOf(m.press);

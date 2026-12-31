@@ -7,12 +7,13 @@ export const forSport = (list: string[], s: Sport | null): string[] => list.filt
 
 /** Co zmienić przy biurku. Dobierane do miejsca bólu. */
 const BREAK = 'Co 30 minut zmień pozycję, a co godzinę wstań na 2–3 minuty.';
-const BAND = '2 minuty dziennie unoś ręce w bok z gumą, od poniedziałku do piątku.';
+const BAND = 'Masz gumę do ćwiczeń? 2 minuty dziennie unoś z nią ręce w bok, od poniedziałku do piątku.';
+const GLASSES = 'Okulary do czytania albo progresywne: ustaw ekran niżej, żeby nie zadzierać brody.';
 const DESK: Partial<Record<Group, string[]>> = {
   plecy: [BREAK, 'Rozmowy telefoniczne prowadź na stojąco albo w marszu.', 'Oprzyj plecy o oparcie, a stopy połóż płasko na podłodze.', 'Wieczorem zrób „Po biurku”: kark, plecy i krzyż.'],
-  szyja: [BREAK, 'Górny brzeg ekranu na wysokości oczu, a laptop na podstawce z osobną klawiaturą.', 'Przedramiona oprzyj na blacie, żeby barki mogły opaść.', BAND],
+  szyja: [BREAK, 'Górny brzeg ekranu na wysokości oczu, a laptop na podstawce z osobną klawiaturą.', GLASSES, 'Przedramiona oprzyj na blacie, żeby barki mogły opaść.', BAND],
   bark: [BREAK, 'Przedramiona oprzyj na blacie, żeby barki mogły opaść.', 'Mysz trzymaj blisko klawiatury, nie z wyciągniętą ręką.', BAND],
-  glowa: [BREAK, 'Górny brzeg ekranu na wysokości oczu.', 'Rozluźnij zęby: język na podniebieniu, zęby osobno.', BAND],
+  glowa: [BREAK, 'Górny brzeg ekranu na wysokości oczu.', GLASSES, 'Rozluźnij zęby: język na podniebieniu, zęby osobno.', BAND],
   reka: ['Mysz trzymaj blisko, a nadgarstek prosto.', 'Przedramię oprzyj na blacie na całej długości.', 'Co pół godziny puść mysz i kilka razy otwórz dłoń.'],
   biodro: [BREAK, 'Nie zakładaj nogi na nogę na długo i zmieniaj stronę.', 'Podłóż miękką poduszkę, jeśli boli od samego siedzenia.'],
   przod: [BREAK, 'Oprzyj plecy, żeby nie zapadać się w klatce.'],

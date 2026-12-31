@@ -13,7 +13,7 @@ import { ownClip, selfMotion } from '../motion/sobie';
 import { scenes } from '../engine/droga';
 import { gentle, hasLeg } from '../engine/prowadz';
 import { findLay, layMotion } from '../motion/szukanie';
-import { ClotStop } from '../components/Clot';
+import { ClotStop, TearStop } from '../components/Clot';
 import { selfFind } from '../data/sobie';
 import { sideMotion } from '../motion/boku';
 import type { Stage } from '../scene/stage';
@@ -51,7 +51,7 @@ export function RoutineGuide({ id }: { id: string }) { const r = ROUTINES.find((
 interface GuidedProps { /** Problem z „Co boli?”: od niego zależy, czego nie robić z głową. */ cond?: Condition; r: Routine; back: { href: string; label: string }; side?: Side; mid?: boolean; start?: React.ReactNode; hold?: boolean; end?: React.ReactNode }
 /** Procedura, która prowadzi sama: jeden Start, potem kroki zmieniają się po sygnale. */
 export function Guided({ cond, r, back, side, mid, start: intro, hold, end: outro }: GuidedProps) {
-  const id = r.id, one: Side = side ?? 'R', told = side && !mid ? side : null, turns = useMemo(() => turnsOf(r, one), [r, one]); const { state } = useApp(); const { stage } = useStage(); const held = !!state.clot && hasLeg(r);
+  const id = r.id, one: Side = side ?? 'R', told = side && !mid ? side : null, turns = useMemo(() => turnsOf(r, one), [r, one]); const { state } = useApp(); const { stage } = useStage(); const torn = state.tear && hasLeg(r) ? state.tear.part : null, held = (!!state.clot && hasLeg(r)) || !!torn;
   const [i, setI] = useState(-1), [left, setLeft] = useState(0), [gap, setGap] = useState(false), [run, setRun] = useState(false), [wait, setWait] = useState(false), [seek, setSeek] = useState(false), [slow, setSlow] = useState(false), [leg, setLeg] = useState(0), go_ = useRef<() => void>(() => {}); const end = useRef(0), sound = useRef(state.sound); sound.current = state.sound; useAwake(run);
   const over = i >= turns.length, t = turns[Math.max(0, Math.min(i, turns.length - 1))]!, s = t.step, move = useMemo(() => moveOf(s, t.side, stage), [s, t.side, stage]), next = turns[i + 1], way = useMemo(() => (seek && s.point ? scenes(POINT_MUSCLE[s.point]!, s.point) : []), [seek, s]), here = Math.min(leg, way.length - 1);
   const start = (n: number, rest: boolean) => { if (n >= turns.length) { setI(n); setRun(false); if (sound.current) { ding(2); speak('Koniec. Dobra robota.'); } return; } const x = turns[n]!, was = turns[n - 1], move = (!!x.step.set || (n === 0 && r.who === 'sam')) && x.first; setSeek(false); setI(n); if (move) { setWait(true); setRun(false); setGap(true); setLeft(GAP); if (sound.current) speak(x.step.set ?? PLACEHOLD); return; } setWait(false); setGap(rest); setLeft(rest ? GAP : x.step.sec); end.current = Date.now() + (rest ? GAP : x.step.sec) * 1000; if (rest && sound.current) speak(x.rep ? 'Puść powoli. Jeszcze raz to samo.' : was?.n === x.n ? 'Druga strona, to samo.' : !x.first ? `${was && was.side !== x.side ? 'Teraz lewa strona. ' : ''}${x.step.name}.` : `${x.step.name}${x.both ? ', prawa strona' : ''}. ${x.step.t}${x.step.warn ? ` Uwaga: ${x.step.warn}` : ''}`); };
@@ -72,7 +72,7 @@ export function Guided({ cond, r, back, side, mid, start: intro, hold, end: outr
   useEffect(() => { setSlow(false); setLeg(0); }, [i, seek]);
   useEffect(() => () => { stage?.set({ move: null, work: null, trace: null }); }, [stage]);
   const ready = () => { wake(); setSeek(false); setWait(false); setLeft(3); setGap(true); setRun(true); }; go_.current = ready; const jump = (n: number) => { const k = Math.max(0, Math.min(turns.length, n)), x = turns[k], stops = !!x && x.first && (!!x.step.set || (k === 0 && r.who === 'sam')), going = run || wait; start(k, false); if (x && !stops && going) setRun(true); };
-  if (held) return <><Tools back={back} plain /><Sheet id={`po-${id}-stop`} size="true"><div className="space-y-4"><h1 className="text-2xl">{r.name}</h1><ClotStop /></div></Sheet></>;
+  if (held) return <><Tools back={back} plain /><Sheet id={`po-${id}-stop`} size="true"><div className="space-y-4"><h1 className="text-2xl">{r.name}</h1>{torn && !state.clot ? <TearStop part={torn} /> : <ClotStop />}</div></Sheet></>;
   if (i < 0) return <><Tools back={back} motion /><Sheet id={`po-${id}`} size="mid" foot={<button type="button" className="btn btn-main min-h-14 w-full text-lg" onClick={() => { if (hold) { document.getElementById('ocena')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } wake(); start(0, true); if (!turns[0]!.step.set && r.who !== 'sam') setRun(true); }}><Icon name={hold ? 'down' : 'play'} />{hold ? 'Najpierw zaznacz ból' : r.ask.length ? 'Nic z tego, start' : 'Start'}</button>}>
     <div className="space-y-4"><div><h1 className="text-2xl">{r.name}</h1><p className="mt-1 text-mute">{mins(r)}. {r.who === 'sam' ? 'Kroki zmieniają się same, po sygnale.' : 'Czas liczy się sam. Przy zmianie pozycji zegar czeka na „Gotowe”.'}</p></div>
       {r.need.length > 0 && <p className="rounded-xl bg-main/8 px-3 py-2"><b>Przygotuj:</b> {r.need.map(low).join(', ')}.</p>}

@@ -57,7 +57,7 @@ export const GRIPS: Record<string, () => Motion> = {
   't-dolek-podkolanowy': () => clip('t-dolek-podkolanowy', tempo([1, 2.5, 'Stań za osobą i patrz na oba doły pod kolanami'], [1, 2.5, 'Wypukłość tylko po jednej stronie?'], [0, 1.5, 'Porównaj też grubość i kolor łydek']), () => stand({}), { props: ring('DOL_KOLANA'), views: names(['Od tyłu', near(180, 8, 1.6, [0, 0.42, 0])], ['Cała postać', shot(170, 6, 3.4, [0, 0.82, 0])]) }),
   /* góra */
   'tg-ucisk-trapez': () => {
-    const t = tempo([1, 2, 'Kciuk z przodu, palce z tyłu wałka mięśnia'], [1, 5, 'Unieś lekko od szyi i ściśnij. 10 sekund, do 5/10'], [0, 1.6, 'Puść'], [0, 0.8, 'Czy ból szedł w stronę skroni?']);
+    const t = tempo([1, 2, 'Kciuk z przodu, palce z tyłu wałka mięśnia'], [1, 5, 'Unieś lekko od szyi i ściśnij. 10 sekund, do 4/10'], [0, 1.6, 'Puść'], [0, 0.8, 'Czy ból szedł w stronę skroni?']);
     return mine({ ...clip('tg-ucisk-trapez', t, () => sit({ arms: { R: { ramie: { zgiecie: 24, bok: 8 }, lokiec: 66, palce: 14 } } }), { props: [CHAIR], views: names(['Bark', near(-24, 14, 1.2, [-0.05, 1.08, 0])], ['Cała postać', shot(-28, 8, 2.9, [0, 0.75, 0.1])]) }), hands: [h('chwyt', [-0.082, 1.388, 0.03], [-0.4, -0.45, -0.8], [0.42, -0.4, 0.8], 'L', { slide: (k) => [0, 0.008 * t.s(k), 0] })] });
   },
   'tg-ucisk-mos': () => {

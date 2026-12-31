@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { CONDITIONS, MUSCLES, POINT_MUSCLE, TEST as TEST_OF, TESTS } from '../src/data';
+import { CONDITION, CONDITIONS, MUSCLES, POINT_MUSCLE, TEST as TEST_OF, TESTS } from '../src/data';
 import { EXTRAS, facts } from '../src/data/dodatkowe';
 import { HOLD } from '../src/data/kosci';
 import { after, NEW_BACK, pauseOf } from '../src/data/powrot';
@@ -13,7 +13,8 @@ import { sideMotion } from '../src/motion/boku';
 import { CLASSICS } from '../src/data/klasyczne';
 import { TEST_GLOW, TEST_PRO } from '../src/data/testy';
 import { doseFor, topAt, topOf } from '../src/engine/dawka';
-import { EXERCISE, PLANS } from '../src/data/exercises';
+import { EXERCISE, EXERCISES, PLANS } from '../src/data/exercises';
+import { legScreen, TEAR_OF, tearPart } from '../src/engine/noga';
 import { ROUTINES } from '../src/data/routines';
 import { gentle, hasLeg, isLeg, planRoutine, seriesTime } from '../src/engine/prowadz';
 import { apart, decide, gatesFor, isBoth, nextTest, plan, newCase, SPOT, swollen, type Case } from '../src/engine/triage';
@@ -98,6 +99,14 @@ describe('plan omija miejsce, które boli', () => {
   const calf = newCase({ sport: 'bieganie', spread: 'palec', onset: 'stopniowo', moves: ['pod-gorke', 'na-palce', 'wybicie'], when: ['pod-koniec', 'po'], signs: ['zmiana-treningu'] });
   it('głęboka łydka: punkt na bolącym miejscu znika, drugi zostaje', () => { const v = decide({ ...calf, places: ['lydka-wewn'] }); expect(v.top!.c.id).toBe('s-plaszczkowaty'); expect(plan(v)).toEqual(['brzuchaty-2']); });
   it('gdy boli wszędzie tam, gdzie pracowałyby dłonie, zostają ćwiczenia', () => { const v = decide({ ...calf, places: ['lydka-wewn', 'lydka-zewn'] }); expect(v.top!.c.id).toBe('s-plaszczkowaty'); expect(v.hands).toBe(false); expect(v.bare).toBe(true); expect(v.kind).toBe('praca'); });
+});
+
+describe('ta sama zasada na każdym ekranie nóg', () => {
+  it('sprzęt, stawy nogi, ćwiczenia nogi i powrót do biegania czekają na lekarza', () => { for (const [p, a] of [['sprzet', 'walek'], ['stawy', 'mwm-skok-pas'], ['stawy', 'mwm-biodro-pas'], ['powrot', undefined], ['cwiczenia', EXERCISES.find((e) => e.area === 'lydka')!.id], ['bieganie', 'krok']] as const) expect(legScreen(p, a), `${p}/${a}`).toBe(true); });
+  it('łokieć, szyja, buty i sam spis zostają otwarte', () => { for (const [p, a] of [['stawy', 'mwm-lokiec'], ['stawy', undefined], ['sprzet', undefined], ['bieganie', 'buty'], ['cwiczenia', EXERCISES.find((e) => e.area === 'szyja')!.id], ['pilne', undefined]] as const) expect(legScreen(p, a), `${p}/${a}`).toBe(false); });
+  it('wynik „naderwana łydka” zamyka łydkę, a nie udo', () => { expect(TEAR_OF['s-lydka-naderwanie']).toBe('lydka'); for (const id of Object.keys(TEAR_OF)) expect(CONDITION[id], id).toBeTruthy(); expect(tearPart('gastrocnemius-medialis') ?? tearPart('soleus')).toBe('lydka'); expect(tearPart('biceps-femoris')).toBe('udo'); expect(tearPart('trapezius-gora')).toBeNull(); });
+  it('zapis o naderwaniu przetrwa odświeżenie, a uszkodzony znika', () => { const t = { at: new Date().toISOString(), part: 'lydka' as const }; expect(clean({ tear: t }).tear).toEqual(t); expect(clean({ tear: { at: 'x', part: 'lydka' } }).tear).toBeNull(); expect(clean({ tear: { ...t, part: 'nos' } }).tear).toBeNull(); expect(reduce(clean({ tear: t }), { t: 'tear', tear: null }).tear).toBeNull(); });
+  it('ucisk ma jedną górną granicę: 4 na 10', () => { for (const m of MUSCLES) expect(topOf(m.press), m.id).toBeLessThanOrEqual(4); });
 });
 
 describe('zakrzep na całej nodze', () => {

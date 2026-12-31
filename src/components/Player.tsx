@@ -25,6 +25,8 @@ export interface PStep {
   dots?: string;                                               // punkt kostny zaznaczony plamką po obu stronach, np. dołeczki nad pośladkami
   tendon?: string;                                                             // mięsień, którego ścięgno ma się napiąć przy kości
   ends?: { a: string[]; b: string[]; id?: string };                          // nauka: kości początku i końca mięśnia, w dwóch kolorach
+  pass?: { label: string; on: () => void };                    // przycisk zamiast „Dalej”: zapisuje odpowiedź i od razu idzie dalej
+  gate?: true;                                                 // pytania o bezpieczeństwo: nagłówek z wyborami czeka na następny krok
   block?: boolean;                                             // dopóki true, nie da się przejść dalej
   lay?: Lay | Clip;                                                   // ułożenie, w którym palec szuka miejsca
   first?: ReactNode; clock?: 'top';                            // first: ważne zdanie nad zegarem; clock: zegar przed opisem, gdy opis jest długi
@@ -97,13 +99,13 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
         <div className="flex items-center gap-2">
           <button type="button" className="btn btn-quiet" onClick={() => step(i - 1)} disabled={i === 0} aria-label="Poprzedni krok"><Icon name="back" className="size-5" /></button>
           <div className="flex flex-1 justify-center gap-1" aria-hidden="true">{steps.map((_, n) => <span key={n} className={`h-1.5 max-w-6 flex-1 rounded-full ${n === i ? 'bg-main' : n < i ? 'bg-main/45' : 'bg-line'}`} />)}</div>
-          {i < steps.length - (end ? 0 : 1) ? <button type="button" className="btn btn-main" disabled={!!s.block} onClick={() => step(i + 1)}>Dalej<Icon name="next" className="size-5" /></button> : <a className="btn btn-main" href={`#${(next ?? back).href}`}>{next ? next.label : 'Gotowe'}{next && <Icon name="next" className="size-5" />}</a>}
+          {i < steps.length - (end ? 0 : 1) ? <button type="button" className="btn btn-main" disabled={!!s.block && !s.pass} onClick={() => { s.pass?.on(); step(i + 1); }}>{s.pass?.label ?? 'Dalej'}<Icon name="next" className="size-5" /></button> : <a className="btn btn-main" href={`#${(next ?? back).href}`}>{next ? next.label : 'Gotowe'}{next && <Icon name="next" className="size-5" />}</a>}
         </div>}>
         {i > 0 && !last && steps.length > 1 ? <p className="truncate text-base text-mute">{`Krok ${i + 1} z ${steps.length}: `}<span className="font-semibold">{title}</span></p> : <p className="text-base font-semibold text-mute">{title}{!last && steps.length > 1 && <span className="block font-normal">{`Krok ${i + 1} z ${steps.length}`}</span>}</p>}
         {last ? end : (
           <div className="space-y-3">
             <h1 className="text-2xl" tabIndex={-1}>{s.t}</h1>
-            {i === 0 && sub}
+            {i === steps.findIndex((x) => !x.gate) && sub}
             {s.hands && <div className="flex items-center gap-2"><p className="flex flex-1 flex-wrap gap-x-2 rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep"><span>{GRIP[s.hands.grip]}:</span><span className="font-normal">{s.hands.via ? 'jeden długi, wolny ruch po strzałce' : MOTION[s.hands.motion]}</span></p>{!clip && s.pose !== 'stoi' && <button type="button" className="hud-btn min-h-12 shrink-0 shadow-none" aria-pressed={far} onClick={() => { stage?.far(!far); setFar(!far); }}>{far ? 'Z bliska' : 'Jak stać'}</button>}</div>}
             {where && !last && (s.hands || clip?.place) && <p className="flex items-center gap-2"><Icon name="body" className="size-5 shrink-0 text-main" />{where}.</p>}
             {s.hands && far && !clip && <p className="rounded-xl bg-main/8 px-3 py-2">{stanceOf(s.hands.grip, s.pose, s.at)}</p>}

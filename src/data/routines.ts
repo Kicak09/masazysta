@@ -11,7 +11,7 @@ const ASK_LEGS = ['Jedna noga spuchnięta, ciepła albo wyraźnie grubsza', 'Ost
 export const ROUTINES: Routine[] = [
   {
     id: 'bieganie-solo', sport: 'bieganie', who: 'sam', name: 'Wałek i piłka: nogi',
-    claim: 'Rolowanie daje mały efekt: nogi są trochę mniej obolałe, wyraźniej po dobie. Regeneracja nie przyspiesza.', need: ['Wałek', 'Piłka tenisowa'], ask: ASK_LEGS, masaz: { dla: ['bieganie', 'gory', 'pilka', 'skoki', 'narty', 'silownia-dol'], kiedy: ['po', 'jutro'], czuc: 'Wałek i piłka. Nacisk dobierasz rękami i drugą nogą.', max: 5 },
+    claim: 'Rolowanie daje mały efekt: nogi są trochę mniej obolałe, wyraźniej po dobie. Regeneracja nie przyspiesza.', need: ['Wałek', 'Mata', 'Piłka tenisowa', 'Ściana', 'Krzesło'], ask: ASK_LEGS, masaz: { dla: ['bieganie', 'gory', 'pilka', 'skoki', 'narty', 'silownia-dol'], kiedy: ['po', 'jutro'], czuc: 'Wałek i piłka. Nacisk dobierasz rękami i drugą nogą.', max: 5 },
     steps: [
       { name: 'Łydka na wałku', set: 'Usiądź na macie, łydka na wałku. Druga stopa stoi na macie, dłonie z tyłu.', t: 'Tocz się od połowy łydki do miejsca na szerokość dłoni pod kolanem. Drugą stopą i rękami odciążasz, najwyżej 4 na 10.', warn: 'Nie wjeżdżaj na Achillesa ani pod kolano.', sec: 45, both: true, clip: 'walek-lydka' },
       { name: 'Przód uda na wałku', set: 'Przewróć się na brzuch, wałek pod udem. Oprzyj się na przedramionach.', t: 'Tocz się powoli znad rzepki w stronę biodra. Druga noga leży obok wałka i pomaga się odepchnąć.', warn: 'Na rzepkę nie wjeżdżaj.', sec: 45, both: true, clip: 'walek-udo' },
@@ -60,22 +60,22 @@ export const ROUTINES: Routine[] = [
   },
   {
     id: 'plywanie-solo', sport: 'plywanie', who: 'sam', name: 'Piłka przy ścianie i rozciąganie',
-    claim: 'Barki mogą się na krótko łatwiej unosić. Nie ma badania, które pokazałoby mniej bólu barku u pływaków po automasażu.', need: ['Piłka tenisowa', 'Ściana', 'Mata'], ask: ['Ręka spuchnięta, sina albo ciężka', 'Bark uciekł albo coś w nim trzasnęło', 'Drętwieje ręka'], masaz: { dla: ['plywanie', 'silownia-gora', 'rakieta', 'wspinaczka'], kiedy: ['po', 'jutro'], czuc: 'Piłka na łopatkę, potem spokojne otwieranie klatki.', max: 5 },
+    claim: 'Barki mogą się na krótko łatwiej unosić. Nie ma badania, które pokazałoby mniej bólu barku u pływaków po automasażu.', need: ['Piłka tenisowa', 'Ściana', 'Krzesło', 'Mata', 'Futryna drzwi'], ask: ['Ręka spuchnięta, sina albo ciężka', 'Bark uciekł albo coś w nim trzasnęło', 'Drętwieje ręka'], masaz: { dla: ['plywanie', 'silownia-gora', 'rakieta', 'wspinaczka'], kiedy: ['po', 'jutro'], czuc: 'Piłka na łopatkę, potem spokojne otwieranie klatki.', max: 5 },
     steps: [
-      { name: 'Piłka na łopatce', t: 'Oprzyj się o piłkę łopatką i lekko uginaj kolana.', warn: 'Nie na sam kręgosłup.', sec: 40, both: true, clip: 'pilka-lopatka' },
-      { name: 'Klatka własną dłonią', t: 'Jedź płaską dłonią od mostka w stronę barku.', sec: 30, both: true, clip: 'klatka-sobie' },
-      { name: 'Otwieranie klatki', t: 'Leżąc na boku, otwórz rękę do tyłu i patrz za dłonią.', sec: 40, both: true, move: 'otwieranie-klatki' },
-      { name: 'Klatka przy futrynie', t: 'Oprzyj przedramię o futrynę i zrób mały krok do przodu.', sec: 30, both: true, move: 'rozciaganie-futryna' },
+      { name: 'Piłka na łopatce', set: 'Stań tyłem do ściany i włóż piłkę między ścianę a łopatkę.', t: 'Oprzyj się o piłkę łopatką i lekko uginaj kolana.', warn: 'Nie na sam kręgosłup.', sec: 40, both: true, clip: 'pilka-lopatka' },
+      { name: 'Klatka własną dłonią', set: 'Usiądź wygodnie na krześle.', t: 'Jedź płaską dłonią od mostka w stronę barku.', sec: 30, both: true, clip: 'klatka-sobie' },
+      { name: 'Otwieranie klatki', set: 'Połóż się na boku na macie.', t: 'Leżąc na boku, otwórz rękę do tyłu i patrz za dłonią.', sec: 40, both: true, move: 'otwieranie-klatki' },
+      { name: 'Klatka przy futrynie', set: 'Wstań i podejdź do futryny drzwi.', t: 'Oprzyj przedramię o futrynę i zrób mały krok do przodu.', sec: 30, both: true, move: 'rozciaganie-futryna' },
     ],
   },
   {
     id: 'rower-solo', sport: 'rower', who: 'sam', name: 'Wałek, biodra i kaptur',
     claim: 'Uda mogą szybciej odzyskać luz. Zmęczenie i forma na następną jazdę zostają bez zmian.', need: ['Wałek', 'Krzesło', 'Mata'], ask: ['Jedna łydka spuchnięta i ciepła', 'Ból w klatce albo duszność', 'Boli po upadku'], masaz: { dla: ['rower'], kiedy: ['po', 'jutro'], czuc: 'Uda, przód bioder, plecy i kark.', max: 5 },
     steps: [
-      { name: 'Przód uda na wałku', t: 'Tocz się powoli znad rzepki w stronę biodra, na przedramionach.', sec: 45, both: true, clip: 'walek-udo' },
-      { name: 'Przód biodra', t: 'W klęku na jednym kolanie podwiń miednicę i przesuń się do przodu.', sec: 30, both: true, move: 'rozciaganie-zginacza' },
-      { name: 'Kot', t: 'Zaokrąglij plecy na wydechu, opuść brzuch na wdechu.', sec: 45, move: 'kot' },
-      { name: 'Kaptur własną dłonią', t: 'Złap wałek między szyją a barkiem i powoli przechyl głowę w drugą stronę.', warn: 'Nie wciskaj palców w dół nad obojczykiem.', sec: 40, both: true, clip: 'kaptur-sobie' },
+      { name: 'Przód uda na wałku', set: 'Połóż się na brzuchu na macie, wałek pod udem.', t: 'Tocz się powoli znad rzepki w stronę biodra, na przedramionach.', sec: 45, both: true, clip: 'walek-udo' },
+      { name: 'Przód biodra', set: 'Uklęknij na macie na jednym kolanie.', t: 'W klęku na jednym kolanie podwiń miednicę i przesuń się do przodu.', sec: 30, both: true, move: 'rozciaganie-zginacza' },
+      { name: 'Kot', set: 'Oprzyj na macie kolana i dłonie.', t: 'Zaokrąglij plecy na wydechu, opuść brzuch na wdechu.', sec: 45, move: 'kot' },
+      { name: 'Kaptur własną dłonią', set: 'Usiądź wygodnie na krześle.', t: 'Złap wałek między szyją a barkiem i powoli przechyl głowę w drugą stronę.', warn: 'Nie wciskaj palców w dół nad obojczykiem.', sec: 40, both: true, clip: 'kaptur-sobie' },
     ],
   },
   ...MASAZE,

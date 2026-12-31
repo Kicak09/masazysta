@@ -2,6 +2,7 @@ import type { GearId, Side } from './types';
 import type { Case } from './engine/triage';
 import type { MyShoe, Run } from './engine/buty';
 import { cleanBack, type Back, type SportId } from './data/powrot';
+import type { Ocena } from './data/masaze';
 import type { Tear } from './engine/noga';
 import { cleanDone, type Dawn, type Done } from './engine/trening';
 
@@ -11,6 +12,8 @@ export interface AppState { v: 1; agreed: boolean; gear: GearId[]; sound: boolea
   big: boolean; log: Entry[]; draft: { k: Case; step: string } | null; shoes: MyShoe[]; runs: Run[]; back: Back | null; other: Partial<Record<SportId, Back>>; done: Done[]; mine: string[];
   /** Kiedy ostatnio skończył się dany masaż przed albo po sporcie: następnym razem apka proponuje inny. */
   masaze: Record<string, string>;
+  /** Jak było po tym masażu. */
+  oceny: Record<string, Ocena>;
   /** Kiedy odpowiedzi pasowały do zakrzepu. Do odwołania nie ma masażu nóg. */
   clot: string | null;
   /** Świeże naderwanie: ta część nogi czeka na badanie, więc bez ucisku. */
@@ -18,10 +21,10 @@ export interface AppState { v: 1; agreed: boolean; gear: GearId[]; sound: boolea
   /** Wiek osoby, którą boli: zdejmuje z listy pytania nie dla niej. */
   age: Age | null }
 export type Age = 'do17' | 'dorosly' | 'od50';
-export const EMPTY: AppState = { v: 1, agreed: false, gear: [], sound: true, big: false, log: [], draft: null, shoes: [], runs: [], back: null, other: {}, done: [], mine: [], masaze: {}, clot: null, tear: null, age: null };
+export const EMPTY: AppState = { v: 1, agreed: false, gear: [], sound: true, big: false, log: [], draft: null, shoes: [], runs: [], back: null, other: {}, done: [], mine: [], masaze: {}, oceny: {}, clot: null, tear: null, age: null };
 export type Action =
   | { t: 'agree' } | { t: 'gear'; id: GearId } | { t: 'sound' } | { t: 'big' } | { t: 'draft'; draft: AppState['draft'] }
-  | { t: 'age'; age: Age } | { t: 'log'; e: Entry } | { t: 'next'; id: string; next: number } | { t: 'note'; id: string; note: string } | { t: 'drop'; id: string } | { t: 'shoe'; shoe: MyShoe } | { t: 'unshoe'; id: string } | { t: 'run'; run: Run } | { t: 'unrun'; id: string } | { t: 'back'; back: Back | null; sport?: SportId } | { t: 'done'; d: Done } | { t: 'dawn'; ids: string[]; next: Dawn } | { t: 'masaz'; id: string; at: string } | { t: 'undone'; id: string } | { t: 'mine'; id: string } | { t: 'clot'; at: string | null } | { t: 'tear'; tear: AppState['tear'] } | { t: 'wipe' };
+  | { t: 'age'; age: Age } | { t: 'log'; e: Entry } | { t: 'next'; id: string; next: number } | { t: 'note'; id: string; note: string } | { t: 'drop'; id: string } | { t: 'shoe'; shoe: MyShoe } | { t: 'unshoe'; id: string } | { t: 'run'; run: Run } | { t: 'unrun'; id: string } | { t: 'back'; back: Back | null; sport?: SportId } | { t: 'done'; d: Done } | { t: 'dawn'; ids: string[]; next: Dawn } | { t: 'masaz'; id: string; at: string; ocena?: Ocena } | { t: 'undone'; id: string } | { t: 'mine'; id: string } | { t: 'clot'; at: string | null } | { t: 'tear'; tear: AppState['tear'] } | { t: 'wipe' };
 
 export function reduce(s: AppState, a: Action): AppState {
   switch (a.t) {
@@ -43,11 +46,11 @@ export function reduce(s: AppState, a: Action): AppState {
     case 'dawn': return { ...s, done: s.done.map((x) => (a.ids.includes(x.id) ? { ...x, next: a.next } : x)) };
     case 'undone': return { ...s, done: s.done.filter((x) => x.id !== a.id) };
     case 'mine': return { ...s, mine: s.mine.includes(a.id) ? s.mine.filter((x) => x !== a.id) : [...s.mine, a.id].slice(-60) };
-    case 'masaz': return { ...s, masaze: { ...s.masaze, [a.id]: a.at } };
+    case 'masaz': return { ...s, masaze: { ...s.masaze, [a.id]: a.at }, ...(a.ocena ? { oceny: { ...s.oceny, [a.id]: a.ocena } } : {}) };
     case 'clot': return { ...s, clot: a.at };
     case 'age': return { ...s, age: a.age };
     case 'tear': return { ...s, tear: a.tear };
-    case 'wipe': return { ...s, log: [], done: [], masaze: {}, draft: null, clot: null, tear: null };
+    case 'wipe': return { ...s, log: [], done: [], masaze: {}, oceny: {}, draft: null, clot: null, tear: null };
   }
 }
 const KEY = 'masazysta';
@@ -59,7 +62,8 @@ export function clean(x: unknown): AppState {
   const shoes = Array.isArray(o.shoes) ? o.shoes.filter((x): x is MyShoe => !!x && typeof x.id === 'string' && typeof x.name === 'string').map(({ km0, ...x }) => ({ ...x, name: x.name.replace(/^ASICS /, ''), model: typeof x.model === 'string' ? x.model : null, ...(typeof km0 === 'number' && km0 > 0 && km0 < 1e4 ? { km0 } : {}) })) : [];
   const runs = Array.isArray(o.runs) ? o.runs.filter((r): r is Run => !!r && typeof r.id === 'string' && typeof r.km === 'number' && r.km > 0 && num(r.pain) !== null && !Number.isNaN(Date.parse(r.at)) && shoes.some((x) => x.id === r.shoe)).map(({ am, ...r }) => ({ ...r, ...(typeof am === 'number' && num(am) !== null ? { am } : {}), places: Array.isArray(r.places) ? r.places : [], ...(r.spots && typeof r.spots === 'object' ? { spots: Object.fromEntries(Object.entries(r.spots).filter(([, v]) => num(v) !== null)) } : {}) })) : [];
   const masaze = Object.fromEntries(Object.entries(o.masaze && typeof o.masaze === 'object' ? o.masaze : {}).filter((e): e is [string, string] => typeof e[1] === 'string' && !Number.isNaN(Date.parse(e[1]))));
-  return { masaze, age: o.age === 'do17' || o.age === 'dorosly' || o.age === 'od50' ? o.age : null, v: 1, agreed: o.agreed === true, gear: Array.isArray(o.gear) ? o.gear : [], sound: o.sound !== false, big: o.big === true, log, draft, shoes, runs, back: cleanBack(o.back), other: Object.fromEntries((['plywanie', 'rower'] as const).flatMap((k) => { const b = cleanBack((o.other as Record<string, unknown> | undefined)?.[k]); return b ? [[k, b]] : []; })), done: cleanDone(o.done), mine: Array.isArray(o.mine) ? o.mine.filter((x): x is string => typeof x === 'string').slice(-60) : [], clot: typeof o.clot === 'string' && !Number.isNaN(Date.parse(o.clot)) ? o.clot : null, tear: o.tear && (o.tear.part === 'lydka' || o.tear.part === 'udo') && typeof o.tear.at === 'string' && !Number.isNaN(Date.parse(o.tear.at)) ? { at: o.tear.at, part: o.tear.part } : null };
+  const oceny = Object.fromEntries(Object.entries(o.oceny && typeof o.oceny === 'object' ? o.oceny : {}).filter((e): e is [string, Ocena] => e[1] === 'lzej' || e[1] === 'bez' || e[1] === 'gorzej'));
+  return { masaze, oceny, age: o.age === 'do17' || o.age === 'dorosly' || o.age === 'od50' ? o.age : null, v: 1, agreed: o.agreed === true, gear: Array.isArray(o.gear) ? o.gear : [], sound: o.sound !== false, big: o.big === true, log, draft, shoes, runs, back: cleanBack(o.back), other: Object.fromEntries((['plywanie', 'rower'] as const).flatMap((k) => { const b = cleanBack((o.other as Record<string, unknown> | undefined)?.[k]); return b ? [[k, b]] : []; })), done: cleanDone(o.done), mine: Array.isArray(o.mine) ? o.mine.filter((x): x is string => typeof x === 'string').slice(-60) : [], clot: typeof o.clot === 'string' && !Number.isNaN(Date.parse(o.clot)) ? o.clot : null, tear: o.tear && (o.tear.part === 'lydka' || o.tear.part === 'udo') && typeof o.tear.at === 'string' && !Number.isNaN(Date.parse(o.tear.at)) ? { at: o.tear.at, part: o.tear.part } : null };
 }
 export function load(): AppState { try { return clean(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return EMPTY; } }
 export function save(s: AppState): boolean { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }

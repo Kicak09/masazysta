@@ -30,12 +30,16 @@ export type Prop =
 export interface Anchor { on: V3 }
 export interface View { az: number; el: number; d: number; at: V3 }
 /** Dłoń drugiej osoby: trzyma, daje opór albo uciska miejsce, które jedzie razem z ciałem. `at` i `push` ze stania, `from` (skąd wychodzi przedramię) w układzie sceny. `own`: to ręka osoby na modelu, jej ramię dochodzi do dłoni samo. `dent`: o ile metrów skóra ugina się pod palcami, `wide`: jak szeroko, `say`: własny podpis dłoni, `lies`: dłoń leży na drugiej dłoni i sama skóry nie ugina. */
-export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'palec' | 'dwa' | 'talia' | 'opuszki' | 'szczypta' | 'chwyt' | 'nasada' | 'grzbiet' | 'wglab' | 'objecie'; hand?: 'R' | 'L'; part?: string; own?: true; fix?: true; say?: string; dent?(k: number): number; wide?: number; lies?: true; show?(k: number): number; slide?(k: number): V3 }
+export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'palec' | 'dwa' | 'talia' | 'opuszki' | 'szczypta' | 'chwyt' | 'nasada' | 'grzbiet' | 'wglab' | 'objecie'; hand?: 'R' | 'L'; part?: string; own?: true; fix?: true; say?: string; /** Pcha w tę stronę: przy dłoni jest strzałka. */ pcha?: true; /** Dłoń leży na ręczniku, a nie na skórze. */ recznik?: true; dent?(k: number): number; wide?: number; lies?: true; show?(k: number): number; slide?(k: number): V3 }
 /** Jeden ruch w pętli. `pose(k)` dostaje część cyklu 0–1. */
 export interface Motion {
   id: string; dur: number; pose(k: number): Pose; lift?: number;
   /** Rusza się osoba, a dłoń tylko stawia opór: strzałka i podpis mówią o osobie. */
   person?: true;
+  /** Kierunek pokazują strzałki przy dłoniach, więc bez łuku przy głowie albo stopie. */
+  bezLuku?: true;
+  /** Osoba, która pracuje, klęczy obok. */
+  kleczy?: true;
   /** Samo ułożenie, bez ruchu. Palec może wtedy szukać miejsca na tak ułożonym ciele. */
   still?: true;
   /** Bieg: która noga jest w podporze i w jakiej części. */

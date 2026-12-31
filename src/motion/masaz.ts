@@ -1,4 +1,4 @@
-import type { V3 } from './math';
+import { qm, ry, rz, turn, type V3 } from './math';
 import { both, CHAIR, clip, MATZ, names, near, onSide, prone, shot, sit, supine, tempo, MATX, PILLOW_SIDE } from './clips';
 import { SOLE } from './gait';
 import { raise } from './tests';
@@ -9,7 +9,9 @@ import type { Help, Motion, View } from './types';
  * Strona prawa. Osoba leży na stole, dłonie jadą razem z ciałem.
  */
 const BED = 0.6, h = (pose: Help['pose'], at: V3, push: V3, from: V3, hand: 'R' | 'L', say: string, more: Partial<Help> = {}): Help => ({ pose, at, push, from, hand, say, ...more });
-const bed = (m: Motion, hands: Help[]): Motion => ({ ...raise(m, BED), hands, place: 'stol' });
+const bed = (m: Motion, hands: Help[], bezLuku = false): Motion => ({ ...raise({ ...m, props: m.props?.map((p) => (p.kind === 'poduszka' ? { ...p, at: [p.at[0], p.at[1] + BED, p.at[2]] as V3 } : p)) }, BED), hands, place: 'stol', ...(bezLuku ? { bezLuku: true as const } : {}) });
+/** Osoba na boku, ułożona wzdłuż stołu: głowa tam, gdzie zawsze. */
+const along = (m: Motion): Motion => { const q = ry(90), v = (x: View): View => ({ ...x, az: x.az + 90, at: turn(q, x.at) }); return { ...m, pose: (k) => { const p = m.pose(k); return { ...p, at: turn(q, p.at!), q: qm(q, p.q!) }; }, props: m.props?.map((p) => (p.kind === 'poduszka' ? { ...p, at: turn(q, p.at), size: [p.size[2], p.size[1], p.size[0]] as V3 } : p)), view: v(m.view), views: m.views?.map((x) => ({ ...x, view: v(x.view) })) }; };
 const wave = (k: number, n: number) => Math.sin(k * n * 2 * Math.PI);
 /** Kołysanie: `n` pełnych ruchów w pętli, łagodny początek i koniec, żeby pętla się nie szarpała. */
 const sway = (k: number, n: number) => wave(k, n) * Math.min(1, k * 8, (1 - k) * 8);
@@ -28,17 +30,17 @@ const MAKE: Record<string, () => Motion> = {
   },
   'm-udo-przod-ruch': () => {
     const t = tempo([0.02, 1.4, 'Osoba prostuje kolano. Połóż dłoń na udzie i dociśnij'], [1, 4, 'Trzymaj miejsce, a osoba powoli zgina kolano'], [1, 1, 'Zatrzymajcie się na chwilę'], [0, 2.6, 'Odpuść nacisk, osoba prostuje kolano'], [0, 0.8, 'Przesuń dłoń o kawałek wyżej']);
-    return { ...clip('m-udo-przod-ruch', t, (s) => sit({ lean: -6, arms: both({ ramie: { zgiecie: -8, bok: 17 }, lokiec: 14, palce: 14 }), legs: { R: { biodro: { zgiecie: 88 }, kolano: 18 + 66 * s }, L: { biodro: { zgiecie: 88 }, kolano: 88 } } }), { props: [CHAIR], views: look('Udo', near(-48, 30, 1.7, [-0.08, 0.5, 0.35]), shot(-40, 12, 2.9, [0, 0.72, 0.15])) }), place: 'krzeslo',
+    return { ...clip('m-udo-przod-ruch', t, (s) => sit({ lean: -6, arms: both({ ramie: { zgiecie: -8, bok: 17 }, lokiec: 14, palce: 14 }), legs: { R: { biodro: { zgiecie: 88 }, kolano: 18 + 66 * s }, L: { biodro: { zgiecie: 88 }, kolano: 88 } } }), { props: [CHAIR], views: look('Udo', near(-48, 30, 1.7, [-0.08, 0.5, 0.35]), shot(46, 14, 2.9, [0, 0.68, 0.15])) }), place: 'krzeslo', kleczy: true,
       hands: [h('dlon', [-0.1, 0.585, 0.148], [0, 0, -1], [-0.6, 0.75, 0.55], 'R', 'dociska szeroko i trzyma miejsce', { dent: () => 0.012, wide: 0.055 })] };
   },
   'm-posladek-ruch': () => {
     const t = tempo([0.02, 1.4, 'Kolano zgięte. Oprzyj nasadę na górze pośladka, z boku'], [1, 2.6, 'Dociśnij i powoli odchylaj goleń na zewnątrz'], [-1, 4.2, 'W drugą stronę, przez środek'], [0, 2.2, 'Wróć na środek'], [0, 0.8, 'Odpuść i przesuń dłoń o kawałek']);
     return bed(clip('m-posladek-ruch', t, (s) => prone({ legs: { R: { biodro: { rot: 24 * s }, kolano: 88, kostka: { grzbiet: -10 } } } }), { props: [MATZ], views: look('Pośladek i goleń', near(132, 34, 2.1, [-0.05, 0.26, -0.15]), PRONE) }),
-      [h('nasada', [-0.135, 0.9, 0.0], [0.35, 0, 0.94], [-0.75, 0.85, 0.35], 'R', 'dociska przez cały ruch', { dent: () => 0.012, wide: 0.055 }), h('objecie', [-0.082, 0.14, 0.004], [0, 0, 1], [-0.8, 0.55, -0.2], 'L', 'odchyla goleń na boki')]);
+      [h('nasada', [-0.135, 0.9, 0.0], [0.35, 0, 0.94], [-0.75, 0.85, 0.35], 'R', 'dociska przez cały ruch', { dent: () => 0.012, wide: 0.055, recznik: true }), h('objecie', [-0.082, 0.14, 0.004], [0, 0, 1], [-0.8, 0.55, -0.2], 'L', 'odchyla goleń na boki')]);
   },
   'm-noga-wstrzasanie': () => {
     const t = tempo([1, 2, 'Jedna dłoń pod piętą, druga z góry na kostce. Unieś lekko'], [1, 2, 'Odchyl się: lekki, równy odciąg'], [1, 7, 'Potrząsaj drobno na boki. Fala idzie aż do biodra'], [0, 2, 'Zwolnij i odłóż nogę'], [0, 1, 'Odpocznij']);
-    return bed(clip('m-noga-wstrzasanie', t, (s, k) => { const q = k > 0.285 && k < 0.78 ? Math.sin(((k - 0.285) / 0.495) * 14 * 2 * Math.PI) * Math.min(1, (k - 0.285) * 16, (0.78 - k) * 16) : 0; return supine({ legs: { R: { biodro: { zgiecie: 15 * s, bok: 5 * s + 2.4 * q, rot: 5 * q }, kolano: 5 - 2 * q }, L: { biodro: { bok: 4 } } } }); }, { props: [MATZ], views: look('Cała noga', shot(-72, 26, 2.5, [-0.05, 0.22, 0.4]), BACK) }),
+    return bed(clip('m-noga-wstrzasanie', t, (s, k) => { const q = k > 0.285 && k < 0.78 ? Math.sin(((k - 0.285) / 0.495) * 14 * 2 * Math.PI) * Math.min(1, (k - 0.285) * 16, (0.78 - k) * 16) : 0; return supine({ legs: { R: { biodro: { zgiecie: 15 * s, bok: 5 * s + 2.4 * q, rot: 5 * q }, kolano: 5 - 2 * q }, L: { biodro: { bok: 4 } } } }); }, { props: [MATZ], views: names(['Dłonie', near(-64, 24, 1.35, [-0.1, 0.22, 0.72])], ['Cała noga', shot(-72, 26, 2.5, [-0.05, 0.22, 0.4])], ['Cała postać', BACK]) }),
       [h('dlon', [-0.08, 0.035, 0.002], [0, 0.25, 1], [-0.25, 0.1, 1], 'R', 'niesie piętę od spodu'), h('objecie', [-0.085, 0.085, 0.1], [0, -0.35, -1], [0.3, 0.6, 1], 'L', 'trzyma kostkę z góry')]);
   },
   'm-noga-kolysanie': () => {
@@ -48,8 +50,8 @@ const MAKE: Record<string, () => Motion> = {
   },
   'm-miednica-kolysanie': () => {
     const t = tempo([1, 1.4, 'Jedna dłoń na boku miednicy, druga płasko na plecach'], [1, 9, 'Lekko pchnij miednicę i pozwól jej wrócić samej'], [0, 1.4, 'Coraz mniej, aż ustanie']);
-    return bed(clip('m-miednica-kolysanie', t, (_, k) => { const q = sway(k, 9); return prone({ trunk: { ledzwie: [0, 2.2 * q, 0], klatka: [0, -1.4 * q, 0], glowa: [-6, 0, 24], szyja: [-8, 0, 18] }, legs: { R: { biodro: { rot: 9 * q, bok: 4 + q } }, L: { biodro: { rot: -9 * q, bok: 4 - q } } } }); }, { props: [MATZ], views: look('Miednica i plecy', near(122, 38, 2.0, [-0.04, 0.16, 0.05]), PRONE) }),
-      [h('dlon', [-0.168, 0.865, 0.045], [0.95, 0, 0.3], [-0.9, 0.7, -0.25], 'L', 'lekko pcha i czeka na powrót'), h('dlon', [-0.055, 1.12, -0.03], [0, 0, 1], [-0.75, 0.9, 0.5], 'R', 'leży obok kręgosłupa')]);
+    return bed(clip('m-miednica-kolysanie', t, (_, k) => { const q = sway(k, 9), p = prone({ trunk: { ledzwie: [0, 0, 1.6 * q], klatka: [0, 0, 1.6 * q], glowa: [-6, 0, 24], szyja: [-8, 0, 18] }, legs: { R: { biodro: { rot: 5 * q, bok: 4 } }, L: { biodro: { rot: -5 * q, bok: 4 } } } }), roll = rz(3.2 * q); return { ...p, at: turn(roll, p.at!), q: qm(roll, p.q!) }; }, { props: [MATZ, { kind: 'poduszka', at: [0, SOLE, 0.72], size: [0.42, 0.075, 0.12] }], views: look('Miednica i plecy', near(122, 38, 2.0, [-0.04, 0.16, 0.05]), PRONE) }),
+      [h('dlon', [-0.168, 0.865, 0.045], [0.95, 0, 0.3], [-0.9, 0.7, -0.25], 'L', 'lekko pcha i czeka na powrót', { pcha: true, recznik: true }), h('dlon', [-0.055, 1.12, -0.03], [0, 0, 1], [-0.75, 0.9, 0.5], 'R', 'leży obok kręgosłupa')], true);
   },
   'm-reka-wstrzasanie': () => {
     const t = tempo([1, 2, 'Obejmij nadgarstek i dół przedramienia. Unieś rękę w bok'], [1, 1.6, 'Lekki, równy odciąg. Nie nad głowę'], [1, 7, 'Potrząsaj drobno w górę i w dół'], [0, 2, 'Zwolnij i odłóż rękę'], [0, 1, 'Odpocznij']);
@@ -59,12 +61,12 @@ const MAKE: Record<string, () => Motion> = {
   'm-klatka-ruch': () => {
     const t = tempo([0.02, 1.4, 'Płaska dłoń tuż pod obojczykiem, bliżej barku. Dociśnij lekko'], [1, 4, 'Trzymaj miejsce i powoli odsuwaj rękę w bok'], [1, 1, 'Zatrzymaj przy pierwszym oporze'], [0, 2.6, 'Odpuść i wróć z ręką'], [0, 0.8, 'Przesuń dłoń o kawałek']);
     return bed(clip('m-klatka-ruch', t, (s) => supine({ arms: { R: { ramie: { bok: 34 + 46 * s, zgiecie: 6 }, lokiec: 20, palce: 18 } } }), { props: [MATZ], views: look('Klatka i ręka', near(34, 42, 1.8, [-0.2, 0.2, -0.42]), BACK) }),
-      [h('dlon', [-0.112, 1.295, 0.172], [0.1, 0, -1], [0.55, 0.85, 0.55], 'L', 'trzyma miejsce pod obojczykiem', { dent: () => 0.006, wide: 0.045 }), h('objecie', [-0.24, 1.1, 0.07], [0.95, 0, 0], [-0.8, 0.35, 0.75], 'R', 'odsuwa rękę w bok')]);
+      [h('dlon', [-0.112, 1.262, 0.172], [0.1, 0, -1], [0.1, 0.75, 0.8], 'R', 'trzyma miejsce pod obojczykiem', { dent: () => 0.006, wide: 0.045 }), h('objecie', [-0.24, 1.1, 0.07], [0.95, 0, 0], [-0.8, 0.35, 0.75], 'L', 'odsuwa rękę w bok')]);
   },
   'm-bok-plecow-ruch': () => {
     const t = tempo([0.02, 1.4, 'Nasada dłoni na boku pleców, szerokość dłoni pod pachą'], [1, 4, 'Trzymaj miejsce i powoli prowadź rękę w stronę głowy'], [1, 1, 'Zatrzymaj przy pierwszym oporze'], [0, 2.6, 'Odpuść nacisk i wróć z ręką'], [0, 0.8, 'Przesuń dłoń o kawałek']);
-    return { ...raise(clip('m-bok-plecow-ruch', t, (s) => onSide({ arms: { R: { ramie: { zgiecie: 62 + 62 * s, bok: 4, rot: 14 }, lokiec: 58, palce: 14 } }, legs: { R: { biodro: { zgiecie: 44, bok: 4 }, kolano: 66 }, L: { biodro: { zgiecie: 34 }, kolano: 60 } } }), { props: [MATX, PILLOW_SIDE], views: look('Bok pleców', near(168, 36, 1.9, [0.3, 0.34, 0]), shot(160, 22, 3.3, [0, 0.3, 0])) }), BED), place: 'stol',
-      hands: [h('dlon', [-0.15, 1.13, 0.015], [0.85, 0, 0.5], [-0.35, 0.75, -0.8], 'L', 'trzyma miejsce na mięśniu', { dent: () => 0.008, wide: 0.05 }), h('objecie', [-0.232, 1.09, 0.07], [0.95, 0, 0], [0.35, 0.9, -0.5], 'R', 'prowadzi rękę w stronę głowy')] };
+    return bed(along(clip('m-bok-plecow-ruch', t, (s) => onSide({ arms: { R: { ramie: { zgiecie: 62 + 62 * s, bok: 4, rot: 14 }, lokiec: 58, palce: 14 } }, legs: { R: { biodro: { zgiecie: 44, bok: 4 }, kolano: 66 }, L: { biodro: { zgiecie: 34 }, kolano: 60 } } }), { props: [MATX, PILLOW_SIDE], views: look('Bok pleców', near(168, 36, 1.9, [0.3, 0.34, 0]), shot(160, 22, 3.3, [0, 0.3, 0])) })),
+      [h('dlon', [-0.15, 1.13, 0.015], [0.85, 0, 0.5], turn(ry(90), [-0.35, 0.75, -0.8]), 'L', 'trzyma miejsce na mięśniu', { dent: () => 0.008, wide: 0.05 }), h('objecie', [-0.232, 1.09, 0.07], [0.95, 0, 0], turn(ry(90), [0.35, 0.9, -0.5]), 'R', 'prowadzi rękę w stronę głowy')]);
   },
   'm-przedramie-ruch': () => {
     const t = tempo([0.02, 1.4, 'Kciuk na środku przedramienia, od strony dłoni. Dociśnij lekko'], [1, 3.6, 'Trzymaj miejsce i powoli odginaj dłoń do tyłu'], [1, 1, 'Zatrzymaj przy pierwszym oporze'], [0, 2.4, 'Odpuść nacisk i dłoń'], [0, 0.8, 'Przesuń kciuk o kawałek w stronę łokcia']);

@@ -40,7 +40,7 @@ export function Pain({ sub }: { sub: string | undefined }) {
   const { state, dispatch } = useApp(); const { stage } = useStage();
   const k = state.draft?.k ?? newCase(), step = (ORDER.includes(sub as StepId) && (k.places.length || sub === 'sport' || sub === 'miejsce') ? sub : 'sport') as StepId;
   const put = (p: Partial<Case>, next: string = step) => dispatch({ t: 'draft', draft: { k: { ...k, ...p }, step: next } });
-  const [back, setBack] = useState(() => k.places.some((p) => PLACE[p]!.at[1] > -40)); const [near, setNear] = useState<string[]>([]); const [none, setNone] = useState(() => !!k.clear); const [forgot, setForgot] = useState(false), [close, setClose] = useState(k.places.length > 0), [adding, setAdding] = useState(false), tapped = useRef<string | null>(null);
+  const [back, setBack] = useState(() => k.places.some((p) => PLACE[p]!.at[1] > -40)); const [near, setNear] = useState<string[]>([]); const [none, setNone] = useState(() => !!k.clear); const [forgot, setForgot] = useState(false), [close, setClose] = useState(k.places.length > 0), [adding, setAdding] = useState(false), tapped = useRef<string | null>(null), wide = useRef(false);
   const test = useMemo(() => (step === 'testy' ? nextTest(k) : null), [step, k]); const [area, setArea] = useState<Place['group'] | null>(null); const picking = step === 'miejsce', zoom = step !== 'sport' && (!picking || (close && k.places.length > 0));
   const focus = picking ? k.places.at(-1) : k.places[0]; const set = (places: string[], side: Side = k.side, dots: Case['dots'] = k.dots, mid: { both: Case['both'] } = { both: k.both }) => put({ places, side, both: mid.both, dots: Object.fromEntries(Object.entries(dots ?? {}).filter(([p]) => places.includes(p))), gates: [], tests: {}, clear: undefined });
   /** Przejście do części ciała: kamera podjeżdża, a miejsce wskazuje już palec. */
@@ -48,7 +48,7 @@ export function Pain({ sub }: { sub: string | undefined }) {
 
   useEffect(() => { // co widać
     if (!stage || test) return; 
-    const g = focus && zoom ? PLACE[focus]!.group : picking ? area : null; stage.set({ ...BARE, pose: 'stoi', move: g && SPREAD.includes(g) ? OPEN : null, marks: painMarks(stage, k), labels: focus && zoom ? [spot(stage, k, focus, k.side)].map((q) => ({ at: q.at, d: q.n.clone().negate(), text: PLACE[focus]!.name, tone: 'stop' as const })) : [] });
+    const g = focus && zoom ? PLACE[focus]!.group : picking ? area : null; if (!(picking && zoom && focus && tapped.current === focus)) wide.current = !!g && SPREAD.includes(g); /* po stuknięciu ciało też zostaje w tej samej pozie, inaczej wyjeżdża spod palca */ stage.set({ ...BARE, pose: 'stoi', move: wide.current ? OPEN : null, marks: painMarks(stage, k), labels: focus && zoom ? [spot(stage, k, focus, k.side)].map((q) => ({ at: q.at, d: q.n.clone().negate(), text: PLACE[focus]!.name, tone: 'stop' as const })) : [] });
   }, [stage, k.places, k.dots, k.side, k.both, step, test?.id, zoom, area]); // eslint-disable-line
   useEffect(() => { // kamera
     if (!stage || test) return; if (picking && focus && tapped.current === focus && zoom) return; /* po stuknięciu kamera zostaje tam, gdzie palec */ if (!zoom || !focus) { const T = stage.place('brzuch', 'R').at.clone().set(0, 0.92, 0); stage.look({ at: T, d: 3.3, az: back ? 180 : 0, el: 3 }); return; }

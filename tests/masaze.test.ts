@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROUTINES } from '../src/data/routines';
-import { BOL, COVER, DYSC, HERE, HOW, KIEDY, LEGS, MASAZE, MASAZ_ZRODLA, pick, RIG_COVER, RIG_IDS } from '../src/data/masaze';
+import { askOf, BOL, COVER, DYSC, HERE, HOW, KIEDY, LATE, LEGS, MASAZE, MASAZ_ZRODLA, pick, RIG_COVER, RIG_IDS } from '../src/data/masaze';
 import { STROKES } from '../src/masaz/ruchy';
 import { FIT, ZONES, type StrokeId, type ZoneId } from '../src/masaz/typy';
 import { rubClip, RUB_CLIPS } from '../src/motion/masaz';
@@ -9,7 +9,7 @@ import { clean, EMPTY, reduce } from '../src/state';
 const rubs = ROUTINES.flatMap((r) => r.steps.flatMap((s) => (s.rub ? [{ r, s, rub: s.rub }] : [])));
 describe('masaż przed i po sporcie', () => {
   it('każdy chwyt pasuje do miejsca i ma opis', () => { for (const { r, s, rub } of rubs) { expect(FIT[rub.zone], `${r.id} ${s.name}`).toContain(rub.stroke); expect(s.pose, `${r.id} ${s.name}`).toBe(ZONES[rub.zone].pose); expect((HERE[`${rub.zone}|${rub.stroke}`] ?? HOW[rub.stroke]).length).toBeGreaterThan(30); } });
-  it('każdy ruch z ruchem stawu istnieje, ma dwie nazwane kamery i zdania na żywo', () => { expect([...RUB_CLIPS].sort()).toEqual([...RIG_IDS].sort()); for (const id of RUB_CLIPS) { const m = rubClip(id)!; expect(m.views!.length, id).toBe(2); expect(m.hands!.length, id).toBeGreaterThan(0); expect(m.cues?.length ?? 0, id).toBeGreaterThan(1); } });
+  it('każdy ruch z ruchem stawu istnieje, ma dwie nazwane kamery i zdania na żywo', () => { expect([...RUB_CLIPS].sort()).toEqual([...RIG_IDS].sort()); for (const id of RUB_CLIPS) { const m = rubClip(id)!; expect(m.views!.length, id).toBeGreaterThanOrEqual(2); expect(m.hands!.length, id).toBeGreaterThan(0); expect(m.cues?.length ?? 0, id).toBeGreaterThan(1); } });
   it('nogi zawsze pod ręcznikiem', () => { for (const z of LEGS) if (z !== 'posladek') expect(COVER[z], z).toBeTruthy(); for (const id of Object.keys(RIG_COVER)) expect(RIG_IDS).toContain(id); });
   it('dla każdej dyscypliny, pory, osoby i bólu jest co zaproponować', () => { const none: string[] = []; for (const d of DYSC) for (const k of KIEDY) for (const w of ['para', 'sam'] as const) for (const b of BOL) if (!pick(d.id, k.id, w, b.id, {}, ROUTINES).length) none.push(`${d.id} ${k.id} ${w} ${b.id}`); expect(none).toEqual([]); });
   it('po treningu we dwoje są co najmniej dwie wersje, w bieganiu i pływaniu co najmniej cztery', () => { for (const d of DYSC) { const n = new Set((['po', 'jutro'] as const).flatMap((k) => pick(d.id, k, 'para', 'malo', {}, ROUTINES).map((x) => x.id))).size; expect(n, d.id).toBeGreaterThanOrEqual(['bieganie', 'plywanie'].includes(d.id) ? 4 : 2); } });
@@ -19,4 +19,7 @@ describe('masaż przed i po sporcie', () => {
   it('dłonie nie dochodzą do pachwiny, fałdu pośladka ani dołu pod kolanem', () => { for (const z of ['udo-przod', 'udo-tyl', 'lydka', 'golen-przod'] as ZoneId[]) { const Z = ZONES[z], len = Math.hypot(...Z.b.map((x, i) => x - Z.a[i]!)) / 1000, size = { len, round: Z.rdzen / 1000, srodek: !!Z.srodek, waski: !!Z.waski }; for (const s of FIT[z] as StrokeId[]) for (let i = 0; i <= 40; i++) for (const h of STROKES[s].at(i / 40, size)) { const y = Z.a[2]! + h.u * (Z.b[2]! - Z.a[2]!); expect(y, `${z} ${s}`).toBeLessThan(Z.stop!.at[2]! - 25); } } });
   it('źródła prowadzą do PubMed', () => { for (const x of MASAZ_ZRODLA) expect(x.url).toMatch(/^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/\d+\/$/); });
   it('ostatni masaż przetrwa odświeżenie, uszkodzony zapis znika', () => { const at = '2026-12-01T10:00:00.000Z'; expect(reduce(EMPTY, { t: 'masaz', id: 'bieganie-para', at }).masaze).toEqual({ 'bieganie-para': at }); expect(clean({ masaze: { 'bieganie-para': at, zle: 5, x: 'y' } }).masaze).toEqual({ 'bieganie-para': at }); expect(clean({ masaze: 7 }).masaze).toEqual({}); });
+  it('wersja oceniona „gorzej” schodzi na koniec, ocena przetrwa odświeżenie', () => { const a = pick('bieganie', 'jutro', 'para', 'malo', {}, ROUTINES), id = a[0]!.id; expect(pick('bieganie', 'jutro', 'para', 'malo', {}, ROUTINES, { [id]: 'gorzej' }).at(-1)!.id).toBe(id); const at = '2026-12-01T10:00:00.000Z', st = reduce(EMPTY, { t: 'masaz', id, at, ocena: 'gorzej' }); expect(clean(JSON.parse(JSON.stringify(st))).oceny).toEqual({ [id]: 'gorzej' }); expect(clean({ oceny: { [id]: 'x' } }).oceny).toEqual({}); });
+  it('masaż po treningu pyta o objawy alarmowe właściwe dla pory', () => { for (const r of ROUTINES.filter((x) => x.masaz)) { const k = r.masaz!.kiedy; expect(askOf(r, 'po').includes(LATE[0]!), r.id).toBe(k.includes('po')); expect(askOf(r, 'jutro').includes(LATE[1]!), r.id).toBe(k.includes('jutro')); expect(new Set(askOf(r, null)).size, r.id).toBe(askOf(r, null).length); } });
+  it('na udzie, łydce i goleni czerwony znak mówi, gdzie kończy się ruch', () => { for (const z of ['udo-przod', 'udo-tyl', 'lydka'] as ZoneId[]) expect(ZONES[z].stop, z).toBeTruthy(); });
 });

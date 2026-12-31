@@ -49,6 +49,8 @@ function patch(m: THREE.MeshStandardMaterial, u: Uniforms, vp: string, vb: strin
     s.fragmentShader = FRAG + fp + '\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${fb}`).replace('#include <opaque_fragment>', `${after}\n#include <opaque_fragment>`);
   };
 }
+/** Ręcznik ugina się pod dłonią tak samo jak skóra pod nim. */
+export function towelMaterial(m: THREE.MeshStandardMaterial, u: Uniforms): void { patch(m, u, '', '', '', '', '1.'); }
 /** Skóra: kolor z wierzchołków, plamy (ból, emocje, strefy), okno z wyraźnym brzegiem. */
 export function skinMaterial(u: Uniforms): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, metalness: 0 });

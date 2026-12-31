@@ -110,6 +110,8 @@ export interface Zone { id: string; name: string; what: string; harm: string; in
 export interface RoutineStep { name: string; sub?: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; mid?: true; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; edge?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose;
   /** Masaż większego miejsca obiema dłońmi: gdzie i jaką techniką. */
   rub?: { zone: ZoneId; stroke: StrokeId };
+  /** Co ile sekund jeden ruch, gdy na ekranie jest zwolniony: kropka miga w tym rytmie. */
+  rytm?: number;
   /** Zmiana ułożenia przed drugą stroną, np. przewrócenie się na drugi bok. */
   obrot?: string }
 /** Dyscypliny, po których i przed którymi można zrobić masaż. */

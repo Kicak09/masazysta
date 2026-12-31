@@ -9,7 +9,7 @@ import { PLACE } from '../data/places';
 import { base, blocked, dirToScene, loadBody, nearestSkin, spineTip, through, toScene, type BodyData, type Chunk } from './body';
 import { blanket } from './blanket';
 import { EMPTY } from './empty';
-import { boneMaterial, ghostMaterial, makeUniforms, MAX_M, muscleMaterial, skinMaterial, vesselMaterial, type Uniforms } from './materials';
+import { boneMaterial, ghostMaterial, makeUniforms, MAX_M, muscleMaterial, skinMaterial, towelMaterial, vesselMaterial, type Uniforms } from './materials';
 import { Hand, POSES, type Fit, type PoseDef } from './hands';
 import { mix, Settler, type Dent } from './uklada';
 import { active, plan, ribbon, Signs, type Role, type Touch } from './znaki';
@@ -21,8 +21,8 @@ import type { Help, Motion as Move, View } from '../motion/types';
 import type { Pose as Pose3 } from '../motion/rig';
 import { Finder, type Trace } from './finder';
 import type { Where } from '../engine/droga';
-import { Masaz, type Rub } from './masaz';
-import { ZONES } from '../masaz/typy';
+import { Masaz, TOWEL, type Rub } from './masaz';
+import { ZONES, type ZoneId } from '../masaz/typy';
 import { NAMES, underSkin } from '../data/podskora';
 
 const D = Math.PI / 180, SVG = 'http://www.w3.org/2000/svg';
@@ -223,7 +223,7 @@ export class Stage {
     if (!m?.hands || !this.rig.on) return; const k = this.moveT / m.dur; if (o) m.hands.forEach((x, i) => { const h = this.hands[x.hand === 'L' ? 1 : 0]!, f = o[i]; if (!f) return; h.pose(POSES[x.pose], f.lies, new THREE.Vector3(...f.at), new THREE.Vector3(...f.push), new THREE.Vector3(...f.from)); h.follow(f.arm, TO_BODY); h.fade = 1; });
     m.hands.forEach((x, i) => {
       if (o?.[i] || (x.show && x.show(k) < 0.01)) return; const h = this.hands[(x.hand ?? (i ? 'L' : 'R')) === 'R' ? 0 : 1]!, g = this.touch(m, x, i, k), p = POSES[x.pose]; if (g.dent && !x.lies) { this.u.uC.value[i]!.set(g.dent.at.x, g.dent.at.y, g.dent.at.z, g.dent.r); this.u.uD.value[i]!.set(g.dent.d.x, g.dent.d.y, g.dent.d.z, g.dent.deep); }
-      h.short = !!m.probe; h.pose(p, this.phase(m, x, i, k, h), g.at, g.d, g.from); h.fade = x.show ? x.show(k) : m.probe && !i && !m.still && this.show.vessels && this.show.layer ? 0.3 : m.probe && !i && !m.still && x.pose === 'opuszki' && !x.fix ? 1 - 0.5 * smooth(Math.max(0, Math.min(1, m.flex?.(k) ?? 0))) : 1; // w szczycie ruchu dłoń robi się przejrzysta, żeby było widać, co się rusza
+      h.short = !!m.probe; h.pose(p, this.phase(m, x, i, k, h), x.recznik ? g.at.clone().addScaledVector(g.d, -TOWEL) : g.at, g.d, g.from); h.fade = x.show ? x.show(k) : m.probe && !i && !m.still && this.show.vessels && this.show.layer ? 0.3 : m.probe && !i && !m.still && x.pose === 'opuszki' && !x.fix ? 1 - 0.5 * smooth(Math.max(0, Math.min(1, m.flex?.(k) ?? 0))) : 1; // w szczycie ruchu dłoń robi się przejrzysta, żeby było widać, co się rusza
     });
     this.props.elbows = this.hands.map((h) => (h.root.visible ? h.elbow.clone() : null));
   }
@@ -265,7 +265,7 @@ export class Stage {
     const marks: Mark[] = [...s.marks]; if (s.zones) for (const z of Object.values(b.marks.strefy)) { const n = nearestSkin(b, toScene(z.c)); marks.push({ at: n.at, r: z.r / 1000 * 1.15, color: '#d23b2e', a: 0.8, style: 1 }); }
     const c = new THREE.Color(); marks.slice(0, MAX_M).forEach((m, i) => { this.u.uM.value[i]!.set(m.at.x, m.at.y, m.at.z, m.r); c.set(m.color); this.u.uMc.value[i]!.set(c.r, c.g, c.b, m.a); this.u.uMs.value[i] = m.style ?? 0; }); this.u.uMn.value = Math.min(MAX_M, marks.length);
     this.ring.visible = !!s.ring && !s.move; if (s.ring) { const p = this.point(s.ring.point, s.ring.side); this.ring.position.copy(open || s.layer > 0 ? p.q : p.s).addScaledVector(p.d, -0.003); this.ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), p.d.clone().negate()); }
-    const bl = s.blanket && (s.pose !== 'stoi' || s.move) && s.layer === 0 ? s.blanket : null, back = s.pose === 'brzuch' || (!!s.move && new THREE.Vector3(0, 0, 1).applyQuaternion(new THREE.Quaternion(...(s.move.pose(0).q ?? [0, 0, 0, 1]))).y < -0.5), key = bl ? `${back}|${bl}` : ''; if (key !== this.cover.key) { if (this.cover.mesh) { this.man.remove(this.cover.mesh); this.cover.mesh.geometry.dispose(); } this.cover = { key, mesh: bl ? blanket(b, back ? -1 : 1, bl[0], bl[1]) : null }; if (this.cover.mesh) this.man.add(this.cover.mesh); }
+    const bl = s.blanket && (s.pose !== 'stoi' || s.move) && s.layer === 0 ? s.blanket : null, back = s.pose === 'brzuch' || (!!s.move && new THREE.Vector3(0, 0, 1).applyQuaternion(new THREE.Quaternion(...(s.move.pose(0).q ?? [0, 0, 0, 1]))).y < -0.5), key = bl ? `${back}|${bl}` : ''; if (key !== this.cover.key) { if (this.cover.mesh) { this.man.remove(this.cover.mesh); this.cover.mesh.geometry.dispose(); } this.cover = { key, mesh: bl ? blanket(b, back ? -1 : 1, bl[0], bl[1], (m) => towelMaterial(m, this.u)) : null }; if (this.cover.mesh) this.man.add(this.cover.mesh); }
     this.arrows.clear(); for (const a of s.arrows) this.arrows.add(arrow(a)); if (s.pins) for (const p of s.pins) this.arrows.add(pin(p)); if (s.ring && s.layer > 0 && !s.move) { const p = this.point(s.ring.point, s.ring.side); this.arrows.add(pin({ at: p.s, q: p.q, color: '#0d8f83' })); }
   }
 
@@ -306,6 +306,8 @@ export class Stage {
     const m = this.masaz; if (r && m && m.rub.zone === r.zone && m.rub.stroke === r.stroke && m.rub.side === r.side) return; if (!r && !m) return;
     this.outline(r); this.masaz = r ? new Masaz(this.body, r, this.hands, this.settler, this.u, this.signs) : null; this.workT = 0; this.pressNow = 0; this.cueWas = -1; this.crewKey = null; this.signs.clear(); this.invalidate();
   }
+  /** Tu zdejmujesz dłonie: miejsce na skórze i dlaczego. */
+  zoneStop(z: ZoneId, side: Side): { at: THREE.Vector3; t: string } | null { const s = ZONES[z].stop; if (!s) return null; const p = toScene(s.at); if (side === 'L') p.x *= -1; return { at: nearestSkin(this.body, p).at, t: s.t }; }
   /** Zarys masowanych mięśni na skórze. */
   private outline(r: Rub | null): void {
     this.u.uZ.value = r ? 1 : 0; if (!r) return; const g = this.skin.geometry, n = this.body.skin.pos.length / 3, id = this.under ??= underSkin(), want = new Set(ZONES[r.zone].muscles.map((m) => NAMES.indexOf(m) + 1)), p = this.body.skin.pos, mid = ZONES[r.zone].srodek, s = r.side === 'R' ? -1 : 1, za = ZONES[r.zone].a[2] / 1000, zb = ZONES[r.zone].b[2] / 1000, lo = Math.min(za, zb) - 0.3, hi = Math.max(za, zb) + 0.13; let v = new Float32Array(n); for (let i = 0; i < n; i++) if (want.has(id[i]!) && (mid || p[i * 3]! * s > 0) && p[i * 3 + 1]! > lo && p[i * 3 + 1]! < hi) v[i] = 1;
@@ -324,7 +326,7 @@ export class Stage {
   get rubCues() { return this.masaz?.cues ?? []; }
   /** Ujęcie masażu: cała okolica i obie dłonie, z drugiej strony niż masażysta. */
   lookRub(view: 'dlonie' | 'gora' | 'calosc' = 'dlonie', cut = false): void {
-    const m = this.masaz; if (!m) return; const at = m.centre, n = m.plat.n.clone(); if (view === 'gora') { this.look({ at, n: n.clone().addScaledVector(m.plat.s, -0.12), d: 1.15 }, cut); return; } this.look({ at, n: n.clone().multiplyScalar(0.8).addScaledVector(m.plat.s, m.stroke.sign === 'droga' ? -0.55 : -0.3).addScaledVector(m.plat.t, m.stroke.sign === 'droga' ? 0.35 : 0.5).normalize(), d: 1.12 }, cut);
+    const m = this.masaz; if (!m) return; const at = m.centre, n = m.plat.n.clone(); if (view === 'gora') { this.look({ at, n: n.clone().addScaledVector(m.plat.s, -0.12), d: 1.15 }, cut); return; } const sg = m.stroke.sign, [un, us, ut] = sg === 'droga' && !(m.rub.zone === 'przedramie' && m.stroke.id === 'kciuki') ? [0.8, -0.55, 0.35] : sg === 'poprzek' ? [0.85, -0.12, 0.55] : sg === 'unies' ? [0.6, -0.62, 0.42] : m.rub.zone === 'przedramie' ? [0.6, 0.35, 0.85] : [0.8, -0.3, 0.5]; /* strzałka ma być widoczna z boku, a nie od czubka */ this.look({ at, n: n.clone().multiplyScalar(un!).addScaledVector(m.plat.s, us!).addScaledVector(m.plat.t, ut!).normalize(), d: 1.12 }, cut);
   }
   private animate(dt: number): boolean {
     if (this.masaz) return this.rubbing(dt);
@@ -411,7 +413,7 @@ export class Stage {
   private crew(goal: Reach[]): void {
     const at = this.spot, key = this.show.move?.id ?? this.show.rub ?? this.show.work ?? null, m = this.man.matrixWorld; if (!at || this.poseK < 1) { if (this.person.pose) this.person.stand(null, 0); this.crewKey = null; return; }
     const now = this.seen(); if (this.show.move) goal = this.seen(); this.man.updateMatrixWorld(); const w = (l: Reach[]) => l.map((x) => ({ side: x.side, elbow: x.elbow.applyMatrix4(m), wrist: x.wrist.applyMatrix4(m) })); const mean = (l: Reach[]) => l.reduce((s, x) => s.add(x.elbow), new THREE.Vector3()).divideScalar(l.length || 1);
-    const g = w(goal), n = w(now); if (this.crewKey !== key && g.length) { this.crewKey = key; const all = this.show.move ? w(this.sweep(this.show.move)) : g, solid = this.solid(), sit = this.show.work?.grip === 'oburacz' && this.show.work.point === 'dlon', put = this.show.move?.props?.some((p) => (p.kind === 'mata' && p.long === 'x') || (p.kind === 'poduszka' && p.size[0] > 1.5)) ? stanceAlongX : (a: Reach[], b: Place, c: number, d: [THREE.Vector3, number][]) => stance(a, b, c, d, sit), first = put(g, at, 0, solid), far = stretch(first, all) > 0.52; this.person.stand(far ? put(all, at, 0, solid) : first, 0); this.crewAt.copy(mean(far ? all : g)); this.uncross(g, key); this.onCrew?.(this.whereabouts()); } if (!n.length) return; const go = mean(n).sub(this.crewAt).setY(0), f = this.person.pose?.face; if (f) go.addScaledVector(f, -go.dot(f)); this.standing2 = { n, go: go.multiplyScalar(0.85) }; this.person.hold(n, smooth((this.cur.d - 1.7) / 0.6), this.standing2.go);
+    const g = w(goal), n = w(now); if (this.crewKey !== key && g.length) { this.crewKey = key; const all = this.show.move ? w(this.sweep(this.show.move)) : g, solid = this.solid(), sit = this.show.move?.kleczy ? 'kleczy' as const : this.show.work?.grip === 'oburacz' && this.show.work.point === 'dlon', put = this.show.move?.props?.some((p) => (p.kind === 'mata' && p.long === 'x') || (p.kind === 'poduszka' && p.size[0] > 1.5)) ? stanceAlongX : (a: Reach[], b: Place, c: number, d: [THREE.Vector3, number][]) => stance(a, b, c, d, sit), first = put(g, at, 0, solid), far = stretch(first, all) > 0.52; this.person.stand(far ? put(all, at, 0, solid) : first, 0); this.crewAt.copy(mean(far ? all : g)); this.uncross(g, key); this.onCrew?.(this.whereabouts()); } if (!n.length) return; const go = mean(n).sub(this.crewAt).setY(0), f = this.person.pose?.face; if (f) go.addScaledVector(f, -go.dot(f)); this.standing2 = { n, go: go.multiplyScalar(0.85) }; this.person.hold(n, smooth((this.cur.d - 1.7) / 0.6), this.standing2.go);
   }
   private seen(): Reach[] { return this.hands.flatMap((h, i): Reach[] => (h.root.visible ? [{ side: i ? 'L' : 'R', elbow: h.elbow.clone(), wrist: h.wrist.clone() }] : [])); }
   /** Gdzie są ręce przez cały ruch, a nie tylko w pierwszej chwili: stamtąd terapeuta musi dosięgnąć także na końcu. */

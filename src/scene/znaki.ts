@@ -37,13 +37,13 @@ export class Signs {
   readonly group = new THREE.Group(); private items = new Map<string, Item>(); private arcs: { g: THREE.Group; back: THREE.Group; top: number }[] = [];
   clear(): void { for (const x of this.items.values()) wipe(x.g); this.items.clear(); this.was.clear(); for (const a of this.arcs) { wipe(a.g); wipe(a.back); } this.arcs = []; }
   private item(id: string, kind: Kind, along?: THREE.Vector3[]): THREE.Group {
-    let x = this.items.get(id); if (!x || x.kind !== kind) { if (x) wipe(x.g); const g = kind === 'jazda' ? ribbon(along!) : kind === 'poprzek' ? ribbon([V(-0.036), V(0.036)], 0.0052, true) : kind === 'suw' ? ribbon([V(-0.05, -0.012), V(0, 0), V(0.05, -0.012)], 0.007) : kind === 'kolko' ? circle(0.034) : kind === 'scisk' ? new THREE.Group().add(ribbon([V(-0.07), V(-0.035), V()], 0.0066), ribbon([V(0.07), V(0.035), V()], 0.0066)) : ribbon([V(0, -0.082), V(0, -0.04), V()], 0.0074); x = { kind, g }; this.items.set(id, x); this.group.add(g); } return x.g;
+    let x = this.items.get(id); if (!x || x.kind !== kind) { if (x) wipe(x.g); const g = kind === 'jazda' ? ribbon(along!) : kind === 'poprzek' ? ribbon([V(-0.036), V(0.036)], 0.0052, true) : kind === 'suw' ? ribbon([V(-0.055), V(0), V(0.055)], 0.0068) : kind === 'kolko' ? circle(0.034) : kind === 'scisk' ? new THREE.Group().add(ribbon([V(-0.07), V(-0.035), V()], 0.0066), ribbon([V(0.07), V(0.035), V()], 0.0066)) : ribbon([V(0, -0.082), V(0, -0.04), V()], 0.0074); x = { kind, g }; this.items.set(id, x); this.group.add(g); } return x.g;
   }
   hide(id: string): void { const x = this.items.get(id); if (x) x.g.visible = false; }
   /** Strzałka w głąb: kończy się na dłoni i kołysze się w rytm nacisku. `eye`: kierunek od kamery, żeby strzałka nie ustawiła się do niej czubkiem. */
   press(id: string, t: Touch, time: number, eye: THREE.Vector3, up = false): void {
     const g = this.item(id, up ? 'unies' : 'nacisk'), d = up ? t.d.clone().negate() : t.d.clone(), c = d.dot(eye), flat = (v: THREE.Vector3) => v.clone().addScaledVector(eye, -v.dot(eye)); if (Math.abs(c) > 0.74) { const s = flat(d).multiplyScalar(1.2).addScaledVector(flat(t.from), up ? 0 : 0.6); if (s.lengthSq() < 0.01) s.copy(flat(UP)).negate(); d.copy(s.normalize().multiplyScalar(0.67)).addScaledVector(eye, Math.sign(c) * 0.74).normalize(); }
-    const z = this.size, beat = 0.5 + 0.5 * Math.sin(time * 2.6); g.scale.setScalar(z); g.position.copy(t.at).addScaledVector(t.d, -0.018).addScaledVector(d, z * (up ? 0.115 + beat * 0.014 : -0.004 - beat * 0.02)); g.quaternion.setFromUnitVectors(UP, d); show(g, bold(t.on));
+    if (up && flat(d).length() > 0.2) d.copy(flat(d).normalize()); const z = this.size, beat = 0.5 + 0.5 * Math.sin(time * 2.6); g.scale.setScalar(z); g.position.copy(t.at).addScaledVector(t.d, -0.018).addScaledVector(d, z * (up ? 0.115 + beat * 0.014 : -0.004 - beat * 0.02)); g.quaternion.setFromUnitVectors(UP, d); show(g, bold(t.on));
   }
   /** Ścisk: dwie strzałki do siebie, z obu stron fałdu. `a`, `b`: końce kciuka i palca. */
   squeeze(id: string, a: THREE.Vector3, b: THREE.Vector3, eye: THREE.Vector3, on: number, time: number): void {
@@ -51,8 +51,9 @@ export class Signs {
     g.position.copy(a).lerp(b, 0.5); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))); g.scale.setScalar(this.size); g.children[0]!.position.x = -gap / this.size; g.children[1]!.position.x = gap / this.size; show(g, bold(on));
   }
   /** Krótka strzałka nad dłonią: w którą stronę teraz jedzie. `up`: na zewnątrz ciała. */
-  slide(id: string, at: THREE.Vector3, dir: THREE.Vector3, up: THREE.Vector3, on: number): void {
-    const g = this.item(id, 'suw'), y = up.clone().normalize(), x = dir.clone().addScaledVector(y, -dir.dot(y)).normalize(); g.position.copy(at); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))); g.scale.setScalar(this.size); show(g, bold(on));
+  slide(id: string, at: THREE.Vector3, dir: THREE.Vector3, eye: THREE.Vector3, on: number): void {
+    // Zawsze bokiem do patrzącego: strzałka oglądana od czubka albo od tyłu nie mówi, dokąd.
+    const g = this.item(id, 'suw'), y = eye.clone().negate().normalize(), x = dir.clone().addScaledVector(y, -dir.dot(y)).normalize(); g.position.copy(at); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))); g.scale.setScalar(this.size); show(g, bold(on));
   }
   /** Droga dłoni po skórze. */
   road(id: string, path: THREE.Vector3[], on: number): void { show(this.item(id, 'jazda', path), bold(on)); }
@@ -66,7 +67,7 @@ export class Signs {
   }
   /** Którędy rusza się ciało: łuk od najbardziej ruchomego końca (palce, stopa, głowa, kolano). */
   arc(m: Motion | null): void {
-    for (const a of this.arcs) { wipe(a.g); wipe(a.back); } this.arcs = []; this.mid = null; if (!m || m.still || m.phase || m.id.startsWith('klasyczny:') || m.id.includes('porownanie') || m.props?.some((p) => ['bieznia', 'woda', 'narzedzie', ...(m.id.startsWith('staw:') ? [] : ['luk', 'strzala'])].includes(p.kind))) return;
+    for (const a of this.arcs) { wipe(a.g); wipe(a.back); } this.arcs = []; this.mid = null; if (!m || m.still || m.bezLuku || m.phase || m.id.startsWith('klasyczny:') || m.id.includes('porownanie') || m.props?.some((p) => ['bieznia', 'woda', 'narzedzie', ...(m.id.startsWith('staw:') ? [] : ['luk', 'strzala'])].includes(p.kind))) return;
     const N = 28, ends: { n: string; j: number; p: V3; out: V3 }[] = [{ n: 'glowa', j: J.glowa!, p: [0, 1.74, 0.02], out: [0, 0.05, 0] }, ...(['R', 'L'] as const).flatMap((s) => { const x = s === 'R' ? -1 : 1; return [{ n: `reka.${s}`, j: J[`dlon.${s}`]!, p: [x * 0.29, 0.7, 0.06] as V3, out: [0, -0.05, 0] as V3 }, { n: `stopa.${s}`, j: J[`stopa.${s}`]!, p: [x * 0.12, 0.02, 0.17] as V3, out: [0, 0.01, 0.05] as V3 }, { n: `kolano.${s}`, j: J[`podudzie.${s}`]!, p: [x * 0.09, 0.47, 0.06] as V3, out: [0, 0, 0.07] as V3 }]; })];
     const all = ends.map(() => [] as THREE.Vector3[]); for (let i = 0; i < N; i++) { const s = solve(m.pose(i / N)); ends.forEach((e, k) => all[k]!.push(V(...carry(s, e.j, [e.p[0] + e.out[0], e.p[1] + e.out[1], e.p[2] + e.out[2]])))); }
     const far = all.map((l) => { let d = 0, at = 0; l.forEach((p, i) => { const q = p.distanceTo(l[0]!); if (q > d + 1e-4) { d = q; at = i; } }); return { d, at }; }); const worth = far.map((x, i) => x.d * (ends[i]!.n.startsWith('kolano') ? 1.8 : 1)), first = worth.indexOf(Math.max(...worth)), top = far[first]!.d; if (top < (active(m) || m.hands?.some((x) => !x.own) ? 0.012 : 0.045)) return;
@@ -85,7 +86,7 @@ export interface Role { kind: 'nacisk' | 'jazda' | 'kolko' | 'trzyma'; path: V3[
 /** Co robi dłoń w ruchu nagranym jako klip: naciska, jedzie, robi kółka, daje opór, prowadzi ruch czy tylko trzyma. `far`: o ile metrów jedzie razem z ciałem. */
 export function plan(m: Motion, i: number, far: number): Role {
   const x = m.hands![i]!, N = 24, ks = Array.from({ length: N }, (_, k) => k / N), max = x.dent ? Math.max(...ks.map((k) => x.dent!(k))) : 0, words = (m.cues ?? []).map((c) => c.text).join(' '), r = (kind: Role['kind'], say: string, push = false, path: V3[] = []): Role => ({ kind, say, push, path, max });
-  const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dist = (a: V3, b: V3) => Math.sqrt(dot(sub(a, b), sub(a, b))), pinch = x.pose === 'szczypta' || x.pose === 'chwyt'; if (x.say) return r('trzyma', x.say); if (x.lies) return r('trzyma', 'leży na drugiej dłoni');
+  const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dist = (a: V3, b: V3) => Math.sqrt(dot(sub(a, b), sub(a, b))), pinch = x.pose === 'szczypta' || x.pose === 'chwyt'; if (x.say) return r('trzyma', x.say, !!x.pcha); if (x.lies) return r('trzyma', 'leży na drugiej dłoni');
   const straight = m.props?.find((p) => p.kind === 'strzala'), round = m.props?.some((p) => p.kind === 'luk');
   if (m.id.startsWith('staw:') && (straight || round)) { if (round) return r('trzyma', 'obraca po strzałce'); const pull = m.props!.some((p) => p.kind === 'druga-osoba'), S = straight as { at: { on: V3 }; dir: V3 }, worth = (h: Help) => dot(h.push, S.dir) - dist(h.at, S.at.on) * 2, best = m.hands!.every((h) => worth(h) <= worth(x)); return r('trzyma', pull ? 'trzyma, ciągną biodra' : best ? 'przesuwa po strzałce' : 'trzyma nieruchomo'); }
   if (x.slide) {

@@ -5,11 +5,10 @@ import { ZONES } from '../data/zones';
 import { GEAR_FOR, GEAR_NEVER, GEAR } from '../data/gear';
 import { PRESSURE_SCALE } from '../data/techniques';
 import { outcome } from '../engine/triage';
-import { pathTo } from '../engine/szukaj';
 import { useApp, go, uid } from '../hooks/app';
 import { Player, type PStep } from '../components/Player';
 import { Evidence, Fold, Icon, Items, Note, Scale, czas } from '../components/ui';
-import { LAND } from '../data/kosci';
+import { scenes } from '../engine/droga';
 
 /** Na co czekać w trakcie. Zmienia się razem z minutnikiem. */
 export const HINT: Record<Motion, string[]> = {
@@ -31,10 +30,10 @@ function Look({ point, side0, from }: Way) {
 function Work({ point, side0, from }: Way) {
   const m = POINT_MUSCLE[point]!, pt = m.points.find((p) => p.id === point)!; const { state, dispatch } = useApp(); const [side, setSide] = useState<Side>(side0); const [before, setBefore] = useState<number | null>(null), [after, setAfter] = useState<number | null>(null), [kept, setKept] = useState(false);
   const zones = ZONES.filter((z) => m.zones?.includes(z.id)); const inTriage = from === 'boli';
-  const find = useMemo(() => pathTo(m, point), [m, point]);
+  const find = useMemo(() => scenes(m, point), [m, point]);
   const steps = useMemo<PStep[]>(() => [
     { t: 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, body: <><p>{m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p></> },
-    ...find.map((f, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, d: 0.75, view: f.on ? 'kosci' : 'skora', label: i === find.length - 1 || !f.on ? pt.name : undefined, land: f.on && LAND[f.on] ? { id: f.on, name: LAND[f.on]! } : undefined, body: <p>{f.t}</p> } as PStep)),
+    ...find.map((g, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, body: g.t.map((x) => <p key={x}>{x}</p>) } as PStep)),
     { t: 'Upewnij się, że to ten', pose: m.pose, at: point, d: 0.8, view: 'miesnie', label: m.pl, body: <p>{m.check}</p> },
     { t: 'Pracuj', pose: m.pose, at: point, d: 0.7, hands: { grip: m.grip, motion: m.motion }, timer: { sec: m.sec, reps: m.reps, hint: HINT[m.motion] }, body: <p>{m.press}</p>, after: <><Note tone="warn" title="Omijaj">{m.avoid}</Note>
       <div><Fold title="Ile siły?">{<ul className="space-y-2">{PRESSURE_SCALE.map((p) => <li key={p.v}><b className="num">{p.v}</b> <b>{p.t}.</b> {p.d}</li>)}</ul>}</Fold>{zones.length > 0 && <Fold title="Co leży obok">{zones.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</div></> },

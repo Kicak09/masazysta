@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Side } from '../types';
+import { openArmpits } from './armpit';
 
 export type LayerKind = 'skin' | 'muscle' | 'bone' | 'nerw' | 'tetnica' | 'zyla' | 'nerka' | 'hand';
 export interface Part { id: string; kind: LayerKind; layer: number; v0: number; v: number; f0: number; f: number }
@@ -7,7 +8,7 @@ interface Meta { q: number; lo: number[]; raw: number; toc: Record<string, [numb
 export interface HandRig { names: string[]; parent: number[]; head: number[][]; tail: number[][]; axis: number[][]; pads: Record<string, number[]> }
 export interface PointPos { m: string; s: [number, number, number]; q: [number, number, number]; d: [number, number, number]; g: number; nad: string[] }
 export interface Marks { punkty: Record<string, PointPos>; kosci: Record<string, { s: [number, number, number]; d: [number, number, number] }>; strefy: Record<string, { c: [number, number, number]; r: number }> }
-export interface Chunk { pos: Float32Array; nor: Float32Array; idx: Uint32Array; part: Uint16Array; u?: Float32Array; t?: Uint8Array; ao?: Uint8Array; col?: Uint8Array }
+export interface Chunk { pos: Float32Array; nor: Float32Array; idx: Uint32Array; part: Uint16Array; u?: Float32Array; t?: Uint8Array; ao?: Uint8Array; col?: Uint8Array; arm?: Float32Array; patch?: Uint32Array }   // arm: ile wierzchołek należy do ręki (−1: licz z położenia), patch: ścianki pachy
 export interface BodyData { parts: Part[]; index: Map<string, number>; skin: Chunk; muscle: Chunk; bone: Chunk; vessel: Chunk; hand: { pos: Float32Array; nor: Float32Array; idx: Uint32Array; wi: Uint8Array; ww: Uint8Array; rig: HandRig }; marks: Marks }
 
 /** Milimetry atlasu (x lewo+, y tył+, z góra+) na metry sceny (x lewo+, y głowa+, z przód+). */
@@ -53,7 +54,7 @@ export function decode(meta: Meta, marks: Marks, raw: Uint8Array): BodyData {
     parts.push({ id, kind, layer, v0: a.v, v: nv, f0: a.f, f: nf }); index.set(id, pi); a.v += nv; a.f += nf;
   });
   for (const c of Object.values(out)) normals(c.pos, c.idx, c.nor);
-  soften(out.skin!);
+  soften(out.skin!); openArmpits(out.skin!); { const s = parts.find((x) => x.kind === 'skin')!; s.v = out.skin!.pos.length / 3 - s.v0; }
   const h = out.hand!; return { parts, index, skin: out.skin!, muscle: out.muscle!, bone: out.bone!, vessel: out.vessel!, hand: { pos: h.pos, nor: h.nor, idx: h.idx, wi, ww, rig: meta.hand }, marks };
 }
 /** Manekin: ścianka między udami dostaje oświetlenie takie jak uda obok, żeby nie robił się tam ciemny kształt. */

@@ -23,7 +23,7 @@ export interface Muscle {
   points: MusclePoint[];                                     // id zgodne z public/model/points.json
   grip: Grip; motion: Motion;
   /** Droga palców od łatwego punktu kostnego do mięśnia. `on` to punkt kostny z points.json (kosci). */
-  find: { t: string; on?: string }[];
+  find: { t: string; on?: string; to?: ([number, number, number] | 'cel')[]; pt?: number[] }[];   // `to`: miejsca po drodze w mm atlasu (strona prawa), 'cel' to sam punkt; `pt`: krok tylko dla tych punktów
   /** Ruch, po którym poznasz, że masz pod palcem właśnie ten mięsień. */
   check: string;
   press: string;                                             // jak i w którą stronę naciskać

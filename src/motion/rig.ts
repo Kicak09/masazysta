@@ -80,12 +80,15 @@ export function armTo(base: Solved, s: Limb, hand: V3, out = 25): Pick<LimbPose,
 }
 
 /* ---------- które miejsce ciała idzie za którym stawem ---------- */
+/** Środek szczeliny między ręką a tułowiem na danej wysokości, zmierzony na skórze. */
+const GAP: [number, number][] = [[0.84, 0.2], [0.9, 0.182], [0.96, 0.167], [1, 0.162], [1.09, 0.161], [1.13, 0.163], [1.16, 0.167], [1.21, 0.176]];
+function gap(y: number): number { if (y <= GAP[0]![0]) return GAP[0]![1]; let i = 0; while (i < GAP.length - 2 && y > GAP[i + 1]![0]) i++; const [a, u] = GAP[i]!, [b, v] = GAP[i + 1]!; return u + ((v - u) * (y - a)) / (b - a); }
 /** Najwyżej cztery stawy i ich udział. Funkcja jest ciągła, więc skóra i mięśnie zginają się tak samo i bez szwów. */
-export function influence(x: number, y: number, z: number, out: Float32Array): void {
+export function influence(x: number, y: number, z: number, out: Float32Array, own = -1): void {   // own: z góry znany udział ręki (skóra przy pachy)
   out.fill(0); const s: Limb = x < 0 ? 'R' : 'L', ax = Math.abs(x), at = (j: SideJoint) => J[`${j}.${s}`]; const w = (j: number, v: number) => { out[j]! += v; };
   // Ręka: od pachy w dół dzieli ją od tułowia szczelina, wyżej przejście jest coraz szersze.
-  const edge = y < 0.9 ? 0.197 : y < 1.08 ? 0.197 - ((y - 0.9) / 0.18) * 0.037 : y < 1.21 ? 0.16 + ((y - 1.08) / 0.13) * 0.018 : 0.178 - ((y - 1.21) / 0.16) * 0.036, half = 0.004 + 0.038 * ramp(y, 1.2, 1.29);
-  const arm = y > 0.6 && y < 1.42 ? ramp(ax, edge - half, edge + half) : 0; let rest = 1;
+  const edge = y < 1.21 ? gap(y) : 0.176 - ((y - 1.21) / 0.16) * 0.034, half = 0.004 + 0.046 * ramp(y, 1.2, 1.28);
+  const arm = own >= 0 ? own : y > 0.6 && y < 1.42 ? ramp(ax, edge - half, edge + half) : 0; let rest = 1;
   if (arm > 0) {
     const across = (y - 1.053) - (z - 0.068) * 0.1, fore = ramp(-across, -0.038, 0.038), hand = ramp(-(y - 0.815) + (z - 0.112) * 0.25, -0.022, 0.022), fin = ramp(-(y - 0.735) + (ax - 0.283) * 0.2, -0.014, 0.014);
     const a = arm * (1 - fore), b = arm * fore * (1 - hand), c = arm * hand * fore; const mid = 2 * Math.min(1 - fore, fore) * arm * 0.9; w(at('ramie'), a - mid / 2); w(at('lokiec-pol'), mid); w(at('przedramie'), b - mid / 2); w(at('dlon'), c * (1 - fin)); w(at('palce'), c * fin); rest = 1 - arm;

@@ -34,7 +34,7 @@ for (int i = 0; i < ${MAX_C}; i++) { if (uD[i].w == 0.) continue; vec3 q = posit
 `;
 const FRAG = `
 varying vec3 vB; uniform vec4 uW; uniform vec4 uWd; uniform float uFocus; uniform float uTime;
-float win() { vec3 q = vB - uW.xyz; float a = dot(q, uWd.xyz); if (uW.w <= 0. || a > uWd.w || a < -.09) return 9.; return length(q - uWd.xyz * a) - uW.w; }
+float win() { vec3 q = vB - uW.xyz; float a = dot(q, uWd.xyz); if (uW.w <= 0. || a > uWd.w || a < -.04) return 9.; return length(q - uWd.xyz * a) - uW.w; }
 `;
 function patch(m: THREE.MeshStandardMaterial, u: Uniforms, vp: string, vb: string, fp: string, fb: string, keep: string, after = ''): void {
   const key = vp + vb + fp + fb + keep + after; m.customProgramCacheKey = () => key;
@@ -81,7 +81,7 @@ export function ghostMaterial(u: Uniforms): THREE.MeshStandardMaterial {
 }
 export function boneMaterial(u: Uniforms): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: '#e9dfc8', roughness: 0.62, metalness: 0 });
-  patch(m, u, 'attribute float aPart; attribute float aO; uniform sampler2D uState; varying vec4 vS; varying float vO;', 'vO = aO; vS = texelFetch(uState, ivec2(int(aPart) % 512, int(aPart) / 512), 0); if (vS.b < .1) gl_Position = vec4(3., 3., 3., 1.);', 'varying vec4 vS; varying float vO;', 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.05, .42, .37), vS.r * .9) * mix(vec3(.40, .33, .26), vec3(1.), smoothstep(.1, .8, vO));', '0.');
+  patch(m, u, 'attribute float aPart; attribute float aO; uniform sampler2D uState; varying vec4 vS; varying float vO;', 'vO = aO; vS = texelFetch(uState, ivec2(int(aPart) % 512, int(aPart) / 512), 0); if (vS.b < .1) gl_Position = vec4(3., 3., 3., 1.);', 'varying vec4 vS; varying float vO; uniform vec4 uP;', 'float bp = uP.w > 0. ? 1. - smoothstep(.72, 1., distance(vB, uP.xyz) / uP.w) : 0.; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.05, .42, .37), vS.r * .9) * mix(vec3(.40, .33, .26), vec3(1.), smoothstep(.1, .8, vO)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.02, .50, .44), bp * .88);', '0.');
   return m;
 }
 /** Nerwy (żółte) i naczynia (czerwone, niebieskie). */

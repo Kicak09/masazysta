@@ -19,7 +19,7 @@ export function Tools({ views, view, onView, side, onSide, motion, back, plain }
       </div>
       {views && view && onView && <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel/92 p-1 shadow-sm" role="radiogroup" aria-label="Co widać">{VIEWS.filter((v) => views.includes(v.id)).map((v) => <button key={v.id} type="button" role="radio" aria-checked={view === v.id} onClick={() => onView(v.id)} className={`min-h-9 shrink-0 rounded-full px-3 text-[0.95rem] font-semibold ${view === v.id ? 'bg-main text-white' : 'text-ink'}`}>{v.name}</button>)}</div>}
       {!plain && <div className="flex max-w-full flex-wrap gap-2">
-        {motion && <button type="button" className="hud-btn" aria-pressed={paused} onClick={() => pause(!paused)}><Icon name={paused ? 'play' : 'pause'} className="size-5" />{paused ? 'Rusz dłońmi' : 'Zatrzymaj'}</button>}
+        {motion && <button type="button" className="hud-btn" aria-pressed={paused} onClick={() => pause(!paused)}><Icon name={paused ? 'play' : 'pause'} className="size-5" />{paused ? 'Rusz' : 'Zatrzymaj'}</button>}
         {motion && <button type="button" className="hud-btn" aria-label="Pokaż ruch od początku" onClick={() => { pause(false); stage?.restart(); }}><Icon name="replay" className="size-5" /></button>}
         <button type="button" className="hud-btn" aria-label="Obróć w lewo" onClick={() => stage?.nudge({ az: -30 })}><Icon name="back" className="size-5" /></button>
         <button type="button" className="hud-btn" aria-label="Obróć w prawo" onClick={() => stage?.nudge({ az: 30 })}><Icon name="next" className="size-5" /></button>

@@ -1,0 +1,87 @@
+import type { Gate } from '../types';
+import { GATES } from '../data/gates';
+
+/** Wywiad o bólu głowy. Progi z ICHD-3 (duński program 2021), POUND (Detsky 2006) i ID-Migraine (Lipton 2003). Kolejność i progi „może” są nasze: docs/research/16-glowa-wywiad.md. */
+export type Tak = 'tak' | 'nie' | 'nie-wiem';
+export type Rodzaj = 'migrena' | 'napieciowy' | 'szyjny' | 'zuchwa' | 'klaster' | 'neuralgia' | 'ucisk' | 'wysilkowy';
+export type Dokladka = 'leki' | 'przewlekly' | 'szyja' | 'zuchwa' | 'aura' | 'zatoki';
+export type Czas = 'sekundy' | 'do3h' | '4-72h' | 'dluzej' | 'bez-przerwy' | 'nie-wiem';
+export type Razy = 'pierwszy' | 'kilka' | '5-9' | '10';
+export type Cecha = 'mdlosci' | 'swiatlo' | 'dzwiek' | 'jedna' | 'schody' | 'dzien' | 'aura' | 'lzawi' | 'chodzi' | 'od-karku';
+export type Budzi = 'szyja' | 'zucie' | 'okulary' | 'wysilek' | 'infekcja' | 'nic';
+export interface Glowa {
+  gates: string[]; clear: boolean;
+  /** Czy głowa boli w tej chwili: od tego zależy, co wolno zrobić teraz. */
+  teraz: 'napad' | 'lekko' | 'nie' | null;
+  razy: Razy | null; dni: '0-3' | '4-14' | '15' | 'nie-wiem' | null; dlugo: boolean | null;
+  zwykle: '0-9' | '10-14' | '15' | 'nie-wiem' | null; mocne: '0-9' | '10' | 'nie-wiem' | null;
+  dwa: boolean | null; czas: Czas | null; jaki: 'pulsuje' | 'sciska' | 'klujacy' | 'nie-wiem' | null; sila: 'slaby' | 'sredni' | 'silny' | null;
+  cechy: Partial<Record<Cecha, Tak>>; budzi: Budzi[];
+  /** Obrót głowy: wyraźnie mniej w jedną stronę. Ucisk skroni i żwacza: dokładnie ten ból. */
+  testy: Partial<Record<'obrot' | 'zwacz', Tak>>;
+}
+export const nowa = (p: Partial<Glowa> = {}): Glowa => ({ gates: [], clear: false, teraz: null, razy: null, dni: null, dlugo: null, zwykle: null, mocne: null, dwa: null, czas: null, jaki: null, sila: null, cechy: {}, budzi: [], testy: {}, ...p });
+
+const MIEJSCA = ['czolo', 'skron', 'ciemie', 'potylica', 'oko'];
+/** Pytania alarmowe dla głowy, bez względu na to, gdzie dokładnie boli. */
+export const alarmy = (): Gate[] => GATES.filter((g) => g.id !== 'g-leki' && (g.groups === 'all' || g.groups.includes('glowa')) && (!g.sports) && (!g.places || g.places.some((p) => MIEJSCA.includes(p))));
+
+export interface Trop { id: Rodzaj; fit: 'pasuje' | 'moze'; za: string[] }
+export interface Wynik {
+  tropy: Trop[]; dokladki: Dokladka[];
+  /** Kiedy do lekarza i dlaczego. */
+  lekarz: 'dzis' | 'tydzien' | null; czemu: string[];
+  /** Pytania bez odpowiedzi, które zmieniłyby wynik. */
+  brak: string[]; malo: boolean;
+  rece: 'tak' | 'lekko' | 'nie';
+}
+
+const jest = (k: Glowa, c: Cecha) => k.cechy[c] === 'tak', nieMa = (k: Glowa, c: Cecha) => k.cechy[c] === 'nie';
+const ile = (...x: boolean[]) => x.filter(Boolean).length;
+const NAZWA: Record<Cecha, string> = { mdlosci: 'mdłości', swiatlo: 'razi światło', dzwiek: 'przeszkadzają dźwięki', jedna: 'boli jedna strona', schody: 'chodzenie po schodach nasila ból', dzien: 'ból przerywa dzień', aura: 'zaburzenia widzenia lub mrowienie przed bólem', lzawi: 'łzawi oko albo cieknie nos', chodzi: 'nie da się usiedzieć', 'od-karku': 'ból idzie od karku, zawsze po tej samej stronie' };
+
+/** Pięć cech POUND: pulsuje, 4–72 h, jedna strona, mdłości, przerywa dzień. */
+export const pound = (k: Glowa) => ile(k.jaki === 'pulsuje', k.czas === '4-72h', jest(k, 'jedna'), jest(k, 'mdlosci'), jest(k, 'dzien'));
+export function migrena(k: Glowa): Trop | null {
+  const c = ile(jest(k, 'jedna'), k.jaki === 'pulsuje', k.sila === 'sredni' || k.sila === 'silny', jest(k, 'schody')) >= 2, d = jest(k, 'mdlosci') || (jest(k, 'swiatlo') && jest(k, 'dzwiek'));
+  const kryteria = [k.razy === '5-9' || k.razy === '10', k.czas === '4-72h', c, d], p = pound(k), id = ile(jest(k, 'mdlosci'), jest(k, 'swiatlo'), jest(k, 'dzien'));
+  const za = [...(['mdlosci', 'swiatlo', 'dzwiek', 'jedna', 'schody', 'dzien', 'aura'] as const).filter((x) => jest(k, x)).map((x) => NAZWA[x]), ...(k.jaki === 'pulsuje' ? ['ból pulsuje'] : []), ...(k.czas === '4-72h' ? ['trwa od 4 godzin do 3 dni'] : [])];
+  if (ile(...kryteria) === 4 || p >= 4) return { id: 'migrena', fit: 'pasuje', za };
+  return (ile(...kryteria) === 3 && (c || d)) || p === 3 || id >= 2 ? { id: 'migrena', fit: 'moze', za } : null;
+}
+export function napieciowy(k: Glowa): Trop | null {
+  if (!nieMa(k, 'mdlosci') || (jest(k, 'swiatlo') && jest(k, 'dzwiek')) || k.czas === 'sekundy' || k.razy === 'pierwszy') return null;
+  const cechy: [boolean, string][] = [[nieMa(k, 'jedna'), 'boli z obu stron'], [k.jaki === 'sciska', 'ból ściska, nie pulsuje'], [k.sila === 'slaby' || k.sila === 'sredni', 'ból słaby lub średni'], [nieMa(k, 'schody'), 'chodzenie go nie nasila']];
+  const za = cechy.filter((x) => x[0]).map((x) => x[1]); if (za.length < 2) return null;
+  return { id: 'napieciowy', fit: za.length >= 3 && k.razy === '10' && k.czas !== 'nie-wiem' && k.czas !== null ? 'pasuje' : 'moze', za: [...za, 'bez mdłości'] };
+}
+const klaster = (k: Glowa): Trop | null => (k.czas === 'do3h' && k.sila === 'silny' && jest(k, 'jedna') && (jest(k, 'lzawi') || jest(k, 'chodzi')) ? { id: 'klaster', fit: 'moze', za: ['bardzo silny ból jednej strony, do 3 godzin', ...(['lzawi', 'chodzi'] as const).filter((x) => jest(k, x)).map((x) => NAZWA[x])] } : null);
+const neuralgia = (k: Glowa): Trop | null => (k.czas === 'sekundy' && k.jaki === 'klujacy' ? { id: 'neuralgia', fit: 'moze', za: ['krótkie strzały, sekundy lub minuty'] } : null);
+
+export function wynik(k: Glowa): Wynik {
+  const m = migrena(k), n = napieciowy(k), tropy: Trop[] = [], dokladki: Dokladka[] = [], czemu: string[] = []; let lekarz: Wynik['lekarz'] = null;
+  const idz = (kiedy: 'dzis' | 'tydzien', why: string) => { czemu.push(why); if (lekarz !== 'dzis') lekarz = kiedy; };
+  const kl = klaster(k), ne = neuralgia(k); if (kl) tropy.push(kl); if (ne) tropy.push(ne);
+  if (k.budzi.includes('okulary') && k.czas !== '4-72h' && k.czas !== 'dluzej' && k.czas !== 'bez-przerwy') tropy.push({ id: 'ucisk', fit: 'moze', za: ['zaczyna się pod okularami, opaską lub kaskiem'] });
+  if (k.budzi.includes('wysilek')) { tropy.push({ id: 'wysilkowy', fit: 'moze', za: ['przychodzi w trakcie lub po mocnym wysiłku'] }); idz('tydzien', 'Ból głowy od mocnego wysiłku trzeba raz sprawdzić u lekarza, zanim uznacie go za niegroźny.'); }
+  if (m) tropy.push(m); if (n && m?.fit !== 'pasuje') tropy.push(n);
+  // Szyja i żuchwa: same ruchy to za mało, potrzebny jest też test. Nigdy nie odejmują punktów migrenie.
+  const szyja = k.budzi.includes('szyja') && k.testy.obrot === 'tak', szczeka = k.budzi.includes('zucie') && k.testy.zwacz === 'tak';
+  /** Migrena bez mdłości i bez światła z dźwiękiem to słaby trop: wtedy szyja albo żuchwa z własnym testem idzie przodem. */
+  const mocna = !!m && (m.fit === 'pasuje' || jest(k, 'mdlosci') || jest(k, 'swiatlo') || jest(k, 'dzwiek'));
+  if (szyja) { if (!mocna && !kl && !ne) tropy.unshift({ id: 'szyjny', fit: 'moze', za: ['ruch lub ustawienie szyi wywołuje ból', 'głowa obraca się mniej w jedną stronę', ...(jest(k, 'od-karku') ? [NAZWA['od-karku']] : [])] }); else dokladki.push('szyja'); }
+  if (szczeka) { if (!mocna && !kl && !ne) tropy.unshift({ id: 'zuchwa', fit: 'moze', za: ['żucie lub zaciskanie zmienia ból', 'ucisk żwacza lub skroni to dokładnie ten ból'] }); else dokladki.push('zuchwa'); }
+  const przewlekly = k.dni === '15' && k.dlugo === true, leki = k.zwykle === '15' || k.mocne === '10' || (k.zwykle === '10-14' && k.mocne !== '0-9');
+  if (przewlekly) { dokladki.push('przewlekly'); idz('tydzien', 'Głowa boli 15 dni w miesiącu lub więcej, od ponad 3 miesięcy.'); }
+  if (leki) { dokladki.push('leki'); idz('tydzien', 'Leki przeciwbólowe bierzesz tak często, że same mogą podtrzymywać ból.'); }
+  if (jest(k, 'aura')) dokladki.push('aura');
+  if (k.budzi.includes('infekcja')) dokladki.push('zatoki');
+  if (kl) idz(k.razy === 'pierwszy' ? 'dzis' : 'tydzien', 'Taki obraz pasuje do bólu klasterowego. Leczy go lekarz, i to skutecznie.');
+  if (ne) idz('tydzien', 'Strzały jak prąd to zwykle podrażniony nerw. Rozpoznanie stawia lekarz.');
+  if (k.razy === 'pierwszy' && (k.sila === 'silny' || k.czas === 'dluzej' || k.czas === 'bez-przerwy')) idz('dzis', 'To pierwszy taki ból i jest silny albo nie mija.');
+  if (m && k.czas === 'dluzej') idz('dzis', 'Napad z cechami migreny trwa ponad 3 dni.');
+  if (k.czas === 'bez-przerwy') idz('tydzien', 'Ból nie mija ani na chwilę.');
+  const pyt: [unknown, string][] = [[k.razy, 'ile razy już tak bolało'], [k.czas === 'nie-wiem' ? null : k.czas, 'jak długo trwa ból bez leku'], [k.jaki === 'nie-wiem' ? null : k.jaki, 'czy pulsuje, czy ściska'], [k.sila, 'jak mocno boli'], ...(['mdlosci', 'swiatlo', 'dzwiek', 'jedna', 'schody', 'dzien'] as const).map((c): [unknown, string] => [k.cechy[c] === 'nie-wiem' ? null : k.cechy[c], { mdlosci: 'czy są mdłości', swiatlo: 'czy razi światło', dzwiek: 'czy przeszkadzają dźwięki', jedna: 'czy boli jedna strona', schody: 'czy ruch nasila ból', dzien: 'czy ból przerywa dzień' }[c]])];
+  const brak = pyt.filter((x) => !x[0]).map((x) => x[1]), top = tropy.slice(0, 2), malo = !top.length || (brak.length >= 3 && !top.some((x) => x.fit === 'pasuje')) || k.razy === 'pierwszy';
+  return { tropy: top, dokladki, lekarz, czemu, brak, malo, rece: kl || lekarz === 'dzis' ? 'nie' : m || ne || k.teraz === 'napad' || malo ? 'lekko' : 'tak' };
+}

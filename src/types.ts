@@ -12,7 +12,9 @@ export type Sport = 'bieganie' | 'plywanie' | 'rower' | 'silownia' | 'pilka' | '
 export type Group = 'glowa' | 'szyja' | 'bark' | 'reka' | 'plecy' | 'przod' | 'biodro' | 'udo' | 'kolano' | 'podudzie' | 'stopa';
 
 /** Miejsce na ciele: środek (mm, prawa strona, x lewo+, y tył+, z góra+) i promień. Do wskazania palcem, malowania bólu i map emocji. */
-export interface Place { id: string; name: string; group: Group; at: [number, number, number]; r: number; mid?: boolean }
+export interface Place { id: string; name: string; group: Group; at: [number, number, number]; r: number; mid?: boolean;
+  /** Miejsca dokładniejsze niż w opisach problemów: `as` mówi, które reguły bezpieczeństwa obowiązują, `mix`, do których miejsc jest blisko i jak bardzo (0–1). */
+  as?: string[]; mix?: Record<string, number> }
 
 export interface MusclePoint { id: string; name: string; refers: string[]; refersText: string }
 export interface Muscle {

@@ -2,7 +2,7 @@ import { SOLO } from '../data/solotest';
 import type { Condition, Gate, Group, Onset, Side, Sport, Spread, Test, Urgency } from '../types';
 import { CONDITIONS, POINT_MUSCLE, TEST } from '../data';
 import { GATES, IMPACT } from '../data/gates';
-import { PLACE } from '../data/places';
+import { PLACE, roots } from '../data/places';
 import type { Opt } from '../data/vocab';
 import { daily } from '../data/biurko';
 
@@ -17,9 +17,13 @@ export interface Case { sport: Sport | null; side: Side; places: string[]; sprea
   /** Środek albo obie strony. Brak odpowiedzi: przy głowie, karku i krzyżu tak, gdzie indziej jedna strona. */
   both?: boolean;
   /** Nikt nie pomaga przy testach: tylko te, które da się zrobić samemu. */
-  alone?: boolean }
+  alone?: boolean;
+  /** Dokładne miejsce stuknięcia. Znak zostaje tam, a nie na środku miejsca z listy. */
+  dots?: Record<string, Dot> }
+/** `at` i `n` w metrach sceny, zawsze po prawej stronie ciała (x ujemne). `also`: miejsca, które leżą tuż obok palca. */
+export interface Dot { at: [number, number, number]; n: [number, number, number]; also?: string[] }
 const MIDDLE = new Set(['czolo', 'ciemie', 'potylica', 'podstawa-czaszki', 'kark', 'plecy-srodek', 'ledzwie']);
-export const isBoth = (k: Case): boolean => k.both ?? (!!k.places[0] && (!!PLACE[k.places[0]]!.mid || MIDDLE.has(k.places[0])));
+export const isBoth = (k: Case): boolean => k.both ?? (!!k.places[0] && (!!PLACE[k.places[0]]!.mid || [k.places[0], ...(PLACE[k.places[0]]!.as ?? [])].some((x) => MIDDLE.has(x))));
 export const newCase = (p: Partial<Case> = {}): Case => ({ sport: null, side: 'R', places: [], spread: null, onset: null, moves: [], when: [], signs: [], gates: [], tests: {}, ...p });
 export interface Match { c: Condition; score: number; why: string[]; place: number }
 export type Fit = 'mocno' | 'dosc' | 'slabo';
@@ -36,8 +40,10 @@ export interface Verdict {
 
 const dist = (a: string, b: string) => { const p = PLACE[a]!.at, q = PLACE[b]!.at; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 /** Trafienie w miejsce: 1–3 z reguły, a sąsiednie miejsce (ludzie wskazują niedokładnie) liczy się za połowę. */
-export function placeWeight(c: Condition, places: string[]): number {
-  let best = 0; for (const p of places) { best = Math.max(best, c.places[p] ?? 0); if (!c.places[p]) for (const [q, w] of Object.entries(c.places)) if (PLACE[q]!.group === PLACE[p]!.group || dist(p, q) < 45) { const d = dist(p, q); if (d < 60) best = Math.max(best, w * 0.45); } } return best;
+/** Miejsce spoza opisów problemów bierze wagę od sąsiadów, do których jest najbliżej. */
+const own = (c: Condition, p: string): number => c.places[p] ?? Math.max(0, ...(PLACE[p]!.as ?? []).map((q) => c.places[q] ?? 0), ...Object.entries(PLACE[p]!.mix ?? {}).map(([q, w]) => (c.places[q] ?? 0) * w));
+export function placeWeight(c: Condition, places: string[], dots?: Record<string, Dot>): number {
+  let best = 0; for (const p of places) { best = Math.max(best, own(c, p), ...(dots?.[p]?.also ?? []).map((q) => own(c, q) * 0.85)); if (!own(c, p)) for (const [q, w] of Object.entries(c.places)) if (PLACE[q]!.group === PLACE[p]!.group || dist(p, q) < 45) { const d = dist(p, q); if (d < 60) best = Math.max(best, w * 0.45); } } return best;
 }
 /** Problemy po urazie. Gdy ktoś zaprzeczył urazowi i nic innego za nim nie przemawia, nie straszymy SOR-em. */
 const TRAUMA: Record<string, string[]> = {
@@ -55,24 +61,24 @@ export const headAsk = (places: string[]): boolean => { const g = groupsOf(place
 const SPORTY = new Set(['k-krzyz-sport', 'g-szyja-plywaka', 'g-szyja-kolarza']);
 export function score(c: Condition, k: Case): Match | null {
   if ((HEADACHE.has(c.id) && !k.head && !groupsOf(k.places).includes('glowa')) || (SPORTY.has(c.id) && daily(k.sport))) return null;
-  const place = placeWeight(c, k.places); if (!place) return null; if (denied(c.id, k) && !Object.entries(k.tests).some(([t, r]) => r === 'tak' && (c.tests?.[t]?.[0] ?? 0) > 0)) return null; let s = place * 1.6; const why: string[] = [];
+  const place = placeWeight(c, k.places, k.dots); if (!place) return null; if (denied(c.id, k) && !Object.entries(k.tests).some(([t, r]) => r === 'tak' && (c.tests?.[t]?.[0] ?? 0) > 0)) return null; let s = place * 1.6; const why: string[] = [];
   const m = hit(c.moves, k.moves), w = hit(c.when, k.when), g = hit(c.signs, k.signs);
   s += Math.min(6, m.length * 2) - Math.min(1.5, (k.moves.length - m.length) * 0.4); s += Math.min(4, w.length * 2) - Math.min(1, (k.when.length - w.length) * 0.4); s += Math.min(5, g.length * 2) - Math.min(1.5, (k.signs.length - g.length) * 0.5);
   why.push(...m.map((x) => `m:${x}`), ...w.map((x) => `w:${x}`), ...g.map((x) => `s:${x}`));
   if (k.spread && c.spread) s += c.spread.includes(k.spread) ? 1.2 : -1; if (k.onset && c.onset) s += c.onset === k.onset ? 1 : -2.2; if (k.sport && c.sports) s += c.sports.includes(k.sport) ? 1 : -0.8;
   for (const [t, r] of Object.entries(k.tests)) { const v = c.tests?.[t]; if (!v || r === 'nie-wiem') continue; s += r === 'tak' ? v[0] : v[1]; if ((r === 'tak' ? v[0] : v[1]) > 0) why.push(`t:${t}`); }
   // Jedna spuchnięta łydka bez wyraźnego powodu: najpierw zakrzep, a rozpad mięśni tylko z drugą nogą albo ciemnym moczem.
-  if (k.signs.includes('obrzek') && !k.signs.includes('obie-strony') && k.places.some((p) => p.startsWith('lydka') || p === 'kolano-tyl') && k.onset !== 'nagle') { if (c.id === 's-zakrzep') s += 4; if (c.id === 'i-rabdo' && k.tests['ti-mocz'] !== 'tak') s -= 4; }
+  if (k.signs.includes('obrzek') && !k.signs.includes('obie-strony') && k.places.some(CALF) && k.onset !== 'nagle') { if (c.id === 's-zakrzep') s += 4; if (c.id === 'i-rabdo' && k.tests['ti-mocz'] !== 'tak') s -= 4; }
   if (c.key && !c.key.some((x) => k.signs.includes(x) || k.tests[x] === 'tak')) s -= 3.5;
   return { c, score: Math.round(s * 10) / 10, why, place };
 }
 export const rank = (k: Case, all = CONDITIONS): Match[] => all.map((c) => score(c, k)).filter((x): x is Match => !!x).sort((a, b) => b.score - a.score);
 
 export const groupsOf = (places: string[]): Group[] => [...new Set(places.map((p) => PLACE[p]!.group))];
-export function gatesFor(at: string[], sport: Sport | null = null, head = false): Gate[] { const places = head ? [...at, 'potylica'] : at, g = groupsOf(places); return GATES.filter((x) => (!x.sports || (!!sport && x.sports.includes(sport))) && (x.groups === 'all' || x.groups.some((y) => g.includes(y))) && (!x.places || x.places.some((p) => places.includes(p)))); }
+export function gatesFor(at: string[], sport: Sport | null = null, head = false): Gate[] { const g = groupsOf(head ? [...at, 'potylica'] : at), places = roots(head ? [...at, 'potylica'] : at); return GATES.filter((x) => (!x.sports || (!!sport && x.sports.includes(sport))) && (x.groups === 'all' || x.groups.some((y) => g.includes(y))) && (!x.places || x.places.some((p) => places.includes(p)))); }
 /** Tylko te odpowiedzi, które mają sens dla tego miejsca i sportu. Najpierw te, które coś rozróżniają. */
 export function optionsFor(list: Opt[], k: Case, field: 'moves' | 'when' | 'signs'): Opt[] {
-  const g = groupsOf(k.places), near = rank({ ...newCase(), places: k.places, sport: k.sport, ...(k.head ? { head: true } : {}) }), none = daily(k.sport); const use = (id: string) => near.reduce((n, x) => n + (x.c[field]?.includes(id) ? x.place : 0), 0);
+  const g = groupsOf(k.places), near = rank({ ...newCase(), places: k.places, ...(k.dots ? { dots: k.dots } : {}), sport: k.sport, ...(k.head ? { head: true } : {}) }), none = daily(k.sport); const use = (id: string) => near.reduce((n, x) => n + (x.c[field]?.includes(id) ? x.place : 0), 0);
   return list.filter((o) => !(none && o.day === null) && (o.groups === 'all' || o.groups.some((x) => g.includes(x))) && (!o.sports || !k.sport || o.sports.includes(k.sport)) && (!o.sports || !!k.sport)).map((o) => ({ o, n: use(o.id) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).map((x) => x.o);
 }
 
@@ -85,14 +91,16 @@ const NERVE = new Set(['g-rwa', 'k-rwa-kulszowa', 'k-rwa-udowa', 'g-korzen-szyjn
 /** Kandydaci warci sprawdzenia: blisko czoła, a groźni z większym marginesem. */
 export function candidates(k: Case): Match[] { const r = rank(k), top = r[0]?.score ?? 0; return r.filter((x, i) => i < 5 && x.score > top - 4 || (grave(x.c) && x.score > top - 5 && x.place >= 1)).slice(0, 9); }
 /** Jedna łydka puchnie, a urazu nie było. Tego nie rozstrzyga żaden domowy test, więc bez masażu, bez biegu i dziś do lekarza. */
-const CALF = (p: string) => p.startsWith('lydka') || p === 'kolano-tyl', CLOT = 's-zakrzep', PAIR = 'ts-porownanie-lydek';
+const CLOT = 's-zakrzep', PAIR = 'ts-porownanie-lydek';
+const leg = (p: string): boolean => p.startsWith('lydka') || !!PLACE[p]?.as?.some((x) => x.startsWith('lydka'));
+function CALF(p: string): boolean { return leg(p) || p === 'kolano-tyl'; }
 const puffy = (k: Case): boolean => k.places.some(CALF) && !k.signs.includes('obie-strony') && (k.signs.includes('obrzek') || k.tests[PAIR] === 'tak');
 /** Nagły początek bez trzasku i bez siniaka nie dowodzi naderwania: co dziesiąta „naderwana łydka” w badaniu była zakrzepem. */
 export const swollen = (k: Case): boolean => puffy(k) && (k.onset !== 'nagle' || !(k.signs.includes('trzask') || k.signs.includes('siniak')));
 /** Następny test: ten, który najmocniej rozdziela kandydatów. Najpierw testy wykluczające coś groźnego. */
 export function nextTest(k: Case, max = 4): Test | null {
   if (Object.keys(k.tests).length >= max || puffy(k)) return null;   // spuchniętej łydki nie ściskamy, nie szukamy na niej palcem i nie obciążamy
-  const cs = candidates(k); if (!cs.length) return null; if (k.places.some((p) => p.startsWith('lydka')) && k.onset !== 'nagle' && !(PAIR in k.tests)) return TEST[PAIR]!; if (cs[0]!.c.id === CHEST && !(HEART in k.tests)) return TEST[HEART]!; const top = cs[0]!.score; let best: { t: Test; v: number } | null = null;
+  const cs = candidates(k); if (!cs.length) return null; if (k.places.some(leg) && k.onset !== 'nagle' && !(PAIR in k.tests)) return TEST[PAIR]!; if (cs[0]!.c.id === CHEST && !(HEART in k.tests)) return TEST[HEART]!; const top = cs[0]!.score; let best: { t: Test; v: number } | null = null;
   for (const id of new Set(cs.flatMap((x) => Object.keys(x.c.tests ?? {})))) {
     if (id in k.tests) continue; const t = TEST[id]!; if (k.alone && t.who === 'para' && !SOLO[id]) continue; let v = 0; const pos = cs.map((x) => x.score + (x.c.tests?.[id]?.[0] ?? 0)), neg = cs.map((x) => x.score + (x.c.tests?.[id]?.[1] ?? 0)); const lead = (a: number[]) => { const s = [...a].sort((p, q) => q - p); return s[0]! - (s[1] ?? 0); };
     v = lead(pos) + lead(neg); cs.forEach((x) => { const w = x.c.tests?.[id]; if (!w) return; const near = Math.max(0.2, 1 - (top - x.score) / 5); v += near * (w[0] - w[1]) * 0.5; if (grave(x.c)) v += near * w[0] * 0.9; }); if (t.who === 'para' && !k.alone) v -= 0.4;
@@ -105,7 +113,7 @@ export function nextTest(k: Case, max = 4): Test | null {
 const TWINS: string[][] = [['g-krzyz', 'k-krzyz-sport'], ['g-rwa', 'k-rwa-kulszowa'], ['g-krzyz-wyprost', 'i-kregoszczelina'], ['k-biodrowo-ledzwiowy', 'i-biodro-tancerza'], ['s-piszczel-zlamanie', 'k-zmeczeniowe-piszczel'], ['s-zakwasy', 'i-zakwasy-gora']];
 const twin = (a: string, b: string) => TWINS.some((t) => t.includes(a) && t.includes(b));
 /** Bok biodra boli w nocy na dwa sposoby: tylko od leżenia na nim (ścięgna) albo zawsze (kość). Bez tej odpowiedzi nie ma planu biegania. */
-export const nightAsk = (k: Case): boolean => k.when.includes('noc') && k.places.includes('biodro-bok') && !!k.sport && IMPACT.includes(k.sport);
+export const nightAsk = (k: Case): boolean => k.when.includes('noc') && roots(k.places).includes('biodro-bok') && !!k.sport && IMPACT.includes(k.sport);
 /** Testy były do zrobienia, a żaden nie dostał odpowiedzi: pewność nie może być najwyższa. */
 export const untested = (k: Case): boolean => !Object.values(k.tests).some((a) => a !== 'nie-wiem') && !!nextTest({ ...k, tests: {} });
 /** Zaznaczono samo miejsce, bez tego, kiedy i przy czym boli. */
@@ -128,7 +136,7 @@ export function decide(k: Case): Verdict {
   const legs = k.signs.includes('obie-strony') && k.signs.some((x) => ['mrowienie', 'slabosc', 'promieniuje'].includes(x)) && groupsOf(k.places).some((x) => ['plecy', 'biodro', 'udo', 'podudzie'].includes(x));
   if (NERVE.has(top.c.id) && (legs || k.signs.includes('slabosc'))) return { kind: 'pilne', gate, top, also, rule, fit, hands: false, reason: top.c.name, soon: legs ? 'teraz' : 'dzis', because: legs ? 'Mrowienie, słabość lub ból schodzący do obu nóg naraz może znaczyć ucisk wielu nerwów w kręgosłupie. Liczą się godziny.' : 'Nowe osłabienie razem z bólem od nerwu trzeba sprawdzić jeszcze dziś, zanim ktoś zacznie masować.' };
   // Ból w nocy lub w spoczynku przy bieganiu i skakaniu: najpierw kość, dopiero potem mięśnie. Wyjątek: boczne biodro, które boli od leżenia na nim.
-  const rest = k.when.includes('noc') && !!k.sport && IMPACT.includes(k.sport) && groupsOf(k.places).some((x) => ['biodro', 'udo', 'kolano', 'podudzie', 'stopa'].includes(x)) && !(k.night === 'bok' && k.places.includes('biodro-bok')) && !(k.night === undefined && top.c.id === 'k-kretarz' && k.moves.includes('lezenie-bok')) && top.c.id !== 's-kurcz';
+  const rest = k.when.includes('noc') && !!k.sport && IMPACT.includes(k.sport) && groupsOf(k.places).some((x) => ['biodro', 'udo', 'kolano', 'podudzie', 'stopa'].includes(x)) && !(k.night === 'bok' && roots(k.places).includes('biodro-bok')) && !(k.night === undefined && top.c.id === 'k-kretarz' && k.moves.includes('lezenie-bok')) && top.c.id !== 's-kurcz';
   if (rest && top.c.urgency === 'sam') return { kind: 'lekarz', gate, top, also, rule, fit, hands: false, reason: top.c.name, soon: soon.soon ?? 'tydzien', because: 'Boli w nocy lub w spoczynku. Zwykłe przeciążenie wtedy cichnie, więc najpierw trzeba wykluczyć pęknięcie zmęczeniowe kości.' };
   if (top.c.urgency === 'teraz' || top.c.urgency === 'dzis') return { kind: 'pilne', gate, top, also, rule, fit, hands: false, reason: top.c.name, ...soon };
   if (top.c.id === CHEST && k.tests[HEART] !== 'nie') return { kind: 'lekarz', gate, top, also, rule, fit, hands: false, reason: top.c.name, ...soon, ...(k.tests[HEART] === 'tak' ? { soon: 'teraz' as const } : {}), because: k.tests[HEART] === 'tak' ? 'Twoja odpowiedź w teście o serce pasuje do bólu, który idzie z serca lub płuc.' : 'Ból klatki może iść od serca. Bez jasnej odpowiedzi na test o serce nie pokażę pracy na klatce. Cofnij się i odpowiedz.' };

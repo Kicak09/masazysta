@@ -310,7 +310,7 @@ export class Stage {
   }
 
   /* ---------- kamera ---------- */
-  look(v: Look, cut = false): void { this.home = v; this.wait = 0; this.closeUp = null; this.onLook?.(); this.setMoved(false); const c = this.toCam(v); this.go(v.az === undefined && v.n ? this.seek(c, v.see ?? [{ p: v.at, n: v.n }]) : c, cut || this.calm ? 0 : 1.1); }
+  look(v: Look, cut = false): void { this.home = v; this.over = 0; this.wait = 0; this.closeUp = null; this.onLook?.(); this.setMoved(false); const c = this.toCam(v); this.go(v.az === undefined && v.n ? this.seek(c, v.see ?? [{ p: v.at, n: v.n }]) : c, cut || this.calm ? 0 : 1.1); }
   /** Cała sylwetka z tej samej strony, z której patrzymy z bliska. */
   private whole(c: Cam): Cam {
     const at = (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z); return this.toWorld(this.rig.on ? this.rig.carry(v) : v); }, a = at(0, 1.62, 0.02), b = at(0, 0.02, 0.05).lerp(at(-0.1, 0.03, 0.1), 0.5); return { t: a.clone().add(b).multiplyScalar(0.5).add(new THREE.Vector3(0, this.spot ? 0.12 : 0, 0)).lerp(this.beside(a, b), this.spot ? 0.36 : 0), az: this.past(c.az, a.clone().lerp(b, 0.5)), el: Math.max(4, Math.min(this.spot ? 24 : 46, c.el)), d: Math.min(3.9, 1.35 + a.distanceTo(b) * 1.2 + (this.spot ? 0.4 : 0)) + (this.spot && this.person.pose ? 0.45 * Math.max(0, Math.hypot(this.person.pose.hips.x, this.person.pose.hips.z) - 0.7) : 0) };
@@ -318,6 +318,10 @@ export class Stage {
   /** Środek tułowia osoby, która pracuje, żeby zmieściła się w kadrze. */
   private beside(a: THREE.Vector3, b: THREE.Vector3): THREE.Vector3 { const m = a.clone().lerp(b, 0.5); this.past(0, m); const p = this.person.pose; return p ? p.hips.clone().setY(1) : m; }
   /** Odległość kamery: ponad metr znaczy, że widać większą część ciała. */
+  /** Kamera jest już tuż przy ciele, więc następne stuknięcie nie musi jej ruszać. */
+  get close(): boolean { return this.goal.d < 0.95 && this.cur.d < 1.1; }
+  /** Jeden palec przesuwa ciało zamiast je obracać. */
+  hand = false; private over = 0; private tall = true;
   get near(): boolean { return this.goal.d < 1.35 && this.cur.d < 1.6; }
   /** Najazd na stuknięte miejsce, z tej samej strony, z której patrzy człowiek. */
   zoomTo(p: THREE.Vector3, turn = 0, n?: THREE.Vector3): void { this.setMoved(true); let az = this.cur.az + turn; if (n) { const a = Math.atan2(n.x, n.z) / D, off = ((((az - a) % 360) + 540) % 360) - 180; if (Math.abs(off) > 45) az -= off - Math.sign(off) * 45; } /* miejsce na krawędzi sylwetki: obróć je do oka */ this.go({ ...this.cur, az, t: this.toWorld(this.rig.on ? this.rig.carry(p) : p), d: 0.72 }, this.calm ? 0 : 0.8); }
@@ -399,14 +403,22 @@ export class Stage {
   /* ---------- palec i mysz ---------- */
   private listen() {
     const c = this.canvas, on = <K extends keyof HTMLElementEventMap>(k: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => { c.addEventListener(k, f as EventListener, o); this.off.push(() => c.removeEventListener(k, f as EventListener)); }; c.style.touchAction = 'none';
-    on('pointerdown', (e) => { this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.drag = this.pointers.size > 1 ? 99 : 0; this.pinch = 0; try { c.setPointerCapture(e.pointerId); } catch { /* wskaźnik już zniknął */ } });
+    on('pointerdown', (e) => { this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.tall = this.standing(); this.drag = this.pointers.size > 1 ? 99 : 0; this.pinch = 0; try { c.setPointerCapture(e.pointerId); } catch { /* wskaźnik już zniknął */ } });
     on('pointermove', (e) => {
       const p = this.pointers.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; this.drag += Math.abs(dx) + Math.abs(dy); if (this.drag < 8) return; this.k = 1; this.from = null; this.setMoved(true);
-      if (this.pointers.size === 1 && !e.shiftKey) { this.cur.az -= dx * 0.32; this.cur.el = Math.max(-12, Math.min(88, this.cur.el + dy * 0.28)); } else { const [a, b] = [...this.pointers.values()]; if (a && b) { const q = Math.hypot(a.x - b.x, a.y - b.y); if (this.pinch) this.zoom(this.pinch / q); this.pinch = q; } this.pan(dx / this.pointers.size, dy / this.pointers.size); } this.bump();
+      if (this.pointers.size === 1 && !e.shiftKey && !this.hand) { this.cur.az -= dx * 0.32; if (this.tall) this.rise(dy); else this.tilt(dy * 0.28); } else { const [a, b] = [...this.pointers.values()]; if (a && b) { const q = Math.hypot(a.x - b.x, a.y - b.y); if (this.pinch) this.zoom(this.pinch / q); this.pinch = q; } this.pan(dx / this.pointers.size, dy / this.pointers.size); } this.bump();
     });
     const up = (e: PointerEvent) => { const had = this.pointers.delete(e.pointerId); this.pinch = 0; if (had && e.type === 'pointerup' && this.drag < 8 && !this.pointers.size) this.pick(e.clientX, e.clientY); }; on('pointerup', up); on('pointercancel', up);
     on('wheel', (e) => { e.preventDefault(); this.setMoved(true); this.k = 1; this.from = null; this.zoom(Math.exp(e.deltaY * 0.0012)); this.bump(); }, { passive: false });
     for (const [k, f] of [['webglcontextlost', (e: Event) => e.preventDefault()], ['webglcontextrestored', () => this.invalidate()]] as const) { c.addEventListener(k, f); this.off.push(() => c.removeEventListener(k, f)); }
+  }
+  private tilt(a: number) { this.cur.el = Math.max(-12, Math.min(88, this.cur.el + a)); }
+  /** Czy głowa jest wysoko nad stopami: wtedy palec w górę i w dół wozi wzrok wzdłuż ciała. */
+  private standing(): boolean { const at = (y: number) => { const v = new THREE.Vector3(0, y, 0.02); return this.toWorld(this.rig.on ? this.rig.carry(v) : v).y; }; return at(1.62) - at(0.02) > 0.9; }
+  /** Przesuwa w pionie, a gdy ciało się kończy, przechyla kamerę: nad barki albo ku stopom. Ruch z powrotem najpierw prostuje. */
+  private rise(dy: number) {
+    if (this.over && Math.sign(dy) !== Math.sign(this.over)) { const b = Math.min(Math.abs(dy * 0.28), Math.abs(this.over)) * Math.sign(dy); this.tilt(b); this.over += b; if (Math.abs(this.over) < 0.01) this.over = 0; return; }
+    const s = (2 * Math.tan((this.cam.fov * D) / 2) * this.cur.d) / this.h, y = this.cur.t.y + dy * s, c = Math.max(0.04, Math.min(1.62, y)); this.cur.t = this.cur.t.clone().setY(c); const rest = ((y - c) / s) * 0.28; if (rest) { const e = this.cur.el; this.tilt(rest); this.over += this.cur.el - e; }
   }
   private bump() { this.cur.t = this.cur.t.clone(); this.invalidate(); }
   private zoom(f: number) { this.cur.d = Math.max(0.22, Math.min(4.2, this.cur.d * f)); }

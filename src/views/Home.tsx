@@ -5,14 +5,16 @@ import { CONDITION, MUSCLE, POINT_MUSCLE } from '../data';
 import { search } from '../data/szukaj';
 import { Found } from '../components/Found';
 import { base, DELICATE, nazwa } from '../data/nazwy';
-import { useApp, dateText } from '../hooks/app';
+import { useApp, dateText, go } from '../hooks/app';
 import { useStage } from '../hooks/stage';
+import { HandButton } from '../components/Tools';
 import { EMPTY as BARE } from '../scene/empty';
 import { pending, type Entry } from '../state';
 import { nextDay } from '../engine/nazajutrz';
 import { decide, groupsOf } from '../engine/triage';
 import { PLACE } from '../data/places';
-import { nearest } from './Pain';
+import { dotOf, nearest } from '../hooks/miejsce';
+import { newCase } from '../engine/triage';
 import { Sheet } from '../components/Sheet';
 import { Morning, RunMorning, TodayCard } from '../components/Morning';
 import { Icon, Note, Scale } from '../components/ui';
@@ -25,12 +27,13 @@ const POSES: { id: BodyPose; name: string }[] = [{ id: 'stoi', name: 'Stoi' }, {
 export function Home() {
   const { state, dispatch } = useApp(); const { stage } = useStage(); const [layer, setLayer] = useState(0), [pose, setPose] = useState<BodyPose>('stoi'), [nerves, setNerves] = useState(false), [p, setP] = useState<Picked | null>(null), [open, setOpen] = useState<string | null>(null), [q, setQ] = useState('');
   const [told, setTold] = useState<{ e: Entry; n: number } | null>(null); const wait = pending(state), same = wait ? retestOf(wait) : null, asking = q.trim().length > 1;
-  useEffect(() => { if (!stage) return; stage.onPick = (x) => { setP(x); setOpen(x?.part ? base(x.part) : null); }; return () => { stage.onPick = null; }; }, [stage]);
+  useEffect(() => { if (!stage) return; stage.onPick = (x) => { setP(x); setOpen(x?.part ? base(x.part) : null); if (x && !stage.close) stage.zoomTo(x.at, 0, x.n); }; return () => { stage.onPick = null; }; }, [stage]);
   const glow = open && p ? p.under.map((x) => x.id).concat(p.part ?? []).find((x) => base(x) === open) ?? null : null;
-  useEffect(() => { if (!stage) return; stage.set({ ...BARE, pose, layer, vessels: nerves && layer > 0, zones: nerves, glow: glow ? [glow] : [], marks: p ? [{ at: p.at, r: 0.012, color: '#0f766e', a: 0.95, style: 2 }] : [] }); }, [stage, pose, layer, nerves, glow, p]);
+  useEffect(() => { if (!stage) return; stage.set({ ...BARE, pose, layer, vessels: nerves && layer > 0, zones: nerves, glow: glow ? [glow] : [], marks: p ? [{ at: p.at, r: 0.026, color: '#0f766e', a: 0.55, style: 3 }, { at: p.at, r: 0.01, color: '#0b4f4a', a: 1, style: 3 }] : [] }); }, [stage, pose, layer, nerves, glow, p]);
   useEffect(() => { if (!stage) return; const at = stage.point('trapez-1', 'R').s.clone(); if (pose === 'stoi') stage.look({ at: at.set(0, 0.92, 0), d: 3.35, az: 22, el: 5 }); else stage.look({ at: at.set(0, 0.95, 0), d: 2.9, az: 35, el: 38 }); }, [stage, pose]);
   const under = useMemo(() => { const seen = new Set<string>(); return (p?.under ?? []).filter((x) => { const b = base(x.id); if (seen.has(b)) return false; seen.add(b); return true; }); }, [p]);
-  const found = useMemo(() => search(q), [q]); const side: Side = p && p.at.x > 0 ? 'L' : 'R', here = useMemo(() => { const x = p && stage && pose === 'stoi' ? nearest(stage, p, p.at.x > 0 ? 'L' : 'R')[0] : null; return x && x.away < 0.13 ? PLACE[x.id]! : null; }, [p, stage, pose]);
+  const found = useMemo(() => search(q), [q]); const side: Side = p && p.at.x > 0 ? 'L' : 'R', near = useMemo(() => (p && stage && pose === 'stoi' ? nearest(stage, p, p.at.x > 0 ? 'L' : 'R') : []), [p, stage, pose]), here = near[0] && near[0].away < 0.13 ? PLACE[near[0].id]! : null;
+  const hurts = () => { if (!p || !here) return; dispatch({ t: 'draft', draft: { k: { ...newCase(), places: [here.id], side, dots: { [here.id]: dotOf(p, near) } }, step: 'sport' } }); go('/boli/sport'); };
   return (
     <>
       <div className="stage-tools flex flex-col items-start gap-2">
@@ -43,8 +46,8 @@ export function Home() {
           {told && !asking && !p && <Told {...told} />}
           {!wait && !told && !asking && !p && <><Morning /><RunMorning /></>}
           {p ? <>
-            <div className="flex items-start justify-between gap-2"><h1 className="text-2xl">Pod palcem, od góry</h1><button type="button" className="hud-btn shadow-none" aria-label="Zamknij" onClick={() => { setP(null); setOpen(null); }}><Icon name="close" className="size-5" /></button></div>
-            {here && <a href={`#/boli/tu/${here.id}/${side}`} className="btn btn-main min-h-14 w-full text-lg">Boli mnie tutaj<Icon name="next" className="size-5" /></a>}{here && <p className="text-base text-mute">{here.name}. Albo wybierz mięsień i pracuj od razu:</p>}
+            <div className="flex items-start justify-between gap-2"><h1 className="text-2xl">Pod palcem, od góry</h1><button type="button" className="hud-btn shadow-none" aria-label="Zamknij" onClick={() => { setP(null); setOpen(null); stage?.recenter(); }}><Icon name="close" className="size-5" /></button></div>
+            {here && <button type="button" onClick={hurts} className="btn btn-main min-h-14 w-full text-lg">Boli mnie tutaj<Icon name="next" className="size-5" /></button>}{here && <p className="text-base text-mute">{here.name}. Albo wybierz mięsień i pracuj od razu:</p>}
             <ol className="overflow-hidden rounded-2xl border border-line">{under.map((x) => { const b = base(x.id), m = MUSCLE[b], bad = DELICATE.has(b); return <li key={x.id} className={`border-b border-line last:border-b-0 ${open === b ? 'bg-main/8' : ''}`}>
               <button type="button" className="flex min-h-13 w-full items-center gap-3 px-3 py-2 text-left" onClick={() => setOpen(open === b ? null : b)}><span className="num w-16 shrink-0 text-base whitespace-nowrap text-mute">{(x.depth / 0.01).toFixed(1).replace('.', ',')} cm</span><span className={`flex-1 font-semibold ${bad ? 'text-stop' : ''}`}>{nazwa(x.id)}{bad && ', nie uciskaj'}</span>{m && <Icon name="down" className={`size-5 text-mute ${open === b ? 'rotate-180' : ''}`} />}</button>
               {open === b && m && <div className="space-y-3 px-3 pb-3"><p className="lat">{m.lat}</p><p>{m.feels}</p><div className="flex flex-wrap gap-2">{m.look ? <a className="btn btn-quiet" href={`#/punkt/${m.points[0]!.id}/${side}/gabinet`}>Obejrzyj, bez uciskania</a> : m.points.map((pt) => <a key={pt.id} className="btn btn-main" href={`#/punkt/${pt.id}/${side}/gabinet`}>{m.points.length > 1 ? pt.name : 'Pokaż, jak pracować'}</a>)}</div></div>}</li>; })}{!under.length && <li className="p-3">Tu nie ma nic do pracy. Stuknij obok.</li>}</ol>
@@ -73,4 +76,4 @@ function Told({ e, n }: { e: Entry; n: number }) {
 function Tools2({ nerves, onNerves }: { nerves: boolean; onNerves: () => void }) {
   return <div className="stage-tools mt-14 flex flex-col items-start gap-2"><button type="button" className="hud-btn" aria-pressed={nerves} onClick={onNerves}><Icon name="warn" className="size-5" />Gdzie nie uciskać</button><Spin /></div>;
 }
-const Spin = () => { const { stage } = useStage(); return <div className="flex gap-2"><button type="button" className="hud-btn" aria-label="Obróć w lewo" onClick={() => stage?.nudge({ az: -45 })}><Icon name="back" className="size-5" /></button><button type="button" className="hud-btn" aria-label="Obróć w prawo" onClick={() => stage?.nudge({ az: 45 })}><Icon name="next" className="size-5" /></button></div>; };
+const Spin = () => { const { stage } = useStage(); return <div className="flex gap-2"><HandButton /><button type="button" className="hud-btn" aria-label="Obróć w lewo" onClick={() => stage?.nudge({ az: -45 })}><Icon name="back" className="size-5" /></button><button type="button" className="hud-btn" aria-label="Obróć w prawo" onClick={() => stage?.nudge({ az: 45 })}><Icon name="next" className="size-5" /></button></div>; };

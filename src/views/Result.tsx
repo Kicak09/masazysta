@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Urgency } from '../types';
 import { POINT_MUSCLE, TEST } from '../data';
-import { PLACE } from '../data/places';
+import { PLACE, roots } from '../data/places';
 import { MOVES, said, SIGNS, WHENS, type Opt } from '../data/vocab';
 import { daily, DESK_WHY, deskTips, forSport } from '../data/biurko';
 import { JOINTS } from '../data/joints';
@@ -9,9 +9,10 @@ import { RUN_FAULTS } from '../data/running';
 import { SWIM_FAULTS } from '../data/swimming';
 import { EXERCISE, PLANS } from '../data/exercises';
 import { ROUTINES, total } from '../data/routines';
-import { decide, gatesFor, groupsOf, isBoth, outcome, plan, retestMore, retestMove, sparse, untested, type Case, type Fit, type Match } from '../engine/triage';
+import { decide, gatesFor, groupsOf, outcome, plan, retestMore, retestMove, sparse, untested, type Case, type Fit, type Match } from '../engine/triage';
 import { useApp, go } from '../hooks/app';
 import { useStage } from '../hooks/stage';
+import { painMarks, spot } from '../hooks/miejsce';
 import { useAlone } from '../hooks/sam';
 import { score, useKeep } from '../hooks/ocena';
 import { INSTEAD } from '../data/sobie';
@@ -48,7 +49,7 @@ export function Result({ k: all, onBack }: { k: Case; onBack: () => void }) {
   const [before, setBefore] = useState(() => num('przed')), [after, setAfter] = useState(() => num('po')), [kept, setKept] = useState(false), [tab, setTab] = useState<Tab>(() => (mem('karta') as Tab | null) ?? 'dzis'); const show = (t: Tab) => { setTab(t); keep('karta', t); };
   // Karta zawsze otwiera się od początku: pasek kart jest przyklejony, więc miejsce wskazuje znacznik tuż nad nim.
   const start = useRef<HTMLElement>(null), toTop = () => requestAnimationFrame(() => { const a = start.current, box = a?.closest('.sheet-scroll'); if (a && box) { const d = a.getBoundingClientRect().top - box.getBoundingClientRect().top; if (d < 0) box.scrollTop += d; } });
-  useEffect(() => { if (!stage || !k.places[0]) return; const q = stage.place(k.places[0], k.side); stage.set({ ...BARE, pose: 'stoi', marks: k.places.flatMap((p) => (isBoth(k) ? (['R', 'L'] as const) : [k.side]).map((s) => { const x = stage.place(p, s); return { at: x.at, r: x.r * 1.1, color: '#c2362b', a: 0.62, style: 0 as const }; })) }); stage.look({ at: q.at, n: q.n, d: 1.2 }); }, [stage, k]); // eslint-disable-line
+  useEffect(() => { if (!stage || !k.places[0]) return; const q = spot(stage, k, k.places[0], k.side); stage.set({ ...BARE, pose: 'stoi', marks: painMarks(stage, k) }); stage.look({ at: q.at, n: q.n, d: 1.2 }); }, [stage, k]); // eslint-disable-line
   const u = v.gate?.urgency ?? v.soon ?? (v.kind === 'pilne' || v.kind === 'lekarz' ? (c && c.urgency !== 'sam' ? c.urgency : v.rule[0]?.c.urgency ?? 'tydzien') : null); const urg = u && u !== 'sam' ? URG[u] : null, red = u === 'teraz' || u === 'dzis' || !!v.gate;
   const legs = groupsOf(k.places).some((g) => LEGS.includes(g)); const bone = !!c && (BONE.test(c.id) || (!v.hands && !!v.because && legs && k.when.includes('noc'))) || v.gate?.id === 'g-noc';
   const ask = v.gate?.id === 'g-leki' && k.gates.length === 1;
@@ -70,7 +71,7 @@ export function Result({ k: all, onBack }: { k: Case; onBack: () => void }) {
       <div><h2 className="mb-1 font-semibold">2. {c.massage === 'lekko' ? 'Pracuj rękami, bardzo lekko' : 'Pracuj rękami'}</h2><div className="mb-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Kto pracuje">{([['Robię to sobie', true], ['Ktoś mi pomaga', false]] as const).map(([t, x]) => <button key={t} type="button" role="radio" aria-checked={solo === x} className={`min-h-12 rounded-xl border-2 px-1 font-bold ${solo === x ? 'border-main bg-main text-white' : 'border-main/50 text-main'}`} onClick={() => setSolo(x)}>{t}</button>)}</div>
         <p className="mb-2 text-base">{solo ? `Piłką, ręcznikiem albo własną dłonią, pokażę jak. Nacisk najwyżej ${top} na 10.` : c.handsNote}</p>
         <p className="mb-2 text-base text-mute">{can ? 'Prowadzę przez wszystkie po kolei. Możesz też wybrać jedno miejsce:' : 'Wybierz miejsce:'}</p>
-        <ol className="overflow-hidden rounded-2xl border border-line">{rows.map(({ p, own: w }, n) => { const m = POINT_MUSCLE[p]!, pt = m.points.find((x) => x.id === p)!, hits = pt.refers?.some((x) => k.places.includes(x)); return <li key={p} className="border-b border-line last:border-b-0"><a href={`#/punkt/${p}/${k.side}/boli/${c.id}`} className="flex min-h-16 items-center gap-3 px-3 py-2 active:bg-raised"><span className="num grid size-8 shrink-0 place-items-center rounded-full bg-main font-bold text-white">{n + 1}</span><span className="min-w-0 flex-1"><b className="block">{m.pl}</b><span className="block text-base leading-snug text-mute">{pt.name}{hits ? '. Potrafi boleć właśnie tam, gdzie wskazujesz' : ''}{solo && w !== 'ucisk' ? `. ${w === 'ruch' ? 'Na sobie: ruch zamiast ucisku' : 'Na sobie nie uciskaj'}` : ''}</span></span><Icon name="next" className="size-5 text-mute" /></a></li>; })}</ol></div>
+        <ol className="overflow-hidden rounded-2xl border border-line">{rows.map(({ p, own: w }, n) => { const m = POINT_MUSCLE[p]!, pt = m.points.find((x) => x.id === p)!, hits = pt.refers?.some((x) => roots(k.places).includes(x)); return <li key={p} className="border-b border-line last:border-b-0"><a href={`#/punkt/${p}/${k.side}/boli/${c.id}`} className="flex min-h-16 items-center gap-3 px-3 py-2 active:bg-raised"><span className="num grid size-8 shrink-0 place-items-center rounded-full bg-main font-bold text-white">{n + 1}</span><span className="min-w-0 flex-1"><b className="block">{m.pl}</b><span className="block text-base leading-snug text-mute">{pt.name}{hits ? '. Potrafi boleć właśnie tam, gdzie wskazujesz' : ''}{solo && w !== 'ucisk' ? `. ${w === 'ruch' ? 'Na sobie: ruch zamiast ucisku' : 'Na sobie nie uciskaj'}` : ''}</span></span><Icon name="next" className="size-5 text-mute" /></a></li>; })}</ol></div>
       <Note tone="warn" title="Nie rób">{c.avoid}</Note>
       <Scale label="3. Zrób ten sam ruch. Ile boli po pracy?" value={after} onChange={(n) => { setAfter(n); keep('po', n); if (before !== null) { store(before, n); setKept(true); } }} />{retestMore(c.retest) && <p className="text-base text-mute">{retestMore(c.retest)}</p>}
       {o && <Note tone={o.id === 'lepiej' ? 'ok' : o.id === 'gorzej' ? 'stop' : 'warn'} title={o.title}>{o.text}{o.id === 'lepiej' && tabs.some((t) => t.id === 'cwicz') && <button type="button" className="btn btn-main mt-3 w-full" onClick={() => { show('cwicz'); toTop(); }}>Co utrwali tę ulgę<Icon name="next" className="size-5" /></button>}</Note>}

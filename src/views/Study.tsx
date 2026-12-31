@@ -11,7 +11,7 @@ import { go, useApp } from '../hooks/app';
 import { useStage } from '../hooks/stage';
 import { EMPTY as BARE } from '../scene/empty';
 import type { BodyPose, Stage } from '../scene/stage';
-import { lump, Player, spotsOf, type PStep } from '../components/Player';
+import { endsOf, lump, Player, spotsOf, type PStep } from '../components/Player';
 import { Sheet } from '../components/Sheet';
 import { Tools } from '../components/Tools';
 import { Icon, Items, low, Note, Page, Row, Star, plural } from '../components/ui';
@@ -25,7 +25,7 @@ const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 const cards = (n: number): { id: string; pl: string; lat: string }[] => MUSCLES.filter((m) => PART(m.id) === n).flatMap((m) => [m, ...EXTRAS.filter((x) => x.near === m.id)]);
 const areaOf = (id: string) => PART(EXTRA[id]?.near ?? id);
 /** Mięśnie podeszwy widać tylko od spodu stopy, więc osoba leży na brzuchu. */
-const SOLE = new Set(['quadratus-plantae', 'flexor-digitorum-brevis', 'flexor-hallucis-brevis']);
+const SOLE = new Set(['fibulares', 'quadratus-plantae', 'flexor-digitorum-brevis', 'flexor-hallucis-brevis']);
 /* ---------- karty „Na zajęcia” ---------- */
 export const StudyList = () => <Page title="Na zajęcia" lead="Przyczepy, nerw i czynność każdego mięśnia. Kości początku i końca świecą na modelu." back="/wiecej">
   <Card><Row href="/cwicz" title="Sprawdź się" sub="Seria 10 pytań: pokaż, nazwij albo zgadnij po przyczepach" /></Card>
@@ -55,7 +55,7 @@ interface Ask { id: string; area: number; name: string; plain: string; lat: stri
 const BONE_GROUPS: { name: string; areas: BoneArea[] }[] = [{ name: 'Głowa i szyja', areas: ['glowa'] }, { name: 'Kręgosłup i łopatka', areas: ['plecy'] }, { name: 'Klatka i brzuch', areas: ['przod'] }, { name: 'Bark i ręka', areas: ['bark', 'reka'] }, { name: 'Miednica i biodro', areas: ['miednica'] }, { name: 'Kolano', areas: ['kolano'] }, { name: 'Kostka i stopa', areas: ['stopa'] }];
 const ASKS: Record<What, Ask[]> = {
   miesnie: MUSCLES.filter((m) => !m.advanced && !m.look).map((m) => ({ id: m.id, area: PART(m.id), name: m.pl, plain: prosto(m.id), lat: m.lat, pose: m.pose, at: (st, s) => m.points.map((p) => { const x = st.point(p.id, s); return { point: p.id, at: x.s, q: x.q }; }), hint: m.find.map((f) => f.t), sure: m.check, href: (p, s) => `/punkt/${p}/${s}/gabinet`, hrefText: 'Pokaż, jak pracować', part: (s: Side) => `${m.id}.${s}` } as Ask)).concat(EXTRAS.map((x) => ({ id: x.id, area: areaOf(x.id), name: x.pl, plain: x.pl, lat: x.lat, pose: 'stoi', at: (st, s) => { const p = st.point(x.at, s); return [{ point: x.at, at: p.s, q: p.q }]; }, hint: [], sure: x.tip ?? x.does, href: () => `/nauka/${x.id}`, hrefText: 'Otwórz kartę', look: true, part: (s) => `${x.id}.${s}` }))),
-  kosci: BONES.filter((b) => !['ogonowa', 'lonowa'].includes(b.id)).map((b) => ({ id: b.id, area: BONE_GROUPS.findIndex((g) => g.areas.includes(b.area)), name: b.pro ?? b.name, plain: b.name, lat: b.lat, pose: b.id === 'guz-pietowy' ? 'plecy' : 'stoi', at: (st, s) => { const x = st.boneAt(b.id, s); return [{ point: b.id, at: x.at, q: x.q }]; }, hint: b.find, sure: b.move?.[1] ?? b.feel, href: (p) => `/kosci/${p}`, hrefText: 'Pokaż drogę palca', part: null })),
+  kosci: BONES.filter((b) => b.area !== 'tetno' && !['ogonowa', 'lonowa'].includes(b.id)).map((b) => ({ id: b.id, area: BONE_GROUPS.findIndex((g) => g.areas.includes(b.area)), name: b.pro ?? b.name, plain: b.name, lat: b.lat, pose: b.id === 'guz-pietowy' ? 'plecy' : 'stoi', at: (st, s) => { const x = st.boneAt(b.id, s); return [{ point: b.id, at: x.at, q: x.q }]; }, hint: b.find, sure: b.move?.[1] ?? b.feel, href: (p) => `/kosci/${p}`, hrefText: 'Pokaż drogę palca', part: null })),
 };
 const GROUPS: Record<What, string[]> = { miesnie: PARTS.map((p) => p.name), kosci: BONE_GROUPS.map((g) => g.name) };
 const LEN = 10, EXAM = 15; const shuffle = <T,>(l: T[]): T[] => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; } return a; };
@@ -79,7 +79,7 @@ export function Practice({ what }: { what: What }) {
   useEffect(() => { if (!stage) return; if (!m) { stage.set({ ...BARE, pose: 'stoi' }); stage.look({ at: stage.place('klatka', 'R').at.clone().setX(0).setY(0.95), d: 2.9, az: 18, el: 6 }); return; }
     const p = m.at(stage, 'R')[0]!, d = p.q.clone().sub(p.at).normalize().negate(), part = piece(m, 'R'); if (res) return;
     if (tap) { stage.set({ ...BARE, pose: 'stoi' }); stage.look({ at: p.at.clone().set(0, 0.93, 0), d: 3.15, az: 24, el: 5 }); return; }   // zawsze ten sam start: kamera nie zdradza, z której strony szukać
-    if (part) { const e = stage.extent(part), s = facts(m.id), on = (l: string[]) => l.map((x) => stage.part(x, 'R')).filter((x): x is string => !!x), a = on(s.a).filter((x) => !lump(x)), ends = mode === 'przyczepy'; stage.set({ ...BARE, pose: 'stoi', hands: false, layer: ends ? 4 : stage.layerOf(part), glow: ends ? [] : [part], ...(ends ? { held: a, bones: on(s.b).filter((x) => !a.includes(x) && !lump(x)), pins: spotsOf(stage, m.id, 'R', false).pins } : {}) }); stage.look({ at: e.c, n: d, d: Math.max(0.6, Math.min(2.4, e.r * 4.2)) }); }
+    if (part) { const e = stage.extent(part), s = facts(m.id), E = endsOf(stage, { a: s.a, b: s.b, id: m.id }, 'R'), ends = mode === 'przyczepy'; stage.set({ ...BARE, pose: 'stoi', hands: false, layer: ends ? 4 : stage.layerOf(part), glow: ends ? [] : [part], ...(ends ? { held: E.a, bones: E.b, patches: E.patches, pins: spotsOf(stage, m.id, 'R', false).pins } : {}) }); stage.look({ at: e.c, n: d, d: Math.max(0.6, Math.min(2.4, e.r * 4.2)) }); }
     else { stage.set({ ...BARE, pose: m.pose, layer: 4, hands: false, marks: [], labels: [{ at: p.at, text: 'Co to jest?' }], pins: [{ at: p.at, q: p.q, color: '#c2362b' }] }); stage.look({ at: p.at, n: d, d: 0.95 }); }
   }, [stage, m, mode, res]);
   useEffect(() => { if (!stage) return; stage.onPick = (x) => { if (!x || res || !m || !tap) return; const side: Side = x.at.x <= 0 ? 'R' : 'L'; if (!stage.near) { stage.zoomTo(x.at); setNear(true); return; } const best = m.at(stage, side).map((p) => ({ ...p, cm: p.at.distanceTo(x.at) * 100 })).sort((a, b) => a.cm - b.cm)[0]!;

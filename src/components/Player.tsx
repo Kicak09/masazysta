@@ -12,6 +12,8 @@ import { LUMP, SPOTS } from '../data/nauka';
 import { useAwake, useStage } from '../hooks/stage';
 import { HEADSIDE, PLACE } from '../data/places';
 import { POINT_MUSCLE } from '../data';
+import { END_VIEW, FIELDS, fieldsOf, TWO } from '../data/przyczepy';
+import type { Patch } from '../scene/pola';
 import { Sheet } from './Sheet';
 import { Tools, type View } from './Tools';
 import { GRIP, Icon, MOTION, Timer } from './ui';
@@ -34,6 +36,12 @@ export interface PStep {
 }
 /** Część modelu zlewająca wiele kości: zamiast koloru dostaje plamkę na samym miejscu. */
 export const lump = (part: string): boolean => LUMP.has(part.replace(/\.[LR]$/, ''));
+/** Kości przyczepów: gdzie znane jest pole, świeci pole, a nie cała kość. */
+export function endsOf(stage: Stage, e: { a: string[]; b: string[]; id?: string }, side: Side): { a: string[]; b: string[]; patches: Patch[] } {
+  const on = (l: string[]) => l.map((x) => stage.part(x, side)).filter((x): x is string => !!x && !lump(x)), spot = (p: string): [number, number, number] => { const q = stage.boneAt(p, 'R').q; return [q.x * 1000, -q.z * 1000, q.y * 1000]; };
+  const cut = (k: 'a' | 'b', tone: 1 | -1) => { const l = e[k]; if (!e.id) return { whole: on(l), p: [] }; const r = fieldsOf(e.id, k, l.filter((x) => !LUMP.has(x)), spot); return { whole: on(r.whole), p: l.length ? r.fields.map((f): Patch => ({ f, side, tone })) : [] }; };
+  const A = cut('a', -1), B = cut('b', 1); return { a: A.whole, b: B.whole.filter((x) => !A.whole.includes(x)), patches: [...A.p, ...B.p] };
+}
 /** Plamki na przyczepach mięśnia: początek pomarańczowy, koniec zielony. */
 export function spotsOf(stage: Stage, id: string | undefined, side: Side, names: boolean): Pick<Show, 'pins' | 'labels'> & { pins: Pin[] } {
   const s = id ? SPOTS[id] : undefined, pins: Pin[] = [], labels: Label[] = []; if (!s) return { pins, labels };
@@ -73,7 +81,7 @@ function show(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
   for (const id of s.cool ?? []) for (const x of ['R', 'L'] as const) { const q = stage.place(id, x); marks.push({ at: q.at, r: q.r * 1.25, color: BLUE, a: 0.5, style: 0 }); }
   for (const id of s.places ?? []) { const q = stage.place(id, side); marks.push({ at: q.at, r: q.r * 1.1, color: RED, a: 0.55, style: 0 }); }
   if (!real) { const q = stage.place(s.at, side); marks.push({ at: q.at, r: q.r, color: s.hands ? TEAL : RED, a: 0.5, style: 0 }); }
-  if (s.ends) { const on = (l: string[]) => l.map((x) => stage.part(x, side)).filter((x): x is string => !!x), a = on(s.ends.a).filter((x) => !lump(x)), b = on(s.ends.b).filter((x) => !a.includes(x) && !lump(x)), w = view === 'skora' ? { pins: [], labels: [] } : spotsOf(stage, s.ends.a.length + s.ends.b.length ? s.ends.id : undefined, side, true), mu = (s.ends.id && stage.part(s.ends.id, side)) || m; return { pose: s.pose, layer: view === 'skora' ? 0 : view === 'miesnie' ? (mu ? stage.layerOf(mu) : 1) : 4, window: null, glow: mu && view !== 'skora' ? [mu] : [], bones: b, held: a, only: false, marks: [], ...w, ring: null, trace: null, work: null, hands: false, zones: false, vessels: false, arrows: [], tension: 1, move: null }; }
+  if (s.ends) { const { a, b, patches } = endsOf(stage, s.ends, side), w = view === 'skora' ? { pins: [], labels: [] } : spotsOf(stage, s.ends.a.length + s.ends.b.length ? s.ends.id : undefined, side, true), mu = (s.ends.id && stage.part(s.ends.id, side)) || m; const pair = view === 'miesnie' && mu ? stage.pair.get(mu) : undefined; if (pair) w.labels = pair.map((q, i) => ({ at: q.at, text: q.text, color: i ? '#6b2a8f' : '#c2362b' })); return { pose: s.pose, layer: view === 'skora' ? 0 : view === 'miesnie' ? (mu ? stage.layerOf(mu) : 1) : 4, window: null, glow: mu && view !== 'skora' ? [mu] : [], bones: b, held: a, patches: view === 'kosci' ? patches : null, only: false, marks: [], ...w, ring: null, trace: null, work: null, hands: false, zones: false, vessels: false, arrows: [], tension: 1, move: null }; }
   const g = s.glide, bones = g ? [g.hold, g.move].map((x) => stage.part(x, side)).filter((x): x is string => !!x) : [];
   const arrows = g && !g.spin ? [{ at: p.s.clone().addScaledVector(p.d, -0.05), dir: p.s.clone().set(side === 'L' ? -g.dir[0] : g.dir[0], g.dir[2], -g.dir[1]).normalize(), color: TEAL }] : [];
   const layer = view === 'skora' || view === 'okno' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4;
@@ -127,8 +135,10 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
 }
 /** Najazd na jeden przyczep: na stopie i dłoni całość jest za mała, żeby coś odczytać. */
 function Ends({ stage, id, at, side, onBones }: { stage: Stage | null; id: string | undefined; at: string; side: Side; onBones: () => void }) {
-  const [on, setOn] = useState<'a' | 'b' | null>(null), s = id ? SPOTS[id] : undefined; if (!stage || !s) return null; const list = (k: 'a' | 'b') => (s[k] ?? []).map((p) => stage.boneSpot(p, side)); if (!list('a').length && !list('b').length) return null;
-  const go = (k: 'a' | 'b') => { const v = list(k), c = v.reduce((x, y) => x.add(y), v[0]!.clone().multiplyScalar(0)).divideScalar(v.length), wide = Math.max(0, ...v.map((q) => q.distanceTo(c))); if (on === k) { setOn(null); stage.recenter(); return; } setOn(k); onBones(); stage.closer(c, stage.point(at, side).d.clone().negate(), Math.max(0.42, wide * 5)); };
+  const [on, setOn] = useState<'a' | 'b' | null>(null), spots = (k: 'a' | 'b') => (!id ? [] : SPOTS[id]?.[k] ?? FIELDS[id]?.[k]?.flatMap((f) => f.near ?? []) ?? []); if (!stage || !id) return null; const list = (k: 'a' | 'b') => spots(k).map((p) => stage.boneSpot(p, side)); if (!list('a').length && !list('b').length) return null;
+  // Z bliska liczy się samo miejsce na kości, więc mięsień na chwilę znika. Mięśnie w parze zostają, bo prowadzą do niego ścięgna.
+  const part = stage.part(id, side); const bare = (off: boolean) => { if (part && !(id in TWO)) requestAnimationFrame(() => stage.set({ glow: off ? [] : [part] })); };
+  const go = (k: 'a' | 'b') => { bare(on !== k); const v = list(k), c = v.reduce((x, y) => x.add(y), v[0]!.clone().multiplyScalar(0)).divideScalar(v.length), wide = Math.max(0, ...v.map((q) => q.distanceTo(c))); if (on === k) { setOn(null); stage.recenter(); return; } setOn(k); onBones(); const w = END_VIEW[`${id}.${k}`], n = stage.point(at, side).d.clone().negate(); if (w) n.set(w[0] * (side === 'L' ? -1 : 1), w[1], w[2]).normalize(); stage.closer(c, n, Math.max(0.42, wide * 5)); };
   return <div className="flex gap-2" role="group" aria-label="Pokaż z bliska">{(['a', 'b'] as const).filter((k) => list(k).length).map((k) => <button key={k} type="button" aria-pressed={on === k} aria-label={`${k === 'a' ? 'Początek' : 'Koniec'} z bliska`} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border-2 px-2 font-semibold ${on === k ? 'border-main bg-main text-white' : 'border-main/40 text-main'}`} onClick={() => go(k)}><i className="size-3.5 rounded-full" style={{ background: k === 'a' ? '#db6b0f' : '#0f766e', boxShadow: '0 0 0 2px #fff' }} />{k === 'a' ? 'Początek' : 'Koniec'}<Icon name="plus" className="size-4" /></button>)}</div>;
 }
 /** Jak ustawić własne ciało, żeby naciskał ciężar, a nie kciuki. */

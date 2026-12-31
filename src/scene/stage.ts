@@ -1,3 +1,5 @@
+import { paint, split, type Patch } from './pola';
+import { TWO } from '../data/przyczepy';
 import { Person, stance, stanceAlongX, stretch, type Place, type Reach } from './person';
 import { HEADSIDE } from '../data/places';
 import { PART_OF } from '../data/kosci';
@@ -38,7 +40,7 @@ export interface Pin { at: THREE.Vector3; q: THREE.Vector3; color: string }
 export interface Show {
   pose: BodyPose; layer: number;                             // 0 skóra, 1–3 mięśnie coraz głębiej, 4 kości
   window: { point: string; side: Side } | null;              // okno anatomiczne nad punktem
-  glow: string[]; bones: string[]; held?: string | string[] | null;                           // podświetlone mięśnie / kości (id struktur)
+  glow: string[]; bones: string[]; held?: string | string[] | null; patches?: Patch[] | null;                           // podświetlone mięśnie / kości (id struktur)
   only: boolean;                                             // reszta mięśni przygaszona
   marks: Mark[]; labels: Label[]; ring: { point: string; side: Side } | null;
   work: Work | null; hands: boolean; zones: boolean; vessels: boolean; arrows: Arrow[]; pins?: Pin[]; bump?: { at: THREE.Vector3; r: number; part?: string } | null; tension: number;   // bump: sam guzek w kolorze, reszta kości blada
@@ -76,7 +78,7 @@ export class Stage {
     const dpr = Math.min(window.devicePixelRatio || 1, 2); this.ratios = [dpr, Math.min(dpr, 1.4), 1, 0.7];
     const w = this.world; w.background = new THREE.Color('#e6e9e2'); w.environment = makeEnvironment(r); w.environmentIntensity = 0.42; this.room = buildRoom(); w.add(this.room.group);
     const mesh = (c: Chunk, m: THREE.Material, colors?: Uint8Array) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(c.nor, 3)); g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(c.part), 1)); if (c.u) g.setAttribute('aU', new THREE.BufferAttribute(c.u, 1)); if (c.t) g.setAttribute('aT', new THREE.BufferAttribute(c.t, 1, true)); if (c.ao) g.setAttribute('aO', new THREE.BufferAttribute(c.ao, 1, true)); if (colors) g.setAttribute('color', new THREE.BufferAttribute(colors, 3, true)); if (c.patch) { const all = new Uint32Array(c.idx.length + c.patch.length); all.set(c.idx); all.set(c.patch, c.idx.length); g.setIndex(new THREE.BufferAttribute(all, 1)); g.setDrawRange(0, c.idx.length); } else g.setIndex(new THREE.BufferAttribute(c.idx, 1)); const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; this.man.add(o); return o; };
-    this.skin = mesh(body.skin, skinMaterial(this.u), linear(body.skin.col!)); this.ghost = new THREE.Mesh(this.skin.geometry, ghostMaterial(this.u)); this.ghost.frustumCulled = false; this.ghost.renderOrder = 3; this.man.add(this.ghost); this.muscle = mesh(body.muscle, muscleMaterial(this.u)); this.bone = mesh(body.bone, boneMaterial(this.u));
+    this.skin = mesh(body.skin, skinMaterial(this.u), linear(body.skin.col!)); this.ghost = new THREE.Mesh(this.skin.geometry, ghostMaterial(this.u)); this.ghost.frustumCulled = false; this.ghost.renderOrder = 3; this.man.add(this.ghost); this.muscle = mesh(body.muscle, muscleMaterial(this.u)); const two = new Float32Array(body.muscle.pos.length / 3); for (const [id, t] of Object.entries(TWO)) for (const s of ['R', 'L']) { const c = split(body, two, `${id}.${s}`, t.seed); if (c) this.pair.set(`${id}.${s}`, c.map((p, i) => ({ at: nearestSkin(body, new THREE.Vector3(...p)).at, text: t.names[i]! }))); } this.muscle.geometry.setAttribute('aTwo', new THREE.BufferAttribute(two, 1)); this.bone = mesh(body.bone, boneMaterial(this.u)); this.bone.geometry.setAttribute('aF', new THREE.BufferAttribute(new Float32Array(body.bone.pos.length / 3), 1));
     const vc = new Uint8Array(body.vessel.part.length * 3); body.vessel.part.forEach((p, i) => { const c = { nerw: [220, 165, 40], tetnica: [165, 22, 18], zyla: [40, 62, 130], nerka: [105, 40, 34] }[body.parts[p]!.kind as 'nerw'] ?? [150, 60, 50]; vc.set(c, i * 3); }); this.vessel = mesh(body.vessel, vesselMaterial(this.u), vc);
     this.rig = new Rigged(body, this.u, [{ mesh: this.skin, chunk: body.skin }, { mesh: this.ghost, chunk: body.skin }, { mesh: this.muscle, chunk: body.muscle }, { mesh: this.bone, chunk: body.bone }, { mesh: this.vessel, chunk: body.vessel }]); this.props = new Props(body, this.rig); this.man.add(this.props.group);
     this.hands = [new Hand(body, false), new Hand(body, true)]; for (const h of this.hands) { h.fade = 0; this.man.add(h.root); } this.settler = new Settler(this.rig, () => { if (this.show.pose === 'stoi' || this.show.work?.grip === 'kolyska') return null; const g = this.pose(this.show.pose); return new THREE.Matrix4().compose(g.p, g.q, new THREE.Vector3(1, 1, 1)); }); this.own = new Own(this.hands, this.rig, this.settler);
@@ -239,6 +241,9 @@ export class Stage {
   view3(v: View, cut = false): void { this.look({ at: new THREE.Vector3(...v.at), d: v.d, az: v.az, el: v.el }, cut); }
   /** Siła nacisku 0–1 sterowana z zewnątrz (ćwiczenie). null = scena sama pokazuje pracę. */
   setPress(p: number | null): void { this.press = p; this.invalidate(); }
+  /** Dwa mięśnie pod jedną nazwą: gdzie podpisać każdy z nich. */
+  readonly pair = new Map<string, { at: THREE.Vector3; text: string }[]>();
+  private patched: Patch[] | null = null;
   private state() {
     const s = this.show, b = this.body, d = this.u.uState.value.image.data as Uint8Array; const win = s.window ? this.point(s.window.point, s.window.side) : null; const wl = win ? b.parts[b.index.get(win.m)!]!.layer : 0; const tr = !win && s.layer === 0 ? this.cut : ''; const open = (!!win && s.layer === 0) || !!tr; const tm = tr === 'punkt' ? s.trace?.part : undefined, tl = tm ? b.parts[b.index.get(tm)!]!.layer : 0, goal = tr === 'punkt' ? s.trace!.route.legs.at(-1)?.to ?? s.trace!.route.from : null, to = new Set(goal?.k === 'punkt' ? this.point(goal.id, s.trace!.side).over : []);
     const kept = new Set(typeof s.held === 'string' ? [s.held] : s.held ?? []), glow = new Set(tm ? [...s.glow, tm] : s.glow), bones = new Set(s.bones), over = new Set(win?.over ?? []);
@@ -246,6 +251,7 @@ export class Stage {
       let vis = true; if (p.kind === 'muscle') vis = open || (s.layer > 0 && p.layer >= s.layer); if (['nerw', 'tetnica', 'zyla', 'nerka'].includes(p.kind)) vis = s.vessels || (s.zones && s.layer > 0); if (glow.has(p.id)) vis = true;
       d[i * 4] = kept.has(p.id) ? 120 : glow.has(p.id) || bones.has(p.id) ? 255 : 0; d[i * 4 + 1] = tr ? (p.kind === 'muscle' && (tr === 'kosc' || (p.id !== tm && (p.layer < tl || to.has(p.id)))) ? 255 : 0) : open && p.id !== win!.m && (over.has(p.id) || p.layer < wl) ? 255 : 0; d[i * 4 + 2] = vis ? 255 : 0; d[i * 4 + 3] = Math.round(s.tension * 255);
     });
+    if (this.patched !== (s.patches ?? null)) { this.patched = s.patches ?? null; const f = this.bone.geometry.getAttribute('aF') as THREE.BufferAttribute; paint(b, f.array as Float32Array, this.patched ?? []); f.needsUpdate = true; }
     this.u.uState.value.needsUpdate = true; this.u.uFocus.value = s.only || open ? 1 : 0; this.u.uClip.value = open ? 1 : 0;
     this.skin.visible = s.layer === 0; this.ghost.visible = s.layer > 0 && (s.layer === 4 || !!s.work || !!s.ring); this.muscle.visible = open || (s.layer > 0 && (s.layer < 4 || s.glow.length > 0)); this.bone.visible = open || s.layer > 0; this.vessel.visible = (open || s.layer > 0) && (s.vessels || s.zones);
     if (win && open) { this.u.uW.value.set(win!.s.x, win!.s.y, win!.s.z, Math.max(0.042, Math.min(0.06, 0.03 + win!.g))); this.u.uWd.value.set(win!.d.x, win!.d.y, win!.d.z, win!.g + 0.022); } else if (!tr) this.u.uW.value.w = 0;

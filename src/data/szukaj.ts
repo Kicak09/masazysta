@@ -61,6 +61,7 @@ function index(): Entry[] {
     e('test', 'testy', 'Testy', 'Wszystkie, od głowy do stóp', '/testy', 'testy kliniczne ortopedyczne badanie'),
     e('procedura', 'jak-biegac', 'Jak biegać', 'Dobry krok, błędy i buty w ruchu', '/bieganie', 'bieganie bieg technika krok buty novablast'),
     e('procedura', 'jak-plywac', 'Jak pływać kraulem', 'Ruch w wodzie, błędy i poprawki', '/plywanie', 'plywanie kraul technika basen'),
+    e('kosc', 'pod-rzad', 'Obejrzyj 15 miejsc pod rząd', 'Powtórka kości bez klikania', '/kosci/pod-rzad', 'powtorka kolokwium struktury'),
     e('kosc', 'kregi', 'Policz kręgi', 'Od czaszki do krzyża', '/kosci/kregi', `kregoslup kolec liczenie ${[['c', 7], ['th', 12], ['l', 5]].flatMap(([k, n]) => Array.from({ length: +n! }, (_, i) => `${k}${i + 1}`)).join(' ')}`),
     e('boli', 'pilne', 'Kiedy 112, kiedy lekarz', 'Objawy, przy których się nie masuje', '/pilne', 'sor pogotowie alarm zakrzep zawal udar lekarz szpital pilne nagly'),
     ...EXERCISES.map((x) => e('cwiczenie', x.id, x.name, 'Ćwiczenie pokazane w ruchu', `/cwiczenia/${x.id}`)),

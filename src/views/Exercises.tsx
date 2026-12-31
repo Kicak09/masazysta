@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { CONDITION } from '../data';
-import { EXERCISE, EXERCISES, EX_AREAS, KITS, LESS, PLANS, dose, kitMinutes, usedIn, type Exercise } from '../data/exercises';
+import { EXERCISE, EXERCISES, EX_AREAS, KITS, LESS, PLANS, stagesFor, dose, kitMinutes, usedIn, type Exercise } from '../data/exercises';
 import { clipOf } from '../motion/clips';
 import { Mover, type Variant } from '../components/Mover';
 import { Peek } from '../components/Figure';
@@ -33,7 +33,7 @@ function Past({ e }: { e: Exercise }) {
 /** Skąd przychodzi człowiek: plan problemu, gotowy zestaw albo lista. Od tego zależy, co jest następne. */
 function trail(id: string, from?: string): { back: { href: string; label: string }; list: string[]; head: string } {
   const kit = KITS.find((k) => from === `zestaw-${k.id}`); if (kit) return { back: { href: '/cwiczenia', label: 'Ćwiczenia' }, list: kit.ex, head: kit.name };
-  const plan = from && PLANS[from]; if (plan) return { back: { href: '/boli/wynik', label: 'Plan' }, list: plan.find((s) => s.ex.includes(id))?.ex ?? [], head: CONDITION[from]?.name ?? '' };
+  const plan = from && PLANS[from] ? stagesFor(from, 'plywanie') : null; if (plan && from) return { back: { href: '/boli/wynik', label: 'Plan' }, list: plan.find((s) => s.ex.includes(id))?.ex ?? [], head: CONDITION[from]?.name ?? '' };
   return { back: { href: '/cwiczenia', label: 'Ćwiczenia' }, list: [], head: '' };
 }
 export function ExerciseGuide({ id, from }: { id: string; from?: string | undefined }) {

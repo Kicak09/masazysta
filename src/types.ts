@@ -51,6 +51,10 @@ export interface Test {
   /** Co pokazać na modelu. */
   pose: Pose | 'stoi'; focus: string;                        // id miejsca
   safety?: string;
+  /** Zamiast „tak” i „nie”: odpowiedzi, które same rozdzielają dwa problemy. */
+  pick?: { t: string; tests: Record<string, 'tak' | 'nie'> }[];
+  /** Połowa innego testu: osobno się nie pojawia. */
+  part?: true;
 }
 /** Dopasowanie problemu. Punkty dodaje silnik: miejsce 3, ruch 2, pora 2, początek 1, objaw 2, test według wagi. */
 export interface Condition {

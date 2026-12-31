@@ -4,7 +4,7 @@ import { EMOTIONS } from '../src/data/emotions';
 import { GEAR } from '../src/data/gear';
 import { search } from '../src/data/szukaj';
 import { total } from '../src/data/routines';
-import { CALF, hasCalf, planRoutine } from '../src/engine/prowadz';
+import { hasLeg, isLeg, planRoutine } from '../src/engine/prowadz';
 import { decide, newCase } from '../src/engine/triage';
 import { clipOf } from '../src/motion/clips';
 import { mirror } from '../src/motion/mirror';
@@ -19,7 +19,7 @@ describe('plan, który prowadzi sam', () => {
       const hands = r.steps.filter((s) => s.point); expect(hands.length).toBeGreaterThan(0); expect(hands[0]!.set, 'pierwszy krok mówi, jak się ułożyć').toBeTruthy(); expect(new Set(hands.map((s) => s.point)).size, 'każde miejsce raz').toBe(hands.length);
       for (const s of r.steps) { expect(s.sec, s.name).toBeGreaterThan(5); expect(s.sec, s.name).toBeLessThanOrEqual(120); expect(s.t.length, `${s.name}: ${s.t}`).toBeLessThan(330); if (s.move) expect(clipOf(s.move), s.move).toBeTruthy(); }
       if (!solo) for (const s of hands) expect(s.warn, s.name).toBeTruthy();
-      expect(hasCalf(r)).toBe(hands.some((s) => CALF.has(POINT_MUSCLE[s.point!]!.id)));
+      expect(hasLeg(r)).toBe(hands.some((s) => isLeg(POINT_MUSCLE[s.point!]!.id)));
     }
   });
 });

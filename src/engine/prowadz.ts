@@ -3,6 +3,7 @@ import { POINT_MUSCLE } from '../data';
 import { EXERCISE, PLANS } from '../data/exercises';
 import { INSTEAD, selfPlan } from '../data/sobie';
 import { prosto } from '../data/nazwy';
+import { PART, PARTS } from '../data/grupy';
 import { LIE } from '../motion/boku';
 import { doseFor } from './dawka';
 
@@ -10,8 +11,9 @@ export interface Setup { need: string[]; set: string }
 /** Chwyty, które obejmują obie strony naraz: drugi raz nic nie dodają. */
 const ONCE = new Set(['suboccipitales', 'semispinalis-capitis', 'temporalis', 'frontalis', 'occipitalis', 'diaphragma', 'rectus-abdominis']);
 const LOW = new Set(['najdluzszy-ledzwie', 'biodrowo-zebrowy-1', 'wielodzielny-1', 'wielodzielny-2']);
-/** Mięśnie łydki: zanim ktoś naciśnie, trzeba zapytać o zakrzep. */
-export const CALF = new Set(['gastrocnemius', 'soleus', 'popliteus', 'tibialis-posterior']);
+const THIGH = PARTS.findIndex((p) => p.name === 'Udo');
+/** Mięśnie uda i podudzia: zanim ktoś naciśnie, trzeba zapytać o zakrzep. */
+export const isLeg = (muscle: string): boolean => PART(muscle) >= THIGH;
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 /** Najwyżej dwie minuty na jednym miejscu, także gdy opis mięśnia pozwala na więcej. */
 const split = (sec: number, reps: number): { sec: number; reps: number } => { const n = Math.max(1, Math.min(2, reps)); return { sec: n === 1 ? Math.min(120, sec) : Math.min(60, sec), reps: n }; };
@@ -36,5 +38,5 @@ export function planRoutine(c: Condition, pts0: string[], solo: boolean, able: (
   const ex = (c.urgency === 'sam' ? PLANS[c.id]?.[0]?.ex ?? [] : []).slice(0, 2).map((id, i): RoutineStep => { const e = EXERCISE[id]!; if (e.gear) pack([e.gear.charAt(0).toLowerCase() + e.gear.slice(1)]); return { name: e.name, t: `${e.cue}. ${e.how.slice(0, 2).join(' ')}${e.gear?.startsWith('Guma') ? ' Nie masz gumy? Zrób ten sam ruch bez niej, wolno, i na końcu przytrzymaj 5 sekund.' : ''}`, warn: 'Ból ponad 3 na 10? Zrób mniejszy ruch albo przerwij.', sec: e.sec ?? Math.min(60, Math.max(30, (e.reps ?? 10) * 4)), move: id, ...(e.each ? { both: true } : {}), set: `${i || solo ? '' : 'Teraz ćwiczy osoba, którą boli. '}${e.gear ? `Przygotuj: ${e.gear.charAt(0).toLowerCase()}${e.gear.slice(1)}. ` : ''}Ustaw się tak jak na ekranie.` }; });
   return { id: 'plan', sport: null, who: solo ? 'sam' : 'para', name: solo ? 'Twój plan na dziś' : 'Wasz plan na dziś', claim: c.evNote, need: kit, ask: [], steps: [...hands, ...ex] };
 }
-/** Czy w planie jest łydka. */
-export const hasCalf = (r: Routine): boolean => r.steps.some((s) => s.point && CALF.has(POINT_MUSCLE[s.point]!.id));
+/** Czy zestaw pracuje na nodze, dłonią albo wałkiem. */
+export const hasLeg = (r: Routine): boolean => r.ask.some((x) => /(łydka|noga) spuchnięta/.test(x)) || r.steps.some((s) => !!s.point && isLeg(POINT_MUSCLE[s.point]!.id));

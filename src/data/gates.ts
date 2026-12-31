@@ -113,8 +113,8 @@ export const GATES: Gate[] = [
   },
   {
     id: 'g-reka-obrzek', groups: ['bark', 'reka', 'szyja'], places: ['kark', 'szyja-bok', 'kat-szyi', ...BARK, ...REKA], urgency: 'dzis',
-    q: 'Cała ręka spuchła lub zsiniała, wyraźnie osłabła, dłonie zrobiły się niezdarne albo chód stał się sztywny i chwiejny?',
-    head: 'Ręka, dłonie i chód', any: ['cała ręka spuchła lub zsiniała', 'ręka wyraźnie osłabła', 'dłonie zrobiły się niezdarne', 'chód stał się sztywny i chwiejny'],
+    q: 'Cała ręka spuchła lub zsiniała, wyraźnie osłabła, dłonie zrobiły się niezdarne, chód stał się sztywny i chwiejny albo przy pochylaniu głowy prąd biegnie w dół pleców?',
+    head: 'Ręka, dłonie i chód', any: ['cała ręka spuchła lub zsiniała', 'ręka wyraźnie osłabła', 'dłonie zrobiły się niezdarne', 'chód stał się sztywny i chwiejny', 'przy pochylaniu głowy prąd biegnie w dół pleców'],
     title: 'Podejrzenie zakrzepu w ręce lub ucisku nerwów w szyi',
     what: 'Bez masażu ręki, barku i szyi. Jedź dziś na SOR albo do nocnej i świątecznej opieki zdrowotnej. Jeśli ręka osłabła w kilka minut, opada twarz, bełkocze mowa albo dochodzi duszność, dzwoń pod 112.',
   },
@@ -163,11 +163,18 @@ export const GATES: Gate[] = [
   },
   // ----- DZIŚ: pozostałe -----
   {
-    id: 'g-skron', groups: ['glowa'], places: ['skron', 'czolo', 'ciemie', 'potylica', 'zuchwa'], urgency: 'dzis',
+    id: 'g-skron', groups: ['glowa'], places: ['skron', 'czolo', 'ciemie', 'potylica'], urgency: 'dzis',
     q: 'Masz ponad 50 lat i to nowy ból głowy lub skroni, a do tego tkliwa skóra głowy, ból szczęki przy żuciu, gorsze widzenie albo sztywne barki rano?',
     head: 'Masz ponad 50 lat i nowy ból głowy, a do tego', any: ['tkliwa skóra głowy', 'ból szczęki przy żuciu', 'gorsze widzenie', 'sztywne barki rano'],
     title: 'Podejrzenie zapalenia tętnicy skroniowej',
     what: 'Nie masuj skroni. Zgłoś się dziś do lekarza, w nocy lub w weekend do nocnej i świątecznej opieki zdrowotnej. Pogorszenie widzenia, nawet chwilowe: natychmiast SOR lub 112, bo grozi utrata wzroku.',
+  },
+  {
+    id: 'g-zuchwa-50', groups: ['glowa'], places: ['zuchwa'], urgency: 'dzis',
+    q: 'Masz ponad 50 lat i od niedawna szczęka boli przy żuciu, a przestaje, gdy przerwiesz, albo doszedł nowy ból głowy, tkliwa skóra głowy, gorsze widzenie lub sztywne oba barki rano?',
+    head: 'Masz ponad 50 lat i od niedawna', any: ['szczęka boli przy żuciu, a przestaje, gdy przerwiesz', 'boli głowa albo skóra głowy przy czesaniu', 'gorzej widzisz', 'rano sztywne są oba barki'],
+    title: 'Podejrzenie zapalenia tętnicy skroniowej',
+    what: 'Nie masuj szczęki ani skroni. Zgłoś się dziś do lekarza, w nocy lub w weekend do nocnej i świątecznej opieki zdrowotnej. Pogorszenie widzenia, nawet chwilowe: natychmiast SOR lub 112, bo grozi utrata wzroku.',
   },
   {
     id: 'g-oko', groups: ['glowa'], places: ['oko'], urgency: 'dzis',

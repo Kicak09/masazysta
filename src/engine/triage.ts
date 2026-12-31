@@ -19,7 +19,9 @@ export interface Case { sport: Sport | null; side: Side; places: string[]; sprea
   /** Nikt nie pomaga przy testach: tylko te, które da się zrobić samemu. */
   alone?: boolean;
   /** Dokładne miejsce stuknięcia. Znak zostaje tam, a nie na środku miejsca z listy. */
-  dots?: Record<string, Dot> }
+  dots?: Record<string, Dot>;
+  /** Lekarz albo fizjoterapeuta już to obejrzał i pozwolił na masaż. */
+  seen?: boolean }
 /** `at` i `n` w metrach sceny, zawsze po prawej stronie ciała (x ujemne). `also`: miejsca, które leżą tuż obok palca. */
 export interface Dot { at: [number, number, number]; n: [number, number, number]; also?: string[] }
 const MIDDLE = new Set(['czolo', 'ciemie', 'potylica', 'podstawa-czaszki', 'kark', 'plecy-srodek', 'ledzwie']);
@@ -36,6 +38,12 @@ export interface Verdict {
   soon?: Exclude<Urgency, 'sam'>;
   /** Jedno zdanie: dlaczego apka zamknęła pracę rękami, choć sam problem zwykle na nią pozwala. */
   because?: string;
+  /** Masaż czeka tylko na badanie: ktoś, kto je ma za sobą, może to zaznaczyć. */
+  waits?: boolean;
+  /** Punkty z planu, które leżą na bolącym miejscu, choć opis każe je omijać. */
+  drop?: string[];
+  /** Omijać trzeba wszystkie punkty, więc zostają same ćwiczenia. */
+  bare?: boolean;
 }
 
 const dist = (a: string, b: string) => { const p = PLACE[a]!.at, q = PLACE[b]!.at; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
@@ -52,6 +60,11 @@ const TRAUMA: Record<string, string[]> = {
 };
 /** Pytania o tętnice szyi i udar padają na samym początku. Gdy ktoś odpowie na oba „nie”, zwykły nagły ból karku nie dostaje już alarmu. */
 export const denied = (id: string, k: Case): boolean => (id === 'i-duszenie' && !!k.clear?.includes('g-uraz-glowa')) || (id === 'g-naczynia' && !!k.clear?.includes('g-udar') && k.clear.includes('g-uraz-glowa') && !k.signs.includes('slabosc')) || !!k.clear?.some((g) => TRAUMA[g]?.includes(id)) && k.onset !== 'nagle' && !k.signs.some((x) => ['trzask', 'siniak'].includes(x));
+/** Testy złożone z samych pytań. „Nie wiem” przy objawie alarmowym nie otwiera masażu. */
+const ASKED: Record<string, string[]> = { 'tg-naczynia': ['g-udar', 'g-opony', 'g-uraz-glowa'], 'tg-krocze': ['g-ogon-konski'], 'tg-rdzen': ['g-reka-obrzek'], 'ti-szyja-objawy': ['g-uraz-glowa', 'g-udar'], 't-po-urazie-kolana': ['g-uraz-kolano'] };
+const ALARM = new Set([...Object.keys(ASKED), 'tg-skron-50', 'tg-nerka']);
+/** To samo pytanie padło już na początku i odpowiedź brzmiała „nic z tego”. Drugi raz nie pytamy. */
+export const askedBefore = (t: string, k: Case): boolean => !(t in k.tests) && (t === 'tg-skron-50' ? !!k.clear?.some((g) => g === 'g-skron' || g === 'g-zuchwa-50') : !!ASKED[t]?.every((g) => k.clear?.includes(g)) && !(t === 't-po-urazie-kolana' && k.onset === 'nagle'));
 const hit = (have: string[] | undefined, said: string[]) => said.filter((x) => have?.includes(x));
 
 /** Problemy, które z definicji są bólem głowy. Ktoś, kto wskazał sam kark, nie powinien ich dostać. */
@@ -69,6 +82,7 @@ export function score(c: Condition, k: Case): Match | null {
   why.push(...m.map((x) => `m:${x}`), ...w.map((x) => `w:${x}`), ...g.map((x) => `s:${x}`));
   if (k.spread && c.spread) s += c.spread.includes(k.spread) ? 1.2 : -1; if (k.onset && c.onset) s += c.onset === k.onset ? 1 : -2.2; if (k.sport && c.sports) s += c.sports.includes(k.sport) ? 1 : -0.8;
   for (const [t, r] of Object.entries(k.tests)) { const v = c.tests?.[t]; if (!v || r === 'nie-wiem') continue; s += r === 'tak' ? v[0] : v[1]; if ((r === 'tak' ? v[0] : v[1]) > 0) why.push(`t:${t}`); }
+  for (const [t, v] of Object.entries(c.tests ?? {})) if (v[1] < 0 && askedBefore(t, k)) s += v[1];
   // Jedna spuchnięta łydka bez wyraźnego powodu: najpierw zakrzep, a rozpad mięśni tylko z drugą nogą albo ciemnym moczem.
   if (k.signs.includes('obrzek') && !k.signs.includes('obie-strony') && k.places.some(CALF) && k.onset !== 'nagle') { if (c.id === 's-zakrzep') s += 4; if (c.id === 'i-rabdo' && k.tests['ti-mocz'] !== 'tak') s -= 4; }
   if (c.key && !c.key.some((x) => k.signs.includes(x) || k.tests[x] === 'tak')) s -= 3.5;
@@ -93,7 +107,9 @@ const NERVE = new Set(['g-rwa', 'k-rwa-kulszowa', 'k-rwa-udowa', 'g-korzen-szyjn
 /** Kandydaci warci sprawdzenia: blisko czoła, a groźni z większym marginesem. */
 export function candidates(k: Case): Match[] { const r = rank(k), top = r[0]?.score ?? 0; return r.filter((x, i) => i < 5 && x.score > top - 4 || (grave(x.c) && x.score > top - 5 && x.place >= 1)).slice(0, 9); }
 /** Jedna łydka puchnie, a urazu nie było. Tego nie rozstrzyga żaden domowy test, więc bez masażu, bez biegu i dziś do lekarza. */
-const CLOT = 's-zakrzep', PAIR = 'ts-porownanie-lydek';
+/** Rozciąganie „podczas skurczu” ma sens tylko wtedy, gdy wszystko wskazuje na kurcz. */
+const CRAMP = 'ts-rozciagniecie-kurczu';
+export const CLOT = 's-zakrzep'; const PAIR = 'ts-porownanie-lydek';
 const leg = (p: string): boolean => p.startsWith('lydka') || !!PLACE[p]?.as?.some((x) => x.startsWith('lydka'));
 function CALF(p: string): boolean { return leg(p) || p === 'kolano-tyl'; }
 const puffy = (k: Case): boolean => k.places.some(CALF) && !k.signs.includes('obie-strony') && (k.signs.includes('obrzek') || k.tests[PAIR] === 'tak');
@@ -101,10 +117,10 @@ const puffy = (k: Case): boolean => k.places.some(CALF) && !k.signs.includes('ob
 export const swollen = (k: Case): boolean => puffy(k) && (k.onset !== 'nagle' || !(k.signs.includes('trzask') || k.signs.includes('siniak')));
 /** Następny test: ten, który najmocniej rozdziela kandydatów. Najpierw testy wykluczające coś groźnego. */
 export function nextTest(k: Case, max = 4): Test | null {
-  if (Object.keys(k.tests).length >= max || puffy(k)) return null;   // spuchniętej łydki nie ściskamy, nie szukamy na niej palcem i nie obciążamy
+  if (Object.keys(k.tests).filter((t) => !TEST[t]?.part).length >= max || puffy(k)) return null;   // spuchniętej łydki nie ściskamy, nie szukamy na niej palcem i nie obciążamy
   const cs = candidates(k); if (!cs.length) return null; if (k.places.some(leg) && k.onset !== 'nagle' && !(PAIR in k.tests)) return TEST[PAIR]!; if (cs[0]!.c.id === CHEST && !(HEART in k.tests)) return TEST[HEART]!; const top = cs[0]!.score; let best: { t: Test; v: number } | null = null;
   for (const id of new Set(cs.flatMap((x) => Object.keys(x.c.tests ?? {})))) {
-    if (id in k.tests) continue; const t = TEST[id]!; if (k.alone && t.who === 'para' && !SOLO[id]) continue; let v = 0; const pos = cs.map((x) => x.score + (x.c.tests?.[id]?.[0] ?? 0)), neg = cs.map((x) => x.score + (x.c.tests?.[id]?.[1] ?? 0)); const lead = (a: number[]) => { const s = [...a].sort((p, q) => q - p); return s[0]! - (s[1] ?? 0); };
+    if (id in k.tests || askedBefore(id, k)) continue; const t = TEST[id]!; if (t.part || (id === CRAMP && cs[0]!.c.id !== 's-kurcz')) continue; if (k.alone && t.who === 'para' && !SOLO[id]) continue; let v = 0; const pos = cs.map((x) => x.score + (x.c.tests?.[id]?.[0] ?? 0)), neg = cs.map((x) => x.score + (x.c.tests?.[id]?.[1] ?? 0)); const lead = (a: number[]) => { const s = [...a].sort((p, q) => q - p); return s[0]! - (s[1] ?? 0); };
     v = lead(pos) + lead(neg); cs.forEach((x) => { const w = x.c.tests?.[id]; if (!w) return; const near = Math.max(0.2, 1 - (top - x.score) / 5); v += near * (w[0] - w[1]) * 0.5; if (grave(x.c)) v += near * w[0] * 0.9; }); if (t.who === 'para' && !k.alone) v -= 0.4;
     if (!best || v > best.v) best = { t, v };
   }
@@ -121,7 +137,17 @@ export const nightAsk = (k: Case): boolean => k.when.includes('noc') && sideHip(
 export const untested = (k: Case): boolean => !Object.values(k.tests).some((a) => a !== 'nie-wiem') && !!nextTest({ ...k, tests: {} });
 /** Zaznaczono samo miejsce, bez tego, kiedy i przy czym boli. */
 export const sparse = (k: Case): boolean => k.when.length + k.moves.length + k.signs.length < 2;
+/** Opis każe omijać bolące miejsce. Wtedy punkt, który na nim leży, wypada z planu. */
+export const apart = (c: Condition): boolean => /z dala od boles|Zostaw bolesne miejsce/.test(c.handsNote);
+/** Środki tych punktów na skórze, prawa strona, w milimetrach. Zgodność z modelem pilnuje test. */
+export const SPOT: Record<string, [number, number, number]> = { 'brzuchaty-1': [-58, 11.2, 320], 'brzuchaty-2': [-100, 12.3, 320], 'brzuchaty-3': [-50, 8, 280], 'plaszczkowaty-2': [-115, 3, 330], 'ramienno-promieniowy-1': [-261.2, -101.2, 1010], 'prostownik-nadgarstka-1': [-261.5, -55.5, 1005], 'przywodziciel-kciuka-1': [-283, -114.9, 758], 'dzwigacz-1': [-58, -3.9, 1385], 'dzwigacz-2': [-71.5, 7.1, 1369.5], 'trapez-2': [-59.6, -37.4, 1412.6], 'polkolcowy-1': [-17, -37.5, 1440] };
+const sore = (k: Case, point: string): boolean => { const s = SPOT[point]; if (!s) return false; const far = k.spread === 'dlon' || k.spread === 'miesien' ? 50 : 35; return k.places.some((p) => { const d = k.dots?.[p]?.at, a = d ? [d[0] * 1000, -d[2] * 1000, d[1] * 1000] : PLACE[p]!.at; return Math.hypot(a[0]! - s[0], a[1]! - s[1], a[2]! - s[2]) < far; }); };
 export function decide(k: Case): Verdict {
+  const v = judge(k), c = v.top?.c; if (!v.hands || !c) return v;
+  const unsure = Object.entries(k.tests).find(([t, a]) => a === 'nie-wiem' && ALARM.has(t)); if (unsure) return { ...v, kind: 'lekarz', hands: false, because: `Test „${TEST[unsure[0]]!.name}” to pytania o coś poważnego, a odpowiedź brzmi „nie wiem”. Bez jasnej odpowiedzi nie pokażę masażu. Cofnij się i odpowiedz, a jeśli dalej nie masz pewności, zapytaj lekarza.` };
+  if (!apart(c)) return v; const drop = c.hands.filter((p) => sore(k, p)); if (!drop.length) return v; return drop.length === c.hands.length ? { ...v, drop, hands: false, bare: true } : { ...v, drop };
+}
+function judge(k: Case): Verdict {
   const gate = gatesFor(k.places, k.sport, k.head).filter((g) => k.gates.includes(g.id)).sort((a, b) => SOON[a.urgency] - SOON[b.urgency])[0] ?? null; const all = rank(k), top = all[0] ?? null, r = all.filter((x) => x === top || !top || !twin(x.c.id, top.c.id)); const none: Verdict = { kind: 'nie-wiem', gate, top: null, also: [], rule: [], fit: 'slabo', hands: false, reason: 'Odpowiedzi nie pasują wyraźnie do niczego, co znam.' };
   if (gate) return { ...none, kind: gate.urgency === 'tydzien' ? 'lekarz' : 'pilne', reason: gate.title }; if (!top) return none;
   const clot = swollen(k) ? all.find((x) => x.c.id === CLOT) : undefined; if (clot) return { ...none, kind: 'pilne', top: clot, also: r.filter((x) => x !== clot).slice(0, 2), fit: 'dosc', reason: clot.c.name, soon: 'dzis', because: `${k.onset === 'nagle' ? 'Jedna łydka puchnie, a trzasku ani siniaka nie było.' : 'Jedna łydka puchnie, a urazu nie było.'} Tak samo wygląda naciągnięcie i zakrzep, a rozróżnia je dopiero badanie. Dlatego bez masażu i bez biegania, nawet jeśli reszta pasuje do przeciążenia.` };
@@ -145,11 +171,12 @@ export function decide(k: Case): Verdict {
   if (top.c.id === CHEST && k.tests[HEART] !== 'nie') return { kind: 'lekarz', gate, top, also, rule, fit, hands: false, reason: top.c.name, ...soon, ...(k.tests[HEART] === 'tak' ? { soon: 'teraz' as const } : {}), because: k.tests[HEART] === 'tak' ? 'Twoja odpowiedź w teście o serce pasuje do bólu, który idzie z serca lub płuc.' : 'Ból klatki może iść od serca. Bez jasnej odpowiedzi na test o serce nie pokażę pracy na klatce. Cofnij się i odpowiedz.' };
   // Samo miejsce i sport to za mało, żeby kłaść na kimś ręce.
   if (fit === 'slabo' && (top.score < 5.2 || !top.why.length)) return { ...none, top, also, rule };
-  if (top.c.urgency === 'tydzien') return { kind: 'lekarz', gate, top, also, rule, fit, hands: top.c.massage !== 'nie' && !block.length, reason: top.c.name, ...soon };
+  // Skoro trzeba to pokazać komuś w tym tygodniu, masaż czeka na badanie.
+  if (top.c.urgency === 'tydzien') { const may = top.c.massage !== 'nie' && !block.length; return { kind: 'lekarz', gate, top, also, rule, fit, hands: may && !!k.seen, reason: top.c.name, ...soon, ...(may ? { waits: true } : {}) }; }
   return { kind: block.length ? 'lekarz' : 'praca', gate, top, also, rule, fit, hands: !block.length && top.c.massage !== 'nie', reason: block.length ? block[0]!.c.name : top.c.name, ...soon };
 }
 /** Punkty bezpieczne też wtedy, gdy prawdziwy okaże się drugi na liście problem. */
-export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new Set(v.top.c.hands)].filter((p) => !POINT_MUSCLE[p]?.look) : []; }
+export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new Set(v.top.c.hands)].filter((p) => !POINT_MUSCLE[p]?.look && !v.drop?.includes(p)) : []; }
 
 /** Sam ruch do porównania, jednym krótkim zdaniem: skalę widać obok, a dalsze uwagi są niżej. */
 export const retestMove = (t: string): string => t.split(/(?<=[^0-9])\. (?=[A-ZŁŚŻ])/)[0]!.replace(/(?:,? i|[,:])?\s*(?:oceń |jego |trudność i |uczucie )?(?:ból|ile boli|ile ma w skali|ile|siła|twardości|ocen[aę])(?: w guzku| skroni| czoła lub ucha| czubka głowy)?\s*(?:od )?0(?:–| do )10.*$/, '').replace(/\.$/, '');

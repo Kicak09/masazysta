@@ -5,7 +5,7 @@ export const TESTS_STOPA: Test[] = [
   // --- Łydka i ścięgno Achillesa ---
   {
     id: 'ts-porownanie-lydek', name: 'Porównanie obu łydek', who: 'para', pose: 'brzuch', focus: 'lydka-dol',
-    how: ['Osoba leży na brzuchu z odsłoniętymi nogami.', 'Porównaj kolor skóry i przyłóż grzbiet dłoni do obu łydek: czy jedna jest cieplejsza?', 'Zmierz obie łydki miarką krawiecką w najgrubszym miejscu, na tej samej wysokości.'],
+    how: ['Osoba leży na brzuchu z odsłoniętymi nogami.', 'Porównaj kolor skóry i przyłóż grzbiet dłoni do obu łydek: czy jedna jest cieplejsza?', 'Znajdź guzek kości pod rzepką, odmierz od niego 10 cm w dół i tam zmierz obwód. Tak samo na drugiej nodze.'],
     positive: 'Jedna łydka jest wyraźnie cieplejsza, czerwona albo grubsza o co najmniej 3 cm.',
     worth: 'To porównanie, a nie test na zakrzep. Wyraźna różnica to powód, żeby lekarz zobaczył nogę jeszcze dziś. Brak różnicy niczego nie wyklucza.',
     safety: 'Tylko patrz i mierz. Nie uciskaj łydki i nie zadzieraj na siłę stopy.',

@@ -8,7 +8,7 @@ import { Chip, Note, Page, Row } from '../components/ui';
 
 /** Wszystkie testy domowe według miejsca, z nazwą z podręcznika pod spodem. */
 export function Tests() {
-  const [named, setNamed] = useState(false); const list = named ? TESTS.filter((t) => TEST_PRO[t.id]) : TESTS;
+  const [named, setNamed] = useState(false); const list = TESTS.filter((t) => !t.part && (!named || TEST_PRO[t.id]));
   return <Page title="Testy" lead="Każdy pokazany w ruchu, z opisem wyniku i uczciwą oceną, ile jest wart." back="/wiecej">
     <Note tone="warn">Pojedynczy test rzadko coś rozstrzyga. Masz ból? Zacznij od „Co boli?”, tam testy dobierają się same.</Note>
     <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Które testy"><Chip radio on={!named} onClick={() => setNamed(false)}>Wszystkie</Chip><Chip radio on={named} onClick={() => setNamed(true)}>Tylko z nazwą podręcznikową</Chip></div>

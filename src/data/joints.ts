@@ -134,7 +134,7 @@ export const JOINTS: JointTech[] = [
     dose: 'Pierwszego dnia 6–10 zgięć. Potem 10 zgięć i 10 obrotów. W praktyce 2–3 razy w tygodniu.',
     done: 'Kolano idzie bliżej brzucha bez bólu w pachwinie, a po wstaniu pierwsze kroki są lżejsze.',
     retest: 'Zakładanie skarpety na siedząco albo przyciągnięcie kolana w leżeniu. Porównaj zakres i ból przed i po.',
-    stop: [BOL, 'Sztuczny staw biodrowy albo operacja biodra: tylko fizjoterapeuta.', 'Ból pachwiny u biegacza, który nie mija w spoczynku albo nie pozwala podskoczyć na tej nodze: bez techniki, do lekarza jeszcze dziś.', 'Tętno pod pasem, drętwienie uda lub krocza: poluzuj od razu i przesuń pas.', NIE],
+    stop: [BOL, 'Sztuczny staw biodrowy albo operacja biodra: tylko fizjoterapeuta.', 'Ból pachwiny u biegacza przy każdym kroku, w nocy albo w spoczynku: bez techniki, do lekarza jeszcze dziś.', 'Tętno pod pasem, drętwienie uda lub krocza: poluzuj od razu i przesuń pas.', NIE],
     ev: 'B', evNote: 'Zużyte biodro: w jednym badaniu 40 osób, średnio 78 lat, ból od razu spadł o 2 punkty na 10, a zgięcie wzrosło o 12 stopni. W grupie pozorowanej nic się nie zmieniło. Nie wiadomo, jak długo to trwa. Zalecenia z 2025 roku polecają taką pracę fizjoterapeuty razem z ćwiczeniami. Przy szczypiącym biodrze (konflikt) badań tej techniki nie znaleźliśmy, więc zatrzymuj się przed szczypaniem.',
   },
   {

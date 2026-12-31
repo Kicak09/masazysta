@@ -12,6 +12,7 @@ export function nextDose(s: SportId, from: number | null, usual: number | null):
   const { round, least } = STEP[s], caps = [from === null ? null : from * 0.67, usual === null ? null : usual * 0.7].filter((x): x is number => x !== null);
   if (!caps.length) return { kind: 'nie-wiem' }; const n = Math.floor(Math.min(...caps) / round + 1e-6) * round; return from === 0 || n < least * 0.6 ? { kind: 'powrot' } : { kind: 'ile', n };
 }
-/** Ścięgno Achillesa oceniamy rano, a nie w biegu, więc zawsze od marszobiegu. */
-export const LADDER_FIRST = /^s-achilles/;
+/** Ścięgno Achillesa oceniamy rano, a nie w biegu, a naciągnięty mięsień łatwo naderwać drugi raz. Oba zaczynają od marszobiegu. */
+export const LADDER_FIRST = /^s-(achilles|plaszczkowaty)/;
+export const ladderWhy = (id: string): string => (id.startsWith('s-achilles') ? 'Ścięgno odpowiada dopiero następnego ranka, więc dystans rośnie po dwóch spokojnych porankach' : 'Naciągnięty mięsień łatwo naderwać drugi raz, więc dystans rośnie po dwóch spokojnych porankach')
 export const sayDose = (n: number, s: SportId): string => `${String(n).replace('.', ',')} ${FROM[s].unit}`;

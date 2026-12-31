@@ -8,7 +8,8 @@ import { GEAR_FOR, GEAR_NEVER, GEAR } from '../data/gear';
 import { PRESSURE_SCALE } from '../data/techniques';
 import { outcome } from '../engine/triage';
 import { doseFor, topAt } from '../engine/dawka';
-import { CALF } from '../engine/prowadz';
+import { CLOT_ASK, ClotStop } from '../components/Clot';
+import { isLeg } from '../engine/prowadz';
 import { CONDITION } from '../data';
 import { useApp, go, uid } from '../hooks/app';
 import { Player, type PStep } from '../components/Player';
@@ -36,8 +37,6 @@ const BACK: Record<string, { href: string; label: string }> = { boli: { href: '/
 const checkFor = (id: string): NonNullable<PStep['check']> => MUSCLE_CHECK[id] === 'spokoj' ? { kind: 'spokoj', say: id === 'diaphragma' ? ['Wdech: brzeg żeber się rozsuwa', 'Wydech: opada'] : ['Napnij: twardnieje pod palcem', 'Rozluźnij: mięknie'] } : { kind: MUSCLE_CHECK[id]! };
 /** Sprawdzenie widać na stojącym lub siedzącym modelu, choć osoba leży. */
 const upright = (id: string): boolean => { if (!MUSCLE_CHECK[id]) return false; const s = solve(checkMotion(MUSCLE_CHECK[id]!, [-0.1, 1, 0.1], [0, 0, -1]).pose(0)); return s.p[J.klatka]![1] - s.p[J.miednica]![1] > 0.12; };
-/** Łydka: zakrzep trzeba wykluczyć, zanim ktoś naciśnie. */
-export const CLOT = ['Jedna łydka jest wyraźnie grubsza albo spuchnięta', 'Skóra jest cieplejsza, czerwona albo sina', 'Boli od wczoraj lub kilku dni bez treningu ani urazu', 'W ostatnich 3 miesiącach: operacja, gips, leżenie, długa podróż albo poród, a łydka teraz boli', 'Nowotwór, ciąża, tabletki antykoncepcyjne albo inne hormony, a łydka boli bez powodu', 'Był już kiedyś zakrzep'];
 const see = (e: HTMLElement | null) => { e?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 const v3 = (v: { x: number; y: number; z: number }): [number, number, number] => [v.x, v.y, v.z];
 type Way = { point: string; side0: Side; from?: string | undefined; cond?: string | undefined };   // cond: problem z „Co boli?”, od niego zależy siła i czas
@@ -54,10 +53,10 @@ function Work({ point, side0, from, cond }: Way) {
   const own = useMemo(() => { if (!stage) return null; const p = stage.point(point, 'R'); return selfMotion(m.id, { s: v3(p.s), d: v3(p.d) }); }, [stage, m, point]);
   const find = useMemo(() => scenes(m, point), [m, point]);
   const lies = useMemo(() => { if (!stage || !SIDE_WAY[m.id]) return null; const p = stage.point(point, 'R'); return sideMotion(m.id, { s: v3(p.s), d: v3(p.d) }); }, [stage, m, point]);
-  const [clot, setClot] = useState<boolean | null>(null);
-  const ask: PStep[] = CALF.has(m.id) ? [{ t: 'Zanim naciśniesz łydkę', pose: m.pose, at: point, d: 1.3, block: clot !== false, body: <><p>Czy jest choć jedno z tych?</p><Items list={CLOT} />
-    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Objawy zakrzepu">{([['Nic z tego', false], ['Tak, coś jest', true]] as const).map(([t, v]) => <button key={t} type="button" role="radio" aria-checked={clot === v} className={`min-h-12 rounded-xl border-2 font-bold ${clot === v ? (v ? 'border-stop bg-stop text-white' : 'border-main bg-main text-white') : 'border-line'}`} onClick={() => setClot(v)}>{t}</button>)}</div>
-    {clot === false && <p ref={see} className="font-semibold text-main">Dobrze. Możesz iść dalej.</p>}{clot && <div ref={see}><Note tone="stop" title="Nie masuj. Lekarz jeszcze dziś">To może być zakrzep w żyle, a masaż mógłby go oderwać. Zadzwoń do przychodni albo jedź na SOR. Doszła duszność, ból w klatce albo omdlenie? Dzwoń pod 112.</Note></div>}</> }] : [];
+  const [clear, setClear] = useState(false), asks = isLeg(m.id), held = asks ? state.clot : null, clot = held ? true : clear ? false : null;
+  const ask: PStep[] = asks ? [{ t: 'Zanim naciśniesz nogę', pose: m.pose, at: point, d: 1.3, block: clot !== false, body: held ? <ClotStop /> : <><p>Czy jest choć jedno z tych?</p><Items list={CLOT_ASK} />
+    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Objawy zakrzepu"><button type="button" role="radio" aria-checked={clear} className={`min-h-12 rounded-xl border-2 font-bold ${clear ? 'border-main bg-main text-white' : 'border-line'}`} onClick={() => setClear(true)}>Nic z tego</button><button type="button" role="radio" aria-checked={false} className="min-h-12 rounded-xl border-2 border-line font-bold" onClick={() => { setClear(false); dispatch({ t: 'clot', at: new Date().toISOString() }); }}>Tak, coś jest</button></div>
+    {clear && <p ref={see} className="font-semibold text-main">Dobrze. Możesz iść dalej.</p>}</> }] : [];
   const c = cond ? CONDITION[cond] : undefined, dose = c ? doseFor(c, m) : null, top = Math.min(dose?.top ?? 10, topAt(m, point)), lim = (l: string[]) => l.map((x) => x.replace(/(Powyżej|[Nn]ajwyżej|najwyżej do) \d na 10/, `$1 ${top} na 10`));
   // Nad zegarem najwyżej jedno zdanie. Opis całego planu stoi pod przyciskiem Start.
   const today = dose?.light && <p className="rounded-xl border-2 border-warn px-3 py-2 font-semibold">Przy tym bólu lżej: do {dose.top} na 10, {czas(dose.sec)}</p>, whole = c && dose && <Note tone="main" title="W Twoim planie"><p>{dose.note}</p></Note>;

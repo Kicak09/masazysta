@@ -24,6 +24,8 @@
 }
 @layer base {
   html { background: var(--color-bg); color: var(--color-ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  html.duze { font-size: 118.75%; }
+  html.duze .stage-tools { zoom: 0.842; }   /* przyciski nad modelem zostają małe, żeby go nie zasłaniać */
   body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
   h1, h2, h3 { font-weight: 700; line-height: 1.15; text-wrap: balance; letter-spacing: -0.012em; }
   button, summary, select, input, a { touch-action: manipulation; }

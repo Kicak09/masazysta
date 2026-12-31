@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { MUSCLES, POINT_MUSCLE, TESTS } from '../src/data';
+import { CONDITIONS, MUSCLES, POINT_MUSCLE, TEST as TEST_OF, TESTS } from '../src/data';
 import { EXTRAS, facts } from '../src/data/dodatkowe';
 import { HOLD } from '../src/data/kosci';
 import { after, NEW_BACK, pauseOf } from '../src/data/powrot';
@@ -10,7 +10,10 @@ import { SOLO } from '../src/data/solotest';
 import { search } from '../src/data/szukaj';
 import { TEST_GLOW, TEST_PRO } from '../src/data/testy';
 import { topAt, topOf } from '../src/engine/dawka';
-import { decide, isBoth, plan, newCase, swollen, type Case } from '../src/engine/triage';
+import { ROUTINES } from '../src/data/routines';
+import { hasLeg, isLeg } from '../src/engine/prowadz';
+import { apart, decide, gatesFor, isBoth, nextTest, plan, newCase, SPOT, swollen, type Case } from '../src/engine/triage';
+import { clean, reduce } from '../src/state';
 import { decode } from '../src/scene/body';
 
 const f = (n: string) => readFileSync(new URL(`../public/model/${n}`, import.meta.url));
@@ -66,3 +69,38 @@ describe('bok biodra biegacza w nocy', () => {
      const v = decide(newCase({ ...base, places, spread, night: 'bok' })); expect(v.kind, places.join()).toBe('praca'); expect(v.top!.c.id).toBe('k-kretarz'); } });
   it('w każdej pozycji albo przy lądowaniu: najpierw lekarz', () => { expect(decide(newCase({ ...base, night: 'kazda' })).kind).toBe('lekarz'); for (const m of ['ladowanie', 'kazdy-krok']) { const v = decide(newCase({ ...base, spread: 'dlon', night: 'bok', moves: ['stanie-jedna', m] })); expect(['lekarz', 'pilne'], m).toContain(v.kind); expect(v.hands).toBe(false); } });
 });
+
+describe('lekarz albo masaż, nigdy jedno i drugie', () => {
+  const stories = CONDITIONS.filter((c) => c.urgency === 'tydzien' && c.massage !== 'nie' && c.hands.length);
+  it('gdy wynik każe pokazać to w tym tygodniu, masaż czeka na badanie', () => {
+    let n = 0; for (const c of stories) { const place = Object.entries(c.places).sort((a, b) => b[1] - a[1])[0]![0], k = newCase({ places: [place], sport: c.sports?.[0] ?? null, onset: c.onset ?? null, moves: c.moves ?? [], when: c.when ?? [], signs: c.signs ?? [], spread: c.spread?.[0] ?? null }), v = decide(k); if (v.top?.c.id !== c.id || v.kind !== 'lekarz') continue; n++; expect(v.hands, c.id).toBe(false); if (v.waits) expect(decide({ ...k, seen: true }).hands, c.id).toBe(true); }
+    expect(n).toBeGreaterThan(5);
+  });
+  it('„nie wiem” przy pytaniach alarmowych nie otwiera masażu', () => {
+    const k = newCase({ places: ['kark'], when: ['rano'], moves: ['obrot-glowy'], onset: 'nagle' }); expect(decide(k).hands).toBe(true); expect(decide({ ...k, tests: { 'tg-naczynia': 'nie-wiem' } }).hands).toBe(false);
+  });
+  it('pytanie, na które padło „nic z tego”, nie wraca jako test', () => {
+    const base = newCase({ places: ['kark'], when: ['rano'], moves: ['obrot-glowy'], onset: 'nagle' }); const clear = gatesFor(['kark']).map((g) => g.id); let k: Case = { ...base, clear }; const seen: string[] = []; for (let i = 0; i < 5; i++) { const t = nextTest(k); if (!t) break; seen.push(t.id); k = { ...k, tests: { ...k.tests, [t.id]: 'nie' } }; }
+    expect(seen).not.toContain('tg-naczynia'); expect(seen).not.toContain('tg-rdzen'); expect(seen).not.toContain('ti-szyja-objawy');
+  });
+});
+
+describe('plan omija miejsce, które boli', () => {
+  const all = JSON.parse(f('points.json').toString()).punkty as Record<string, { s: number[] }>;
+  it('środki punktów zgadzają się z modelem, a żaden problem nie wypadł z tabeli', () => {
+    for (const [id, at] of Object.entries(SPOT)) expect(Math.hypot(...at.map((x, i) => x - all[`${id}.R`]!.s[i]!)), id).toBeLessThan(1);
+    for (const c of CONDITIONS.filter(apart)) for (const p of c.hands) expect(SPOT[p], `${c.id}: ${p}`).toBeTruthy();
+  });
+  const calf = newCase({ sport: 'bieganie', spread: 'palec', onset: 'stopniowo', moves: ['pod-gorke', 'na-palce', 'wybicie'], when: ['pod-koniec', 'po'], signs: ['zmiana-treningu'] });
+  it('głęboka łydka: punkt na bolącym miejscu znika, drugi zostaje', () => { const v = decide({ ...calf, places: ['lydka-wewn'] }); expect(v.top!.c.id).toBe('s-plaszczkowaty'); expect(plan(v)).toEqual(['brzuchaty-2']); });
+  it('gdy boli wszędzie tam, gdzie pracowałyby dłonie, zostają ćwiczenia', () => { const v = decide({ ...calf, places: ['lydka-wewn', 'lydka-zewn'] }); expect(v.top!.c.id).toBe('s-plaszczkowaty'); expect(v.hands).toBe(false); expect(v.bare).toBe(true); expect(v.kind).toBe('praca'); });
+});
+
+describe('zakrzep na całej nodze', () => {
+  it('udo i podudzie pytają, biodro i reszta nie', () => { for (const id of ['biceps-femoris', 'rectus-femoris', 'adductores', 'soleus', 'tibialis-anterior']) expect(isLeg(id), id).toBe(true); for (const id of ['gluteus-medius', 'trapezius-gora', 'longissimus']) expect(isLeg(id), id).toBe(false); });
+  it('gotowe zestawy na nogi też się zamykają', () => { const id = (x: string) => ROUTINES.find((r) => r.id === x)!; for (const x of ['bieganie-solo', 'bieganie-para', 'rower-solo', 'rower-para']) expect(hasLeg(id(x)), x).toBe(true); for (const x of ['biurko-solo', 'plywanie-solo']) expect(hasLeg(id(x)), x).toBe(false); });
+  it('zapis o zakrzepie przetrwa odświeżenie, a uszkodzony znika', () => { const at = new Date().toISOString(); expect(clean({ clot: at }).clot).toBe(at); expect(clean({ clot: 5 }).clot).toBeNull(); expect(reduce(clean({ clot: at }), { t: 'clot', at: null }).clot).toBeNull(); });
+});
+
+it('szczęka po pięćdziesiątce: ból przy żuciu to lekarz dziś', () => { const g = gatesFor(['zuchwa']).find((x) => x.id === 'g-zuchwa-50'); expect(g?.urgency).toBe('dzis'); expect(gatesFor(['zuchwa']).some((x) => x.id === 'g-skron')).toBe(false); });
+it('prostowanie kolana rozdziela udo i rzepkę', () => { for (const x of TEST_OF['t-wyprost-z-oporem']!.pick!) for (const t of Object.keys(x.tests)) expect(TEST_OF[t], t).toBeTruthy(); });

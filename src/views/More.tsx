@@ -24,13 +24,14 @@ const Card = ({ children }: { children: React.ReactNode }) => <div className="ro
 const Tag = ({ ev }: { ev: keyof typeof EV }) => <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-sm font-semibold ${EV[ev].c}`}>{EV[ev].t}</span>;
 
 const Head = ({ children }: { children: React.ReactNode }) => <h2 className="mt-6 mb-2 text-xl">{children}</h2>;
-export const More = () => <Page title="Więcej">
+export const More = () => { const { state, dispatch } = useApp(); return <Page title="Więcej">
   <Card><Row href="/pilne" title="Kiedy 112, kiedy lekarz" sub="Objawy, przy których się nie masuje" /><Row href="/zasady" title="Zasady i miejsca, których nie uciskasz" /></Card>
   <Head>Twoje</Head><Card><Row href="/dziennik" title="Dziennik" sub="Ból przed i po, i jak było następnego dnia" /><Row href="/sprzet" title="Sprzęt" sub="Co masz, jak tego użyć i co warto dokupić" /></Card>
+  <button type="button" role="switch" aria-checked={state.big} onClick={() => dispatch({ t: 'big' })} className="mt-3 flex min-h-14 w-full items-center gap-3 rounded-2xl bg-panel px-4 text-left"><span className="flex-1 font-semibold">Większe litery</span><span className={`flex h-8 w-14 shrink-0 items-center rounded-full p-1 ${state.big ? 'justify-end bg-main' : 'justify-start bg-mute'}`}><span className="size-6 rounded-full bg-white" /></span></button>
   <Head>Jak pracować</Head><Card><Row href="/techniki" title="Techniki" sub="Tkanki głębokie, punkty spustowe, powięź i inne, krok po kroku" /><Row href="/stawy" title="Stawy w ruchu, bez bólu" sub="Mobilizacja z ruchem, także z pasem (koncepcja Mulligana)" /><Row href="/metody" title="Która metoda działa?" sub="Rolfing, bańki, kinezjologia i inne, uczciwie" /></Card>
   <Head>Dla uczących się</Head><Card><Row href="/kosci" title="Znajdź kość palcem" sub="Kolce, guzki i brzegi kości, z drogą palca i ruchem na sprawdzenie" /><Row href="/kosci/kregi" title="Policz kręgi" /><Row href="/nauka" title="Na zajęcia" sub="Przyczepy, nerw i czynność mięśni, kości w kolorze na modelu" /><Row href="/testy" title="Testy" sub="Od głowy do stóp, w ruchu, z nazwą podręcznikową" /><Row href="/miesnie" title="Wszystkie mięśnie" /><Row href="/cwicz/kosci" title="Sprawdź się" sub="Seria pytań z kości i mięśni, także po łacinie" /></Card>
   <div className="mt-5"><Card><Row href="/zrodla" title="Skąd to wiem" sub="Badania, ograniczenia i licencja modelu" /></Card></div>
-</Page>;
+</Page>; };
 
 export const Muscles = () => { const [q, setQ] = useState(''); const list = search(q, 14); return <Page title="Mięśnie" back="/wiecej"><input className="field mb-4" aria-label="Szukaj" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nazwa, miejsce albo co boli" />{q.trim().length > 1 ? list.length ? <Found list={list} /> : <p>Nie mam nic pod tą nazwą. Spróbuj krótszego słowa.</p> : PARTS.map((p, n) => <div key={p.name}><h2 className="mt-6 mb-2 text-xl first:mt-0">{p.name}</h2><Card>{MUSCLES.filter((m) => PART(m.id) === n).map((m) => <Row key={m.id} href={`/punkt/${m.points[0]!.id}/R/miesnie`} title={m.pl} lat={m.lat} sub={m.look ? `Tylko do obejrzenia. ${m.feels}` : m.feels} />)}</Card></div>)}</Page>; };
 

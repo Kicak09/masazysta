@@ -38,7 +38,7 @@ const OFTEN = new Set(['g-napieciowy', 'g-trapez', 'g-krzyz', 'g-zuchwa', 'k-rze
 const TENDON = new Set(['achilles']);
 const BONE_SAY: Record<string, string> = { ogonowa: 'guziczna coccyx', 'kolec-tylny': 'psis sips dolek krzyzowo biodrowy', 'kolec-przedni': 'asis sias', guzowatosc: 'guzek piszczeli osgood', lodkowata: 'guzek kosci lodkowatej navicularis', kretarz: 'trochanter', 'guz-kulszowy': 'guzowatosc kulszowa siedzenie', potylica: 'inion guzek potyliczny' };
 const EMO_SAY: Record<string, string> = {
-  zlosc: 'zly wsciekly nerwy agresja', lek: 'strach stres nerwy panika niepokoj boje', 'napiecie-przed-startem': 'stres trema zawody', stres: 'nerwy napiecie zmeczenie spiety', przeciazenie: 'stres zmeczenie', bezsennosc: 'sen spac nie moge zasnac noc', smutek: 'placz zal strata depresja', samotnosc: 'przytulenie', trauma: 'stres wypadek', gula: 'placz', radosc: 'szczescie',
+  zlosc: 'zly wsciekly nerwy agresja szczeka zacisnieta zaciskam zeby piesci', lek: 'strach stres nerwy panika niepokoj boje', 'napiecie-przed-startem': 'stres trema zawody', stres: 'nerwy napiecie zmeczenie spiety', przeciazenie: 'stres zmeczenie', bezsennosc: 'sen spac nie moge zasnac noc', smutek: 'placz zal strata depresja', samotnosc: 'przytulenie', trauma: 'stres wypadek', gula: 'placz', radosc: 'szczescie',
 };
 /** Słowa, które w anatomii znaczą to samo albo są mylone. */
 const ALIKE: string[][] = [['guzek', 'guz', 'guzowatosc', 'tuberositas', 'tuberculum', 'tuber'], ['kolec', 'wyrostek', 'spina', 'processus', 'kolczysty'], ['brzeg', 'krawedz', 'grzebien', 'margo', 'crista'], ['szpara', 'szczelina'], ['glowa', 'glowka', 'caput']];
@@ -52,7 +52,7 @@ function index(): Entry[] {
     ...MUSCLES.map((m) => e('miesien', m.id, m.pl, m.lat, `/punkt/${m.points[0]!.id}/R/gabinet`, MUSCLE_SAY[m.id], m.points.map((p) => p.name).join(' '))),
     ...EXTRAS.map((m) => e('miesien', m.id, m.pl, m.lat, `/nauka/${m.id}`)),
     ...BONES.map((b) => ({ ...e('kosc', b.id, b.name, [b.pro, b.lat].filter(Boolean).join(', '), `/kosci/${b.id}`, ...(b.say ?? []), BONE_SAY[b.id], /^(c|th|l)\d+$/.test(b.id) ? 'wyrostek kolczysty kolce kregu' : ''), ...(b.pro ? { pro: b.pro } : {}), ...(TENDON.has(b.id) ? { tendon: true as const } : {}) })),
-    ...TESTS.map((t) => e('test', t.id, t.name, TEST_PRO[t.id] ?? PLACE[t.focus]!.name, `/testy/${t.id}`, 'test testy', PLACE[t.focus]!.name)),
+    ...TESTS.filter((t) => !t.part).map((t) => e('test', t.id, t.name, TEST_PRO[t.id] ?? PLACE[t.focus]!.name, `/testy/${t.id}`, 'test testy', PLACE[t.focus]!.name)),
     e('test', 'testy', 'Testy', 'Wszystkie, od głowy do stóp', '/testy', 'testy kliniczne ortopedyczne badanie'),
     e('procedura', 'jak-biegac', 'Jak biegać', 'Dobry krok, błędy i buty w ruchu', '/bieganie', 'bieganie bieg technika krok buty novablast'),
     e('procedura', 'jak-plywac', 'Jak pływać kraulem', 'Ruch w wodzie, błędy i poprawki', '/plywanie', 'plywanie kraul technika basen'),

@@ -1,3 +1,4 @@
+import { SIDE_WAY, sideMotion, wide } from '../motion/boku';
 import { useMemo, useState } from 'react';
 import type { Motion, Side } from '../types';
 import { MUSCLE, POINT_MUSCLE } from '../data';
@@ -41,6 +42,7 @@ function Work({ point, side0, from }: Way) {
   const zones = ZONES.filter((z) => m.zones?.includes(z.id)); const inTriage = from === 'boli'; const { stage } = useStage(); const [solo, setSolo] = useState(alone);
   const own = useMemo(() => { if (!stage) return null; const p = stage.point(point, 'R'); return selfMotion(m.id, { s: v3(p.s), d: v3(p.d) }); }, [stage, m, point]);
   const find = useMemo(() => scenes(m, point), [m, point]);
+  const lies = useMemo(() => { if (!stage || !SIDE_WAY[m.id]) return null; const p = stage.point(point, 'R'); return sideMotion(m.id, { s: v3(p.s), d: v3(p.d) }); }, [stage, m, point]);
   const [clot, setClot] = useState<boolean | null>(null);
   const ask: PStep[] = CALF.has(m.id) ? [{ t: 'Zanim naciśniesz łydkę', pose: m.pose, at: point, d: 1.3, block: clot !== false, body: <><p>Czy jest choć jedno z tych?</p><Items list={CLOT} />
     <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Objawy zakrzepu">{([['Nic z tego', false], ['Tak, coś jest', true]] as const).map(([t, v]) => <button key={t} type="button" role="radio" aria-checked={clot === v} className={`min-h-12 rounded-xl border-2 font-bold ${clot === v ? (v ? 'border-stop bg-stop text-white' : 'border-main bg-main text-white') : 'border-line'}`} onClick={() => setClot(v)}>{t}</button>)}</div>
@@ -51,12 +53,12 @@ function Work({ point, side0, from }: Way) {
       : { t: 'Na sobie: nie uciskaj', pose: m.pose, at: point, view: 'miesnie', body: <><p>{m.self}</p><Note tone="warn" title="Dlaczego">{m.avoid}</Note></> },
   ], [m, point, own, clot]); // eslint-disable-line
   const steps = useMemo<PStep[]>(() => [
-    { t: 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, body: <><p>{m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p></> },
-    ...find.map((g, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, body: g.t.map((x) => <p key={x}>{x}</p>) } as PStep)),
+    { t: lies ? 'Ułóż osobę na boku' : 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, ...(lies ? { move: wide(lies) } : {}), body: <><p>{lies ? 'Bolącą stroną do góry, poduszka pod głową i między kolanami.' : m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p></> },
+    ...find.map((g, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, body: <>{g.t.map((x) => <p key={x}>{x}</p>)}{lies && i === 0 && <p className="text-base text-mute">Drogę palca widać tu {m.pose === 'plecy' ? 'na plecach' : 'na brzuchu'}. Na boku jest taka sama.</p>}</> } as PStep)),
     { t: 'Upewnij się, że to ten', pose: m.pose, at: point, d: 0.8, view: 'miesnie', label: m.pl, body: <p>{m.check}</p>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
-    ...ask, { t: 'Pracuj', pose: m.pose, at: point, d: 0.7, hands: { grip: m.grip, motion: m.motion }, timer: { sec: m.sec, reps: m.reps, hint: HINT[m.motion] }, body: <p>{m.press}</p>, after: <><Note tone="warn" title="Omijaj">{m.avoid}</Note>
+    ...ask, { t: 'Pracuj', pose: m.pose, at: point, d: 0.7, ...(lies ? { move: lies } : { hands: { grip: m.grip, motion: m.motion } }), timer: { sec: m.sec, reps: m.reps, hint: HINT[m.motion] }, body: <p>{m.press}</p>, after: <><Note tone="warn" title="Omijaj">{m.avoid}</Note>
       <div><Fold title="Ile siły?">{<ul className="space-y-2">{PRESSURE_SCALE.map((p) => <li key={p.v}><b className="num">{p.v}</b> <b>{p.t}.</b> {p.d}</li>)}</ul>}</Fold>{zones.length > 0 && <Fold title="Co leży obok">{zones.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</div></> },
-  ], [m, point, clot]); // eslint-disable-line
+  ], [m, point, clot, lies]); // eslint-disable-line
   const uses = GEAR_FOR[m.id] ?? [], never = GEAR_NEVER[m.id]; const o = before !== null && after !== null ? outcome(before, after) : null;
   const end = (
     <div className="space-y-4"><h1 className="text-2xl">Po czym poznasz, że puściło</h1><Items list={m.done} />

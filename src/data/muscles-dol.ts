@@ -9,7 +9,7 @@ export const MUSCLES_DOL: Muscle[] = [
   {
     id: 'iliacus', pl: 'Biodrowy', lat: 'm. iliacus',
     feels: 'Tępy ból w pachwinie albo z przodu biodra, gorszy przy staniu i przy prostowaniu się po siedzeniu.',
-    pose: 'plecy', poseNote: 'Zegnij kolana osoby i podeprzyj je wałkiem, wtedy brzuch mięknie. Najwygodniej bywa w półobrocie na bok, ale model tego nie pokaże.',
+    pose: 'plecy', poseNote: 'Zegnij kolana osoby i podeprzyj je wałkiem, wtedy brzuch mięknie. Można też w półobrocie na bok.',
     points: [{ id: 'biodrowy-1', name: 'Wewnętrzna strona talerza biodrowego', refers: ['pachwina', 'udo-przod', 'ledzwie'], refersText: 'Pachwina i przód uda, czasem pionowy pas przy lędźwiach po tej samej stronie.' }],
     grip: 'opuszki', motion: 'ucisk',
     find: [
@@ -30,7 +30,7 @@ export const MUSCLES_DOL: Muscle[] = [
   {
     id: 'psoas', pl: 'Lędźwiowy większy', lat: 'm. psoas major',
     feels: 'Tępy ból pionowym pasem przy lędźwiach albo w pachwinie, trudno się wyprostować po wstaniu.',
-    pose: 'plecy', poseNote: 'Kolana zgięte i podparte wałkiem. Za najlepsze uchodzi ułożenie w półobrocie na bok, ale model tego nie pokaże.',
+    pose: 'plecy', poseNote: 'Kolana zgięte i podparte wałkiem. Można też w półobrocie na bok.',
     points: [{ id: 'ledzwiowy-1', name: 'Bok brzucha, tuż pod wysokością pępka', refers: ['ledzwie', 'pachwina', 'udo-przod'], refersText: 'Pionowy pas przy lędźwiach, pachwina i przód uda.' }],
     grip: 'opuszki', motion: 'trzymanie',
     find: [
@@ -54,7 +54,7 @@ export const MUSCLES_DOL: Muscle[] = [
   {
     id: 'gluteus-maximus', pl: 'Pośladkowy wielki', lat: 'm. gluteus maximus',
     feels: 'Ból pośladka przy siedzeniu, wstawaniu i wchodzeniu pod górę.',
-    pose: 'brzuch', poseNote: 'Podłóż wałek pod kostki. Równie dobre jest leżenie na boku z lekko zgiętym biodrem, ale model tego nie pokaże.',
+    pose: 'brzuch', poseNote: 'Podłóż wałek pod kostki. Równie dobre jest leżenie na boku z lekko zgiętym biodrem.',
     points: [
       { id: 'posladkowy-wielki-1', name: 'Przy brzegu kości krzyżowej', refers: ['posladek', 'posladek-gora'], refersText: 'Łukiem przez cały pośladek.' },
       { id: 'posladkowy-wielki-2', name: 'Środek pośladka, dłoń nad guzem siedzeniowym', refers: ['guz-kulszowy', 'kosc-krzyzowa', 'posladek-gora'], refersText: 'Okolica guza siedzeniowego, dół kości krzyżowej, czasem bok miednicy.' },
@@ -78,7 +78,7 @@ export const MUSCLES_DOL: Muscle[] = [
   {
     id: 'gluteus-medius', pl: 'Pośladkowy średni', lat: 'm. gluteus medius',
     feels: 'Ból w linii paska albo z boku biodra, zwłaszcza przy leżeniu na tym boku.',
-    pose: 'brzuch', poseNote: 'Najlepsze jest leżenie na zdrowym boku z poduszką między kolanami. Model tego nie pokaże, więc na brzuchu stań z boku stołu i do punktu z przodu podejdź od zewnątrz.',
+    pose: 'brzuch', poseNote: 'Stań za plecami osoby. Gdy bark lub biodro nie pozwala leżeć na boku, pracuj na brzuchu i stań z boku stołu.',
     points: [
       { id: 'posladkowy-sredni-1', name: 'Tył, na zewnątrz od dołeczka nad pośladkiem', refers: ['dolek-krzyzowy', 'kosc-krzyzowa', 'ledzwie'], refersText: 'Dołek nad pośladkiem, kość krzyżowa i lędźwie. Potrafi udawać ból stawu krzyżowo-biodrowego.' },
       { id: 'posladkowy-sredni-2', name: 'Środek, pod szczytem miednicy', refers: ['posladek', 'biodro-bok'], refersText: 'Środek pośladka i bok biodra. Potrafi udawać ból samego krętarza.' },
@@ -103,7 +103,7 @@ export const MUSCLES_DOL: Muscle[] = [
   {
     id: 'gluteus-minimus', pl: 'Pośladkowy mały', lat: 'm. gluteus minimus',
     feels: 'Ból bokiem albo tyłem nogi, czasem aż do kostki, łudząco podobny do rwy kulszowej.',
-    pose: 'brzuch', poseNote: 'Do punktu tylnego najlepsze jest leżenie na boku, do przedniego leżenie na plecach. Model leży na brzuchu, więc do punktu przedniego podejdź od zewnątrz.',
+    pose: 'brzuch', poseNote: 'Stań za plecami osoby. Do punktu z przodu dobre jest też leżenie na plecach.',
     points: [
       { id: 'posladkowy-maly-1', name: 'Przód, za kolcem i pod nim', refers: ['biodro-bok', 'udo-bok', 'kolano-bok', 'golen-bok'], refersText: 'Bok uda i goleni, czasem aż do kostki.' },
       { id: 'posladkowy-maly-2', name: 'Tył, nad krętarzem', refers: ['posladek', 'udo-tyl', 'lydka-zewn', 'lydka-wewn'], refersText: 'Pośladek, tył uda i łydka.' },
@@ -155,7 +155,7 @@ export const MUSCLES_DOL: Muscle[] = [
   {
     id: 'tfl', pl: 'Naprężacz powięzi szerokiej', lat: 'm. tensor fasciae latae',
     feels: 'Ból z boku biodra i uda, czasem aż do zewnętrznej strony kolana.',
-    pose: 'plecy', poseNote: 'Podłóż wałek pod kolano. Równie dobre jest leżenie na drugim boku, ale model tego nie pokaże.',
+    pose: 'plecy', poseNote: 'Podłóż wałek pod kolano. Równie dobre jest leżenie na drugim boku.',
     points: [{ id: 'naprezacz-1', name: 'Środek mięśnia, przed biodrem', refers: ['biodro-bok', 'udo-bok', 'kolano-bok'], refersText: 'Bok biodra i zewnętrzna strona uda, czasem aż do kolana.' }],
     grip: 'piesc', motion: 'ucisk',
     find: [
@@ -203,7 +203,7 @@ export const MUSCLES_DOL: Muscle[] = [
   {
     id: 'vastus-lateralis', pl: 'Obszerny boczny', lat: 'm. vastus lateralis',
     feels: 'Ból z boku uda i kolana, czasem też za kolanem.',
-    pose: 'plecy', poseNote: 'Podłóż wałek pod kolano. Na boku byłoby jeszcze wygodniej, ale model tego nie pokaże.',
+    pose: 'plecy', poseNote: 'Podłóż wałek pod kolano. Na boku bywa jeszcze wygodniej.',
     points: [
       { id: 'obszerny-boczny-1', name: 'Bok uda, w połowie długości', refers: ['udo-bok', 'kolano-bok'], refersText: 'Zewnętrzna strona uda, w dół do kolana.' },
       { id: 'obszerny-boczny-2', name: 'Nad rzepką, od zewnątrz', refers: ['kolano-bok', 'rzepka', 'kolano-tyl'], refersText: 'Zewnętrzna strona kolana. To jedyna głowa mięśnia czworogłowego, której przypisuje się też ból za kolanem.' },
@@ -446,7 +446,7 @@ export const MUSCLES_DOL: Muscle[] = [
   {
     id: 'fibulares', pl: 'Strzałkowe', lat: 'm. fibularis longus, m. fibularis brevis',
     feels: 'Ból wokół kostki bocznej, jak po skręceniu, które nie chce się wygoić.',
-    pose: 'brzuch', poseNote: 'Najlepsze jest leżenie na drugim boku z poduszką pod nogą. Model tego nie pokaże, więc na brzuchu stań od zewnętrznej strony nogi.',
+    pose: 'brzuch', poseNote: 'Stań od strony stóp, przodem do nogi.',
     points: [
       { id: 'strzalkowy-1', name: 'Góra goleni z boku (strzałkowy długi)', refers: ['kostka-zewn', 'kostka-zewn-tyl', 'stopa-bok'], refersText: 'Nad kostką boczną, za nią i pod nią, czasem kawałek zewnętrznego brzegu stopy.' },
       { id: 'strzalkowy-2', name: 'Dół goleni z boku (strzałkowy krótki)', refers: ['kostka-zewn', 'kostka-zewn-tyl'], refersText: 'Okolica kostki bocznej.' },

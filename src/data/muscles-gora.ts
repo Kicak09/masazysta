@@ -434,7 +434,7 @@ export const MUSCLES_GORA: Muscle[] = [
   {
     id: 'serratus-anterior', pl: 'Zębaty przedni', lat: 'musculus serratus anterior',
     feels: 'Ból boku klatki i okolicy dolnego rogu łopatki, czasem przy głębokim wdechu.',
-    pose: 'plecy', poseNote: 'Ręka odsunięta w bok albo dłoń pod głową. Najwygodniej na boku, bolącą stroną do góry, czego model nie pokazuje.',
+    pose: 'plecy', poseNote: 'Górna ręka leży nad głową. Stań za plecami osoby.',
     points: [{ id: 'zebaty-1', name: 'Bok klatki, pod pachą', refers: ['lopatka', 'miedzy-lopatkami'], refersText: 'W praktyce bok klatki i okolica dolnego rogu łopatki.' }],
     grip: 'opuszki', motion: 'wzdluz',
     find: [
@@ -830,7 +830,7 @@ export const MUSCLES_GORA: Muscle[] = [
   {
     id: 'quadratus-lumborum', pl: 'Czworoboczny lędźwi', lat: 'musculus quadratus lumborum',
     feels: 'Głęboki ból z boku lędźwi, gorszy przy przewracaniu się w łóżku i staniu, czasem przy kaszlu.',
-    pose: 'brzuch', poseNote: 'Najlepiej na boku, bolącą stroną do góry, z poduszką między kolanami. Model pokazuje to miejsce na brzuchu.',
+    pose: 'brzuch', poseNote: 'Górna ręka nad głową, wtedy bok się otwiera. Stań za plecami osoby.',
     points: [
       { id: 'czworoboczny-1', name: 'Pod ostatnim żebrem', refers: ['bok-ledzwi', 'posladek-gora', 'dolek-krzyzowy', 'pachwina'], refersText: 'Górny brzeg biodra, okolica dołka nad pośladkiem, czasem pachwina.' },
       { id: 'czworoboczny-2', name: 'Nad biodrem', refers: ['ledzwie', 'biodro-bok', 'udo-bok', 'posladek'], refersText: 'Bok biodra i uda, dół pośladka, dół pleców.' },

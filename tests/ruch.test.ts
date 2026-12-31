@@ -17,6 +17,7 @@ import { CLIP_IDS, clipOf } from '../src/motion/clips';
 import { mirror } from '../src/motion/mirror';
 import { J, JOINTS, solve, type LimbPose, type Pose } from '../src/motion/rig';
 import { SELF_CLIPS, selfClip } from '../src/motion/self';
+import { SIDE_WAY, sideMotion } from '../src/motion/boku';
 import { SELF_WAY, selfMotion } from '../src/motion/sobie';
 import { jointClip } from '../src/motion/stawy';
 import { TEST_CLIPS, testClip } from '../src/motion/tests';
@@ -58,6 +59,7 @@ describe('sprawdzenie ruchem', () => {
   it('każdy uczony mięsień ma ruch, który go napina', () => { expect(MUSCLES.filter((m) => !m.look && !(MUSCLE_CHECK[m.id] && CHECKS.includes(MUSCLE_CHECK[m.id]!))).map((m) => m.id)).toEqual([]); });
   every(MUSCLES.filter((m) => MUSCLE_CHECK[m.id]).map((m) => m.id), (id) => { const p = point(MUSCLES.find((m) => m.id === id)!.points[0]!.id); return checkMotion(MUSCLE_CHECK[id]!, p.s, p.d); });
 });
+describe('praca na boku', () => { every(MUSCLES.filter((m) => SIDE_WAY[m.id]).flatMap((m) => m.points.map((p) => p.id)), (id) => sideMotion(MUSCLES.find((m) => m.points.some((p) => p.id === id))!.id, point(id))); it('nazwy mięśni się zgadzają', () => { expect(Object.keys(SIDE_WAY).filter((x) => !MUSCLES.some((m) => m.id === x && !m.look))).toEqual([]); }); });
 describe('kości pod palcem', () => {
   it.each(BONES.map((b) => [b.id, b] as const))('%s', (_, b) => {
     const m = body.marks.kosci[`${b.id}.R`]; expect(!!m || body.index.has(b.id), 'nie ma takiego miejsca na modelu').toBe(true); if (m) expect(off(v3(toScene(m.s)))).toBeLessThan(0.012);

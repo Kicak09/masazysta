@@ -75,7 +75,7 @@ export const STROKES: Record<StrokeId, Stroke> = {
   rozsuwanie: {
     id: 'rozsuwanie', shape: 'nasada', two: true, nodes: 14, dur: () => 9, sign: 'boki', say: ['zjeżdża w bok od środka', 'zjeżdża w bok od środka'],
     cues: [{ from: 0, t: 'Połóż nasady dłoni obok siebie na środku mięśnia i dociśnij', mocno: 4 }, { from: 0.16, t: 'Rozsuwaj mięsień na boki, powoli', mocno: 5 }, { from: 0.62, t: 'Odpuść i wróć na środek, trochę wyżej', mocno: 1 }],
-    at: (k, z) => { const out = span(k, 0.14, 0.6) * (1 - span(k, 0.7, 0.96)), air = hill(k, 0.62, 0.72, 0.88, 0.98), w = beside(z); return [1, -1].map((s) => ({ u: z.srodek ? 0.5 : 0.34 + s * 0.045 / z.len, v: s * ((z.srodek ? 0.05 : w * 0.96) + out * (z.srodek ? 0.034 : z.round * 0.42)), lift: 0.02 * air, press: hill(k, 0, 0.14, 0.56, 0.66), drag: [0, s * 0.01 * hill(k, 0.14, 0.24, 0.5, 0.62)], from: z.srodek ? [-0.8, 0.04 * s, 0.62] : [-0.75, s > 0 ? 0.3 : 0.05, 0.75] })); },
+    at: (k, z) => { const out = span(k, 0.14, 0.6) * (1 - span(k, 0.7, 0.96)), air = hill(k, 0.62, 0.72, 0.88, 0.98), w = beside(z); return [1, -1].map((s) => ({ u: z.srodek ? 0.5 : 0.34 + s * 0.045 / z.len, v: s * ((z.srodek ? 0.06 : w * 0.96) + out * (z.srodek ? 0.028 : z.round * 0.42)), lift: 0.02 * air, press: hill(k, 0, 0.14, 0.56, 0.66), drag: [0, s * 0.01 * hill(k, 0.14, 0.24, 0.5, 0.62)], from: z.srodek ? [-0.8, 0.04 * s, 0.62] : [-0.75, s > 0 ? 0.3 : 0.05, 0.75] })); },
   },
   przedramie: {
     id: 'przedramie', shape: 'przedramie', two: false, nodes: 9, dur: (z) => 6 + z.len / 0.025, sign: 'droga', say: ['leży płasko i sunie bardzo wolno'],

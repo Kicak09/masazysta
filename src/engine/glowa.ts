@@ -31,6 +31,7 @@ const W_GLOWIE: Record<string, Partial<Gate>> = {
   'g-najgorszy': { note: 'Nie chodzi o krótkie strzały trwające sekundy ani o ból klasterowy rozpoznany przez lekarza, taki sam jak zawsze.' },
   'g-udar': { note: 'Nie chodzi o aurę rozpoznaną przez lekarza, taką samą jak zawsze.' },
   /* Zwykły katar i ból głowy to nie powód, żeby jechać na SOR. */
+  'g-neuro': { note: 'Nie chodzi o rozpoznaną aurę ani o wymioty w napadzie migreny takim jak zawsze.' },
   'g-goraczka': { any: ['gorączka lub dreszcze', 'skóra na głowie lub twarzy jest gorąca, czerwona albo ma ropę', 'wysypka lub pęcherzyki'] },
 };
 export const alarmy = (): Gate[] => GATES.filter((g) => g.id !== 'g-leki' && (g.groups === 'all' || g.groups.includes('glowa')) && (!g.sports) && (!g.places || g.places.some((p) => MIEJSCA.includes(p)))).map((g) => ({ ...g, ...W_GLOWIE[g.id] }));
@@ -44,6 +45,8 @@ export interface Wynik {
   brak: string[]; malo: boolean;
   /** `napad`: teraz mocno boli, więc najpierw plan na napad. `zgoda`: najpierw lekarz. */
   rece: 'tak' | 'lekko' | 'napad' | 'zgoda' | 'nie'; leki: boolean;
+  /** Jedna strona boli bez przerwy: najpierw badanie, a nie dzienniczek. */
+  staly: boolean;
   /** Ciąża, leki na krzepliwość albo przebyty udar: bez ibuprofenu i aspiryny na własną rękę. */
   ostroznie: boolean;
 }
@@ -94,12 +97,13 @@ export function wynik(k: Glowa): Wynik {
   if (ne) idz('tydzien', 'Strzały jak prąd to zwykle podrażniony nerw. Rozpoznanie stawia lekarz.');
   if (k.razy === 'pierwszy' && (k.sila === 'silny' || k.czas === 'dluzej' || k.czas === 'bez-przerwy')) idz('dzis', 'To pierwszy taki ból i jest silny albo nie mija.');
   if (k.razy === 'pierwszy' && k.zdrowie.includes('ciaza')) idz('dzis', 'Nowy ból głowy w ciąży lub po porodzie sprawdza się od razu, razem z ciśnieniem.');
+  if (k.teraz === 'napad' && k.zdrowie.includes('ciaza')) idz('dzis', 'Silny ból głowy w ciąży lub po porodzie: od razu SOR położniczy albo 112.');
   if (m && k.czas === 'dluzej') idz('dzis', 'Napad z cechami migreny trwa ponad 3 dni.');
   const staly = k.czas === 'bez-przerwy' && jest(k, 'jedna');
   if (k.czas === 'bez-przerwy') idz('tydzien', staly ? 'Stały ból jednej strony głowy trzeba zbadać. Niektóre takie bóle mijają dopiero po konkretnym leku.' : 'Ból nie mija ani na chwilę.');
   const pyt: [unknown, string][] = [[k.razy, 'ile razy już tak bolało'], [k.czas === 'nie-wiem' ? null : k.czas, 'jak długo trwa ból bez leku'], [k.jaki === 'nie-wiem' ? null : k.jaki, 'czy pulsuje, czy ściska'], [k.sila, 'jak mocno boli'], ...(['mdlosci', 'swiatlo', 'dzwiek', 'jedna', 'schody', 'dzien'] as const).map((c): [unknown, string] => [k.cechy[c] === 'nie-wiem' ? null : k.cechy[c], { mdlosci: 'czy są mdłości', swiatlo: 'czy razi światło', dzwiek: 'czy przeszkadzają dźwięki', jedna: 'czy boli jedna strona', schody: 'czy ruch nasila ból', dzien: 'czy ból przerywa dzień' }[c]])];
   const brak = pyt.filter((x) => !x[0]).map((x) => x[1]), top = tropy.slice(0, 2), malo = !top.length || (brak.length >= 3 && !top.some((x) => x.fit === 'pasuje')) || k.razy === 'pierwszy';
-  return { tropy: top, dokladki, lekarz, czemu, brak, malo, leki, ostroznie: k.zdrowie.some((x) => x === 'krew' || x === 'ciaza' || x === 'tetnice'), rece: kl || staly || lekarz === 'dzis' ? 'nie' : k.zdrowie.some((x) => x !== 'nic') ? 'zgoda' : k.teraz === 'napad' ? 'napad' : m || ne || malo ? 'lekko' : 'tak' };
+  return { tropy: top, dokladki, lekarz, czemu, brak, malo, leki, staly, ostroznie: k.zdrowie.some((x) => x === 'krew' || x === 'ciaza' || x === 'tetnice'), rece: kl || staly || lekarz === 'dzis' ? 'nie' : k.zdrowie.some((x) => x !== 'nic') ? 'zgoda' : k.teraz === 'napad' ? 'napad' : m || ne || malo ? 'lekko' : 'tak' };
 }
 
 /** Jeden dzień w dzienniczku. Leki liczy się w dniach, nie w tabletkach. */

@@ -80,9 +80,14 @@ export const DODATKI: Record<Dokladka, { n: string; t: string }> = {
 export const MIEJSCA_BOLU: Record<Rodzaj, { p: string[]; obie: boolean }> = { migrena: { p: ['skron', 'oko'], obie: false }, napieciowy: { p: ['czolo', 'skron'], obie: true }, szyjny: { p: ['podstawa-czaszki', 'potylica', 'skron'], obie: false }, zuchwa: { p: ['skron', 'zuchwa'], obie: false }, klaster: { p: ['oko'], obie: false }, neuralgia: { p: ['potylica'], obie: false }, ucisk: { p: ['czolo', 'skron'], obie: true }, wysilkowy: { p: ['skron', 'czolo'], obie: true } };
 
 export const BEZ_NLPZ = 'Ibuprofenu ani aspiryny nie bierz bez zgody lekarza. Zapytaj go, jaki lek na ból głowy jest dla Ciebie bezpieczny.';
-const LEK = /\blek(u|iem)?\b/i, RUCH = /^(Zestaw|Obracaj|Lekkie koła|Delikatne koła)|Ćwiczenia szyi|„SNAG”|^Otwieraj usta/;
+const LEK = /\blek(u|iem)?\b/i, RUCH = /^(Zestaw|Obracaj|Lekkie koła|Delikatne koła)|Ćwiczenia szyi|„SNAG”|^Otwieraj usta/, WYSILEK = /^Spokojny bieg|^Regularny ruch/;
 /** Rady dopasowane do osoby: bez pracy przy szyi, gdy nie wolno, i bez zachęty do leku, który może zaszkodzić. */
-export function rady(l: string[], o: { bezRak?: boolean; leki?: boolean; ostroznie?: boolean }): string[] {
-  const w = l.filter((x) => !o.bezRak || !RUCH.test(x)).map((x) => (LEK.test(x) && !x.startsWith('Licz') && !x.startsWith('Ustal') && !x.startsWith('Pytaj') && !x.startsWith('Lekarz') ? (o.leki ? 'Nie zwiększaj liczby dni z lekiem. Ustal plan z lekarzem.' : o.ostroznie ? BEZ_NLPZ : x) : x));
+export function rady(l: string[], o: { bezRak?: boolean; leki?: boolean; ostroznie?: boolean; tetnice?: boolean }): string[] {
+  const w = l.filter((x) => !o.bezRak || !RUCH.test(x)).map((x) => (o.tetnice && WYSILEK.test(x) ? `Po zgodzie lekarza: ${x[0]!.toLowerCase()}${x.slice(1)}` : LEK.test(x) && !x.startsWith('Licz') && !x.startsWith('Ustal') && !x.startsWith('Pytaj') && !x.startsWith('Lekarz') ? (o.leki ? 'Nie zwiększaj liczby dni z lekiem. Ustal plan z lekarzem.' : o.ostroznie ? BEZ_NLPZ : x) : x));
   return o.leki && o.ostroznie && !w.includes(BEZ_NLPZ) ? [...w, BEZ_NLPZ] : w;
 }
+/** To samo zdanie dodatkowe, gdy szyi i głowy na razie nie wolno dotykać. */
+export const BEZ_RAK: Partial<Record<Dokladka, string>> = {
+  szyja: 'Kark często boli razem z głową, także przy migrenie. Ćwiczenia i masaż szyi dopiero po zgodzie lekarza.',
+  zuchwa: 'Rozłącz zęby kilka razy dziennie i rozluźnij szczękę. Masaż skroni i policzków dopiero po zgodzie lekarza.',
+};

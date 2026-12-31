@@ -7,7 +7,7 @@ const STALY = 'Ból słabnie, choć nacisk jest cały czas taki sam.';
 export const MUSCLES_DOL: Muscle[] = [
   // Biodro i pośladek
   {
-    id: 'iliacus', pl: 'Biodrowy', lat: 'm. iliacus',
+    id: 'iliacus', pl: 'Biodrowy', lat: 'musculus iliacus',
     feels: 'Tępy ból w pachwinie albo z przodu biodra, gorszy przy staniu i przy prostowaniu się po siedzeniu.',
     pose: 'plecy', poseNote: 'Zegnij kolana osoby i podeprzyj je wałkiem, wtedy brzuch mięknie. Można też w półobrocie na bok.',
     points: [{ id: 'biodrowy-1', name: 'Wewnętrzna strona talerza biodrowego', refers: ['pachwina', 'udo-przod', 'ledzwie'], refersText: 'Pachwina i przód uda, czasem pionowy pas przy lędźwiach po tej samej stronie.' }],
@@ -28,7 +28,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'C', evNote: 'Nie ma badań pracy na samym mięśniu biodrowym, uczymy go z praktyki terapeutów. Badania dotyczyły jego sąsiada, mięśnia lędźwiowego, i dały niejednoznaczne wyniki.',
   },
   {
-    id: 'psoas', pl: 'Lędźwiowy większy', lat: 'm. psoas major',
+    id: 'psoas', pl: 'Lędźwiowy większy', lat: 'musculus psoas major',
     feels: 'Tępy ból pionowym pasem przy lędźwiach albo w pachwinie, trudno się wyprostować po wstaniu.',
     pose: 'plecy', poseNote: 'Kolana zgięte i podparte wałkiem. Można też w półobrocie na bok.',
     points: [{ id: 'ledzwiowy-1', name: 'Bok brzucha, tuż pod wysokością pępka', refers: ['ledzwie', 'pachwina', 'udo-przod'], refersText: 'Pionowy pas przy lędźwiach, pachwina i przód uda.' }],
@@ -52,7 +52,7 @@ export const MUSCLES_DOL: Muscle[] = [
     advanced: true,
   },
   {
-    id: 'gluteus-maximus', pl: 'Pośladkowy wielki', lat: 'm. gluteus maximus',
+    id: 'gluteus-maximus', pl: 'Pośladkowy wielki', lat: 'musculus gluteus maximus',
     feels: 'Ból pośladka przy siedzeniu, wstawaniu i wchodzeniu pod górę.',
     pose: 'brzuch', poseNote: 'Podłóż wałek pod kostki. Równie dobre jest leżenie na boku z lekko zgiętym biodrem.',
     points: [
@@ -76,7 +76,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'C', evNote: 'Nie ma badań samego mięśnia pośladkowego wielkiego. W małym badaniu bólu krzyża (48 osób) uciskano pośladki razem z innymi mięśniami, więc nie wiadomo, ile dały one same.',
   },
   {
-    id: 'gluteus-medius', pl: 'Pośladkowy średni', lat: 'm. gluteus medius',
+    id: 'gluteus-medius', pl: 'Pośladkowy średni', lat: 'musculus gluteus medius',
     feels: 'Ból w linii paska albo z boku biodra, zwłaszcza przy leżeniu na tym boku.',
     pose: 'brzuch', poseNote: 'Stań za plecami osoby. Gdy bark lub biodro nie pozwala leżeć na boku, pracuj na brzuchu i stań z boku stołu.',
     points: [
@@ -101,7 +101,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'B', evNote: 'W badaniu 80 osób, u których punkt bolał tylko pod uciskiem, trzy uciski po 90 s obniżyły tę tkliwość od razu mniej więcej o połowę. Po 48 godzinach i po tygodniu lepiej wypadało suche igłowanie. Grupy bez zabiegu nie było, więc nie wiadomo, ile daje sam ucisk.',
   },
   {
-    id: 'gluteus-minimus', pl: 'Pośladkowy mały', lat: 'm. gluteus minimus',
+    id: 'gluteus-minimus', pl: 'Pośladkowy mały', lat: 'musculus gluteus minimus',
     feels: 'Ból bokiem albo tyłem nogi, czasem aż do kostki, łudząco podobny do rwy kulszowej.',
     pose: 'brzuch', poseNote: 'Stań za plecami osoby. Do punktu z przodu dobre jest też leżenie na plecach.',
     points: [
@@ -126,7 +126,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'C', evNote: 'Nie ma badań leczenia tego mięśnia rękami. Wiadomo tylko, że jego tkliwe punkty bywają częste: u 32 osób z bólem krzyża ucisk dawał ból schodzący w nogę w 42% zbadanych pośladków.',
   },
   {
-    id: 'piriformis', pl: 'Gruszkowaty', lat: 'm. piriformis',
+    id: 'piriformis', pl: 'Gruszkowaty', lat: 'musculus piriformis',
     feels: 'Głęboki ból w środku pośladka, gorszy przy długim siedzeniu, czasem schodzący na tył uda.',
     pose: 'brzuch', poseNote: 'Stopy poza krawędzią stołu albo na wałku, pośladek całkiem luźny.',
     points: [
@@ -153,7 +153,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'B', evNote: 'Przegląd 42 badań mówi, że praca rękami daje więcej niż samo rozciąganie, ale badania są małe i słabe, więc pewność jest niska. W badaniu 45 osób samodzielne rozciąganie poprawiło sprawność bardziej niż samodzielny ucisk.',
   },
   {
-    id: 'tfl', pl: 'Naprężacz powięzi szerokiej', lat: 'm. tensor fasciae latae',
+    id: 'tfl', pl: 'Naprężacz powięzi szerokiej', lat: 'musculus tensor fasciae latae',
     feels: 'Ból z boku biodra i uda, czasem aż do zewnętrznej strony kolana.',
     pose: 'plecy', poseNote: 'Podłóż wałek pod kolano. Równie dobre jest leżenie na drugim boku.',
     points: [{ id: 'naprezacz-1', name: 'Środek mięśnia, przed biodrem', refers: ['biodro-bok', 'udo-bok', 'kolano-bok'], refersText: 'Bok biodra i zewnętrzna strona uda, czasem aż do kolana.' }],
@@ -176,7 +176,7 @@ export const MUSCLES_DOL: Muscle[] = [
 
   // Udo
   {
-    id: 'rectus-femoris', pl: 'Prosty uda', lat: 'm. rectus femoris',
+    id: 'rectus-femoris', pl: 'Prosty uda', lat: 'musculus rectus femoris',
     feels: 'Ból z przodu uda i wokół rzepki, choć samo kolano nie puchnie i się nie blokuje.',
     pose: 'plecy', poseNote: 'Podłóż wałek pod kolano, żeby udo było luźne.',
     points: [
@@ -201,7 +201,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'B', evNote: 'U 78 biegaczy 10 minut masażu przodu uda po biegu dało ból mniejszy o 0,7 punktu na 10 niż zabieg pozorny, a zmęczenie i siła się nie zmieniły. Ucisku samych punktów w tym mięśniu nikt osobno nie sprawdził.',
   },
   {
-    id: 'vastus-lateralis', pl: 'Obszerny boczny', lat: 'm. vastus lateralis',
+    id: 'vastus-lateralis', pl: 'Obszerny boczny', lat: 'musculus vastus lateralis',
     feels: 'Ból z boku uda i kolana, czasem też za kolanem.',
     pose: 'plecy', poseNote: 'Podłóż wałek pod kolano. Na boku bywa jeszcze wygodniej.',
     points: [
@@ -224,7 +224,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'B', evNote: 'Masaż całego przodu uda po biegu dał u 78 biegaczy małą ulgę, 0,7 punktu na 10 względem zabiegu pozornego. Samego mięśnia bocznego nie badano osobno.',
   },
   {
-    id: 'vastus-medialis', pl: 'Obszerny przyśrodkowy', lat: 'm. vastus medialis',
+    id: 'vastus-medialis', pl: 'Obszerny przyśrodkowy', lat: 'musculus vastus medialis',
     feels: 'Ból z przodu kolana lub od wewnątrz, czasem wrażenie, że kolano się ugina.',
     pose: 'plecy', poseNote: 'Podłóż wałek pod kolano, żeby było lekko zgięte.',
     points: [
@@ -247,7 +247,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'B', evNote: 'W dwóch małych badaniach ucisk tego miejsca zmniejszył ból rzepkowo-udowy (30 osób) i po 3 miesiącach dorównał suchemu igłowaniu (54 osoby). Zalecenia nie są zgodne: według jednych praca rękami nic nie dodaje do ćwiczeń, według innych może być dodatkiem.',
   },
   {
-    id: 'adductores', pl: 'Przywodziciele uda', lat: 'mm. adductores longus et magnus',
+    id: 'adductores', pl: 'Przywodziciele uda', lat: 'musculi adductores longus et magnus',
     feels: 'Ból w pachwinie i po wewnętrznej stronie uda przy kroku w bok, sprincie i kopnięciu do żabki.',
     pose: 'plecy', poseNote: 'Zegnij kolano osoby i odłóż je na bok, na poduszkę. Zanim dotkniesz, powiedz, gdzie położysz ręce, i zapytaj o zgodę. Bielizna zostaje, okolicę krocza zakryj ręcznikiem.',
     points: [
@@ -271,7 +271,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'B', evNote: 'W jednym badaniu ciepło, praca rękami i rozciąganie przywracały sportowców do gry szybciej niż ćwiczenia (12,8 wobec 17,3 tygodnia), ale w pełni wróciła tylko około połowa. To był cały program, nie sam ucisk.',
   },
   {
-    id: 'sartorius', pl: 'Krawiecki', lat: 'm. sartorius',
+    id: 'sartorius', pl: 'Krawiecki', lat: 'musculus sartorius',
     feels: 'Ciągnięcie skośnym pasem z przodu uda w stronę wewnętrznej strony kolana.',
     pose: 'plecy', poseNote: 'Kolano lekko zgięte i odchylone na zewnątrz, podparte poduszką.',
     points: [{ id: 'krawiecki-1', name: 'Przód uda, bliżej strony wewnętrznej', refers: ['udo-przod', 'udo-wewn', 'kolano-wewn'], refersText: 'Płytki ból wzdłuż mięśnia: przód i wnętrze uda, czasem do wewnętrznej strony kolana.' }],
@@ -293,7 +293,7 @@ export const MUSCLES_DOL: Muscle[] = [
     look: 'Tego mięśnia tu nie uciskamy. Tuż pod nim biegnie tętnica udowa, a korzyści z ucisku nikt nie sprawdził. Zamiast tego pracuj na prostym uda, bardziej z przodu i z boku, a gdy boli wnętrze uda, na przywodzicielach.',
   },
   {
-    id: 'biceps-femoris', pl: 'Dwugłowy uda', lat: 'm. biceps femoris',
+    id: 'biceps-femoris', pl: 'Dwugłowy uda', lat: 'musculus biceps femoris',
     feels: 'Tępy ból z tyłu uda i z tyłu kolana od zewnątrz, często przy siedzeniu.',
     pose: 'brzuch', poseNote: 'Podłóż wałek pod kostki, żeby kolana były lekko zgięte.',
     points: [
@@ -318,7 +318,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'B', evNote: 'W jednej pracy dyplomowej (30 osób) ucisk od razu zwiększył zgięcie biodra, dłuższych danych nie ma. Toczenie na wałku od 30 s do 2 minut też poprawia zakres ruchu u zdrowych osób.',
   },
   {
-    id: 'semitendinosus', pl: 'Półścięgnisty i półbłoniasty', lat: 'm. semitendinosus, m. semimembranosus',
+    id: 'semitendinosus', pl: 'Półścięgnisty i półbłoniasty', lat: 'musculus semitendinosus, musculus semimembranosus',
     feels: 'Tępy ból z tyłu uda od wewnątrz, od fałdu pośladka do góry łydki, często przy siedzeniu.',
     pose: 'brzuch', poseNote: 'Podłóż wałek pod kostki, żeby kolana były lekko zgięte.',
     points: [
@@ -345,7 +345,7 @@ export const MUSCLES_DOL: Muscle[] = [
 
   // Podudzie
   {
-    id: 'popliteus', pl: 'Podkolanowy', lat: 'm. popliteus',
+    id: 'popliteus', pl: 'Podkolanowy', lat: 'musculus popliteus',
     feels: 'Ból z tyłu kolana przy zbieganiu z górki, schodzeniu i prostowaniu nogi.',
     pose: 'brzuch', poseNote: 'Kolano osoby zgięte do około 90°, goleń oparta o Ciebie, łydka luźna.',
     points: [{ id: 'podkolanowy-1', name: 'Wewnętrzny koniec, tył piszczeli', refers: ['kolano-tyl'], refersText: 'Tył kolana.' }],
@@ -368,7 +368,7 @@ export const MUSCLES_DOL: Muscle[] = [
     advanced: true,
   },
   {
-    id: 'gastrocnemius', pl: 'Brzuchaty łydki', lat: 'm. gastrocnemius',
+    id: 'gastrocnemius', pl: 'Brzuchaty łydki', lat: 'musculus gastrocnemius',
     feels: 'Tępy ból i sztywność łydki, czasem nocne kurcze albo ból w łuku stopy.',
     pose: 'brzuch', poseNote: 'Stopy poza krawędzią stołu albo na wałku.',
     points: [
@@ -395,7 +395,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'B', evNote: 'Dla bólu pięty dowody są dobre: ucisk punktów w łydce z rozciąganiem działał po miesiącu lepiej niż samo rozciąganie (60 osób), a wytyczne z 2023 roku zalecają pracę rękami. Dla zwykłego bólu łydki badań nie znaleziono. U 29 zdrowych osób 90 s ucisku zmniejszyło tkliwość, ale nie gibkość ani sztywność.',
   },
   {
-    id: 'soleus', pl: 'Płaszczkowaty', lat: 'm. soleus',
+    id: 'soleus', pl: 'Płaszczkowaty', lat: 'musculus soleus',
     feels: 'Głęboka sztywność w dole łydki, ból pięty lub okolicy Achillesa, często po bieganiu pod górę.',
     pose: 'brzuch', poseNote: 'Możesz też oprzeć goleń o siebie. Przy zgiętym kolanie brzuchaty mięknie i robi miejsce.',
     points: [
@@ -419,7 +419,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'B', evNote: 'W pilotażu na 20 osobach jedna sesja od razu zwiększyła zgięcie stopy o około 3 stopnie. To mniej niż 5 stopni, które uznaje się za istotną zmianę, a późniejszych pomiarów nie było.',
   },
   {
-    id: 'tibialis-anterior', pl: 'Piszczelowy przedni', lat: 'm. tibialis anterior',
+    id: 'tibialis-anterior', pl: 'Piszczelowy przedni', lat: 'musculus tibialis anterior',
     feels: 'Ból z przodu goleni i kostki, zwłaszcza po zbieganiu z górki i szybkim marszu.',
     pose: 'plecy', poseNote: 'Podłóż wałek pod kolano.',
     points: [
@@ -444,7 +444,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'C', evNote: 'Nie ma badań pracy rękami przy zwykłym przeciążeniu tego mięśnia. U siedmiu sportowców z bólem goleni od ciasnoty przedziałów masaż z rozciąganiem opóźnił ból w wysiłku, ale nie obniżył ciśnienia w mięśniu.',
   },
   {
-    id: 'fibulares', pl: 'Strzałkowe', lat: 'm. fibularis longus, m. fibularis brevis',
+    id: 'fibulares', pl: 'Strzałkowe', lat: 'musculus fibularis longus, musculus fibularis brevis',
     feels: 'Ból wokół kostki bocznej, jak po skręceniu, które nie chce się wygoić.',
     pose: 'brzuch', poseNote: 'Stań od strony stóp, przodem do nogi.',
     points: [
@@ -468,7 +468,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'C', evNote: 'Samych strzałkowych nie badano. Były tylko częścią pracy na całej łydce, która na krótko pomaga przy bólu pięty.',
   },
   {
-    id: 'tibialis-posterior', pl: 'Piszczelowy tylny', lat: 'm. tibialis posterior',
+    id: 'tibialis-posterior', pl: 'Piszczelowy tylny', lat: 'musculus tibialis posterior',
     feels: 'Ból za kostką przyśrodkową, który idzie w łuk stopy, gorszy przy staniu i chodzeniu.',
     pose: 'brzuch', poseNote: 'Kolano lekko zgięte, goleń na wałku, łydka luźna.',
     points: [{ id: 'piszczelowy-tylny-1', name: 'Za brzegiem piszczeli, w głębi', refers: ['achilles', 'kostka-wewn-tyl', 'sklepienie', 'golen-brzeg'], refersText: 'Według map głównie okolica ścięgna Achillesa, słabiej łydka, pięta i podeszwa. Ból przeciążonego ścięgna idzie za kostkę przyśrodkową i w łuk stopy.' }],
@@ -490,7 +490,7 @@ export const MUSCLES_DOL: Muscle[] = [
     advanced: true,
   },
   {
-    id: 'extensores-digitorum-pedis', pl: 'Prostowniki palców stopy', lat: 'm. extensor digitorum longus',
+    id: 'extensores-digitorum-pedis', pl: 'Prostowniki palców stopy', lat: 'musculus extensor digitorum longus',
     feels: 'Zmęczenie i ból z przodu goleni i na grzbiecie stopy, gdy zadzierasz palce.',
     pose: 'plecy', poseNote: 'Podłóż wałek pod kolano.',
     points: [{ id: 'prostownik-palcow-stopy-1', name: 'Między piszczelowym przednim a strzałkowymi', refers: ['golen-przod', 'stopa-grzbiet'], refersText: 'Według map grzbiet stopy i palce, w praktyce też przód goleni.' }],
@@ -513,7 +513,7 @@ export const MUSCLES_DOL: Muscle[] = [
 
   // Stopa
   {
-    id: 'abductor-hallucis', pl: 'Odwodziciel palucha', lat: 'm. abductor hallucis',
+    id: 'abductor-hallucis', pl: 'Odwodziciel palucha', lat: 'musculus abductor hallucis',
     feels: 'Ból po wewnętrznej stronie pięty i wzdłuż łuku stopy.',
     pose: 'brzuch', poseNote: 'Stopa poza krawędzią stołu albo na wałku. Na plecach też się da.',
     points: [{ id: 'odwodziciel-palucha-1', name: 'Wewnętrzny brzeg łuku stopy', refers: ['pieta-spod', 'sklepienie'], refersText: 'Wewnętrzna strona pięty i łuk stopy.' }],
@@ -533,7 +533,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'C', evNote: 'Nie ma badań samych małych mięśni stopy. Przy bólu pięty lepiej sprawdzona jest praca na łydce, dlatego zacznij od niej.',
   },
   {
-    id: 'flexor-digitorum-brevis', pl: 'Zginacz krótki palców', lat: 'm. flexor digitorum brevis',
+    id: 'flexor-digitorum-brevis', pl: 'Zginacz krótki palców', lat: 'musculus flexor digitorum brevis',
     feels: 'Ból na poduszce pod palcami, gorszy po długim staniu i chodzeniu.',
     pose: 'brzuch', poseNote: 'Stopa poza krawędzią stołu albo na wałku, podeszwą do Ciebie.',
     points: [{ id: 'zginacz-krotki-palcow-1', name: 'Środek podeszwy', refers: ['przodostopie'], refersText: 'Poduszka pod drugim, trzecim i czwartym palcem.' }],
@@ -553,7 +553,7 @@ export const MUSCLES_DOL: Muscle[] = [
     ev: 'C', evNote: 'Nie ma badań samego tego mięśnia. Masaż podeszwy badano tylko przy bólu pięty, w pracach słabej jakości, a najmocniejsze dane dotyczą pracy na łydce.',
   },
   {
-    id: 'quadratus-plantae', pl: 'Czworoboczny podeszwy', lat: 'm. quadratus plantae',
+    id: 'quadratus-plantae', pl: 'Czworoboczny podeszwy', lat: 'musculus quadratus plantae',
     feels: 'Ból pod piętą i w tylnej części łuku stopy, jakby z głębi.',
     pose: 'brzuch', poseNote: 'Stopa poza krawędzią stołu albo na wałku, podeszwą do Ciebie.',
     points: [{ id: 'czworoboczny-podeszwy-1', name: 'Tuż przed piętą, w głębi', refers: ['pieta-spod', 'sklepienie'], refersText: 'Pięta i łuk stopy.' }],

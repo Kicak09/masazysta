@@ -21,7 +21,8 @@ export type Tone = 'info' | 'stop' | 'ok';
 export interface Insets { bottom: number; right: number; top: number; bar?: number }   // bar: dolny brzeg przycisków, pod nim zaczynają się podpisy
 export interface Mark { at: THREE.Vector3; r: number; color: string; a: number; style?: 0 | 1 | 2 | 3 }
 export interface Label { at: THREE.Vector3; text: string; tone?: Tone }
-export interface Work { point: string; side: Side; grip: Grip; motion: Motion; from?: [number, number, number] | undefined; to?: [number, number, number] | undefined; two?: boolean | undefined }   // from, to: droga dłoni w mm atlasu (strona prawa); two: dwie dłonie na zmianę
+export interface Work { point: string; side: Side; grip: Grip; motion: Motion; from?: [number, number, number] | undefined; to?: [number, number, number] | undefined; two?: boolean | undefined; both?: boolean | undefined }   // both: ta sama praca naraz po prawej i po lewej
+  // from, to: droga dłoni w mm atlasu (strona prawa); two: dwie dłonie na zmianę
 export interface Arrow { at: THREE.Vector3; dir: THREE.Vector3; color: string }
 export interface Pin { at: THREE.Vector3; q: THREE.Vector3; color: string }
 /** Wszystko, co scena ma pokazać. Widoki opisują stan, scena sama do niego dochodzi. */
@@ -40,7 +41,7 @@ export { EMPTY };
 export interface Look { at: THREE.Vector3; n?: THREE.Vector3; d: number; az?: number; el?: number; away?: THREE.Vector3; steep?: boolean; see?: { p: THREE.Vector3; n: THREE.Vector3 }[] }   // steep: prosto w głąb, do głębokich mięśni
 interface Cam { t: THREE.Vector3; az: number; el: number; d: number }
 export interface Picked { at: THREE.Vector3; part: string | null; under: { id: string; depth: number }[] }
-interface Contact { path: THREE.Vector3[]; d: THREE.Vector3; amp: number; r: number }
+interface Contact { path: THREE.Vector3[]; d: THREE.Vector3; amp: number; r: number; turn?: THREE.Vector3 | undefined }   // turn: drugi kierunek, gdy dłoń robi kółka
 
 const LINE: Record<Tone, string> = { info: '#0f766e', stop: '#c2362b', ok: '#2f7d4f' };
 export class Stage {
@@ -161,7 +162,7 @@ export class Stage {
   }
   /** Dłonie drugiej osoby przy ruchu: jadą razem z miejscem, które trzymają. */
   private helpers(): void {
-    const m = this.show.move, o = this.rig.on && m?.hands ? this.held : null; const mine = [0, 0]; if (o) m!.hands!.forEach((x) => (mine[x.hand === 'L' ? 1 : 0] = 1)); this.u.uOwn.value.set(mine[0]!, mine[1]!); this.hands.forEach((h, i) => (h.own = !!mine[i]));
+    const m = this.show.move, o = this.rig.on && m?.hands && this.held?.length === m.hands.length ? this.held : null; const mine = [0, 0]; if (o) m!.hands!.forEach((x) => (mine[x.hand === 'L' ? 1 : 0] = 1)); this.u.uOwn.value.set(mine[0]!, mine[1]!); this.hands.forEach((h, i) => (h.own = !!mine[i]));
     if (!m?.hands || !this.rig.on) return; const k = this.moveT / m.dur; if (o) { m.hands.forEach((x, i) => { const h = this.hands[x.hand === 'L' ? 1 : 0]!, f = o[i]!; h.place(POSES[x.pose], new THREE.Vector3(...f.at), new THREE.Vector3(...f.push), new THREE.Vector3(...f.from)); h.follow(f.arm, TO_BODY); h.fade = 1; }); return; }
     m.hands.forEach((x, i) => { const h = this.hands[(x.hand ?? (i ? 'L' : 'R')) === 'R' ? 0 : 1]!, at = new THREE.Vector3(...x.at).add(new THREE.Vector3(...(x.slide?.(k) ?? [0, 0, 0]))), d = new THREE.Vector3(...x.push).normalize(); const p = this.rig.carry(at), q = this.rig.carry(at.clone().addScaledVector(d, 0.02)).sub(p).normalize(); h.place(POSES[x.pose], p, q, new THREE.Vector3(...x.from).normalize()); h.fade = x.show ? x.show(k) : 1; });
   }
@@ -187,16 +188,17 @@ export class Stage {
 
   /* ---------- praca dłoni ---------- */
   private prepare(w: Work | null, was: Work | null) {
-    if (!w || !was || w.from !== was.from || w.two !== was.two || w.point !== was.point || w.side !== was.side || w.grip !== was.grip) this.workT = 0; this.contacts = []; this.track.clear(); if (!w) return;
+    if (!w || !was || w.from !== was.from || w.two !== was.two || w.both !== was.both || w.point !== was.point || w.side !== was.side || w.grip !== was.grip) this.workT = 0; this.contacts = []; this.track.clear(); if (!w) return;
     const one = (side: Side, def: { r: number; deep: number }): Contact => {
-      const p = this.point(w.point, side); const amp = (Math.min(p.g * 0.7, 0.014) + 0.003) * def.deep; let axis = new THREE.Vector3(); let len = 0;
-      if (w.motion === 'wzdluz' || w.motion === 'w-poprzek') { const f = this.fibre(p.m, p.q, p.d); axis = w.motion === 'wzdluz' ? f : f.clone().cross(p.d).normalize(); len = w.motion === 'wzdluz' ? 0.045 : 0.012; } else if (w.motion === 'ugniatanie') { axis = this.fibre(p.m, p.q, p.d).cross(p.d).normalize(); len = 0.008; }
+      const p = this.point(w.point, side); const amp = (Math.min(p.g * 0.7, 0.014) + 0.003) * def.deep; let axis = new THREE.Vector3(), turn: THREE.Vector3 | undefined; let len = 0;
+      if (w.motion === 'wzdluz' || w.motion === 'w-poprzek') { const f = this.fibre(p.m, p.q, p.d); axis = w.motion === 'wzdluz' ? f : f.clone().cross(p.d).normalize(); len = w.motion === 'wzdluz' ? 0.045 : 0.012; } else if (w.motion === 'ugniatanie') { const f = this.fibre(p.m, p.q, p.d); axis = f.clone().cross(p.d).normalize(); len = 0.008; if (w.grip === 'opuszki' || w.grip === 'kciuk') turn = f.multiplyScalar(len); }
       const path = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map((k) => { if (!len || !k) return p.s.clone(); const o = p.s.clone().addScaledVector(axis, k * len).addScaledVector(p.d, -0.06), h = through(this.body, o, p.d, ['skin'], 0.12)[0]; return h ? h.at : p.s.clone().addScaledVector(axis, k * len); });
-      return { path, d: p.d, amp, r: def.r };
+      return { path, d: p.d, amp, r: def.r, turn };
     };
     if (w.from && w.to) { const m = w.side === 'L' ? -1 : 1, a = toScene([w.from[0] * m, w.from[1], w.from[2]]), b = toScene([w.to[0] * m, w.to[1], w.to[2]]), p = this.point(w.point, w.side); const n = new THREE.Vector3(), path = Array.from({ length: 13 }, (_, i) => { const s = nearestSkin(this.body, a.clone().lerp(b, i / 12)); n.add(s.n); return s.at; }); n.normalize().negate(); /* Prosta droga: punkty rzutowane na skórę w jednym kierunku, bez skakania po wierzchołkach. */ const ends = [path[0]!.clone(), path[12]!.clone()]; path.forEach((_, i) => { const o = ends[0]!.clone().lerp(ends[1]!, i / 12), h = through(this.body, o.clone().addScaledVector(n, -0.07), n, ['skin'], 0.14)[0]; if (h) path[i] = h.at; }); this.contacts = [{ path, d: n, amp: Math.min(p.g * 0.7, 0.012) + 0.002, r: poseOf(w.grip).r }]; this.track.add(road(path, this.contacts[0]!.d)); return; }
     if (w.two) { const c = one(w.side, POSES.chwyt), p = this.point(w.point, w.side), f = this.fibre(p.m, p.q, p.d); this.contacts = [1, -1].map((g) => ({ ...c, path: c.path.map((x) => nearestSkin(this.body, x.clone().addScaledVector(f, 0.058 * g)).at) })); return; }
     if (w.grip === 'oburacz') { const a = one(w.side, POSES.dlon), s0 = a.path[4]!; let deep = 0.03; for (let k = 0.02; k < 0.14; k += 0.004) { const q = nearestSkin(this.body, s0.clone().addScaledVector(a.d, k)); if (q.n.dot(a.d) > 0.4) { deep = k; break; } } const b = nearestSkin(this.body, s0.clone().addScaledVector(a.d, deep + 0.02)); this.contacts = [a, { ...a, path: a.path.map(() => b.at), d: a.d.clone().negate(), amp: a.amp * 0.5 }]; return; }
+    if (w.both) { this.contacts = [one('R', poseOf(w.grip)), one('L', poseOf(w.grip))]; return; }
     if (w.grip === 'kolyska') this.contacts = [one('R', POSES.opuszki), one('L', POSES.opuszki)]; else this.contacts = [one(w.side, poseOf(w.grip))];
   }
   /** Kierunek włókien przy punkcie, z gradientu współrzędnej u zapisanej w modelu. */
@@ -215,9 +217,9 @@ export class Stage {
     for (let i = 0; i < 4; i++) this.u.uD.value[i]!.w = 0;
     this.hands.forEach((h) => (h.fade = 0)); this.helpers();
     this.contacts.forEach((c, i) => {
-      const ph = tt * 1.25 + (i ? Math.PI : 0), up = w?.two && live ? Math.max(0, Math.sin(ph)) : 0; const kk = w?.two ? (live ? -Math.cos(ph) : 0) : k; const x = ((kk + 1) / 2) * (c.path.length - 1), a = Math.min(c.path.length - 2, Math.floor(x)); const s = c.path[a]!.clone().lerp(c.path[a + 1]!, x - a); /* Ugniatanie: jedna dłoń chwyta, unosi mięsień od kości i oddaje go drugiej. */ const amp = w?.two ? this.pressNow * (0.002 - 0.013 * up) : c.amp * this.pressNow * breathe * (1 - lift);
+      const ph = tt * 1.25 + (i ? Math.PI : 0), up = w?.two && live ? Math.max(0, Math.sin(ph)) : 0; const kk = w?.two ? (live ? -Math.cos(ph) : 0) : k; const x = ((kk + 1) / 2) * (c.path.length - 1), a = Math.min(c.path.length - 2, Math.floor(x)); const s = c.path[a]!.clone().lerp(c.path[a + 1]!, x - a); if (c.turn && live) s.addScaledVector(c.turn, Math.cos(tt * 1.5) * smooth(tt)); /* Ugniatanie: jedna dłoń chwyta, unosi mięsień od kości i oddaje go drugiej. */ const amp = w?.two ? this.pressNow * (0.002 - 0.013 * up) : c.amp * this.pressNow * breathe * (1 - lift);
       this.u.uC.value[i]!.set(s.x, s.y, s.z, c.r); this.u.uD.value[i]!.set(c.d.x, c.d.y, c.d.z, amp); if (!w || !this.show.hands) return;
-      const side: Side = w.grip === 'kolyska' || w.grip === 'oburacz' || w.two ? (i ? 'L' : 'R') : w.side; const at = s.clone().addScaledVector(c.d, amp - 0.11 * (1 - enter) - 0.03 * lift); const from = this.reach(s, c.d, w, w.two || w.grip === 'oburacz' ? w.side : side); if (w.two) from.applyAxisAngle(c.d, (i ? 1 : -1) * 16 * D); const R = side === 'R';
+      const side: Side = w.both || w.grip === 'kolyska' || w.grip === 'oburacz' || w.two ? (i ? 'L' : 'R') : w.side; const at = s.clone().addScaledVector(c.d, amp - 0.11 * (1 - enter) - 0.03 * lift); const from = this.reach(s, c.d, w, w.two || w.grip === 'oburacz' ? w.side : side); if (w.two) from.applyAxisAngle(c.d, (i ? 1 : -1) * 16 * D); const R = side === 'R';
       const g = w.two ? 'chwyt' : w.grip === 'kciuki' ? 'kciuk' : w.grip === 'kolyska' ? 'opuszki' : w.grip === 'oburacz' ? 'dlon' : w.grip; const flip = w.grip === 'przedramie' ? !R : R; const h = this.hands[flip ? 0 : 1]!; h.place(POSES[g], at, c.d, from); h.fade = enter;
       if (w.grip === 'kciuki') { const o = this.hands[flip ? 1 : 0]!; const turned = from.clone().applyAxisAngle(c.d, (flip ? 1 : -1) * 55 * D); o.place(POSES.kciuk, at.clone().addScaledVector(c.d, -0.0165), c.d, turned); o.fade = enter; }
     });
@@ -226,7 +228,7 @@ export class Stage {
   }
   /** Skąd sięga terapeuta: z boku stołu, a do głowy i karku od szczytu. */
   private reach(s: THREE.Vector3, d: THREE.Vector3, w: Work, side: Side): THREE.Vector3 {
-    const x = side === 'R' ? -1 : 1; const out = this.show.pose === 'brzuch' ? -1 : 1; if (w.grip === 'kolyska') return new THREE.Vector3(x * 0.12, 1, -0.05); if (d.x * x > 0.45) return new THREE.Vector3(x * 0.1, -0.5, out);
+    const x = side === 'R' ? -1 : 1; const out = this.show.pose === 'brzuch' ? -1 : 1; if (w.grip === 'kolyska') return new THREE.Vector3(x * 0.12, 1, -0.05); if (w.both && s.y > 0.3 && s.y < 1.3) return new THREE.Vector3(s.x < 0 ? -0.6 : -0.12, -1, 0.42 * out); if (d.x * x > 0.45) return new THREE.Vector3(x * 0.1, -0.5, out);
     if (s.y > 1.3) return new THREE.Vector3(x * 0.45, 1, 0.1 * out); if (Math.abs(d.x) > 0.8 && this.show.pose !== 'stoi') return new THREE.Vector3(x * 0.2, -0.55, out); if (w.grip === 'przedramie' || w.grip === 'lokiec') return new THREE.Vector3(x, 0.15, 0.25 * out); return new THREE.Vector3(x, -0.35, 0.25 * out);
   }
 
@@ -241,7 +243,7 @@ export class Stage {
     if (n.y < -0.2) { c.set(t.x <= 0.02 ? -1 : 1, 0.2, -0.45); } if (c.y < 0.3) c.y = n.y < -0.2 ? 0.2 : 0.3; c.normalize(); return { t, az: Math.atan2(c.x, c.z) / D, el: Math.max(7, Math.min(v.steep ? 84 : 74, Math.asin(c.y) / D)), d: v.d };
   }
   /** Gotowe ujęcie na punkt pracy: kamera omija przedramię terapeuty. */
-  lookAtPoint(id: string, side: Side, w: Work | null, d = 0.72, cut = false): void { const p = this.point(id, side), n = p.d.clone().negate(); const cr = w?.grip === 'kolyska'; this.look({ at: cr ? new THREE.Vector3(0, p.s.y, p.s.z) : p.s, n, d, ...(w ? { away: this.reach(p.s, p.d, w, side) } : {}) }, cut); }
+  lookAtPoint(id: string, side: Side, w: Work | null, d = 0.72, cut = false): void { const p = this.point(id, side), n = p.d.clone().negate(); const cr = w?.grip === 'kolyska' || !!w?.both; if (w?.both) { n.x *= 0.15; if (p.s.y > 1.2 && Math.abs(n.z) < 0.6) n.z = this.show.pose === 'brzuch' ? -0.9 : 0.9; } this.look({ at: cr ? new THREE.Vector3(0, p.s.y, p.s.z) : p.s, n, d, ...(w ? { away: this.reach(p.s, p.d, w, side) } : {}) }, cut); }
   private go(c: Cam, dur: number) { const a = this.cur; let daz = (c.az - a.az) % 360; if (daz > 180) daz -= 360; if (daz < -180) daz += 360; this.goal = { ...c, az: a.az + daz }; this.from = { ...a, t: a.t.clone() }; this.k = dur ? 0 : 1; this.kDur = dur || 1; if (!dur) { this.cur = { ...this.goal, t: this.goal.t.clone() }; this.from = null; } this.invalidate(); }
   private setMoved(m: boolean) { if (this.moved !== m) { this.moved = m; this.onMoved?.(m); } }
   private stand() {

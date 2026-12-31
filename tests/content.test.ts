@@ -4,6 +4,7 @@ import { CONDITIONS, MUSCLES, TESTS } from '../src/data';
 import { PLACE, PLACES } from '../src/data/places';
 import { MOVES, SIGNS, WHENS } from '../src/data/vocab';
 import { EMOTIONS } from '../src/data/emotions';
+import { emoClip, SOLO_CLIPS } from '../src/motion/solo';
 import { TECHNIQUES } from '../src/data/techniques';
 import { ZONES } from '../src/data/zones';
 import { ROUTINES } from '../src/data/routines';
@@ -44,6 +45,13 @@ describe('treść', () => {
   it.each(TESTS.map((t) => [t.id, t] as const))('test %s', (_, t) => { expect(t.focus in PLACE, t.focus).toBe(true); expect(t.how.length).toBeGreaterThan(0); });
   it.each(EMOTIONS.map((e) => [e.id, e] as const))('emocja %s', (_, e) => {
     expect(missing([...e.felt, ...e.muscle, ...e.tradition, ...(e.cool ?? []), ...e.steps.map((s) => s.place)], (x) => x in PLACE)).toEqual([]); expect(e.steps.length).toBeGreaterThan(1);
+    // W pojedynkę też jest plan, i każdy krok widać w ruchu.
+    expect(e.solo.length).toBeGreaterThan(1); expect(missing(e.solo.map((s) => s.place), (x) => x in PLACE)).toEqual([]); expect(missing([...e.solo.map((s) => s.clip), ...e.steps.flatMap((s) => (s.clip ? [s.clip] : []))], (x) => !!emoClip(x))).toEqual([]);
+  });
+  it('kłopoty z gardłem, sercem i myśli o śmierci zatrzymują plan na emocje', () => {
+    const ask = (id: string) => EMOTIONS.find((e) => e.id === id)!.ask ?? []; expect(ask('gula').some((a) => a.now)).toBe(true); expect(ask('gula').length).toBeGreaterThan(2); expect(ask('lek').some((a) => a.now)).toBe(true);
+    for (const id of ['smutek', 'wstyd', 'wina', 'samotnosc', 'bezradnosc', 'trauma']) expect(ask(id).some((a) => a.then.includes('116 123')), id).toBe(true);
+    const used = new Set(EMOTIONS.flatMap((e) => [...e.solo.map((s) => s.clip), ...e.steps.map((s) => s.clip)])); expect(SOLO_CLIPS.filter((c) => !used.has(c)), 'ruch, którego nikt nie zobaczy').toEqual([]);
   });
   it.each(TECHNIQUES.map((t) => [t.id, t] as const))('technika %s', (_, t) => { expect(has(P.punkty, t.demo.point), t.demo.point).toBe(true); });
   it.each(ROUTINES.map((r) => [r.id, r] as const))('rozluźnianie %s', (_, r) => { expect(missing(r.steps.flatMap((s) => (s.point ? [s.point] : [])), (x) => has(P.punkty, x))).toEqual([]); });

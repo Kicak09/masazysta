@@ -17,8 +17,8 @@ import { GRIP, Icon, MOTION, Timer } from './ui';
 export interface Glide { hold: string; move: string; dir: [number, number, number]; spin?: boolean }
 export interface PStep {
   t: string; body: ReactNode; pose: BodyPose; at: string;       // at: punkt pracy albo miejsce na ciele
-  d?: number; view?: View; label?: string; land?: { id: string; name: string } | undefined; hands?: { grip: Grip; motion: Motion };
-  places?: string[]; timer?: { sec: number; reps?: number; hint?: string[] }; glide?: Glide; route?: Route;                  // route: droga palca po skórze
+  d?: number; view?: View; label?: string; land?: { id: string; name: string } | undefined; hands?: { grip: Grip; motion: Motion; both?: boolean | undefined; two?: boolean | undefined };
+  places?: string[]; tense?: string[]; timer?: { sec: number; reps?: number; hint?: string[] }; glide?: Glide; route?: Route;                  // route: droga palca po skórze
   bone?: string; check?: { kind: string; say?: [string, string] }; tags?: [string, string][]; move?: Clip;   // bone: guzek zamiast punktu; check: mały ruch z palcem na miejscu; move: osoba w ruchu (strona prawa)
   block?: boolean;                                             // dopóki true, nie da się przejść dalej
   lay?: Lay | Clip;                                                   // ułożenie, w którym palec szuka miejsca
@@ -45,6 +45,7 @@ function show(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
   if (s.land) { const at = stage.land(s.land.id, side); labels.push({ at, text: s.land.name }); marks.push({ at, r: 0.014, color: TEAL, a: 1, style: 2 }); }
   const r = s.route; if (r) { const seen = [...(r.from ? [r.from] : []), ...r.legs.map((l) => l.to), ...(r.line ?? []).map((x) => ({ k: 'kosc' as const, id: x }))]; for (const id of new Set(seen.map((w) => (w.k === 'kosc' ? w.id : '')).filter(Boolean))) labels.push({ at: stage.land(id, side), text: LAND[id]!.split(/ \(|,/)[0]! }); }
   if (s.label) labels.push({ at: p.s, text: s.label, tone: 'stop' });
+  for (const id of s.tense ?? []) { const q = stage.place(id, side); marks.push({ at: q.at, r: q.r * 0.85, color: '#8a4b00', a: 0.95, style: 2 }); }
   for (const id of s.places ?? []) { const q = stage.place(id, side); marks.push({ at: q.at, r: q.r * 1.1, color: RED, a: 0.55, style: 0 }); }
   if (!real) { const q = stage.place(s.at, side); marks.push({ at: q.at, r: q.r, color: s.hands ? TEAL : RED, a: 0.5, style: 0 }); }
   const g = s.glide, bones = g ? [g.hold, g.move].map((x) => stage.part(x, side)).filter((x): x is string => !!x) : [];

@@ -79,14 +79,17 @@ export interface Condition {
 /** Pytanie bezpieczeństwa. Odpowiedź „tak” zamyka pracę rękami. */
 export interface Gate { id: string; q: string; groups: Group[] | 'all'; places?: string[]; sports?: Sport[]; urgency: Exclude<Urgency, 'sam'>; title: string; what: string }
 
-export interface EmotionStep { t: string; place: string; grip: Grip; motion: Motion; pose: Pose; sec: number; clip?: string }
+export interface EmotionStep { t: string; place: string; grip: Grip; motion: Motion; pose: Pose; sec: number; clip?: string; both?: true }   // both: dwie dłonie naraz, po prawej i po lewej
+/** Krok do zrobienia w pojedynkę: zawsze pokazany w ruchu. */
+export interface SoloStep { t: string; place: string; clip: string; sec: number }
 export interface Emotion {
   id: string; name: string; short: string;
   felt: string[]; feltText: string;                          // tu ludzie to czują (id miejsc)
   cool?: string[];                                           // tu ludzie czują mniej, ciężar
   muscle: string[]; muscleText: string;                      // co mierzono w mięśniach (id miejsc)
   tradition: string[]; traditionText: string;
-  steps: EmotionStep[];
+  steps: EmotionStep[]; solo: SoloStep[];
+  ask?: { q: string; then: string; now?: true }[];           // pytania przed pracą: jedno „tak” zatrzymuje; now: 112
   breath: string; say: string[]; watch: string; done: string[]; never?: string;
   ev: Ev; evNote: string;
 }

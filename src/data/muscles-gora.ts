@@ -101,13 +101,13 @@ export const MUSCLES_GORA: Muscle[] = [
     feels: 'Ucisk wokół głowy jak opaska, ból od podstawy czaszki, czasem za oczami.',
     pose: 'plecy', poseNote: 'Siedzisz za głową, przedramiona leżą na stole. Głowa osoby spoczywa w Twoich dłoniach.',
     points: [
-      { id: 'podpotyliczne-1', name: 'Obok kręgu C2', refers: ['potylica', 'skron', 'czolo', 'oko'], refersText: 'Tył i bok głowy, zwykle po obu stronach. U dzieci opisano też czoło i miejsce za oczami.' },
+      { id: 'podpotyliczne-1', name: 'Obok pierwszego kolca pod czaszką (C2)', refers: ['potylica', 'skron', 'czolo', 'oko'], refersText: 'Tył i bok głowy, zwykle po obu stronach. U dzieci opisano też czoło i miejsce za oczami.' },
       { id: 'podpotyliczne-2', name: 'Wyżej, tuż pod brzegiem czaszki', refers: ['potylica', 'skron'], refersText: 'Tył i bok głowy, nad uchem.' },
     ],
     grip: 'kolyska', motion: 'trzymanie',
     find: [
       { t: 'Połóż opuszki na środku potylicy i zsuwaj je w dół, aż skończy się kość czaszki.', on: 'potylica' },
-      { t: 'Najpierw trafisz na dołek, a pod nim na duży, twardy guz. To kręg C2.', on: 'c2' },
+      { t: 'Najpierw trafisz na dołek, a pod nim na duży, twardy guz. To pierwszy kolec pod czaszką, kręg C2.', on: 'c2' },
       { t: 'Punkt pierwszy: od guza przejdź półtora palca w bok i odrobinę w górę.' },
       { t: 'Punkt drugi leży palec wyżej, tuż pod brzegiem czaszki.', pt: [1] },
     ],
@@ -122,7 +122,7 @@ export const MUSCLES_GORA: Muscle[] = [
     ev: 'B', evNote: 'W badaniu 56 osób po 12 sesjach masażu głowy i szyi bóle głowy były rzadsze, ale tak samo rzadsze po zabiegu udawanym. W innym (25 osób, z dodatkiem prądów) ból nie spadł istotnie, za to mniej przeszkadzał w życiu. Traktuj to jako przyjemną próbę, nie pewne leczenie.',
   },
   {
-    id: 'splenius', pl: 'Płatowaty głowy i szyi', lat: 'musculus splenius capitis et cervicis',
+    id: 'splenius', pl: 'Płatowaty głowy i szyi', lat: 'musculus splenius capitis, musculus splenius cervicis',
     feels: 'Ból na czubku głowy po jednej stronie i sztywny bok karku.',
     pose: 'brzuch', poseNote: 'Twarz w otworze stołu albo czoło na dłoniach, szyja prosto.',
     points: [{ id: 'plat-1', name: 'Bok karku, pod czaszką', refers: ['ciemie', 'oko', 'kat-szyi'], refersText: 'Czubek głowy po tej samej stronie. Część szyjna według map boli za okiem i w kącie szyi.' }],
@@ -146,11 +146,11 @@ export const MUSCLES_GORA: Muscle[] = [
     id: 'semispinalis-capitis', pl: 'Półkolcowy głowy', lat: 'musculus semispinalis capitis',
     feels: 'Ból z tyłu głowy ze sztywnym karkiem, czasem aż wokół oka.',
     pose: 'brzuch', poseNote: 'Na plecach też się da: wtedy opuszki wchodzą od spodu, w stronę sufitu.',
-    points: [{ id: 'polkolcowy-1', name: 'Gruby wałek obok C2', refers: ['potylica', 'skron', 'oko'], refersText: 'Tył i bok głowy oraz okolica oka.' }],
+    points: [{ id: 'polkolcowy-1', name: 'Gruby wałek obok pierwszego kolca (C2)', refers: ['potylica', 'skron', 'oko'], refersText: 'Tył i bok głowy oraz okolica oka.' }],
     grip: 'kciuk', motion: 'ucisk',
     find: [
       { t: 'Od środka potylicy zsuń palec w dół, aż miniesz brzeg czaszki.', on: 'potylica' },
-      { t: 'Pierwszy duży guz kości to kręg C2.', on: 'c2' },
+      { t: 'Pierwszy duży guz kości to pierwszy kolec pod czaszką, kręg C2.', on: 'c2' },
       { t: 'Zejdź z niego palec w bok, do pionowego rowka przy kręgosłupie.' },
       { t: 'Przesuwaj palec na boki: pod spodem przeskakuje gruby, pionowy wałek. To on.' },
     ],
@@ -590,7 +590,7 @@ export const MUSCLES_GORA: Muscle[] = [
     ev: 'C', evNote: 'U 10 z 20 osób z łokciem tenisisty ucisk tego mięśnia wywoływał promieniujący ból. Czy praca rękami leczy, nie sprawdzono.',
   },
   {
-    id: 'extensor-carpi-radialis', pl: 'Prostowniki promieniowe nadgarstka', lat: 'musculus extensor carpi radialis longus et brevis',
+    id: 'extensor-carpi-radialis', pl: 'Prostowniki promieniowe nadgarstka', lat: 'musculus extensor carpi radialis longus, musculus extensor carpi radialis brevis',
     feels: 'Ból zewnętrznej strony łokcia przy chwytaniu i podnoszeniu, jak w łokciu tenisisty.',
     pose: 'brzuch', poseNote: 'Usiądź obok albo naprzeciwko.',
     points: [{ id: 'prostownik-nadgarstka-1', name: 'Trzy palce pod łokciem', refers: ['lokiec-bok', 'przedramie-tyl', 'nadgarstek', 'nasada-kciuka'], refersText: 'Zewnętrzna strona łokcia i grzbiet dłoni od strony kciuka.' }],
@@ -655,7 +655,7 @@ export const MUSCLES_GORA: Muscle[] = [
     advanced: true,
   },
   {
-    id: 'flexores-carpi', pl: 'Zginacze nadgarstka', lat: 'musculus flexor carpi radialis et ulnaris',
+    id: 'flexores-carpi', pl: 'Zginacze nadgarstka', lat: 'musculus flexor carpi radialis, musculus flexor carpi ulnaris',
     feels: 'Ból wewnętrznej strony łokcia i nadgarstka od strony dłoni przy chwytaniu i podciąganiu.',
     pose: 'plecy', poseNote: 'Przedramię podparte, dłoń do góry.',
     points: [{ id: 'zginacz-nadgarstka-1', name: 'Cztery palce pod wewnętrznym łokciem', refers: ['lokiec-srodek', 'nadgarstek', 'nasada-kciuka'], refersText: 'Dłoniowa strona nadgarstka: przy kciuku albo przy małym palcu, zależnie od pasma.' }],

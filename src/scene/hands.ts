@@ -12,7 +12,7 @@ export interface PoseDef {
   /** Który punkt dłoni dotyka ciała i na jakiej kości siedzi; dwa punkty = środek między nimi. */
   pad: string[]; on: string[];
   /** Kierunek nacisku: mieszanka normalnej opuszki (1-k) i osi przedramienia (k). */
-  k: number; normal?: [number, number, number]; r: number; deep: number; reach?: string;
+  k: number; /** O tyle metrów bliżej łokcia leży miejsce styku. */ slip?: number; normal?: [number, number, number]; r: number; deep: number; reach?: string;
   /** Palce, które same układają się na skórze: zamykają się, aż jej dotkną, a bez skóry zostają zgięte tyle, co tu. */
   free?: Record<string, number>; shape?: [number, number, number, number];
 }
@@ -64,7 +64,7 @@ export class Hand {
     const bone = p.on[p.on.length - 1]!, bi = this.idx[bone]!; let n: THREE.Vector3;
     if (p.normal) n = V(...p.normal).normalize().transformDirection(m(bone === 'przedramie' ? 'przedramie' : 'dlon'));
     else { const ax = V(...(this.rig.axis[bi] as [number, number, number])), dir = V(...(this.rig.tail[bi] as [number, number, number])).sub(V(...(this.rig.head[bi] as [number, number, number]))).normalize(); n = ax.cross(dir).normalize().transformDirection(m(bone)); }
-    const f = n.multiplyScalar(1 - p.k).addScaledVector(e, -p.k).normalize(); let s = e.clone().addScaledVector(f, -e.dot(f)); if (s.lengthSq() < 1e-4) s = V(0, -1, 0).addScaledVector(f, f.y); s.normalize();
+    if (p.slip) c.addScaledVector(e, p.slip); const f = n.multiplyScalar(1 - p.k).addScaledVector(e, -p.k).normalize(); let s = e.clone().addScaledVector(f, -e.dot(f)); if (s.lengthSq() < 1e-4) s = V(0, -1, 0).addScaledVector(f, f.y); s.normalize();
     if (this.left) for (const v of [c, f, s]) v.x *= -1;
     const g = from.clone().addScaledVector(d, -from.dot(d)); if (g.lengthSq() < 1e-4) g.set(0, -1, 0).addScaledVector(d, d.y); g.normalize();
     const A = new THREE.Matrix4().makeBasis(f, s, f.clone().cross(s)), B = new THREE.Matrix4().makeBasis(d, g, d.clone().cross(g)); this.root.quaternion.setFromRotationMatrix(B.multiply(A.transpose()));

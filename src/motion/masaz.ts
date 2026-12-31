@@ -22,7 +22,7 @@ const MAKE: Record<string, () => Motion> = {
   'm-lydka-ruch': () => {
     const t = tempo([0.02, 1.4, 'Oprzyj nasadę dłoni na łydce i dociśnij'], [1, 3.6, 'Trzymaj miejsce. Drugą ręką pchnij podeszwę, palce idą w stronę goleni'], [1, 1, 'Zatrzymaj przy pierwszym oporze'], [0, 2.4, 'Odpuść stopę i nacisk'], [0, 0.8, 'Chwila przerwy. Po pięciu razach przesuń dłoń wyżej']);
     return bed(clip('m-lydka-ruch', t, (s) => prone({ legs: { R: { kolano: 18, kostka: { grzbiet: -34 + 52 * s } } } }), { props: [MATZ, { kind: 'poduszka', at: [-0.08, SOLE, -0.6], size: [0.26, 0.12, 0.13] }], views: look('Łydka', near(-112, 28, 1.6, [-0.08, 0.16, -0.72]), PRONE) }),
-      [h('nasada', [-0.082, 0.275, -0.018], [0, 0, 1], [-0.75, 0.9, 0.35], 'R', 'dociska i trzyma miejsce', { dent: () => 0.011, wide: 0.05 }), h('dlon', [-0.1, -0.008, 0.115], [0, 1, 0], [-1, 0.3, -0.35], 'L', 'powoli zgina stopę')]);
+      [h('nasada', [-0.082, 0.248, -0.018], [0, 0, 1], [-0.75, 0.9, 0.35], 'R', 'dociska i trzyma miejsce', { dent: () => 0.011, wide: 0.05 }), h('dlon', [-0.1, -0.008, 0.115], [0, 1, 0], [-1, 0.3, -0.35], 'L', 'powoli zgina stopę')]);
   },
   'm-udo-tyl-ruch': () => {
     const t = tempo([0.02, 1.4, 'Kolano zgięte. Połóż dłoń na tyle uda i dociśnij'], [1, 4.2, 'Trzymaj miejsce i powoli opuszczaj goleń'], [1, 1, 'Zatrzymaj przy pierwszym oporze'], [0, 2.8, 'Odpuść nacisk i zegnij kolano z powrotem'], [0, 0.8, 'Chwila przerwy. Po pięciu razach przesuń dłoń']);
@@ -41,7 +41,7 @@ const MAKE: Record<string, () => Motion> = {
   },
   'm-noga-wstrzasanie': () => {
     const t = tempo([1, 2, 'Jedna dłoń pod piętą, druga z góry na kostce. Unieś lekko'], [1, 2, 'Odchyl się: lekki, równy odciąg'], [1, 7, 'Potrząsaj drobno na boki. Fala idzie aż do biodra'], [0, 2, 'Zwolnij i odłóż nogę'], [0, 1, 'Odpocznij']);
-    return drobno({ koniec: 'stopa.R', bok: [1, 0, 0], obok: [0, 0.15, 0.02], ciag: [0, 0, 1], od: 0.285, do: 0.78, ciagOd: 0.14 }, bed(clip('m-noga-wstrzasanie', t, (s, k) => { const q = k > 0.285 && k < 0.78 ? Math.sin(((k - 0.285) / 0.495) * 14 * 2 * Math.PI) * Math.min(1, (k - 0.285) * 16, (0.78 - k) * 16) : 0; return supine({ legs: { R: { biodro: { zgiecie: 15 * s, bok: 5 * s + 2.4 * q, rot: 5 * q }, kolano: 5 - 2 * q }, L: { biodro: { bok: 4 } } } }); }, { props: [MATZ], views: names(['Dłonie', near(-64, 24, 1.35, [-0.1, 0.22, 0.72])], ['Cała noga', shot(-72, 26, 2.5, [-0.05, 0.22, 0.4])], ['Cała postać', BACK]) }),
+    return drobno({ koniec: 'stopa.R', bok: [1, 0, 0], obok: [0, -0.06, 0.13], ciag: [0, 0, 1], od: 0.285, do: 0.78, ciagOd: 0.14 }, bed(clip('m-noga-wstrzasanie', t, (s, k) => { const q = k > 0.285 && k < 0.78 ? Math.sin(((k - 0.285) / 0.495) * 14 * 2 * Math.PI) * Math.min(1, (k - 0.285) * 16, (0.78 - k) * 16) : 0; return supine({ legs: { R: { biodro: { zgiecie: 15 * s, bok: 5 * s + 2.4 * q, rot: 5 * q }, kolano: 5 - 2 * q }, L: { biodro: { bok: 4 } } } }); }, { props: [MATZ], views: names(['Dłonie', near(-64, 24, 1.35, [-0.1, 0.22, 0.72])], ['Cała noga', shot(-72, 26, 2.5, [-0.05, 0.22, 0.4])], ['Cała postać', BACK]) }),
       [h('dlon', [-0.08, 0.035, 0.002], [0, 0.25, 1], [-0.25, 0.1, 1], 'R', 'niesie piętę od spodu'), h('objecie', [-0.085, 0.085, 0.1], [0, -0.35, -1], [0.3, 0.6, 1], 'L', 'trzyma kostkę z góry')]));
   },
   'm-noga-kolysanie': () => {

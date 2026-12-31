@@ -22,7 +22,7 @@ export class Rigged {
   private rigid(id: string, side: string): number | null { const r = RIGID[id]; if (!r) return null; return J[(['.R', '.L'].includes(side) && !['miednica', 'glowa', 'klatka'].includes(r) ? r + side : r) as JointId]; }
   set(pose: Pose | null): void {
     const on = !!pose; if (pose) { this.now = solve(pose); matrices(this.now, this.u.uB.value); for (const { mesh, chunk } of this.meshes) if (mesh.visible) this.weigh(mesh, chunk); } else this.now = null;
-    for (const { mesh, chunk } of this.meshes) { if (chunk.patch) mesh.geometry.setDrawRange(0, chunk.idx.length + (on ? chunk.patch.length : 0)); const m = mesh.material as THREE.MeshStandardMaterial, want = on && !!mesh.geometry.getAttribute('aJ'); if (!!m.defines?.RIG !== want && (want || m.defines?.RIG)) { m.defines ??= {}; if (want) m.defines.RIG = '1'; else delete m.defines.RIG; m.needsUpdate = true; } if (want) mesh.customDepthMaterial = this.depth; else delete (mesh as { customDepthMaterial?: THREE.Material }).customDepthMaterial; }
+    for (const { mesh, chunk } of this.meshes) { if (chunk.patch) mesh.geometry.setDrawRange(0, chunk.idx.length + chunk.patch.length); const m = mesh.material as THREE.MeshStandardMaterial, want = on && !!mesh.geometry.getAttribute('aJ'); if (!!m.defines?.RIG !== want && (want || m.defines?.RIG)) { m.defines ??= {}; if (want) m.defines.RIG = '1'; else delete m.defines.RIG; m.needsUpdate = true; } if (want) mesh.customDepthMaterial = this.depth; else delete (mesh as { customDepthMaterial?: THREE.Material }).customDepthMaterial; }
     this.on = on;
   }
   /** Cała skóra po ułożeniu, policzona na procesorze: do sprawdzania, co widzi kamera. */

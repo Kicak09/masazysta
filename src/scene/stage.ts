@@ -1,4 +1,4 @@
-import { Person, stance, stretch, type Place, type Reach } from './person';
+import { Person, stance, stanceAlongX, stretch, type Place, type Reach } from './person';
 import { HEADSIDE } from '../data/places';
 import { PART_OF } from '../data/kosci';
 import * as THREE from 'three';
@@ -311,11 +311,12 @@ export class Stage {
   /** Zdanie o tym, gdzie stoi pomagający: po której stronie osoby i przy której części ciała. */
   onCrew: ((where: string) => void) | null = null; private standing2: { n: Reach[]; go: THREE.Vector3 } | null = null;
   private whereabouts(): string {
-    const p = this.person.pose; if (!p) return ''; const w = (x: number, y: number, z = 0) => { const v = new THREE.Vector3(x, y, z); return (this.rig.on ? this.rig.carry(v) : v).applyMatrix4(this.man.matrixWorld); }, mid = w(0, 0.95), top = w(0, 1.62), low = w(0, 0.06), right = w(-0.1, 0.95).sub(mid).setY(0).normalize(), axis = top.clone().sub(mid);
+    const p = this.person.pose; if (!p) return ''; const w = (x: number, y: number, z = 0) => { const v = new THREE.Vector3(x, y, z); return (this.rig.on ? this.rig.carry(v) : v).applyMatrix4(this.man.matrixWorld); }, mid = w(0, 0.95), top = w(0, 1.62), low = w(0, 0.06), across = w(-0.1, 0.95).sub(mid).normalize(), right = across.clone().setY(0).normalize(), axis = top.clone().sub(mid);
     const verb = p.legs === 'siedzi' ? 'Siedzisz' : p.legs === 'kleczy' ? 'Klęczysz' : 'Stoisz', off = p.hips.clone().sub(mid).setY(0), side = off.dot(right), hand = side > 0 ? 'po prawej stronie osoby' : 'po lewej stronie osoby';
     if (Math.abs(axis.y) > axis.length() * 0.7) { const front = w(0, 0.95, 0.1).sub(mid).setY(0).normalize(), f = off.dot(front); return `${verb} ${Math.abs(f) > Math.abs(side) ? (f > 0 ? 'przodem do osoby' : 'za plecami osoby') : hand}`; }
-    const a = low.clone().setY(0), b = top.clone().setY(0), l = b.distanceTo(a), t = (p.hips.clone().setY(0).sub(a).dot(b.clone().sub(a)) / (l * l)) * 1.56 + 0.06; if (Math.abs(side) < 0.3) return t > 1.2 ? `${verb} za głową osoby` : `${verb} przy stopach osoby`;
-    return `${verb} ${hand}, ${t < 0.2 ? 'przy stopach' : t < 0.42 ? 'przy łydce' : t < 0.6 ? 'przy kolanie' : t < 0.84 ? 'przy udzie' : t < 1.08 ? 'przy biodrze' : t < 1.3 ? 'przy pasie' : t < 1.55 ? 'przy barku' : 'przy głowie'}`;
+    const a = low.clone().setY(0), b = top.clone().setY(0), l = b.distanceTo(a), t = (p.hips.clone().setY(0).sub(a).dot(b.clone().sub(a)) / (l * l)) * 1.56 + 0.06, near = t < 0.2 ? 'przy stopach' : t < 0.42 ? 'przy łydce' : t < 0.6 ? 'przy kolanie' : t < 0.84 ? 'przy udzie' : t < 1.08 ? 'przy biodrze' : t < 1.2 ? 'przy pasie' : t < 1.55 ? 'przy barku' : 'przy głowie';
+    if (Math.abs(across.y) > 0.6) { const f = off.dot(w(0, 0.95, 0.1).sub(mid).setY(0).normalize()); if (Math.abs(f) > 0.3) return `${verb} ${f > 0 ? 'od strony brzucha osoby' : 'za plecami osoby'}, ${near}`; } else if (Math.abs(side) >= 0.3) return `${verb} ${hand}, ${near}`;
+    return t > 1.2 ? `${verb} za głową osoby` : `${verb} przy stopach osoby`;
   }
   /** Podgląd w rogu: cały stół i Ty przy nim. Rysowany raz na krok, więc nie obciąża telefonu. */
   onPeek: (() => void) | null = null; private small: { el: HTMLElement; to: CanvasRenderingContext2D; key: unknown } | null = null;
@@ -365,7 +366,7 @@ export class Stage {
   private crew(goal: Reach[]): void {
     const at = this.spot, key = this.show.move?.id ?? this.show.work ?? null, m = this.man.matrixWorld; if (!at || this.poseK < 1) { if (this.person.pose) this.person.stand(null, 0); this.crewKey = null; return; }
     const now = this.seen(); if (this.show.move) goal = this.seen(); this.man.updateMatrixWorld(); const w = (l: Reach[]) => l.map((x) => ({ side: x.side, elbow: x.elbow.applyMatrix4(m), wrist: x.wrist.applyMatrix4(m) })); const mean = (l: Reach[]) => l.reduce((s, x) => s.add(x.elbow), new THREE.Vector3()).divideScalar(l.length || 1);
-    const g = w(goal), n = w(now); if (this.crewKey !== key && g.length) { this.crewKey = key; const all = this.show.move ? w(this.sweep(this.show.move)) : g, solid = this.solid(), first = stance(g, at, 0, solid), far = stretch(first, all) > 0.52; this.person.stand(far ? stance(all, at, 0, solid) : first, 0); this.crewAt.copy(mean(far ? all : g)); this.uncross(g, key); this.onCrew?.(this.whereabouts()); } if (!n.length) return; const go = mean(n).sub(this.crewAt).setY(0), f = this.person.pose?.face; if (f) go.addScaledVector(f, -go.dot(f)); this.standing2 = { n, go: go.multiplyScalar(0.85) }; this.person.hold(n, smooth((this.cur.d - 1.7) / 0.6), this.standing2.go);
+    const g = w(goal), n = w(now); if (this.crewKey !== key && g.length) { this.crewKey = key; const all = this.show.move ? w(this.sweep(this.show.move)) : g, solid = this.solid(), put = this.show.move?.props?.some((p) => (p.kind === 'mata' && p.long === 'x') || (p.kind === 'poduszka' && p.size[0] > 1.5)) ? stanceAlongX : stance, first = put(g, at, 0, solid), far = stretch(first, all) > 0.52; this.person.stand(far ? put(all, at, 0, solid) : first, 0); this.crewAt.copy(mean(far ? all : g)); this.uncross(g, key); this.onCrew?.(this.whereabouts()); } if (!n.length) return; const go = mean(n).sub(this.crewAt).setY(0), f = this.person.pose?.face; if (f) go.addScaledVector(f, -go.dot(f)); this.standing2 = { n, go: go.multiplyScalar(0.85) }; this.person.hold(n, smooth((this.cur.d - 1.7) / 0.6), this.standing2.go);
   }
   private seen(): Reach[] { return this.hands.flatMap((h, i): Reach[] => (h.root.visible ? [{ side: i ? 'L' : 'R', elbow: h.elbow.clone(), wrist: h.wrist.clone() }] : [])); }
   /** Gdzie są ręce przez cały ruch, a nie tylko w pierwszej chwili: stamtąd terapeuta musi dosięgnąć także na końcu. */

@@ -30,6 +30,10 @@ export function stance(arms: Reach[], place: Place, floor: number, body: [THREE.
 }
 
 /** Najdłuższe ramię, jakiego wymaga to miejsce: ponad pół metra wygląda jak z gumy. */
+/** To samo, gdy stół albo mata leży wzdłuż osi X: liczy w obróconym układzie i obraca wynik z powrotem. */
+export function stanceAlongX(arms: Reach[], place: Place, floor: number, body: [THREE.Vector3, number][] = []): Stance {
+  const t = (v: THREE.Vector3) => v.clone().applyAxisAngle(UP, Math.PI / 2), s = stance(arms.map((a) => ({ side: a.side, elbow: t(a.elbow), wrist: t(a.wrist) })), place, floor, body.map(([p, r]) => [t(p), r])); s.hips.applyAxisAngle(UP, -Math.PI / 2); s.face.applyAxisAngle(UP, -Math.PI / 2); return s;
+}
 export const stretch = (s: Stance, arms: Reach[]): number => Math.max(0, ...arms.map((a) => a.elbow.distanceTo(shoulder(s, a.side))));
 
 /** Prosta, jasna sylwetka osoby, która pracuje rękami. Dłonie to te same modele co z bliska, sylwetka dochodzi do łokci. */

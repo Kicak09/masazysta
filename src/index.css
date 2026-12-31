@@ -64,6 +64,10 @@
   .hud-btn[aria-pressed='true'] { @apply border-main bg-main text-white; }
   .scrub { height: 2.75rem; accent-color: var(--color-main); min-width: 0; }
   .pin { position: absolute; left: 0; top: 0; max-width: min(15rem, 50vw); border-radius: 10px; border: 1.5px solid var(--color-main); background: rgb(251 252 250 / 0.95); color: var(--color-ink); padding: 0.2rem 0.55rem; font-weight: 600; font-size: 0.95rem; line-height: 1.2; transition: opacity 0.2s; }
+  .mini { position: absolute; left: 0; top: 0; width: 50px; height: 112px; border-radius: 10px; background: rgb(251 252 250 / 0.92); border: 1px solid var(--color-line); transition: opacity 0.2s; }
+  .mini > :nth-child(1) { position: absolute; left: 4px; top: 2px; width: 42px; height: 92px; background-size: 42px 92px; }
+  .mini > :nth-child(2) { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-stop); border: 1.5px solid #fff; }
+  .mini > :nth-child(3) { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 0.8rem; line-height: 1.15rem; font-weight: 600; color: var(--color-mute); }
   .pin-stop { border-color: var(--color-stop); color: var(--color-stop); }
   .pin-ok { border-color: var(--color-ok); }
 }

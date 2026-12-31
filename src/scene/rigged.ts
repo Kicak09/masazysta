@@ -30,8 +30,8 @@ export class Rigged {
     const { mesh, chunk } = this.meshes[0]!; if (!this.now) return chunk.pos; this.weigh(mesh, chunk); const J = mesh.geometry.getAttribute('aJ').array, W = mesh.geometry.getAttribute('aW').array, m = this.u.uB.value, p = chunk.pos, o = new Float32Array(p.length);
     for (let i = 0; i < p.length / 3; i++) { const x = p[i * 3]!, y = p[i * 3 + 1]!, z = p[i * 3 + 2]!; for (let e = 0; e < 4; e++) { const w = W[i * 4 + e]! / 255; if (!w) continue; const k = J[i * 4 + e]! * 12; for (let r = 0; r < 3; r++) o[i * 3 + r] = o[i * 3 + r]! + w * (m[k + r * 4]! * x + m[k + r * 4 + 1]! * y + m[k + r * 4 + 2]! * z + m[k + r * 4 + 3]!); } } return o;
   }
-  /** Punkt na ciele (ze stania) po ułożeniu. */
-  carry(v: THREE.Vector3): THREE.Vector3 {
-    if (!this.now) return v.clone(); influence(v.x, v.y, v.z, this.f); const m = this.u.uB.value, o = new THREE.Vector3(); let s = 0; this.f.forEach((w, j) => { if (w <= 0) return; s += w; const k = j * 12; o.x += w * (m[k]! * v.x + m[k + 1]! * v.y + m[k + 2]! * v.z + m[k + 3]!); o.y += w * (m[k + 4]! * v.x + m[k + 5]! * v.y + m[k + 6]! * v.z + m[k + 7]!); o.z += w * (m[k + 8]! * v.x + m[k + 9]! * v.y + m[k + 10]! * v.z + m[k + 11]!); }); return s ? o.divideScalar(s) : v.clone();
+  /** Punkt na ciele (ze stania) po ułożeniu. `part`: punkt należy do tej kości, więc jedzie z nią, a nie ze skórą nad nią. */
+  carry(v: THREE.Vector3, part?: string): THREE.Vector3 {
+    if (!this.now) return v.clone(); const r = part ? this.rigid(base(part), part.slice(-2)) : null; if (r === null) influence(v.x, v.y, v.z, this.f); else { this.f.fill(0); this.f[r] = 1; } const m = this.u.uB.value, o = new THREE.Vector3(); let s = 0; this.f.forEach((w, j) => { if (w <= 0) return; s += w; const k = j * 12; o.x += w * (m[k]! * v.x + m[k + 1]! * v.y + m[k + 2]! * v.z + m[k + 3]!); o.y += w * (m[k + 4]! * v.x + m[k + 5]! * v.y + m[k + 6]! * v.z + m[k + 7]!); o.z += w * (m[k + 8]! * v.x + m[k + 9]! * v.y + m[k + 10]! * v.z + m[k + 11]!); }); return s ? o.divideScalar(s) : v.clone();
   }
 }

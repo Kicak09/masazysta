@@ -10,7 +10,7 @@ import { ROUTINES } from './routines';
 
 /** Wyszukiwarka: zna mięśnie po polsku i po łacinie, kości, miejsca, dolegliwości i ćwiczenia. Nie wymaga polskich znaków ani właściwej końcówki. */
 export type HitKind = 'boli' | 'test' | 'kosc' | 'miesien' | 'cwiczenie' | 'staw' | 'emocja' | 'procedura';
-export interface Hit { kind: HitKind; id: string; title: string; sub: string; href: string; pro?: string; tendon?: true; more?: true; near?: true }   // near: nic nie pasuje dokładnie, to tylko najbliższe
+export interface Hit { kind: HitKind; id: string; title: string; sub: string; href: string; pro?: string; tendon?: true; more?: true; near?: true; said?: true }   // near: nic nie pasuje dokładnie, to tylko najbliższe
 export const KIND: Record<HitKind, string> = { boli: 'Coś boli', test: 'Test', kosc: 'Kość', miesien: 'Mięsień', cwiczenie: 'Ćwiczenie', staw: 'Ruch w stawie', emocja: 'Emocje w ciele', procedura: 'Procedura krok po kroku' };
 interface Entry extends Hit { words: string[]; name: string[] }
 export const plain = (s: string): string => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -77,5 +77,5 @@ export function search(q: string, max = 10): Hit[] {
   // Krótkie słowo, które coś nazywa dokładnie („lęk”), nie łapie przy okazji słów zaczynających się tak samo („lekkie”).
   if (ask.length === 1 && ask[0]!.length <= 3) { const same = out.filter((x) => x.e.words.includes(ask[0]!)); if (same.length) out = same; }
   // Z każdego rodzaju bierzemy najlepsze, żeby kości nie zniknęły pod listą dolegliwości.
-  const left: Record<HitKind, number> = { boli: ache ? 6 : 4, test: 3, miesien: 4, kosc: 4, cwiczenie: 2, staw: 2, emocja: 3, procedura: 3 }; return out.sort((a, b) => b.n - a.n || a.i - b.i).filter((x) => left[x.e.kind]-- > 0).slice(0, max).map(({ e }) => ({ kind: e.kind, id: e.id, title: e.title, sub: e.sub, href: e.href, ...(e.pro ? { pro: e.pro } : {}), ...(e.tendon ? { tendon: true as const } : {}), ...(ache && !HELPS.has(e.kind) ? { more: true as const } : {}), ...(near ? { near: true as const } : {}) }));
+  const left: Record<HitKind, number> = { boli: ache ? 6 : 4, test: 3, miesien: 4, kosc: 4, cwiczenie: 2, staw: 2, emocja: 3, procedura: 3 }; return out.sort((a, b) => b.n - a.n || a.i - b.i).filter((x) => left[x.e.kind]-- > 0).slice(0, max).map(({ e }) => { const said = e.kind === 'kosc' && !!e.pro && ask.some((w) => !hit(e.name, w) && hit(words(e.sub), w) > 0); return { kind: e.kind, id: e.id, title: e.title, sub: e.sub, href: said ? `${e.href}/fachowe` : e.href, ...(said ? { said: true as const } : {}), ...(e.pro ? { pro: e.pro } : {}), ...(e.tendon ? { tendon: true as const } : {}), ...(ache && !HELPS.has(e.kind) ? { more: true as const } : {}), ...(near ? { near: true as const } : {}) }; });
 }

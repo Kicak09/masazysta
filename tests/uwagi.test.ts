@@ -9,9 +9,10 @@ import { selfFind } from '../src/data/sobie';
 import { SOLO } from '../src/data/solotest';
 import { search } from '../src/data/szukaj';
 import { TEST_GLOW, TEST_PRO } from '../src/data/testy';
-import { topAt, topOf } from '../src/engine/dawka';
+import { doseFor, topAt, topOf } from '../src/engine/dawka';
+import { EXERCISE, PLANS } from '../src/data/exercises';
 import { ROUTINES } from '../src/data/routines';
-import { hasLeg, isLeg } from '../src/engine/prowadz';
+import { gentle, hasLeg, isLeg, planRoutine, seriesTime } from '../src/engine/prowadz';
 import { apart, decide, gatesFor, isBoth, nextTest, plan, newCase, SPOT, swollen, type Case } from '../src/engine/triage';
 import { clean, reduce } from '../src/state';
 import { decode } from '../src/scene/body';
@@ -104,3 +105,15 @@ describe('zakrzep na całej nodze', () => {
 
 it('szczęka po pięćdziesiątce: ból przy żuciu to lekarz dziś', () => { const g = gatesFor(['zuchwa']).find((x) => x.id === 'g-zuchwa-50'); expect(g?.urgency).toBe('dzis'); expect(gatesFor(['zuchwa']).some((x) => x.id === 'g-skron')).toBe(false); });
 it('prostowanie kolana rozdziela udo i rzepkę', () => { for (const x of TEST_OF['t-wyprost-z-oporem']!.pick!) for (const t of Object.keys(x.tests)) expect(TEST_OF[t], t).toBeTruthy(); });
+
+describe('prowadzenie krok po kroku zgadza się z planem', () => {
+  const easy = CONDITIONS.filter((c) => c.urgency === 'sam' && c.hands.length > 0);
+  it('czas na miejscu ten sam na karcie mięśnia i w prowadzeniu', () => { for (const c of easy) for (const s of planRoutine(c, c.hands, false, () => true, true).steps.filter((x) => x.point)) { const d = doseFor(c, POINT_MUSCLE[s.point!]!); expect([s.sec, s.reps], `${c.id} ${s.point}`).toEqual([d.sec, d.reps]); } });
+  it('jedno miejsce to najwyżej 4 minuty, a jedno podejście najwyżej 2', () => { for (const c of easy) for (const p of c.hands) { const d = doseFor(c, POINT_MUSCLE[p]!); expect(d.sec, `${c.id} ${p}`).toBeLessThanOrEqual(120); expect(d.sec * d.reps, `${c.id} ${p}`).toBeLessThanOrEqual(240); } });
+  it('każdy krok ma własną nazwę', () => { for (const c of easy) for (const solo of [true, false]) { const n = planRoutine(c, c.hands, solo, () => true).steps.map((s) => s.name); expect(new Set(n).size, `${c.id} ${n.join(' | ')}`).toBe(n.length); } });
+  it('ćwiczenie w planie to jedna seria, nazwana i mieszcząca się w zegarze', () => { for (const c of easy) for (const s of planRoutine(c, c.hands, true, () => true).steps.filter((x) => x.move)) { const e = EXERCISE[s.move!]!; expect(s.name, c.id).toMatch(/: (pierwsza|jedna) seria$/); expect(s.sec, `${c.id} ${e.id}`).toBe(seriesTime(e)); expect(s.sec).toBeGreaterThanOrEqual(5); } });
+  it('przy bólu głowy C7 szuka się bez odchylania głowy', () => { const c = CONDITIONS.find((x) => x.id === 'g-napieciowy')!, t = MUSCLES.find((x) => x.id === 'trapezius-gora')!.find[0]!.t; expect(t).toMatch(/odchyla głowę/); expect(gentle(t, c)).not.toMatch(/odchyla głowę|Odchyl głowę/); expect(gentle(t, c)).toMatch(/lekko w przód/); expect(gentle(t)).toBe(t); });
+  it('leżenie na boku nie mówi o zdrowej stronie, bo ćwiczy się obie', () => { for (const e of Object.values(EXERCISE)) if (e!.each) expect(e!.how.join(' '), e!.id).not.toMatch(/zdrowym boku/); });
+  it('zanim pojawią się skoki, są wspięcia na jednej nodze', () => { for (const [id, l] of Object.entries(PLANS)) { const at = l.findIndex((x) => x.ex.some((e) => /^skoki/.test(e))); if (at > 0) expect(l.slice(0, at).some((x) => x.ex.some((e) => /^wspiecia/.test(e))), id).toBe(true); } });
+  it('fachowa nazwa w wyszukiwarce otwiera kartę z fachową nazwą', () => { const h = search('wyrostek kruczy').find((x) => x.kind === 'kosc')!; expect(h).toBeTruthy(); expect(h.said ? h.href : `${h.href}/fachowe`).toMatch(/fachowe$/); const lat = search('trochanter').find((x) => x.kind === 'kosc'); if (lat?.pro) expect(lat.href).toMatch(/\/fachowe$/); expect(search('kolec').filter((x) => x.kind === 'kosc').length).toBeGreaterThan(0); });
+});

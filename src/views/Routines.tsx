@@ -1,6 +1,6 @@
 import { RunMorning, TodayCard } from '../components/Morning';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Routine, RoutineStep, Side } from '../types';
+import type { Condition, Routine, RoutineStep, Side } from '../types';
 import { GAP, ROUTINES, total } from '../data/routines';
 import { EMPTY as BARE } from '../scene/empty';
 import { clipOf } from '../motion/clips';
@@ -11,7 +11,8 @@ import { useAwake, useStage } from '../hooks/stage';
 import { POINT_MUSCLE } from '../data';
 import { ownClip, selfMotion } from '../motion/sobie';
 import { scenes } from '../engine/droga';
-import { hasLeg } from '../engine/prowadz';
+import { gentle, hasLeg } from '../engine/prowadz';
+import { findLay, layMotion } from '../motion/szukanie';
 import { ClotStop } from '../components/Clot';
 import { selfFind } from '../data/sobie';
 import { sideMotion } from '../motion/boku';
@@ -45,11 +46,11 @@ const turnsOf = (r: Routine, one: Side): Turn[] => {
 };
 const at = (stage: Stage, p: string) => { const q = stage.point(p, 'R'); return { s: [q.s.x, q.s.y, q.s.z] as [number, number, number], d: [q.d.x, q.d.y, q.d.z] as [number, number, number] }; };
 const moveOf = (s: RoutineStep, side: Side, stage: Stage | null): Motion | null => { if (s.own && s.point) { if (!stage) return null; const m = POINT_MUSCLE[s.point]!.id, w = at(stage, s.point); if (s.own === 'sam') return selfMotion(m, w, side); const l = sideMotion(m, w); return l && side === 'L' ? mirror(l) : l; } const m = s.clip ? ownClip(s.clip) : s.move ? clipOf(s.move) : null; return m && side === 'L' && s.both ? mirror(m) : m; };
-const sideName = (t: Turn, one: Side | null) => (t.both || (one && t.step.point) ? (t.side === 'R' ? 'prawa strona' : 'lewa strona') : '');
+const sideName = (t: Turn, one: Side | null) => (t.step.mid ? '' : t.both || (one && t.step.point) ? (t.side === 'R' ? 'prawa strona' : 'lewa strona') : '');
 export function RoutineGuide({ id }: { id: string }) { const r = ROUTINES.find((x) => x.id === id)!; return <Guided key={id} r={r} back={{ href: '/po', label: 'Trening' }} />; }
-interface GuidedProps { r: Routine; back: { href: string; label: string }; side?: Side; mid?: boolean; start?: React.ReactNode; hold?: boolean; end?: React.ReactNode }
+interface GuidedProps { /** Problem z „Co boli?”: od niego zależy, czego nie robić z głową. */ cond?: Condition; r: Routine; back: { href: string; label: string }; side?: Side; mid?: boolean; start?: React.ReactNode; hold?: boolean; end?: React.ReactNode }
 /** Procedura, która prowadzi sama: jeden Start, potem kroki zmieniają się po sygnale. */
-export function Guided({ r, back, side, mid, start: intro, hold, end: outro }: GuidedProps) {
+export function Guided({ cond, r, back, side, mid, start: intro, hold, end: outro }: GuidedProps) {
   const id = r.id, one: Side = side ?? 'R', told = side && !mid ? side : null, turns = useMemo(() => turnsOf(r, one), [r, one]); const { state } = useApp(); const { stage } = useStage(); const held = !!state.clot && hasLeg(r);
   const [i, setI] = useState(-1), [left, setLeft] = useState(0), [gap, setGap] = useState(false), [run, setRun] = useState(false), [wait, setWait] = useState(false), [seek, setSeek] = useState(false), [slow, setSlow] = useState(false), [leg, setLeg] = useState(0), go_ = useRef<() => void>(() => {}); const end = useRef(0), sound = useRef(state.sound); sound.current = state.sound; useAwake(run);
   const over = i >= turns.length, t = turns[Math.max(0, Math.min(i, turns.length - 1))]!, s = t.step, move = useMemo(() => moveOf(s, t.side, stage), [s, t.side, stage]), next = turns[i + 1], way = useMemo(() => (seek && s.point ? scenes(POINT_MUSCLE[s.point]!, s.point) : []), [seek, s]), here = Math.min(leg, way.length - 1);
@@ -57,7 +58,7 @@ export function Guided({ r, back, side, mid, start: intro, hold, end: outro }: G
   useEffect(() => { if (!run) return; end.current = Date.now() + left * 1000; const f = setInterval(() => { const l = (end.current - Date.now()) / 1000; if (l > 0) { setLeft(l); return; } if (sound.current) ding(gap ? 1 : 2); if (gap) { setGap(false); setLeft(s.sec); end.current = Date.now() + s.sec * 1000; } else start(i + 1, true); }, 200); return () => clearInterval(f); }, [run, i, gap]); // eslint-disable-line
   useEffect(() => {
     if (!stage || over) return;
-    if (seek && s.point) { const m = POINT_MUSCLE[s.point]!, road = way[here]!.route, end = here === way.length - 1; stage.set({ ...BARE, pose: m.pose, labels: end ? [{ at: stage.point(s.point, t.side).s, text: m.points.find((x) => x.id === s.point)!.name, tone: 'stop' }] : [], trace: { id: `szukaj-${s.point}-${here}`, side: t.side, route: road, part: stage.point(s.point, t.side).m } }); stage.lookTrace(); stage.restart(); let was = 0; if (!end) stage.onPhase = (k) => { if (k < was - 0.5 || k > 0.985) { stage.onPhase = null; setLeg(here + 1); } was = k; }; return () => { stage.onPhase = null; }; }
+    if (seek && s.point) { const m = POINT_MUSCLE[s.point]!, road = way[here]!.route, end = here === way.length - 1, lay = findLay(m, road, here, at(stage, s.point)); stage.set({ ...BARE, pose: m.pose, labels: end ? [{ at: stage.point(s.point, t.side).s, text: m.points.find((x) => x.id === s.point)!.name, tone: 'stop' }] : [], trace: { id: `szukaj-${s.point}-${here}`, side: t.side, route: road, part: stage.point(s.point, t.side).m }, ...(lay ? { pose: 'stoi' as const, move: layMotion(lay, t.side) } : {}) }); stage.lookTrace(); stage.restart(); let was = 0; if (!end) stage.onPhase = (k) => { if (k < was - 0.5 || k > 0.985) { stage.onPhase = null; setLeg(here + 1); } was = k; }; return () => { stage.onPhase = null; }; }
     if (move) { stage.set({ ...BARE, pose: 'stoi', move }); stage.view3(move.views?.[0]?.view ?? move.view); stage.restart(); return; }
     const work = { point: s.point!, side: t.side, grip: s.grip!, motion: s.motion!, from: s.from, to: s.to, two: s.two }; const stop = s.stop && s.to ? stage.mm(s.to, t.side) : null;
     stage.set({ ...BARE, pose: s.pose!, work, marks: stop ? [{ at: stop, r: 0.02, color: '#c2362b', a: 0.9, style: 2 }] : [], labels: stop ? [{ at: stop, text: s.stop!, tone: 'stop' }] : [] });
@@ -67,7 +68,7 @@ export function Guided({ r, back, side, mid, start: intro, hold, end: outro }: G
   const helps = !over && i >= 0 && (move ? !!move.place : !!s.grip); const wide = wait || (gap && (t.first || turns[i - 1]?.side !== t.side)); useEffect(() => { if (stage && helps && !seek) stage.far(wide); }, [stage, wide, helps, i, t.side, seek]); // eslint-disable-line
   useEffect(() => { stage?.pause(!run && !wait && !seek && i >= 0 && !over); }, [stage, run, wait, seek, i, over]);   // jedna pauza: staje i zegar, i model
   // W pojedynkę ręce są zajęte, więc po zmianie pozycji zegar rusza sam. We dwoje czeka na „Gotowe”, bo druga osoba też musi się ułożyć.
-  const self = wait && r.who === 'sam' && !slow; useEffect(() => { if (!self) return; const till = Date.now() + SELF * 1000; setLeft(SELF); const f = setInterval(() => { const l = (till - Date.now()) / 1000; setLeft(Math.max(0, l)); if (l <= 0) { clearInterval(f); go_.current(); } }, 200); return () => clearInterval(f); }, [self, i]);
+  const self = wait && r.who === 'sam' && !slow && !seek; useEffect(() => { if (!self) return; const till = Date.now() + SELF * 1000; setLeft(SELF); const f = setInterval(() => { const l = (till - Date.now()) / 1000; setLeft(Math.max(0, l)); if (l <= 0) { clearInterval(f); go_.current(); } }, 200); return () => clearInterval(f); }, [self, i]);
   useEffect(() => { setSlow(false); setLeg(0); }, [i, seek]);
   useEffect(() => () => { stage?.set({ move: null, work: null, trace: null }); }, [stage]);
   const ready = () => { wake(); setSeek(false); setWait(false); setLeft(3); setGap(true); setRun(true); }; go_.current = ready; const jump = (n: number) => { const k = Math.max(0, Math.min(turns.length, n)), x = turns[k], stops = !!x && x.first && (!!x.step.set || (k === 0 && r.who === 'sam')), going = run || wait; start(k, false); if (x && !stops && going) setRun(true); };
@@ -85,11 +86,11 @@ export function Guided({ r, back, side, mid, start: intro, hold, end: outro }: G
       <button type="button" className={`btn flex-1 ${run ? 'btn-quiet' : 'btn-main'}`} onClick={() => { if (wait) return ready(); wake(); setRun(!run); }}><Icon name={run ? 'pause' : 'play'} className="size-5" />{wait ? 'Gotowe' : run ? 'Pauza' : 'Wznów'}</button>
       <button type="button" className="btn btn-quiet" aria-label="Następny krok" onClick={() => jump(i + 1)}><Icon name="next" className="size-5" /></button></div>}>
     <div className="space-y-3">
-      <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="text-base font-semibold text-mute">{wait ? 'Zmiana pozycji' : gap ? 'Przygotuj się' : `Krok ${t.n + 1} z ${r.steps.length}`}{sideName(t, told) && <span className="text-main">, {sideName(t, told)}</span>}</p><h1 className="text-2xl leading-tight">{s.name}</h1>{s.sub && s.sub !== s.name && <p className="text-base text-mute">{s.sub}</p>}</div><div className={`num text-5xl leading-none font-bold ${gap ? 'text-warn' : ''}`} role="timer" aria-label={`${Math.ceil(left)} sekund`}>{wait && !self ? '' : mmss(Math.ceil(left))}</div></div>
+      <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="text-base font-semibold text-mute">{wait ? 'Zmiana pozycji' : gap ? 'Przygotuj się' : `Krok ${i + 1} z ${turns.length}`}{sideName(t, told) && <span className="text-main">, {sideName(t, told)}</span>}</p><h1 className="text-2xl leading-tight">{s.name}</h1>{s.sub && s.sub !== s.name && <p className="text-base text-mute">{s.sub}</p>}</div><div className={`num text-5xl leading-none font-bold ${gap ? 'text-warn' : ''}`} role="timer" aria-label={`${Math.ceil(left)} sekund`}>{wait && !self ? '' : mmss(Math.ceil(left))}</div></div>
       {wait && !seek && <Note tone="main" title={s.set ?? PLACEHOLD}>{self ? <span className="flex items-center gap-3"><span className="flex-1">Ruszę za chwilę.</span><button type="button" className="btn btn-quiet shrink-0" onClick={() => setSlow(true)}>Poczekaj</button></span> : 'Zegar czeka. Naciśnij „Gotowe”, gdy będzie wygodnie.'}</Note>}
       <div className={`h-2 overflow-hidden rounded-full bg-line ${seek || (wait && !self) ? 'hidden' : ''}`}><div className={`h-full ${gap ? 'bg-warn' : 'bg-main'}`} style={{ width: `${Math.min(100, ((all - left) / all) * 100)}%` }} /></div>
       {!seek && s.grip && !s.from && !s.two && <p className="rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep">{GRIP[s.grip]}: <span className="font-normal">{MOTION[s.motion!]}</span></p>}
-      {seek && way[here] && <div aria-live="polite"><p className="text-base font-semibold text-main">Jak tam trafić: {here + 1} z {way.length}</p><p className="text-lg">{way[here]!.t.map((x) => (solo ? selfFind(x) : x)).join(' ')}</p>{here === way.length - 1 && way.length > 1 && <button type="button" className="min-h-11 font-semibold text-main underline" onClick={() => setLeg(0)}>Pokaż jeszcze raz</button>}</div>}
+      {seek && way[here] && <div aria-live="polite"><p className="text-base font-semibold text-main">Jak tam trafić: {here + 1} z {way.length}</p><p className="text-lg">{way[here]!.t.map((x) => gentle(solo ? selfFind(x) : x, cond)).join(' ')}</p>{here === way.length - 1 && way.length > 1 && <button type="button" className="min-h-11 font-semibold text-main underline" onClick={() => setLeg(0)}>Pokaż jeszcze raz</button>}</div>}
       {s.point && <button type="button" className="btn btn-quiet w-full" aria-pressed={seek} onClick={() => { if (!seek) setRun(false); setSeek(!seek); }}><Icon name={seek ? 'back' : 'target'} className="size-5" />{seek ? 'Wróć do pracy' : 'Pokaż, gdzie to jest'}</button>}
       {!seek && <><p className="text-lg">{s.t}</p>{s.warn && <Note tone="warn">{s.warn}</Note>}</>}
       <div className="flex items-center gap-3"><p className="flex-1 text-base text-mute">{next ? `Potem: ${next.n === t.n ? (next.side === t.side ? 'jeszcze raz to samo' : 'ta sama praca, lewa strona') : `${low(next.step.name)}${next.both && next.side !== t.side ? `, ${next.side === 'R' ? 'prawa' : 'lewa'} strona` : ''}`}` : 'To ostatni krok'}</p><Sound /></div>

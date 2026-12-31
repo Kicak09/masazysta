@@ -26,7 +26,7 @@ export const MUSCLES_GORA: Muscle[] = [
     sec: 90, reps: 1,
     done: [BOL, 'Wałek robi się bardziej miękki i łatwiej go unieść.', COFA],
     retest: 'Przechylenie głowy do przeciwnego barku: porównaj zakres i uczucie ciągnięcia przed i po.',
-    self: 'Przeciwną ręką chwyć kaptur i powoli roluj bolesne miejsce między kciukiem a palcami.',
+    self: 'Przeciwną ręką złap kaptur, trzymaj i powoli przechyl głowę w drugą stronę. Wróć, puść i przesuń dłoń o dwa palce.',
     avoid: 'Nie wciskaj palców w miękki dołek przed mięśniem, nad obojczykiem: biegną tam nerwy do barku i ręki. Gdy pojawi się mrowienie, puść i przesuń się.',
     zones: ['trojkat-boczny', 'szyja-przod'],
     ev: 'B', evNote: 'To najlepiej zbadany mięsień: przegląd 15 badań daje umiarkowane dowody, że ucisk przynosi krótką ulgę. Po około 12 tygodniach masaż przy bólu szyi niewiele różnił się od placebo (przegląd Cochrane 2024, niska pewność).',

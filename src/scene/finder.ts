@@ -6,7 +6,7 @@ import { through, toScene, type BodyData } from './body';
 
 const V = THREE.Vector3, smooth = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 export interface Trace { id: string; side: Side; route: Route; part?: string }
-interface Spot { at: THREE.Vector3; n: THREE.Vector3; kind: 'kosc' | 'punkt' | 'miejsce'; bump: THREE.Vector4 | null }
+interface Spot { at: THREE.Vector3; n: THREE.Vector3; kind: 'kosc' | 'punkt' | 'miejsce'; bump: THREE.Vector4 | null; part?: number }
 interface Seg { p: THREE.Vector3[]; n: THREE.Vector3[]; len: number; w: number }   // w: szerokości palca albo 0
 interface Phase { k: 'zejdz' | 'jedz' | 'maca' | 'pokaz' | 'trzymaj' | 'odejdz' | 'czekaj'; seg: number; dur: number }
 /** Co palec robi w danej chwili. Okno i podświetlenie idą za nim. */
@@ -41,7 +41,7 @@ export class Finder {
     p.push(b.clone()); n.push(bn.clone()); for (let r = 0; r < 3; r++) for (let i = 1; i < N; i++) p[i]!.multiplyScalar(0.5).addScaledVector(p[i - 1]!, 0.25).addScaledVector(p[i + 1]!, 0.25); for (let i = 1; i < N; i++) p[i] = this.skin(p[i]!, n[i]!.clone().negate()) ?? p[i]!;
     let len = 0; for (let i = 1; i <= N; i++) len += p[i]!.distanceTo(p[i - 1]!); return { p, n, len, w };
   }
-  private spot(w: Where, side: Side): Spot { const { at, d } = this.place(w, side); let bump: THREE.Vector4 | null = null; if (w.k === 'kosc' && w.id !== 'achilles') { const h = through(this.body, at.clone().addScaledVector(d, -0.004), d, ['bone'], 0.06)[0]; if (h) bump = new THREE.Vector4(h.at.x, h.at.y, h.at.z, LONG.has(w.id) ? 0.024 : /^(c|th|l)\d/.test(w.id) ? 0.0115 : 0.0145); } return { at, n: d.clone().negate(), kind: w.k === 'kosc' ? 'kosc' : w.k === 'punkt' ? 'punkt' : 'miejsce', bump }; }
+  private spot(w: Where, side: Side): Spot { const { at, d } = this.place(w, side); let bump: THREE.Vector4 | null = null, part = -1; if (w.k === 'kosc' && w.id !== 'achilles') { const h = through(this.body, at.clone().addScaledVector(d, -0.004), d, ['bone'], 0.06)[0]; if (h) part = h.part; if (h) bump = new THREE.Vector4(h.at.x, h.at.y, h.at.z, LONG.has(w.id) ? 0.024 : /^(c|th|l)\d/.test(w.id) ? 0.0115 : 0.0145); } return { at, n: d.clone().negate(), kind: w.k === 'kosc' ? 'kosc' : w.k === 'punkt' ? 'punkt' : 'miejsce', bump, part }; }
   set(tr: Trace | null, warp: ((v: THREE.Vector3) => THREE.Vector3) | null = null, tag = ''): void {
     this.group.visible = !!tr; if (!tr) { this.key = ''; return; } const key = `${tr.id}.${tr.side}.${tag}`; this.warp = warp; if (key === this.key) return; this.key = key; this.t = 0; this.segs = []; this.spots = []; this.phases = []; for (const s of this.slabs) this.group.remove(s.o); this.slabs = []; if (this.line) { this.group.remove(this.line); this.line.geometry.dispose(); this.line = null; }
     const { route: r, side } = tr, mir = side === 'L' ? -1 : 1; const first = r.legs[0]?.to; const ids = r.legs.map((l) => l.to).filter((w) => w.k === 'kosc').map((w) => (w as { id: string }).id); this.small = ids.some((i) => SMALL.has(i)); this.long = ids.some((i) => LONG.has(i));

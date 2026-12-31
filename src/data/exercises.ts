@@ -31,7 +31,7 @@ export const EXERCISES: Exercise[] = [
   /* biodro i pośladek */
   { id: 'mostek', name: 'Mostek', area: 'biodro', cue: 'Ściśnij pośladki', bad: 'mostek-zle', wrong: 'Krzyż wygina się w łuk, zamiast pracować pośladki.', sets: 3, reps: 12, slow: '2 s na górze', days: EVERY, more: 'Robisz 3 razy po 15: przejdź na jedną nogę.', muscles: ['gluteus-maximus', 'biceps-femoris', 'semitendinosus'], how: ['Połóż się, stopy blisko pośladków.', 'Unieś biodra, aż tułów i uda są w jednej linii.', 'Opuszczaj powoli.'] },
   { id: 'mostek-jedna', name: 'Mostek na jednej nodze', area: 'biodro', cue: 'Biodra równo', sets: 3, reps: 8, each: true, slow: '2 s na górze', days: EVERY, more: 'Robisz 3 razy po 12 równo: połóż na biodrach ciężar.', muscles: ['gluteus-maximus', 'biceps-femoris', 'semitendinosus'], how: ['Zacznij jak zwykły mostek.', 'Unieś jedną stopę, zanim podniesiesz biodra.', 'Miednica nie skręca się na bok.'] },
-  { id: 'noga-w-bok', name: 'Unoszenie nogi w bok', area: 'biodro', cue: 'Noga lekko z tyłu, palce do przodu', bad: 'noga-w-bok-zle', wrong: 'Biodro przetacza się do tyłu, a noga idzie do przodu.', sets: 3, reps: 12, each: true, slow: '3 s w dół', days: EVERY, more: 'Robisz 3 razy po 15: załóż gumę nad kolana.', muscles: ['gluteus-medius', 'gluteus-minimus'], how: ['Połóż się na zdrowym boku.', 'Unieś prostą nogę najwyżej do wysokości barku.', 'Pracować ma bok pośladka, nie przód biodra.'] },
+  { id: 'noga-w-bok', name: 'Unoszenie nogi w bok', area: 'biodro', cue: 'Noga lekko z tyłu, palce do przodu', bad: 'noga-w-bok-zle', wrong: 'Biodro przetacza się do tyłu, a noga idzie do przodu.', sets: 3, reps: 12, each: true, slow: '3 s w dół', days: EVERY, more: 'Robisz 3 razy po 15: załóż gumę nad kolana.', muscles: ['gluteus-medius', 'gluteus-minimus'], how: ['Połóż się na boku, ćwiczona noga u góry.', 'Unieś prostą nogę najwyżej do wysokości barku.', 'Pracować ma bok pośladka, nie przód biodra.'] },
   { id: 'rownowaga', name: 'Stanie na jednej nodze', area: 'biodro', cue: 'Miednica równo, kolano miękkie', bad: 'rownowaga-zle', wrong: 'Miednica opada, a tułów przechyla się na bok.', sets: 3, sec: 30, each: true, days: DAILY, more: 'Stoisz 30 sekund spokojnie: zamknij oczy albo stań na poduszce.', muscles: ['gluteus-medius', 'gluteus-minimus', 'fibulares'], how: ['Stań przy ścianie, żeby móc się podeprzeć.', 'Unieś jedną stopę.', 'Rób to choćby przy myciu zębów.'] },
   { id: 'pilka-kolana', name: 'Ściskanie piłki kolanami', area: 'biodro', cue: 'Ściskaj równo, bez szarpania', sets: 4, reps: 5, slow: 'trzymaj 5 s', days: DAILY, more: 'Mocny ścisk nie boli: przejdź do gumy.', muscles: ['adductores'], gear: 'Piłka lub zwinięty ręcznik', how: ['Połóż się, kolana zgięte.', 'Włóż piłkę między kolana.', 'Ściskaj tak mocno, żeby ból nie przekroczył 3/10.'] },
   { id: 'guma-do-srodka', name: 'Ściąganie nogi z gumą', area: 'biodro', cue: 'Puszczaj powoli', sets: 3, reps: 12, each: true, slow: '3 s z powrotem', days: EVERY, more: 'Robisz 3 razy po 15: weź mocniejszą gumę.', muscles: ['adductores'], gear: 'Guma', how: ['Zaczep gumę nisko z boku i załóż ją na kostkę.', 'Ściągnij nogę do środka.', 'Tułów stoi prosto.'] },
@@ -92,8 +92,8 @@ const plan = (next: string) => (...s: string[][]): Stage[] => s.map((ex, i) => (
 const p = plan(NEXT), sc = plan(SLOW);
 export const PLANS: Record<string, Stage[]> = {
   'k-rzepkowo-udowy': p(['siad-sciana', 'noga-w-bok', 'przysiad'], ['mostek-jedna', 'przysiad-jedna'], ['zejscie-ze-stopnia']),
-  'k-itb': p(['noga-w-bok', 'mostek'], ['rownowaga', 'przysiad-jedna'], ['skoki', 'skoki-jedna']),
-  'k-wiezadlo-rzepki': sc(['siad-sciana'], ['przysiad', 'wyprost-kolana'], ['skoki', 'skoki-jedna']),
+  'k-itb': p(['noga-w-bok', 'mostek'], ['przysiad-jedna', 'wspiecia-jedna', 'rownowaga'], ['skoki', 'skoki-jedna']),
+  'k-wiezadlo-rzepki': sc(['siad-sciana'], ['przysiad', 'wyprost-kolana', 'wspiecia-jedna'], ['skoki', 'skoki-jedna']),
   'k-sciegno-czworoglowego': sc(['siad-sciana'], ['przysiad', 'wyprost-kolana']),
   'k-gesia-stopka': p(['mostek', 'pilka-kolana', 'rozciaganie-tylu-uda'], ['martwy-ciag']),
   'k-lakotka': p(['siad-sciana', 'mostek'], ['przysiad', 'rownowaga'], ['zejscie-ze-stopnia']),
@@ -102,7 +102,7 @@ export const PLANS: Record<string, Stage[]> = {
   'k-sciegno-tyl-kolana': sc(['mostek'], ['mostek-jedna', 'martwy-ciag']),
   'k-hoffa': p(['siad-sciana', 'przysiad']),
   'k-kolano-zwyrodnienie': p(['wstawanie', 'wyprost-kolana', 'mostek'], ['przysiad', 'rownowaga']),
-  'k-osgood': p(['siad-sciana', 'mostek'], ['przysiad'], ['skoki']),
+  'k-osgood': p(['siad-sciana', 'mostek'], ['przysiad', 'wspiecia-jedna'], ['skoki']),
   'k-dwuglowy-naderwanie': p(['mostek'], ['martwy-ciag', 'mostek-jedna'], ['nordyckie']),
   'k-guz-siedzeniowy': sc(['mostek'], ['mostek-jedna'], ['martwy-ciag']),
   'k-czworoglowy-naderwanie': p(['wyprost-kolana', 'siad-sciana'], ['przysiad'], ['przysiad-jedna']),
@@ -133,7 +133,7 @@ export const PLANS: Record<string, Stage[]> = {
   'g-trapez': p(['rece-bokiem', 'wioslowanie']),
   'g-szyja-plywaka': p(['obrot-glowy', 'wioslowanie']),
   'g-szyja-kolarza': p(['izometria-karku', 'broda-siad']),
-  'g-stozek': sc(['bark-na-zewnatrz'], ['wioslowanie', 'rece-bokiem'], ['guma-nad-glowe']),
+  'g-stozek': sc(['bark-na-zewnatrz', 'pompka-sciana'], ['wioslowanie', 'rece-bokiem'], ['guma-nad-glowe']),
   'g-podgrzebieniowy': p(['bark-na-zewnatrz', 'wioslowanie']),
   'g-biceps': sc(['uginanie'], ['bark-na-zewnatrz']),
   'g-zamrozony-bark': p(['wahadlo', 'reka-po-scianie']),

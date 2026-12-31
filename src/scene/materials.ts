@@ -12,7 +12,7 @@ export function makeUniforms(parts: number) {
     uM: { value: v4(MAX_M) }, uMc: { value: v4(MAX_M) }, uMs: { value: new Float32Array(MAX_M) }, uMn: { value: 0 },
     uState: { value: state }, uFocus: { value: 0 }, uFlex: { value: -1 }, uSwell: { value: 0 },   // uFlex: jasność podświetlonego mięśnia, uSwell: o ile metrów pęcznieje
     uTime: { value: 0 }, uOwn: { value: new THREE.Vector2() }, uClip: { value: 0 },   // uClip: pod oknem w skórze rysuje się tylko to, co jest w oknie
-    uB: { value: new Float32Array(BONES * 4) }, uP: { value: new THREE.Vector4() },   // stawy; guzek kostny do podświetlenia (środek, promień)
+    uB: { value: new Float32Array(BONES * 4) }, uP: { value: new THREE.Vector4() }, uPp: { value: -1 },   // stawy; guzek kostny do podświetlenia (środek, promień)
   };
 }
 const BONES = JOINTS.length * 3;
@@ -85,7 +85,7 @@ export function ghostMaterial(u: Uniforms): THREE.MeshStandardMaterial {
 }
 export function boneMaterial(u: Uniforms): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: '#e9dfc8', roughness: 0.62, metalness: 0 });
-  patch(m, u, 'attribute float aPart; attribute float aO; uniform sampler2D uState; varying vec4 vS; varying float vO;', 'vO = aO; vS = texelFetch(uState, ivec2(int(aPart) % 512, int(aPart) / 512), 0); if (vS.b < .1) gl_Position = vec4(3., 3., 3., 1.);', 'varying vec4 vS; varying float vO; uniform vec4 uP;', 'clip(); float bp = uP.w > 0. ? 1. - smoothstep(.72, 1., distance(vB, uP.xyz) / uP.w) : 0.; diffuseColor.rgb = mix(diffuseColor.rgb, vS.r > .8 ? vec3(.05, .42, .37) : vec3(.86, .42, .06), step(.2, vS.r) * .9) * mix(vec3(.40, .33, .26), vec3(1.), smoothstep(.1, .8, vO)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.02, .50, .44), bp * .88);', '0.');
+  patch(m, u, 'attribute float aPart; attribute float aO; uniform sampler2D uState; uniform float uPp; varying vec4 vS; varying float vO; varying float vMine;', 'vO = aO; vMine = uPp < 0. || abs(aPart - uPp) < .5 ? 1. : 0.; vS = texelFetch(uState, ivec2(int(aPart) % 512, int(aPart) / 512), 0); if (vS.b < .1) gl_Position = vec4(3., 3., 3., 1.);', 'varying vec4 vS; varying float vO; varying float vMine; uniform vec4 uP;', 'clip(); float bp = uP.w > 0. && vMine > .5 ? 1. - smoothstep(.72, 1., distance(vB, uP.xyz) / uP.w) : 0.; diffuseColor.rgb = mix(diffuseColor.rgb, vS.r > .8 ? vec3(.05, .42, .37) : vec3(.86, .42, .06), step(.2, vS.r) * .9) * mix(vec3(.40, .33, .26), vec3(1.), smoothstep(.1, .8, vO)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.02, .50, .44), bp * .88);', '0.');
   return m;
 }
 /** Nerwy (żółte) i naczynia (czerwone, niebieskie). */

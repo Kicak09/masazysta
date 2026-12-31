@@ -1,4 +1,4 @@
-import { LIE, PALM, SIDE_WAY, sideMotion, wide } from '../motion/boku';
+import { LIE, SIDE_WAY, sideMotion, wide } from '../motion/boku';
 import { useMemo, useRef, useState } from 'react';
 import { INSTEAD, selfCheck, selfDone, selfFind, selfPlan } from '../data/sobie';
 import type { Motion, Side } from '../types';
@@ -7,9 +7,11 @@ import { ZONES } from '../data/zones';
 import { GEAR_FOR, GEAR_NEVER, GEAR } from '../data/gear';
 import { PRESSURE_SCALE } from '../data/techniques';
 import { outcome } from '../engine/triage';
-import { doseFor, topAt } from '../engine/dawka';
+import { doseFor, oneGo, topAt } from '../engine/dawka';
 import { CLOT_ASK, ClotStop } from '../components/Clot';
-import { isLeg } from '../engine/prowadz';
+import { gentle, isLeg } from '../engine/prowadz';
+import { findLay } from '../motion/szukanie';
+import type { Stage } from '../scene/stage';
 import { CONDITION } from '../data';
 import { useApp, go, uid } from '../hooks/app';
 import { Player, type PStep } from '../components/Player';
@@ -17,7 +19,6 @@ import { Evidence, Fold, Icon, Items, Note, Scale, czas, low } from '../componen
 import { pathTo } from '../engine/szukaj';
 import { scenes, wholeRoute } from '../engine/droga';
 import { checkMotion, MUSCLE_CHECK } from '../motion/checks';
-import { BONE_LAY } from '../data/palec';
 import { J, solve } from '../motion/rig';
 import { selfMotion } from '../motion/sobie';
 import { useStage } from '../hooks/stage';
@@ -38,6 +39,7 @@ const checkFor = (id: string): NonNullable<PStep['check']> => MUSCLE_CHECK[id] =
 /** Sprawdzenie widać na stojącym lub siedzącym modelu, choć osoba leży. */
 const upright = (id: string): boolean => { if (!MUSCLE_CHECK[id]) return false; const s = solve(checkMotion(MUSCLE_CHECK[id]!, [-0.1, 1, 0.1], [0, 0, -1]).pose(0)); return s.p[J.klatka]![1] - s.p[J.miednica]![1] > 0.12; };
 const see = (e: HTMLElement | null) => { e?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+const at3 = (stage: Stage, point: string) => { const p = stage.point(point, 'R'); return { s: v3(p.s), d: v3(p.d) }; };
 const v3 = (v: { x: number; y: number; z: number }): [number, number, number] => [v.x, v.y, v.z];
 type Way = { point: string; side0: Side; from?: string | undefined; cond?: string | undefined };   // cond: problem z „Co boli?”, od niego zależy siła i czas
 export const Guide = (w: Way) => (POINT_MUSCLE[w.point]!.look ? <Look {...w} /> : <Work key={w.point} {...w} />);
@@ -64,13 +66,13 @@ function Work({ point, side0, from, cond }: Way) {
   const mine = useMemo<PStep[]>(() => [
     ...ask, { t: 'Gdzie jest i co robi', pose: m.pose, at: point, d: 0.95, view: 'miesnie', body: <><p>{m.feels}</p>{selfCheck(m) && <p>{selfCheck(m)}</p>}{own && first}</>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
     ...(own && !INSTEAD(m) && !own.id.includes('recznik') ? [{ t: 'Znajdź to miejsce na sobie', pose: 'stoi', at: point, view: 'skora', route: wholeRoute(m, point), label: pt.name, body: <><Items list={pathTo(m, point).map((x) => selfFind(x.t))} num />{own.props?.some((x) => x.kind === 'kulka') && <p>Nie sięgasz tam ręką? Wystarczy, że wiesz, gdzie to jest. Zaraz trafisz w to miejsce piłką.</p>}</> } as PStep] : []),
-    own ? { t: INSTEAD(m) ? 'Na sobie: ruch zamiast ucisku' : 'Pracuj na sobie', pose: 'stoi', at: point, move: own, timer: { sec: dose?.light ? Math.min(plan.sec, dose.sec) : plan.sec, reps: plan.reps, hint: lim(plan.hint) }, first: today, clock: 'top', body: <p>{m.self}</p>, after: <>{whole}<Note tone="warn" title="Omijaj">{m.avoid}{dose && ` ${dose.avoid}`}</Note></> }
+    own ? { t: INSTEAD(m) ? 'Na sobie: ruch zamiast ucisku' : 'Pracuj na sobie', pose: 'stoi', at: point, move: own, timer: { ...(c ? oneGo(m.id, dose?.light ? Math.min(plan.sec, dose.sec) : plan.sec, plan.reps) : { sec: plan.sec, reps: plan.reps }), hint: lim(plan.hint) }, first: today, clock: 'top', body: <p>{m.self}</p>, after: <>{whole}<Note tone="warn" title="Omijaj">{m.avoid}{dose && ` ${dose.avoid}`}</Note></> }
       : { t: 'Na sobie: nie uciskaj', pose: m.pose, at: point, view: 'miesnie', body: <><p>{m.self}</p><Note tone="warn" title="Dlaczego">{m.avoid}</Note></> },
   ], [m, point, own, clot, before, c]); // eslint-disable-line
   const neck = m.id === 'suboccipitales';
   const steps = useMemo<PStep[]>(() => [
     ...ask, { t: LIE(m.id)?.t ?? 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, ...(lies ? { move: wide(lies) } : {}), body: <><p>{lies ? LIE(m.id)!.p : m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p>{first}</> },
-    ...find.map((g, i): PStep => { const up = !lies && !neck && i === 0 && g.route.legs.some((l) => l.to.k === 'kosc' && l.to.id === 'c7'); return ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, ...(PALM(m.id) ? { lay: 'dlon-w-gore' as const } : lies ? { lay: wide(lies) } : neck ? { lay: 'kark-w-dol' as const } : up ? { lay: BONE_LAY.c7! } : {}), body: <>{g.t.map((x) => <p key={x}>{x}</p>)}{neck && i === 0 && <p className="text-base text-mute">Osoba dalej leży na plecach. Tu siedzi tylko po to, żeby było widać kark.</p>}{up && <p className="text-base text-mute">Kręgi najłatwiej policzyć na siedząco. Potem osoba kładzie się na brzuchu.</p>}</> } as PStep); }),
+    ...find.map((g, i): PStep => { const up = !lies && !neck && i === 0 && g.route.legs.some((l) => l.to.k === 'kosc' && l.to.id === 'c7'), lay = stage ? findLay(m, g.route, i, at3(stage, point)) : undefined; return ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, ...(lay ? { lay } : {}), body: <>{g.t.map((x) => <p key={x}>{gentle(x, c)}</p>)}{neck && i === 0 && <p className="text-base text-mute">Osoba dalej leży na plecach. Tu siedzi tylko po to, żeby było widać kark.</p>}{up && <p className="text-base text-mute">Kręgi najłatwiej policzyć na siedząco. Potem osoba kładzie się na brzuchu.</p>}</> } as PStep); }),
     { t: 'Upewnij się, że to ten', pose: m.pose, at: point, d: 0.8, view: 'miesnie', label: m.pl, body: <><p>{m.check}</p>{upright(m.id) && <p className="text-base text-mute">Osoba robi ten ruch tam, gdzie leży. Model stoi lub siedzi, żeby było widać cały mięsień.</p>}</>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
     { t: 'Pracuj', pose: m.pose, at: point, d: 0.9, ...(lies && !(dose && dose.grip !== m.grip) ? { move: lies } : { hands: { grip: dose?.grip ?? m.grip, motion: dose?.motion ?? m.motion } }), timer: { sec: dose?.sec ?? m.sec, reps: dose?.reps ?? m.reps, hint: neck ? UNDER : lim(HINT[m.motion]) }, first: today, clock: 'top', body: <p>{dose?.press ?? m.press}</p>, after: <>{whole}<Note tone="warn" title="Omijaj">{m.avoid}{dose && ` ${dose.avoid}`}</Note>
       <div><Fold title="Ile siły?"><p className="mb-2 font-semibold">W tym miejscu najwyżej {top} na 10.</p><ul className="space-y-2">{PRESSURE_SCALE.filter((p) => parseInt(p.v) <= top).map((p) => <li key={p.v}><b className="num">{p.v}</b> <b>{p.t}.</b> {p.d}</li>)}</ul></Fold>{zones.length > 0 && <Fold title="Co leży obok">{zones.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</div></> },

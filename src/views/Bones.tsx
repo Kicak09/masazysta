@@ -22,8 +22,8 @@ export function Bones() { const [pro, setPro] = usePro(); return <Page title="Zn
   {BONE_AREAS.map((a) => <div key={a.id}><h2 className="mt-6 mb-2 text-xl">{a.name}</h2><Card>{BONES.filter((b) => b.area === a.id).map((b) => <Row key={b.id} href={`/kosci/${b.id}`} title={pro ? b.pro ?? b.name : b.name} {...(b.pro ? { sub: pro ? b.name : b.pro } : {})} />)}</Card></div>)}</Page>; }
 
 const MID = new Set(['c7', 'c2', 'th7', 'l4', 'krzyzowa', 'ogonowa', 'potylica', 'wciecie-mostka', 'kat-mostka', 'mostek', 'mieczykowaty', 'lonowa']);
-export function BoneGuide({ id }: { id: string }) {
-  const b = BONE[id]!, list = useMemo(() => BONES.filter((x) => x.area === b.area), [b]); const n = list.findIndex((x) => x.id === id), next: Bone = list[(n + 1) % list.length]!; const [side, setSide] = useState<Side>('R'), [pro, setPro] = usePro(), title = pro ? b.pro ?? b.name : b.name;
+export function BoneGuide({ id, named }: { id: string; named?: boolean }) {
+  const b = BONE[id]!, list = useMemo(() => BONES.filter((x) => x.area === b.area), [b]); const n = list.findIndex((x) => x.id === id), next: Bone = list[(n + 1) % list.length]!; const [side, setSide] = useState<Side>('R'), [pro0, setPro] = usePro(), [mine, setMine] = useState(!!named), pro = mine || pro0, title = pro ? b.pro ?? b.name : b.name;
   const steps = useMemo<PStep[]>(() => {
     const s0 = { pose: b.pose, at: id, bone: id, route: to(id), label: title, ...(BONE_LAY[id] ? { lay: BONE_LAY[id] } : {}) };
     return [
@@ -32,7 +32,7 @@ export function BoneGuide({ id }: { id: string }) {
       ...(b.move ? [{ t: 'Sprawdź ruchem', pose: b.pose, at: id, bone: id, view: 'kosci' as const, d: 0.85, check: { kind: b.move[0], say: ['Osoba rusza', 'Powrót'] as [string, string] }, tags: b.tags ?? [[id, title]] as [string, string][], ...(b.tendon ? { tendon: b.tendon } : {}), body: <><p>{b.move[1]}</p><p><b>Po co Ci to.</b> {b.why}</p></> }] : []),
     ];
   }, [b, id, title]);
-  return <Player id={`kosc-${id}`} title={(pro ? b.name : b.pro) ?? 'Znajdź kość palcem'} sub={<><p className="lat">{b.lat}</p>{b.pro && <Names pro={pro} on={setPro} />}</>} steps={steps} side={side} onSide={setSide} {...(MID.has(id) ? { mid: true } : {})} back={{ href: '/kosci', label: 'Kości' }} next={{ href: `/kosci/${next.id}`, label: 'Następna' }} />;
+  return <Player id={`kosc-${id}`} title={(pro ? b.name : b.pro) ?? 'Znajdź kość palcem'} sub={<><p className="lat">{b.lat}</p>{b.pro && <Names pro={pro} on={(v) => { setMine(false); setPro(v); }} />}</>} steps={steps} side={side} onSide={setSide} {...(MID.has(id) ? { mid: true } : {})} back={{ href: '/kosci', label: 'Kości' }} next={{ href: `/kosci/${next.id}`, label: 'Następna' }} />;
 }
 
 /** Liczenie kolców: palec zjeżdża z jednego na drugi. */
@@ -40,7 +40,7 @@ export function CountSpine() {
   const { stage } = useStage(); const [n, setN] = useState(5), [was, setWas] = useState(4), [view, setView] = useState<View>('skora'); const v = SPINE[n]!;
   const go = (k: number) => { const x = Math.max(0, Math.min(SPINE.length - 1, k)); if (x === n) return; setWas(n); setN(x); };
   useEffect(() => { if (!stage) return; const from = SPINE[Math.abs(was - n) === 1 ? was : Math.max(0, n - 1)]!; const near = [n - 1, n, n + 1].filter((i) => SPINE[i]);
-    stage.set({ ...BARE, pose: 'stoi', layer: view === 'skora' ? 0 : view === 'miesnie' ? 1 : 4, labels: near.map((i) => ({ at: stage.land(SPINE[i]!.id, 'R', view === 'kosci'), text: SPINE[i]!.name, ...(i === n ? { tone: 'ok' as const } : {}) })), trace: { id: `kreg-${from.id}-${v.id}`, side: 'R', route: { from: from.id === v.id ? null : { k: 'kosc', id: from.id }, legs: [{ to: { k: 'kosc', id: v.id } }] } } }); stage.restart();
+    stage.set({ ...BARE, pose: 'stoi', layer: view === 'skora' ? 0 : view === 'miesnie' ? 1 : 4, labels: near.map((i) => ({ at: stage.land(SPINE[i]!.id, 'R', view === 'kosci'), text: SPINE[i]!.name, col: true as const, ...(i === n ? { tone: 'ok' as const } : {}) })), trace: { id: `kreg-${from.id}-${v.id}`, side: 'R', route: { from: from.id === v.id ? null : { k: 'kosc', id: from.id }, legs: [{ to: { k: 'kosc', id: v.id } }] } } }); stage.restart();
   }, [stage, n, view]); // eslint-disable-line
   useEffect(() => { if (!stage) return; const q = stage.boneAt(v.id, 'R'); stage.look({ at: q.at, d: 0.6, az: 162, el: 6 }); }, [stage, n]); // eslint-disable-line
   return <><Tools back={{ href: '/kosci', label: 'Kości' }} views={['skora', 'miesnie', 'kosci']} view={view} onView={setView} motion />

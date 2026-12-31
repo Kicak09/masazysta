@@ -14,7 +14,7 @@ export const MUSCLES_DOL: Muscle[] = [
     grip: 'opuszki', motion: 'ucisk',
     find: [
       { t: 'Znajdź kolec biodrowy przedni: twardy guzek z przodu miednicy, na końcu grzebienia biodrowego.', on: 'kolec-przedni' },
-      { t: 'Idź od niego w stronę środka brzucha na szerokość dwóch, trzech palców.' },
+      { t: 'Idź od niego w stronę środka brzucha na szerokość dwóch palców.' },
       { t: 'Zegnij palce i zahacz opuszki za krawędź kości, jakby zaglądały do środka miski. Mięsień wyściela wewnętrzną ścianę miednicy.' },
     ],
     check: 'Poproś o uniesienie kolana o centymetr: mięsień napnie się pod opuszkami. Potem poproś o lekkie uniesienie głowy: wtedy pracuje ściana brzucha, a biodrowy ma zostać miękki. Coś się napięło? Jesteś za blisko środka brzucha.',
@@ -161,7 +161,7 @@ export const MUSCLES_DOL: Muscle[] = [
     find: [
       { t: 'Znajdź kolec biodrowy przedni, twardy guzek z przodu miednicy.', on: 'kolec-przedni' },
       { t: 'Znajdź krętarz, twardą kość z boku biodra.', on: 'kretarz' },
-      { t: 'Idź od kolca w stronę krętarza. Po około trzech palcach, na zewnątrz i trochę poniżej kolca, trafisz na wałeczek mięśnia.' },
+      { t: 'Wróć na kolec i idź w stronę krętarza. Po czterech palcach w dół i na zewnątrz trafisz na środek mięśnia: miękki wałek, który da się przetoczyć pod palcem.', z: 'kolec-przedni' },
     ],
     check: 'Poproś o skręcenie wyprostowanej nogi do środka i uniesienie jej o kilka centymetrów: mięsień wyskoczy pod palcami.',
     press: 'Luźna pięść, kostki płasko. Oprzyj ciężar skośnie, w głąb i do środka, w stronę biodra. Zostań na mięśniu i na jego dolnym końcu, nie schodź na pasmo z boku uda. Ból do 5/10.',
@@ -215,7 +215,7 @@ export const MUSCLES_DOL: Muscle[] = [
       { t: 'Znajdź górny brzeg rzepki. Punkt drugi leży trzy palce nad nim, od zewnętrznej strony.', on: 'rzepka', to: [[-100, -148, 452]], pt: [1] },
     ],
     check: 'Poproś o wyprostowanie kolana i napięcie uda: bok uda twardnieje pod ręką.',
-    press: 'Połóż przedramię płasko na boku uda i naciskaj w stronę kości udowej. Jedź powoli od kolana ku biodru. Pracujesz na mięśniu pod pasmem, nie próbujesz pasma rozciągnąć. Ból do 5/10.',
+    press: 'Połóż przedramię płasko na boku uda i naciskaj w stronę kości udowej. Jedź powoli w górę, ku biodru. Pracujesz na mięśniu pod pasmem, nie próbujesz pasma rozciągnąć. Ból do 5/10.',
     sec: 60, reps: 3,
     done: [STALY, 'Bok uda jest bardziej miękki pod przedramieniem.'],
     retest: 'Przysiad do wygodnej głębokości albo zejście ze stopnia: porównaj ból z boku kolana.',

@@ -25,7 +25,7 @@ export interface Muscle {
   points: MusclePoint[];                                     // id zgodne z public/model/points.json
   grip: Grip; motion: Motion;
   /** Droga palców od łatwego punktu kostnego do mięśnia. `on` to punkt kostny z points.json (kosci). */
-  find: { t: string; od?: [number, number, number]; on?: string; to?: ([number, number, number] | 'cel')[]; pt?: number[] }[];   // `to`: miejsca po drodze w mm atlasu (strona prawa), 'cel' to sam punkt; `pt`: krok tylko dla tych punktów; `od`: skąd palec rusza na samym początku
+  find: { t: string; od?: [number, number, number]; on?: string; z?: string; to?: ([number, number, number] | 'cel')[]; pt?: number[] }[];   // `to`: miejsca po drodze w mm atlasu (strona prawa), 'cel' to sam punkt; `pt`: krok tylko dla tych punktów; `od`: skąd palec rusza na samym początku; `z`: palec wraca najpierw na tę kość
   /** Ruch, po którym poznasz, że masz pod palcem właśnie ten mięsień. */
   check: string;
   press: string;                                             // jak i w którą stronę naciskać
@@ -106,7 +106,7 @@ export interface Technique {
   demo: { point: string; grip: Grip; motion: Motion; pose: Pose; cross?: true };   // cross: skrzyżowane ręce
 }
 export interface Zone { id: string; name: string; what: string; harm: string; instead: string }
-export interface RoutineStep { name: string; sub?: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
+export interface RoutineStep { name: string; sub?: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; mid?: true; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
 export interface Routine { id: string; sport: Sport | null; who: 'sam' | 'para'; name: string; claim: string; need: string[]; ask: string[]; steps: RoutineStep[] }
 export type GearId = 'pistolet' | 'pilka' | 'walek' | 'banki' | 'noze' | 'hak' | 'olejek' | 'cieplo' | 'zimno' | 'tasma' | 'klin' | 'mata' | 'orbita' | 'kompresja' | 'tens' | 'pas';
 export interface Gear {

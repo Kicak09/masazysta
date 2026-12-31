@@ -8,11 +8,16 @@ export const topOf = (press: string): number => Math.max(...[...press.matchAll(/
 /** Miejsca, w których wolno mniej niż w reszcie mięśnia: obok leży nerka albo nerw kulszowy. */
 const POINT_TOP: Record<string, number> = { 'czworoboczny-1': 3, 'posladkowy-wielki-2': 3 };
 export const topAt = (m: Muscle, point: string): number => POINT_TOP[point] ?? topOf(m.press);
+/** Chwyty, które obejmują obie strony naraz: strony się tu nie wybiera, a drugi raz nic nie dodaje. */
+export const ONCE = new Set(['suboccipitales', 'semispinalis-capitis', 'temporalis', 'frontalis', 'occipitalis', 'diaphragma', 'rectus-abdominis']);
+/** Czas na jednym miejscu w planie: jedno spokojne podejście. Ten sam na ekranie mięśnia i w prowadzeniu, więc liczby nigdy się nie rozjeżdżają. */
+export const oneGo = (id: string, sec: number, reps: number): { sec: number; reps: number } => { const n = Math.max(1, Math.min(2, reps)); return ONCE.has(id) ? (sec > 120 ? { sec: 120, reps: 2 } : { sec, reps: n }) : { sec: Math.min(90, sec * n), reps: 1 }; };
 /** Jedyny czas podany w planie. Przy kilku różnych czasach obowiązuje czas mięśnia, najwyżej minuta. */
 const secOf = (note: string): number | null => { const l = [...note.matchAll(/(?:(\d+)(?:–\d+)? ?(sekund|s\b))|(minut[ęy] na punkt|po minucie)/gi)].map((m) => (m[1] ? +m[1] : 60)); return new Set(l).size === 1 ? l[0]! : null; };
-export function doseFor(c: Condition, m: Muscle): Dose {
+export function doseFor(c: Condition, m: Muscle): Dose { const d = raw(c, m); return { ...d, ...oneGo(m.id, d.sec, d.reps) }; }
+function raw(c: Condition, m: Muscle): Dose {
   const usual = topOf(m.press), light = c.massage === 'lekko'; const base = { note: c.handsNote, avoid: c.avoid }; if (!light) return { ...base, light, top: usual, sec: m.sec, reps: m.reps, grip: m.grip, motion: m.motion, press: m.press };
-  const said = /(\d)\/10/.exec(c.handsNote), top = Math.min(usual, said ? +said[1]! : 4), told = secOf(c.handsNote), sec = told && (told >= 30 || m.sec <= 30) ? told : Math.min(m.sec, 60), reps = Math.min(m.reps, 2); const go = m.motion === 'wzdluz' ? 'Jedź bardzo wolno i nie dokładaj siły' : m.motion === 'ucisk' ? 'Zatrzymaj się na pierwszym oporze i czekaj' : 'Ruszaj się wolno, bez dokładania siły';
+  const said = /(\d)\/10/.exec(c.handsNote), top = Math.min(usual, said ? +said[1]! : 4), told = secOf(c.handsNote), sec = told && (told >= 30 || m.sec <= 30) ? told : Math.min(m.sec, 60), reps = told ? 1 : Math.min(m.reps, 2); const go = m.motion === 'wzdluz' ? 'Jedź bardzo wolno i nie dokładaj siły' : m.motion === 'ucisk' ? 'Zatrzymaj się na pierwszym oporze i czekaj' : 'Ruszaj się wolno, bez dokładania siły';
   if (!STRONG.includes(m.grip)) return { ...base, light, top, sec, reps, grip: m.grip, motion: m.motion, press: usual <= top ? m.press : `Ten sam chwyt, ale połowa zwykłej siły: najwyżej ${top} na 10. ${m.grip === 'szczypta' ? 'Unieś mięsień i tylko go trzymaj' : go}.` };
   const own = /(przedramieniem|pięścią|knykciami|kciuk)/i.test(c.handsNote) && !/(bez|zamiast) (punktowego ucisku )?kciuk/i.test(c.handsNote), palm = /dłoni|szerok/i.test(c.handsNote); const grip: Grip = own ? m.grip : palm ? 'dlon' : 'opuszki';
   return { ...base, light, top, sec, reps, grip, motion: m.motion, press: own ? `Połowa zwykłej siły: najwyżej ${top} na 10. ${go}.` : grip === 'dlon' ? `${m.motion === 'wzdluz' ? 'Połóż całą dłoń i powoli sun nią wzdłuż mięśnia' : m.motion === 'ugniatanie' ? 'Zbieraj mięsień całą dłonią i puszczaj, bardzo wolno' : 'Połóż całą dłoń i pozwól jej spokojnie leżeć'}, najwyżej ${top} na 10. ${go}.` : `Połóż płasko trzy opuszki i naciskaj powoli, najwyżej ${top} na 10. ${go}.` };

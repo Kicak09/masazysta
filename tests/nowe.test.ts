@@ -43,7 +43,7 @@ describe('bezpieczne pytania', () => {
   it('ruch próbny to całe zdanie bez skali i urwanego przecinka', () => { for (const c of CONDITIONS) { const t = retestMove(c.retest); expect(t, c.id).not.toMatch(/0–10|[,:;]\s*$|\s(i|oraz)$/); expect(t.length, c.id).toBeGreaterThan(7); expect(retestMore(c.retest), c.id).not.toMatch(/^[a-ząćęłńóśźż]/); } });
 });
 describe('prowadzony plan', () => {
-  it('miejsce „na końcu” naprawdę jest ostatnie, a obie strony naraz nie wydłużają go dwa razy', () => { for (const c of CONDITIONS.filter((x) => x.urgency === 'sam' && x.hands.length > 1)) { const r = planRoutine(c, c.hands, false, () => true); expect(r.steps.filter((s) => s.point).length, c.id).toBe(c.hands.length); if (/na końcu/i.test(c.handsNote)) expect(r.steps.filter((s) => s.point).at(-1)!.point, c.id).toBe(c.hands.at(-1)); } });
+  it('miejsce „na końcu” naprawdę jest ostatnie, a obie strony naraz nie wydłużają go dwa razy', () => { for (const c of CONDITIONS.filter((x) => x.urgency === 'sam' && x.hands.length > 1)) { const r = planRoutine(c, c.hands, false, () => true); const same = c.hands.filter((p, i) => POINT_MUSCLE[p]!.grip === 'kolyska' && c.hands.findIndex((x) => POINT_MUSCLE[x] === POINT_MUSCLE[p]) < i).length; expect(r.steps.filter((s) => s.point).length, c.id).toBe(c.hands.length - same); if (/na końcu/i.test(c.handsNote)) expect(r.steps.filter((s) => s.point).at(-1)!.point, c.id).toBe(c.hands.at(-1)); } });
   it('sprzęt wypisany raz, na początku', () => { for (const c of CONDITIONS.filter((x) => x.urgency === 'sam')) { const r = planRoutine(c, c.hands, true, () => ({ need: ['piłka'], set: 'Oprzyj się.' })); expect(new Set(r.need).size, c.id).toBe(r.need.length); } });
 });
 describe('nazwy i przyczepy', () => {

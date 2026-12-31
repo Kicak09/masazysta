@@ -6,6 +6,7 @@ import { base, blocked, dirToScene, loadBody, nearestSkin, through, toScene, typ
 import { EMPTY } from './empty';
 import { boneMaterial, ghostMaterial, makeUniforms, MAX_M, muscleMaterial, skinMaterial, vesselMaterial, type Uniforms } from './materials';
 import { Hand, POSES } from './hands';
+import { Own, TO_BODY } from './own';
 import { buildRoom, makeEnvironment, TOP, type Room } from './room';
 import { Rigged } from './rigged';
 import { Props } from './props';
@@ -47,7 +48,7 @@ export class Stage {
   show: Show = { ...EMPTY }; calm = false;
   readonly u: Uniforms; readonly body: BodyData;
   private r: THREE.WebGLRenderer; private world = new THREE.Scene(); private room: Room; private cam = new THREE.PerspectiveCamera(32, 1, 0.02, 30);
-  private man = new THREE.Group(); private skin: THREE.Mesh; private ghost: THREE.Mesh; private muscle: THREE.Mesh; private bone: THREE.Mesh; private vessel: THREE.Mesh; private hands: [Hand, Hand]; private ring: THREE.Group; private arrows = new THREE.Group(); private key: THREE.DirectionalLight;
+  private man = new THREE.Group(); private skin: THREE.Mesh; private ghost: THREE.Mesh; private muscle: THREE.Mesh; private bone: THREE.Mesh; private vessel: THREE.Mesh; private hands: [Hand, Hand]; private own: Own; private held: ReturnType<Own['fit']> extends infer T ? T extends { hold: infer H } ? H | null : never : never = null; private ring: THREE.Group; private arrows = new THREE.Group(); private key: THREE.DirectionalLight;
   private poseFrom: { q: THREE.Quaternion; p: THREE.Vector3 } | null = null; private poseK = 1; private footK = 0;
   private rig: Rigged; private props: Props; private finder: Finder; private traceT = 0; private cut: 'kosc' | 'punkt' | '' = ''; private moveT = 0; private moveNext = false; tempo = 1; onPhase: ((k: number) => void) | null = null;
   private contacts: Contact[] = []; private workT = 0; private press: number | null = null; private pressNow = 0;
@@ -66,7 +67,7 @@ export class Stage {
     this.skin = mesh(body.skin, skinMaterial(this.u), linear(body.skin.col!)); this.ghost = new THREE.Mesh(this.skin.geometry, ghostMaterial(this.u)); this.ghost.frustumCulled = false; this.ghost.renderOrder = 3; this.man.add(this.ghost); this.muscle = mesh(body.muscle, muscleMaterial(this.u)); this.bone = mesh(body.bone, boneMaterial(this.u));
     const vc = new Uint8Array(body.vessel.part.length * 3); body.vessel.part.forEach((p, i) => { const c = { nerw: [220, 165, 40], tetnica: [165, 22, 18], zyla: [40, 62, 130], nerka: [105, 40, 34] }[body.parts[p]!.kind as 'nerw'] ?? [150, 60, 50]; vc.set(c, i * 3); }); this.vessel = mesh(body.vessel, vesselMaterial(this.u), vc);
     this.rig = new Rigged(body, this.u, [{ mesh: this.skin, chunk: body.skin }, { mesh: this.ghost, chunk: body.skin }, { mesh: this.muscle, chunk: body.muscle }, { mesh: this.bone, chunk: body.bone }, { mesh: this.vessel, chunk: body.vessel }]); this.props = new Props(body, this.rig); this.man.add(this.props.group);
-    this.hands = [new Hand(body, false), new Hand(body, true)]; for (const h of this.hands) { h.fade = 0; this.man.add(h.root); }
+    this.hands = [new Hand(body, false), new Hand(body, true)]; for (const h of this.hands) { h.fade = 0; this.man.add(h.root); } this.own = new Own(this.hands);
     this.finder = new Finder(body, (x, side) => this.where(x, side)); this.man.add(this.finder.group);
     this.ring = targetRing(); this.man.add(this.ring, this.arrows); w.add(this.man);
     const key = (this.key = new THREE.DirectionalLight('#fff6ea', 2.3)); key.position.set(1.7, 3.1, -1.5); key.target.position.set(0, 0.75, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); const s = key.shadow.camera; s.left = -1.25; s.right = 1.25; s.top = 1.35; s.bottom = -1.35; s.near = 0.5; s.far = 6; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.012; key.shadow.radius = 5; w.add(key, key.target);
@@ -156,11 +157,12 @@ export class Stage {
   /** Jak głęboko leży cel drogi. */
   private depth(tr: Trace): number { const w = tr.route.legs.at(-1)?.to ?? tr.route.from; return w?.k === 'punkt' ? this.point(w.id, tr.side).g : 0.02; }
   private moving(dt: number): boolean {
-    const m = this.show.move; if (!m) { if (this.rig.on) { this.rig.set(null); this.u.uFlex.value = -1; this.u.uSwell.value = 0; } return false; } const go = !this.paused && !this.calm, step = go ? dt * this.tempo : 0; this.moveT = (this.moveT + step) % m.dur; if (step || this.moveNext || !this.rig.on) { const k = this.moveT / m.dur; this.rig.set(m.pose(k)); this.props.step((v) => this.rig.carry(v), (m.belt ?? 0) * step, m.phase ? (s) => m.phase!(k, s) : undefined, k); const f = m.flex ? m.flex(k) : -1; this.u.uFlex.value = f; this.u.uSwell.value = f < 0 ? 0 : 0.0001 + 0.0035 * f; if (!this.show.trace) this.onPhase?.(k); this.moveNext = false; } return go && !m.still;
+    const m = this.show.move; if (!m) { if (this.rig.on) { this.rig.set(null); this.u.uFlex.value = -1; this.u.uSwell.value = 0; } return false; } const go = !this.paused && !this.calm, step = go ? dt * this.tempo : 0; this.moveT = (this.moveT + step) % m.dur; if (step || this.moveNext || !this.rig.on) { const k = this.moveT / m.dur, own = this.own.fit(m, k); this.held = own?.hold ?? null; this.rig.set(own?.pose ?? m.pose(k)); this.props.step((v) => this.rig.carry(v), (m.belt ?? 0) * step, m.phase ? (s) => m.phase!(k, s) : undefined, k); const f = m.flex ? m.flex(k) : -1; this.u.uFlex.value = f; this.u.uSwell.value = f < 0 ? 0 : 0.0001 + 0.0035 * f; if (!this.show.trace) this.onPhase?.(k); this.moveNext = false; } return go && !m.still;
   }
   /** Dłonie drugiej osoby przy ruchu: jadą razem z miejscem, które trzymają. */
   private helpers(): void {
-    const m = this.show.move; if (!m?.hands || !this.rig.on) return; const k = this.moveT / m.dur;
+    const m = this.show.move, o = this.rig.on && m?.hands ? this.held : null; const mine = [0, 0]; if (o) m!.hands!.forEach((x) => (mine[x.hand === 'L' ? 1 : 0] = 1)); this.u.uOwn.value.set(mine[0]!, mine[1]!); this.hands.forEach((h, i) => (h.own = !!mine[i]));
+    if (!m?.hands || !this.rig.on) return; const k = this.moveT / m.dur; if (o) { m.hands.forEach((x, i) => { const h = this.hands[x.hand === 'L' ? 1 : 0]!, f = o[i]!; h.place(POSES[x.pose], new THREE.Vector3(...f.at), new THREE.Vector3(...f.push), new THREE.Vector3(...f.from)); h.follow(f.arm, TO_BODY); h.fade = 1; }); return; }
     m.hands.forEach((x, i) => { const h = this.hands[(x.hand ?? (i ? 'L' : 'R')) === 'R' ? 0 : 1]!, at = new THREE.Vector3(...x.at).add(new THREE.Vector3(...(x.slide?.(k) ?? [0, 0, 0]))), d = new THREE.Vector3(...x.push).normalize(); const p = this.rig.carry(at), q = this.rig.carry(at.clone().addScaledVector(d, 0.02)).sub(p).normalize(); h.place(POSES[x.pose], p, q, new THREE.Vector3(...x.from).normalize()); h.fade = x.show ? x.show(k) : 1; });
   }
   view3(v: View, cut = false): void { this.look({ at: new THREE.Vector3(...v.at), d: v.d, az: v.az, el: v.el }, cut); }

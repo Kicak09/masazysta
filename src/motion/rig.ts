@@ -24,7 +24,7 @@ const HALF: [string, string][] = [['ramie-pol', 'ramie'], ['lokiec-pol', 'przedr
 export interface LimbPose {
   bark?: { unies?: number; przod?: number; obrot?: number };                        // cały bark: w górę, do przodu, obrót łopatki
   ramie?: { zgiecie?: number; bok?: number; rot?: number };                         // do przodu, w bok, rotacja do środka
-  lokiec?: number; dlon?: { zgiecie?: number; bok?: number; skret?: number }; palce?: number;
+  lokiec?: number; dlon?: { zgiecie?: number; bok?: number; skret?: number; raw?: { arm: Q4; hand: Q4 } }; palce?: number;
   biodro?: { zgiecie?: number; bok?: number; rot?: number };                        // do przodu, w bok (odwiedzenie), rotacja do środka
   kolano?: number; kostka?: { grzbiet?: number; srodek?: number; skret?: number }; palceStopy?: number; // w górę, podeszwa do środka, palce w górę
 }
@@ -42,8 +42,8 @@ export function locals(o: Pose): Q4[] {
   for (const s of ['R', 'L'] as const) {
     const b = o[s] ?? {}, m = s === 'R' ? -1 : 1, set = (n: SideJoint, q: Q4) => { l[J[`${n}.${s}`]] = q; };
     set('obrecz', qs(rz(m * ((b.bark?.unies ?? 0) + (b.bark?.obrot ?? 0))), ry(-m * (b.bark?.przod ?? 0))));
-    set('ramie', qs(rx(-(b.ramie?.zgiecie ?? 0)), rz(m * (b.ramie?.bok ?? 0)), ry(-m * (b.ramie?.rot ?? 0)))); set('przedramie', qs(rx(-(b.lokiec ?? 0)), ry((-m * (b.dlon?.skret ?? 0)) / 2)));   // nawracanie: połowa w przedramieniu, połowa w nadgarstku
-    set('dlon', qs(ry((-m * (b.dlon?.skret ?? 0)) / 2), rx(-(b.dlon?.zgiecie ?? 0)), rz(m * (b.dlon?.bok ?? 0)))); set('palce', rx(-(b.palce ?? 0)));
+    set('ramie', qs(rx(-(b.ramie?.zgiecie ?? 0)), rz(m * (b.ramie?.bok ?? 0)), ry(-m * (b.ramie?.rot ?? 0)))); set('przedramie', qs(rx(-(b.lokiec ?? 0)), b.dlon?.raw?.arm ?? ry((-m * (b.dlon?.skret ?? 0)) / 2)));   // nawracanie: połowa w przedramieniu, połowa w nadgarstku
+    set('dlon', b.dlon?.raw?.hand ?? qs(ry((-m * (b.dlon?.skret ?? 0)) / 2), rx(-(b.dlon?.zgiecie ?? 0)), rz(m * (b.dlon?.bok ?? 0)))); set('palce', rx(-(b.palce ?? 0)));
     set('udo', qs(rx(-(b.biodro?.zgiecie ?? 0)), rz(m * (b.biodro?.bok ?? 0)), ry(-m * (b.biodro?.rot ?? 0)))); set('podudzie', rx(b.kolano ?? 0));
     set('stopa', qs(rx(-(b.kostka?.grzbiet ?? 0)), rz(-m * (b.kostka?.srodek ?? 0)), ry(-m * (b.kostka?.skret ?? 0)))); set('palce-stopy', rx(-(b.palceStopy ?? 0)));
     for (const [h, of] of HALF) set(h as SideJoint, slerp(ID, l[J[`${of}.${s}` as JointId]]!, 0.5));

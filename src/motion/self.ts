@@ -36,6 +36,6 @@ const MAKE: Record<string, () => Motion> = {
   'golen-sobie': () => { const t = tempo([1, 4, 'Jedź w dół mięśnia, tuż obok kości'], [1, 1, 'Zatrzymaj się na tkliwym miejscu'], [0, 3, 'Wracaj bez nacisku'], [0, 0.8, 'Jeszcze raz']); return own('golen-sobie', t, () => fig4({}, 0), [{ pose: 'opuszki', at: P(-106, -109, 320), push: [0.35, 0, -1], from: [-0.2, 0.75, -0.6], hand: 'R', slide: (k) => [0.004 * t.s(k), -0.12 * t.s(k), -0.012 * t.s(k)] }], near(-6, 30, 1.35, [0, 0.62, 0.2])); },
 };
 /** `hands` to dłonie tej samej osoby. */
-function own(id: string, t: ReturnType<typeof tempo>, pose: (s: number) => Pose, hands: Help[], close: ReturnType<typeof near>, props: Prop[] = [CHAIR]): Motion { return { ...clip(`sobie:${id}`, t, pose, { props, views: names(['Z bliska', close], ['Cała postać', shot(-34, 10, 2.9, [0, 0.75, 0.1])]) }), hands }; }
+function own(id: string, t: ReturnType<typeof tempo>, pose: (s: number) => Pose, hands: Help[], close: ReturnType<typeof near>, props: Prop[] = [CHAIR]): Motion { return { ...clip(`sobie:${id}`, t, pose, { props, views: names(['Z bliska', close], ['Cała postać', shot(-34, 10, 2.9, [0, 0.75, 0.1])]) }), hands: hands.map((h) => ({ ...h, own: true })) }; }
 export const SELF_CLIPS = Object.keys(MAKE); const made = new Map<string, Motion>();
 export const selfClip = (id: string): Motion | null => { if (!MAKE[id]) return null; let m = made.get(id); if (!m) made.set(id, (m = MAKE[id]!())); return m; };

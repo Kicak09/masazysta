@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { JOINTS } from '../motion/rig';
+import { J, JOINTS } from '../motion/rig';
 
 export const MAX_C = 4, MAX_M = 24;
 /** Wspólne parametry shaderów: do czterech miejsc nacisku, okno anatomiczne, plamy na skórze, stan struktur. */
@@ -11,7 +11,7 @@ export function makeUniforms(parts: number) {
     uW: { value: new THREE.Vector4() }, uWd: { value: new THREE.Vector4(0, 0, 1, 1) }, // okno: środek, promień; oś, głębokość
     uM: { value: v4(MAX_M) }, uMc: { value: v4(MAX_M) }, uMs: { value: new Float32Array(MAX_M) }, uMn: { value: 0 },
     uState: { value: state }, uFocus: { value: 0 }, uFlex: { value: -1 }, uSwell: { value: 0 },   // uFlex: jasność podświetlonego mięśnia, uSwell: o ile metrów pęcznieje
-    uTime: { value: 0 }, uClip: { value: 0 },   // uClip: pod oknem w skórze rysuje się tylko to, co jest w oknie
+    uTime: { value: 0 }, uOwn: { value: new THREE.Vector2() }, uClip: { value: 0 },   // uClip: pod oknem w skórze rysuje się tylko to, co jest w oknie
     uB: { value: new Float32Array(BONES * 4) }, uP: { value: new THREE.Vector4() },   // stawy; guzek kostny do podświetlenia (środek, promień)
   };
 }
@@ -26,23 +26,25 @@ void rigged(inout vec3 p, inout vec3 n) { vec4 r0 = vec4(0.), r1 = vec4(0.), r2 
 export type Uniforms = ReturnType<typeof makeUniforms>;
 
 const VERT = `${RIG_VERT}
-uniform vec4 uC[${MAX_C}]; uniform vec4 uD[${MAX_C}]; varying vec3 vB;
+uniform vec4 uC[${MAX_C}]; uniform vec4 uD[${MAX_C}]; varying vec3 vB; varying float vH; uniform vec2 uOwn;
 `;
+/** Dłoń ciała znika, gdy pracuje nią dokładny model dłoni. */
+const HIDE = `if (uOwn.x + uOwn.y > 0.) for (int i = 0; i < 4; i++) { int j = int(aJ[i] + .5); if (j == ${J['dlon.R']} || j == ${J['palce.R']}) vH += aW[i] * uOwn.x; if (j == ${J['dlon.L']} || j == ${J['palce.L']}) vH += aW[i] * uOwn.y; }`;
 const PUSH = `
 vB = position;
 for (int i = 0; i < ${MAX_C}; i++) { if (uD[i].w == 0.) continue; vec3 q = position - uC[i].xyz; float r2 = uC[i].w * uC[i].w, f = uD[i].w * exp(-dot(q, q) / r2) * KEEP;
   PUSHED += uD[i].xyz * f; vec3 g = -2. * q / r2 * f; NORMALED -= g * dot(uD[i].xyz, NORMALED) / max(.35, 1. + dot(uD[i].xyz, g)); }
 `;
 const FRAG = `
-varying vec3 vB; uniform float uClip; uniform vec4 uW; uniform vec4 uWd; uniform float uFocus; uniform float uTime;
-void clip() { if (uClip < .5) return; vec3 q = vB - uW.xyz; if (length(q - uWd.xyz * dot(q, uWd.xyz)) > uW.w + .045) discard; }
+varying vec3 vB; varying float vH; uniform float uClip; uniform vec4 uW; uniform vec4 uWd; uniform float uFocus; uniform float uTime;
+void clip() { if (vH > .5) discard; if (uClip < .5) return; vec3 q = vB - uW.xyz; if (length(q - uWd.xyz * dot(q, uWd.xyz)) > uW.w + .045) discard; }
 float win() { vec3 q = vB - uW.xyz; float a = dot(q, uWd.xyz); if (uW.w <= 0. || a > uWd.w || a < -.04) return 9.; return length(q - uWd.xyz * a) - uW.w; }
 `;
 function patch(m: THREE.MeshStandardMaterial, u: Uniforms, vp: string, vb: string, fp: string, fb: string, keep: string, after = ''): void {
   const key = vp + vb + fp + fb + keep + after; m.customProgramCacheKey = () => key;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = VERT + vp + '\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvec3 pushed = vec3(0.); { ${PUSH.replaceAll('PUSHED', 'pushed').replaceAll('NORMALED', 'objectNormal').replaceAll('KEEP', keep)} }\n#ifdef RIG\nvec3 rp = position + pushed; rigged(rp, objectNormal); pushed = rp - position;\n#endif`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += pushed;').replace('#include <project_vertex>', `#include <project_vertex>\n${vb}`);
+    s.vertexShader = VERT + vp + '\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvec3 pushed = vec3(0.); { ${PUSH.replaceAll('PUSHED', 'pushed').replaceAll('NORMALED', 'objectNormal').replaceAll('KEEP', keep)} }\nvH = 0.;\n#ifdef RIG\n${HIDE}\nvec3 rp = position + pushed; rigged(rp, objectNormal); pushed = rp - position;\n#endif`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += pushed;').replace('#include <project_vertex>', `#include <project_vertex>\n${vb}`);
     s.fragmentShader = FRAG + fp + '\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${fb}`).replace('#include <opaque_fragment>', `${after}\n#include <opaque_fragment>`);
   };
 }
@@ -50,7 +52,7 @@ function patch(m: THREE.MeshStandardMaterial, u: Uniforms, vp: string, vb: strin
 export function skinMaterial(u: Uniforms): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, metalness: 0 });
   patch(m, u, '', '', `uniform vec4 uM[${MAX_M}]; uniform vec4 uMc[${MAX_M}]; uniform float uMs[${MAX_M}]; uniform int uMn;`, `
-    float ww = win(); if (ww < 0.) discard;
+    float ww = win(); if (ww < 0. || vH > .5) discard;
     for (int i = 0; i < ${MAX_M}; i++) { if (i >= uMn) break; float k = distance(vB, uM[i].xyz) / uM[i].w; if (k > 1.15) continue; vec3 c = uMc[i].rgb; float a = uMc[i].a;
       if (uMs[i] < .5) diffuseColor.rgb = mix(diffuseColor.rgb, c, a * (1. - smoothstep(.15, 1., k)));
       else if (uMs[i] > 2.5) diffuseColor.rgb = mix(diffuseColor.rgb, c, a * (1. - smoothstep(.5, 1., k)));
@@ -95,13 +97,13 @@ export function vesselMaterial(u: Uniforms): THREE.MeshStandardMaterial {
 /** Dłonie terapeuty: jasne, żeby nie myliły się z ciałem. Koniec ramienia znika w punktach. */
 export function handMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: '#e4ebe8', roughness: 0.55, metalness: 0, side: THREE.DoubleSide });
-  m.userData.fade = { value: 1 }; m.customProgramCacheKey = () => 'dlon';
+  m.userData.fade = { value: 1 }; m.userData.own = { value: 0 }; m.customProgramCacheKey = () => 'dlon';
   m.onBeforeCompile = (s) => {
-    s.uniforms.uFade = m.userData.fade as { value: number };
+    s.uniforms.uFade = m.userData.fade as { value: number }; s.uniforms.uMine = m.userData.own as { value: number };
     s.vertexShader = 'varying float vY;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = position.y;');
-    s.fragmentShader = 'varying float vY; uniform float uFade;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      float al = uFade * smoothstep(-.335, -.235, vY); vec2 cell = floor(gl_FragCoord.xy); if (al < .999 && fract(52.9829189 * fract(dot(cell, vec2(.06711056, .00583715)))) >= al) discard;`)
-      .replace('#include <opaque_fragment>', 'outgoingLight += vec3(.05, .16, .15) * pow(1. - saturate(dot(normalize(vViewPosition), normal)), 2.);\n#include <opaque_fragment>');
+    s.fragmentShader = 'varying float vY; uniform float uFade; uniform float uMine;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      if (uMine > .5 && vY < -.03) discard; float al = uFade * (uMine > .5 ? 1. : smoothstep(-.335, -.235, vY)); vec2 cell = floor(gl_FragCoord.xy); if (al < .999 && fract(52.9829189 * fract(dot(cell, vec2(.06711056, .00583715)))) >= al) discard;`)
+      .replace('#include <opaque_fragment>', 'outgoingLight += (uMine > .5 ? diffuseColor.rgb * vec3(.26, .11, .08) : vec3(.05, .16, .15)) * pow(1. - saturate(dot(normalize(vViewPosition), normal)), 2.);\n#include <opaque_fragment>');
   };
   return m;
 }

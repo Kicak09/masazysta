@@ -1,0 +1,53 @@
+import * as THREE from 'three';
+import { add, dot, inv, len, qm, sub, turn, unit, type Q4, type V3 } from '../motion/math';
+import { armTo, influence, J, JOINTS, carry, REST, solve, type Limb, type Pose, type Solved } from '../motion/rig';
+import type { Help, Motion } from '../motion/types';
+import { POSES, type Hand } from './hands';
+
+/**
+ * Praca na sobie: dłoń należy do osoby na modelu. Palce ustawia dokładny model dłoni, a ramię i przedramię ciała dochodzą do jej nadgarstka.
+ * Dłoń samego ciała jest wtedy ukryta, bo w tym samym miejscu leży ta dokładna.
+ */
+/** Obrót z układu modelu dłoni do dłoni ciała w staniu, dopasowany do siatki (średni błąd 1,8 mm). */
+export const TO_BODY = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(-0.9808, -0.1355, -0.14, 0, 0.0924, -0.9561, 0.2781, 0, -0.1716, 0.2598, 0.9503, 0, 0, 0, 0, 1)).invert();
+const f = new Float32Array(JOINTS.length); const vec = (v: V3) => new THREE.Vector3(...v), arr = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
+/** Miejsce na skórze po ułożeniu, z udziałem wszystkich stawów. */
+export function skinAt(s: Solved, v: V3): V3 { influence(v[0], v[1], v[2], f); let o: V3 = [0, 0, 0], n = 0; f.forEach((w, j) => { if (w > 0) { const c = carry(s, j, v); n += w; o = add(o, [c[0] * w, c[1] * w, c[2] * w]); } }); return n ? [o[0] / n, o[1] / n, o[2] / n] : v; }
+const lean = (p: Pose, a: number): Pose => (a ? { ...p, ledzwie: add(p.ledzwie ?? [0, 0, 0], [a * 0.45, 0, 0]), klatka: add(p.klatka ?? [0, 0, 0], [a * 0.4, 0, 0]), szyja: add(p.szyja ?? [0, 0, 0], [a * 0.15, 0, 0]) } : p);
+/** Oś długa przedramienia: wokół niej dłoń się obraca, a nadgarstek zostaje na miejscu. */
+const AXIS = Object.fromEntries((['R', 'L'] as const).map((s) => [s, unit(sub(REST[J[`przedramie.${s}`]]!, REST[J[`dlon.${s}`]]!))])) as Record<Limb, V3>;
+const NONE: V3 = [0, 0, 0];
+/** Dłoń może wejść trochę skosem, jeśli dzięki temu nadgarstek jest prosty. */
+const TILTS: V3[] = [[0.6, 0, 0], [-0.6, 0, 0], [0, 0.6, 0], [0, -0.6, 0], [0, 0, 0.6], [0, 0, -0.6], [0, 0.8, 0.5], [0, -0.8, 0.5], [0, 0.8, -0.5], [0, -0.8, -0.5]];
+/** Jaka część obrotu dłoni dzieje się w przedramieniu, a nie w samym nadgarstku. */
+const SHARE = 0.65;
+interface Fit { pose: Pose; arm: Q4; at: V3; push: V3; from: V3; miss: number; bend: number; twist: number; score: number }
+const REACH = len(sub(REST[J['ramie.R']]!, REST[J['przedramie.R']]!)) + len(sub(REST[J['przedramie.R']]!, REST[J['dlon.R']]!));
+export class Own {
+  private plans = new WeakMap<Motion, { lean: number; out: number[]; tilt: V3[]; ok: boolean; miss: number }>();
+  constructor(private hands: [Hand, Hand]) {}
+  private arm(p0: Pose, x: Help, k: number, out: number, tilt: V3 = NONE, more = 0): Fit {
+    const side: Limb = x.hand === 'L' ? 'L' : 'R', p: Pose = more ? { ...p0, [side]: { ...p0[side], bark: { ...p0[side]?.bark, przod: (p0[side]?.bark?.przod ?? 0) + more } } } : p0, m = side === 'R' ? -1 : 1, h = this.hands[side === 'R' ? 0 : 1], s = solve(p); const rest = add(x.at, x.slide?.(k) ?? [0, 0, 0]), n = unit(add(unit(x.push), tilt)), at = skinAt(s, rest), push = unit(sub(skinAt(s, add(rest, [n[0] * 0.02, n[1] * 0.02, n[2] * 0.02])), at));
+    const sh = s.p[J[`ramie.${side}`]]!; let from = unit(x.from), limb = p[side] ?? {}, miss = 0, r = s; const put = () => h.place(POSES[x.pose], vec(at), vec(push), vec(from));
+    for (let i = 0; i < 4; i++) { put(); const w = arr(h.wrist); miss = Math.max(0, len(sub(w, sh)) - REACH * 0.985); const a = armTo(s, side, w, out); limb = { ...p[side], ramie: a.ramie, lokiec: a.lokiec, dlon: {} }; r = solve({ ...p, [side]: limb }); from = unit(sub(r.p[J[`przedramie.${side}`]]!, at)); }
+    if (miss > 0.002 && more < 24) return this.arm(p0, x, k, out, tilt, more + 12);
+    put(); const want = h.palm(TO_BODY), fore = r.q[J[`przedramie.${side}`]]!, R = qm(inv(fore), want); const u = AXIS[side], ux: V3 = [R[0], R[1], R[2]]; let t = 2 * Math.atan2(dot(ux, u), R[3]); if (t > Math.PI) t -= 2 * Math.PI; if (t < -Math.PI) t += 2 * Math.PI; const a2 = (t * SHARE) / 2, share: Q4 = [u[0] * Math.sin(a2), u[1] * Math.sin(a2), u[2] * Math.sin(a2), Math.cos(a2)], arm = qm(fore, share);
+    const y = dot(turn(R, u), u), bend = (Math.acos(Math.max(-1, Math.min(1, y))) * 180) / Math.PI, twist = Math.abs(t * 180) / Math.PI; const c = J.klatka, e = turn(inv(r.q[c]!), sub(r.p[J[`przedramie.${side}`]]!, r.p[c]!)), inside = Math.abs(e[0]) < 0.19 && e[1] < 0.25 && e[2] > -0.1 && e[2] < 0.13 ? 80 : 0;
+    // Łokieć zostaje po swojej stronie, przed plecami i niezbyt wysoko: wyżej bark wygląda nienaturalnie, a z tyłu nikt tak nie sięga.
+    const side0 = arr(vec(turn(inv(s.q[c]!), sub(at, s.p[c]!)))), cross = Math.max(0, (side0[0] * m > -0.02 ? 0.13 : -0.02) - e[0] * m) * 300, behind = Math.max(0, -0.06 - e[2]) * (side0[2] < 0 && Math.abs(side0[0]) < 0.13 ? 60 : 500), high = Math.max(0, e[1] - 0.06) * 170; const wild = cross + behind + high;
+    return { pose: { ...p, [side]: { ...limb, dlon: { raw: { arm: share, hand: qm(inv(arm), want) as Q4 } } } }, arm, at, push, from, miss, bend, twist, score: bend + Math.max(0, twist - 110) * 0.6 + inside + wild };
+  }
+  /** Raz na ruch: o ile pochylić tułów i gdzie trzymać łokieć, żeby ręka sięgała, a nadgarstek był prosty. */
+  private plan(m: Motion): { lean: number; out: number[]; tilt: V3[]; ok: boolean; miss: number } {
+    const had = this.plans.get(m); if (had) return had; const ks = [0.05, 0.2, 0.35, 0.5, 0.65, 0.8], hs = m.hands!; const up = turn(m.pose(0).q ?? [0, 0, 0, 1], [0, 1, 0])[1] > 0.6; let a = 0, miss = 9;
+    for (; ; a += 6) { miss = 0; for (const x of hs) for (const k of ks) if (!x.show || x.show(k) > 0.5) miss = Math.max(miss, this.arm(lean(m.pose(k), a), x, k, 30).miss); if (miss < 0.004 || !up || a >= 72) break; }
+    const tilt = hs.map(() => NONE); const out = hs.map((x, i) => {
+      let best = 30, low = 1e9; const seek = (t: V3, step: number, cost: number) => { for (let o = -60; o <= 130; o += step) { let w = cost; for (const k of [0.1, 0.6]) { const f = this.arm(lean(m.pose(k), a), x, k, o, t); w = Math.max(w, f.score + cost + f.miss * 4000); } if (w < low) { low = w; best = o; tilt[i] = t; } } };
+      seek(NONE, 10, 0); if (low > 45) for (const t of TILTS) seek(t, 20, 12); return best; });
+    const r = { lean: a, out, tilt, ok: miss < 0.012, miss }; this.plans.set(m, r); return r;
+  }
+  /** Ułożenie ciała z ręką przy miejscu pracy; `hold` mówi, jak położyć dokładną dłoń. Brak zasięgu: null. */
+  fit(m: Motion, k: number): { pose: Pose; hold: Fit[] } | null {
+    if (!m.hands?.some((x) => x.own)) return null; const n = this.plan(m); if (!n.ok) return null; let pose = lean(m.pose(k), n.lean); const hold = m.hands.map((x, i) => { const r = this.arm(pose, x, k, n.out[i]!, n.tilt[i]!); pose = r.pose; return r; }); return { pose, hold };
+  }
+}

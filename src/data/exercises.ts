@@ -150,7 +150,7 @@ export const PLANS: Record<string, Stage[]> = {
 };
 /** Gotowe zestawy na liście ćwiczeń. */
 export const KITS: { id: string; name: string; why: string; ex: string[] }[] = [
-  { id: 'biegacz', name: 'Siła dla biegaczy', why: 'Dwa razy w tygodniu, około 20 minut. Ćwiczenia siłowe poprawiają ekonomię biegu. Czy chronią przed kontuzją, tego badania pewnie nie pokazują.', ex: ['wspiecia-ugiete', 'przysiad-jedna', 'mostek-jedna', 'noga-w-bok', 'deska-bok'] },
+  { id: 'biegacz', name: 'Siła dla biegaczy', why: 'Dwa razy w tygodniu, około 20 minut. Pomaga biec oszczędniej. O kontuzjach badania mówią różnie: w jednym było ich o połowę mniej, w innym tyle samo.', ex: ['wspiecia-ugiete', 'przysiad-jedna', 'mostek-jedna', 'noga-w-bok', 'deska-bok'] },
   { id: 'plywak', name: 'Barki dla pływaków', why: 'Dwa lub trzy razy w tygodniu, na lądzie.', ex: ['bark-na-zewnatrz', 'wioslowanie', 'lopatki-lezac', 'otwieranie-klatki'] },
   { id: 'kolarz', name: 'Kark i plecy dla kolarzy', why: 'Dwa lub trzy razy w tygodniu.', ex: ['izometria-karku', 'ptak-pies', 'martwy-ciag', 'rozciaganie-zginacza'] },
   { id: 'biurko', name: 'Przerwa od biurka', why: 'Cztery minuty, bez przebierania się.', ex: ['broda-siad', 'obrot-glowy', 'skret-siedzac', 'wstawanie'] },

@@ -1,0 +1,33 @@
+import { useEffect, useMemo } from 'react';
+import type { Side, Test } from '../types';
+import { LAND } from '../data/kosci';
+import { PLACE } from '../data/places';
+import { testRoute } from '../data/palec';
+import { testClip } from '../motion/tests';
+import { EMPTY as BARE } from '../scene/empty';
+import { useStage } from '../hooks/stage';
+import { Mover } from './Mover';
+import { Sheet } from './Sheet';
+import { Tools } from './Tools';
+import { Fold, Items, Note } from './ui';
+
+export type Answer = 'tak' | 'nie' | 'nie-wiem';
+interface P { t: Test; side: Side; n?: string; back: { href: string; label: string }; onAnswer?: (a: Answer) => void; onSkip?: () => void; onSide?: (s: Side) => void }
+/** Jeden test domowy: ruch na modelu, palec szukający miejsca albo same pytania. */
+export function TestStep(p: P) {
+  const move = useMemo(() => testClip(p.t.id, p.side), [p.t, p.side]); const { t } = p;
+  const foot = p.onAnswer && <div><p className="mb-2 leading-snug"><b>„Tak”, jeśli:</b> {t.positive.charAt(0).toLowerCase() + t.positive.slice(1)}</p><div className="flex gap-2">{([['tak', 'Tak'], ['nie', 'Nie'], ['nie-wiem', 'Nie wiem']] as const).map(([id, name]) => <button key={id} type="button" className={`btn flex-1 ${id === 'nie-wiem' ? 'btn-quiet' : 'btn-main'}`} onClick={() => p.onAnswer!(id)}>{name}</button>)}</div></div>;
+  const top = <p className="text-base font-semibold text-mute">{p.n}<span className="font-normal">{p.n ? ', ' : ''}{t.who === 'sam' ? 'zrobisz sam lub sama' : 'potrzebna druga osoba'}</span></p>;
+  const more = <><Items list={t.how} num />{t.safety && <Note tone="warn">{t.safety}</Note>}{!p.onAnswer && <Note tone="main" title="Co oznacza wynik „tak”">{t.positive}</Note>}<div><Fold title="Ile wart jest ten test?"><p>{t.worth}</p></Fold></div>{p.onSkip && <button type="button" className="min-h-11 font-semibold text-main" onClick={p.onSkip}>Pomiń testy i pokaż wynik</button>}</>;
+  if (move) return <Mover id={`test-${t.id}`} title={t.name} back={p.back} variants={[{ name: 'Test', move }]} speed={1} foot={foot} top={top} {...(p.onSide ? { side: p.side, onSide: p.onSide } : {})}>{more}</Mover>;
+  return <Finger {...p} foot={foot} top={top} more={more} />;
+}
+function Finger({ t, side, back, foot, top, more }: P & { foot: React.ReactNode; top: React.ReactNode; more: React.ReactNode }) {
+  const { stage } = useStage(); const route = useMemo(() => testRoute(t), [t]);
+  useEffect(() => {
+    if (!stage) return; const q = stage.place(t.focus, side), names = (route?.legs ?? []).flatMap((l) => (l.to.k === 'kosc' ? [l.to.id] : []));
+    stage.set({ ...BARE, pose: t.pose, marks: route ? [] : [{ at: q.at, r: q.r * 1.1, color: '#c2362b', a: 0.55, style: 0 }], labels: names.length ? names.map((id) => ({ at: stage.land(id, side), text: LAND[id]!.split(/ \(|,/)[0]! })) : [{ at: q.at, text: PLACE[t.focus]!.name, tone: 'stop' }], trace: route ? { id: t.id, side, route } : null });
+    if (route) { stage.lookTrace(); stage.restart(); } else stage.look({ at: q.at, n: q.n, d: 1.1 });
+  }, [stage, t, side, route]);
+  return <><Tools back={back} motion={!!route} plain={!route} /><Sheet id={`test-${t.id}`} size={route ? 'mid' : 'true'} foot={foot}><div className="space-y-3">{top}<h1 className="text-2xl">{t.name}</h1>{more}</div></Sheet></>;
+}

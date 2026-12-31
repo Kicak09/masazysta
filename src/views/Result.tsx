@@ -1,0 +1,90 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { Urgency } from '../types';
+import { POINT_MUSCLE, TEST } from '../data';
+import { PLACE } from '../data/places';
+import { MOVES, SIGNS, WHENS, type Opt } from '../data/vocab';
+import { JOINTS } from '../data/joints';
+import { RUN_FAULTS } from '../data/running';
+import { EXERCISE, PLANS } from '../data/exercises';
+import { decide, gatesFor, groupsOf, outcome, plan, type Case, type Fit, type Match } from '../engine/triage';
+import { useApp, go, uid } from '../hooks/app';
+import { useStage } from '../hooks/stage';
+import { EMPTY as BARE } from '../scene/empty';
+import { Sheet } from '../components/Sheet';
+import { Tools } from '../components/Tools';
+import { ExCard } from './Exercises';
+import { Evidence, Fold, Icon, Items, Note, Row, Scale } from '../components/ui';
+
+const FIT: Record<Fit, { t: string; n: number }> = { mocno: { t: 'Odpowiedzi mocno do tego pasują', n: 3 }, dosc: { t: 'Odpowiedzi dość dobrze pasują', n: 2 }, slabo: { t: 'To tylko luźne dopasowanie', n: 1 } };
+const URG: Record<Exclude<Urgency, 'sam'>, { t: string; d: string }> = {
+  teraz: { t: 'Dzwoń pod 112', d: 'Nie masuj i nie czekaj, aż przejdzie.' }, dzis: { t: 'Jeszcze dziś: SOR albo nocna pomoc', d: 'Nie masuj tego miejsca, dopóki ktoś Cię nie zbada.' }, tydzien: { t: 'Pokaż to w tym tygodniu', d: 'Umów lekarza lub fizjoterapeutę. To trzeba zbadać, zanim zaczniesz tu mocniej pracować.' },
+};
+/** Możliwe pęknięcie zmęczeniowe kości: najważniejsze zdanie to „nie biegaj”. */
+export const BONE = /zmeczeniowe|s-(piszczel|pieta|srodstopie)-zlamanie|s-lodkowata|s-piata-kosc|i-kregoszczelina|i-zebro-wioslarza/;
+const LEGS = ['biodro', 'udo', 'kolano', 'podudzie', 'stopa'];
+const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1), name = (list: Opt[], id: string) => list.find((o) => o.id === id)?.name ?? id;
+const why = (m: Match, k: Case): string[] => m.why.map((w) => { const [t, id] = [w[0], w.slice(2)]; return t === 'm' ? name(MOVES, id) : t === 'w' ? name(WHENS, id) : t === 's' ? name(SIGNS, id) : `Test „${TEST[id]!.name}”: ${k.tests[id] === 'tak' ? 'tak' : 'nie'}`; });
+type Tab = 'dzis' | 'cwicz' | 'ruch';
+
+export function Result({ k: all, onBack }: { k: Case; onBack: () => void }) {
+  const { dispatch, state } = useApp(); const { stage } = useStage(); const [only, setOnly] = useState<string | null>(null); const k = useMemo(() => (only ? { ...all, places: [only] } : all), [all, only]);
+  const v = useMemo(() => decide(k), [k]), pts = plan(v), c = v.top?.c; const key = `boli-${all.places.join()}`;
+  const mem = (x: string) => { try { return sessionStorage.getItem(`${key}-${x}`); } catch { return null; } }, keep = (x: string, n: string | number) => { try { sessionStorage.setItem(`${key}-${x}`, String(n)); } catch { /* bez zapamiętania też działa */ } }, num = (x: string) => { const n = mem(x); return n === null ? null : +n; };
+  const [before, setBefore] = useState(() => num('przed')), [after, setAfter] = useState(() => num('po')), [kept, setKept] = useState(false), [tab, setTab] = useState<Tab>(() => (mem('karta') as Tab | null) ?? 'dzis'); const show = (t: Tab) => { setTab(t); keep('karta', t); };
+  useEffect(() => { if (!stage || !k.places[0]) return; const q = stage.place(k.places[0], k.side); stage.set({ ...BARE, pose: 'stoi', marks: k.places.map((p) => { const x = stage.place(p, k.side); return { at: x.at, r: x.r * 1.1, color: '#c2362b', a: 0.62, style: 0 as const }; }) }); stage.look({ at: q.at, n: q.n, d: 1.2 }); }, [stage, k]); // eslint-disable-line
+  const u = v.gate?.urgency ?? v.soon ?? (v.kind === 'pilne' || v.kind === 'lekarz' ? (c && c.urgency !== 'sam' ? c.urgency : v.rule[0]?.c.urgency ?? 'tydzien') : null); const urg = u && u !== 'sam' ? URG[u] : null, red = u === 'teraz' || u === 'dzis' || !!v.gate;
+  const legs = groupsOf(k.places).some((g) => LEGS.includes(g)); const bone = !!c && (BONE.test(c.id) || (!v.hands && !!v.because && legs && k.when.includes('noc'))) || v.gate?.id === 'g-noc';
+  const o = before !== null && after !== null ? outcome(before, after) : null; const joints = c && v.hands ? JOINTS.filter((j) => j.conditions.includes(c.id) && j.who !== 'fizjo') : [];
+  const steps = c && !red && !bone && v.kind !== 'nie-wiem' && (v.kind === 'praca' || c.urgency === 'sam') ? PLANS[c.id] ?? [] : []; const runner = k.sport === 'bieganie' && legs, faults = c && runner && c.urgency === 'sam' ? RUN_FAULTS.filter((f) => f.conditions.includes(c.id)).slice(0, 4) : [];
+  const known = !v.gate && c && v.kind !== 'nie-wiem'; const tabs: { id: Tab; n: string }[] = known && !red && !bone ? [{ id: 'dzis', n: 'Dziś' }, ...(steps.length || c.fix.length ? [{ id: 'cwicz' as const, n: 'Ćwicz' }] : []), ...(c.sport || faults.length ? [{ id: 'ruch' as const, n: runner ? 'Bieganie' : 'Sport' }] : [])] : []; const at = tabs.some((t) => t.id === tab) ? tab : 'dzis';
+  const save = () => { dispatch({ t: 'log', e: { id: uid(), at: new Date().toISOString(), kind: 'bol', ref: c?.id ?? v.gate?.id ?? '', title: `${PLACE[k.places[0]!]!.name}${c ? `: ${c.name}` : ''}`, side: PLACE[k.places[0]!]!.mid ? null : k.side, before, after, next: null, note: '' } }); setKept(true); };
+  const missed = !all.clear && gatesFor(k.places, k.sport).length > 0 && !all.gates.length;
+
+  const today = known && <div className="space-y-4">
+    {v.hands && pts.length > 0 ? <section className="space-y-3">
+      <Scale label={`1. Najpierw sprawdź: ${low(c.retest)} Ile boli teraz?`} value={before} onChange={(n) => { setBefore(n); keep('przed', n); setKept(false); }} />
+      <div><h2 className="mb-1 font-semibold">2. {c.massage === 'lekko' ? 'Pracuj rękami, bardzo lekko' : 'Pracuj rękami'}</h2><p className="mb-2 text-base">{c.handsNote}</p>
+        <ol className="overflow-hidden rounded-2xl border border-line">{pts.map((p, n) => { const m = POINT_MUSCLE[p]!, pt = m.points.find((x) => x.id === p)!, hits = pt.refers?.some((x) => k.places.includes(x)); return <li key={p} className="border-b border-line last:border-b-0"><a href={`#/punkt/${p}/${k.side}/boli`} className="flex min-h-16 items-center gap-3 px-3 py-2 active:bg-raised"><span className="num grid size-8 shrink-0 place-items-center rounded-full bg-main font-bold text-white">{n + 1}</span><span className="min-w-0 flex-1"><b className="block">{m.pl}</b><span className="block text-base leading-snug text-mute">{pt.name}{hits ? '. Potrafi boleć właśnie tam, gdzie wskazujesz' : ''}</span></span><Icon name="next" className="size-5 text-mute" /></a></li>; })}</ol></div>
+      <Note tone="warn" title="Nie rób">{c.avoid}</Note>
+      <Scale label="3. Zrób ten sam ruch. Ile boli po pracy?" value={after} onChange={(n) => { setAfter(n); keep('po', n); setKept(false); }} />
+      {o && <Note tone={o.id === 'lepiej' ? 'ok' : o.id === 'gorzej' ? 'stop' : 'warn'} title={o.title}>{o.text}</Note>}
+    </section> : <Note tone="stop" title="Tu bez masażu">{c.massage === 'nie' ? `${c.handsNote} ${c.avoid}` : 'Najpierw niech ktoś to zbada. Do tego czasu nie uciskaj i nie rozciągaj tego miejsca.'}</Note>}
+    {c.now.length > 0 && !(bone && c.urgency === 'sam') && <section><h2 className="mb-2 text-xl">Co pomaga od razu</h2><Items list={c.now} /></section>}
+    {joints.length > 0 && <div className="rounded-2xl bg-panel px-4"><Fold title="Staw w ruchu, bez bólu"><p className="mb-1 text-base text-mute">Dodatek, gdy sam masaż nie wystarcza.</p>{joints.slice(0, 3).map((j) => <Row key={j.id} href={`/stawy/${j.id}/boli`} title={j.name} sub={j.short} />)}</Fold></div>}
+  </div>;
+  const train = known && <div className="space-y-4"><p>Masaż daje ulgę na godziny. Te ćwiczenia uczą tkanki znosić trening, a na to trzeba tygodni.</p>
+    {steps.map((s, i) => <section key={s.when + i}><h2 className="mb-2 flex items-center gap-2 font-semibold"><span className="num grid size-7 shrink-0 place-items-center rounded-full bg-main text-base font-bold text-white">{i + 1}</span>{s.when}</h2><div className="space-y-2">{s.ex.map((e) => <ExCard key={e} e={EXERCISE[e]!} from={c.id} />)}</div></section>)}
+    {steps.length ? <><Note tone="main">Ból do 3/10 w trakcie jest w porządku, jeśli następnego ranka nie jest gorzej.</Note><div className="rounded-2xl bg-panel px-4"><Fold title="To samo słowami"><Items list={c.fix} /></Fold></div></> : <Items list={c.fix} />}
+  </div>;
+  const move = known && <div className="space-y-4">{c.sport && <p>{c.sport}</p>}{runner && <Lights />}{runner && <a href="#/powrot/boli" className="btn btn-main w-full"><Icon name="run" className="size-5" />Plan powrotu do biegania</a>}{c.time && <p className="text-mute">{c.time}</p>}
+    {faults.length > 0 && <section><h2 className="mb-1 text-xl">Co w bieganiu mogło się dołożyć</h2>{faults.map((f) => <Row key={f.id} href={`/bieganie/${f.id}/boli`} title={f.name} sub={`Hasło: ${f.cue}`} />)}<Row href="/bieganie/buty" title="Moje buty" sub="Sprawdź, czy boli w jednej parze częściej" /></section>}</div>;
+  let body: ReactNode = null; if (known) body = at === 'dzis' ? today : at === 'cwicz' ? train : move;
+
+  return (
+    <>
+      <Tools back={{ href: '/', label: 'Gabinet' }} plain />
+      <Sheet id="wynik" size="true" foot={<div className="flex gap-2"><button type="button" className="btn btn-quiet flex-1" onClick={onBack}><Icon name="back" className="size-5" />Popraw odpowiedzi</button><button type="button" className="btn btn-quiet flex-1" onClick={() => { try { ['przed', 'po', 'karta'].forEach((x) => sessionStorage.removeItem(`${key}-${x}`)); } catch { /* nic */ } dispatch({ t: 'draft', draft: null }); go('/boli'); }}>Zacznij od nowa</button></div>}>
+        <div className="space-y-5">
+          {all.places.length > 1 && !v.gate && <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Wynik dla miejsca">{[null, ...all.places].map((p) => <button key={p ?? 'razem'} type="button" role="radio" aria-checked={only === p} className="chip" onClick={() => setOnly(p)}>{p ? PLACE[p]!.name : 'Razem'}</button>)}</div>}
+          {urg && <div className="rounded-2xl bg-stop p-4 text-white"><p className="text-xl font-bold">{bone && u === 'tydzien' ? 'Nie biegaj. Lekarz w tym tygodniu' : urg.t}</p><p className="mt-1">{bone && u === 'tydzien' ? 'To może być pęknięcie zmęczeniowe kości. Nie biegaj, nie skacz i nie masuj tego miejsca, dopóki lekarz go nie zbada.' : urg.d}</p>{u === 'teraz' && <a className="btn mt-3 w-full bg-white text-stop" href="tel:112">Zadzwoń 112</a>}</div>}
+          {v.gate && <div><h1 className="text-2xl">{v.gate.title}</h1><p className="mt-2">{v.gate.what}</p></div>}
+          {!v.gate && v.kind === 'nie-wiem' && <div><h1 className="text-2xl">Nie wiem, co to jest</h1><p className="mt-2">{v.reason} Lepiej to powiedzieć, niż zgadywać. Popraw odpowiedzi albo pokaż to miejsce fizjoterapeucie, jeśli boli dłużej niż 2 tygodnie lub narasta.</p></div>}
+          {missed && !red && <Note tone="warn" title="Pominięte pytania bezpieczeństwa"><p>Bez nich ten wynik jest niepewny.</p><a className="btn btn-quiet mt-2" href="#/boli/pilne">Odpowiedz teraz</a></Note>}
+          {known && <>
+            <div><p className="font-semibold text-mute">{v.kind === 'pilne' ? 'To może być' : 'Najbardziej pasuje'}</p><h1 className="text-2xl">{c.name}</h1><p className="mt-1 flex items-center gap-2 text-base text-mute"><span className="flex gap-1" aria-hidden="true">{[1, 2, 3].map((n) => <span key={n} className={`size-2.5 rounded-full ${n <= FIT[v.fit].n ? 'bg-main' : 'bg-line'}`} />)}</span>{FIT[v.fit].t}</p><p className="mt-2">{c.what}</p></div>
+            {v.because && !(bone && v.because.startsWith('Boli w nocy')) && <Note tone="stop" title="Dlaczego bez masażu">{v.because}</Note>}
+            {v.rule.length > 0 && <Note tone="stop" title="Tego nie da się tu wykluczyć">{v.rule.map((m) => <p key={m.c.id} className="mt-1"><b>{m.c.name}.</b> {m.c.doctorIf}</p>)}</Note>}
+            {tabs.length > 1 && <div className="sticky -top-1 z-10 -mx-4 bg-panel px-4 py-1.5"><div className="flex gap-1 rounded-full border border-line bg-raised p-1" role="tablist" aria-label="Plan">{tabs.map((t) => <button key={t.id} type="button" role="tab" aria-selected={at === t.id} onClick={(e) => { show(t.id); const box = e.currentTarget.closest('.sheet-scroll'), bar = e.currentTarget.parentElement!.parentElement!; if (box && bar.offsetTop < box.scrollTop + 8) box.scrollTop = Math.min(box.scrollTop, bar.offsetTop); }} className={`min-h-11 flex-1 rounded-full px-2 font-bold ${at === t.id ? 'bg-main text-white' : 'text-ink'}`}>{t.n}</button>)}</div></div>}
+            {body}
+            <Note tone="warn" title="Kiedy do lekarza">{c.doctorIf}</Note>
+            <div className="rounded-2xl bg-panel px-4"><Fold title="Dlaczego tak myślę"><p className="text-base text-mute">Nazwa medyczna: {c.med}</p>{v.top!.why.length > 0 && <p className="mt-2">Przemawia za tym: {why(v.top!, k).map(low).join('; ')}.</p>}<p className="mt-2">{c.tellApart}</p></Fold>{v.also.length > 0 && <Fold title="Co jeszcze jest możliwe">{v.also.map((m) => <p key={m.c.id} className="mb-3"><b>{m.c.name}.</b> {m.c.what} {m.c.tellApart}</p>)}</Fold>}<Evidence ev={c.ev} note={c.evNote} advice={!v.hands} /></div>
+          </>}
+          <button type="button" className="btn btn-main w-full" disabled={kept} onClick={save}><Icon name={kept ? 'check' : 'plus'} className="size-5" />{kept ? 'Zapisane w dzienniku' : 'Zapisz w dzienniku'}</button>
+          {kept && o && <p className="text-center text-base text-mute">Jutro zapytam, czy ulga została.</p>}{state.log.length === 0 && !kept && <p className="text-center text-base text-mute">Zapis zostaje tylko na tym urządzeniu.</p>}
+        </div>
+      </Sheet>
+    </>
+  );
+}
+/** Światła: czy dziś biegać. Jedna zasada dla wszystkich przeciążeń. */
+const Lights = () => <ul className="space-y-2">{([['bg-ok', 'Biegnij', 'Ból 0–3/10, krok równy, rano bez pogorszenia.'], ['bg-warn', 'Skróć i zwolnij', 'Ból 4–5/10 albo rano gorzej niż zwykle.'], ['bg-stop', 'Nie biegaj', 'Utykasz, boli ponad 5/10 albo boli w nocy.']] as const).map(([col, t, d]) => <li key={t} className="flex items-center gap-3 rounded-xl bg-panel p-3"><span className={`size-8 shrink-0 rounded-full ${col}`} /><span><b className="block">{t}</b><span className="text-base">{d}</span></span></li>)}</ul>;

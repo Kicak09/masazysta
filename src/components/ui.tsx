@@ -31,7 +31,7 @@ export const Chip = ({ on, onClick, children, radio }: { on: boolean; onClick: (
 const FACE = ['Nic nie boli', 'Ledwo czuję', 'Lekko', 'Wyraźnie, ale do zniesienia', 'Przeszkadza', 'Mocno przeszkadza', 'Mocno', 'Bardzo mocno', 'Trudno wytrzymać', 'Prawie nie do wytrzymania', 'Najgorszy, jaki znam'];
 export const Scale = ({ value, onChange, label }: { value: number | null; onChange: (n: number) => void; label: string }) => (
   <fieldset><legend className="mb-2 font-semibold">{label}</legend>
-    <div role="radiogroup" className="grid grid-cols-11 gap-1">{FACE.map((_, n) => <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n}: ${FACE[n]}`} onClick={() => onChange(n)} className={`num min-h-12 rounded-lg border text-base font-bold ${value === n ? 'border-ink bg-ink text-white' : n <= 2 ? 'border-ok/50 bg-ok/12' : n <= 5 ? 'border-warn/50 bg-warn/12' : 'border-stop/50 bg-stop/12'}`}>{n}</button>)}</div>
+    <div role="radiogroup" className="grid grid-cols-6 gap-1 sm:grid-cols-11">{FACE.map((_, n) => <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n}: ${FACE[n]}`} onClick={() => onChange(n)} className={`num min-h-12 rounded-lg border text-base font-bold ${value === n ? 'border-ink bg-ink text-white' : n <= 2 ? 'border-ok/50 bg-ok/12' : n <= 5 ? 'border-warn/50 bg-warn/12' : 'border-stop/50 bg-stop/12'}`}>{n}</button>)}</div>
     <p className="mt-1.5 min-h-6 text-base text-mute">{value === null ? '0 to brak bólu, 10 najgorszy ból' : FACE[value]}</p></fieldset>
 );
 

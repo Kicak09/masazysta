@@ -38,7 +38,7 @@ export function openArmpits(c: Chunk): void {
     for (const v of best.slice(1, -1)) arm[v] = 0;
     for (let t = 0; t < side.length; t++) if (side[t]! >= 0) for (let e = 0; e < 3; e++) { const v = idx[t * 3 + e]!; if (v < n0 && v !== F && v !== B && p[v * 3]! * s > 0 && p[v * 3 + 1]! < 1.185) arm[v] = side[t]!; }
     // Wypieczony cień rowka zostałby na uniesionej ręce jako ciemna plama, więc jest tu jaśniejszy.
-    if (c.col) { const near = best.filter((_, i) => i % 3 === 0); for (let i = 0; i < n0; i++) { if (p[i * 3]! * s < 0.11 || p[i * 3 + 1]! < 0.98 || p[i * 3 + 1]! > 1.3) continue; let d = 1; for (const v of near) d = Math.min(d, Math.hypot(p[v * 3]! - p[i * 3]!, p[v * 3 + 1]! - p[i * 3 + 1]!, p[v * 3 + 2]! - p[i * 3 + 2]!)); const k = 0.8 * Math.min(1, Math.max(0, 1.35 - d / 0.03)); if (k > 0) for (let j = 0; j < 3; j++) { const own = c.col[i * 3 + j]!, t = c.col[tone * 3 + j]!; if (own < t) c.col[i * 3 + j] = own + (t - own) * k; } } }
+    if (c.col) { const near = best.filter((_, i) => i % 3 === 0); for (let i = 0; i < n0; i++) { if (p[i * 3]! * s < 0.11 || p[i * 3 + 1]! < 0.98 || p[i * 3 + 1]! > 1.3) continue; let d = 1; for (const v of near) d = Math.min(d, Math.hypot(p[v * 3]! - p[i * 3]!, p[v * 3 + 1]! - p[i * 3 + 1]!, p[v * 3 + 2]! - p[i * 3 + 2]!)); const k = 0.8 * Math.min(1, Math.max(0, 1.35 - d / 0.03)); if (k > 0) for (let j = 0; j < 3; j++) { const own = c.col[i * 3 + j]!, t = c.col[tone * 3 + j]! * 1.06; if (own < t) c.col[i * 3 + j] = own + (t - own) * k; } } }
     const P = (v: number, k: number) => p[v * 3 + k]!; const zF = P(F, 2), zB = P(B, 2), ROWS = 6;
     for (const own of [1, 0]) {                                // 1: ścianka ramienia, 0: ścianka klatki
       const grid = best.map((v) => { const t = Math.min(1, Math.max(0, (P(v, 2) - zF) / (zB - zF || 1))); const top = [P(F, 0) + (P(B, 0) - P(F, 0)) * t, Math.max(P(F, 1) + (P(B, 1) - P(F, 1)) * t, P(v, 1)), P(v, 2)] as const; return Array.from({ length: ROWS + 1 }, (_, r) => { const k = r / ROWS, bulge = Math.sin(k * Math.PI) * 0.006 * s * (own ? -1 : 1); const end = v === F || v === B; return add(P(v, 0) + (top[0] - P(v, 0)) * k + (end ? 0 : bulge), P(v, 1) + (top[1] - P(v, 1)) * k, P(v, 2), ...nrm(v, s * (own ? -0.96 : 0.96), Math.min(1, k * 2.2)), v, end ? 0.5 : own ? 1 - 0.5 * k ** 3 : 0.5 * k ** 3, Math.min(1, k * 2.5)); }); });
@@ -46,6 +46,8 @@ export function openArmpits(c: Chunk): void {
     }
   }
   if (!patch.length) return; const grow = <T extends Float32Array | Uint8Array | Uint16Array>(a: T, k: number, b: ArrayLike<number>): T => { const o = new (a.constructor as new (n: number) => T)(n * k); o.set(a); o.set(b as never, a.length); return o; };
-  c.pos = grow(p, 3, X); c.nor = grow(c.nor, 3, N); for (const [v, m] of from) for (let k = 0; k < 3; k++) C.push(c.col ? c.col[v * 3 + k]! * (1 - m) + c.col[tone * 3 + k]! * m : 0); if (c.col) c.col = grow(c.col, 3, C); c.part = grow(c.part, 1, from.map(([v]) => c.part[v]!));
+  c.pos = grow(p, 3, X); c.nor = grow(c.nor, 3, N); const skin = [0, 0, 0];
+  if (c.col) { for (let i = 0; i < n0 * 3; i++) skin[i % 3]! += c.col[i]! / n0; }        // średni kolor skóry: ścianki nie są ciemniejsze od reszty
+  for (const [v, m] of from) for (let k = 0; k < 3; k++) C.push(c.col ? c.col[v * 3 + k]! * (1 - m) + skin[k]! * m : 0); if (c.col) c.col = grow(c.col, 3, C); c.part = grow(c.part, 1, from.map(([v]) => c.part[v]!));
   const w = new Float32Array(n).fill(-1); w.set(arm); for (const a of A) w[a.i] = a.v; c.patch = new Uint32Array(patch); c.arm = w; blend(c, w, armness, n0);
 }

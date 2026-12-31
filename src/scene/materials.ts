@@ -11,7 +11,8 @@ export function makeUniforms(parts: number) {
     uW: { value: new THREE.Vector4() }, uWd: { value: new THREE.Vector4(0, 0, 1, 1) }, // okno: środek, promień; oś, głębokość
     uM: { value: v4(MAX_M) }, uMc: { value: v4(MAX_M) }, uMs: { value: new Float32Array(MAX_M) }, uMn: { value: 0 },
     uState: { value: state }, uFocus: { value: 0 }, uFlex: { value: -1 }, uSwell: { value: 0 },   // uFlex: jasność podświetlonego mięśnia, uSwell: o ile metrów pęcznieje
-    uTime: { value: 0 }, uOwn: { value: new THREE.Vector2() }, uClip: { value: 0 },   // uClip: pod oknem w skórze rysuje się tylko to, co jest w oknie
+    uTime: { value: 0 }, uZ: { value: 0 },   // uZ: jak mocno widać na skórze zarys masowanego mięśnia
+    uOwn: { value: new THREE.Vector2() }, uClip: { value: 0 },   // uClip: pod oknem w skórze rysuje się tylko to, co jest w oknie
     uB: { value: new Float32Array(BONES * 4) }, uP: { value: new THREE.Vector4() }, uPp: { value: -1 },   // stawy; guzek kostny do podświetlenia (środek, promień)
   };
 }
@@ -51,8 +52,9 @@ function patch(m: THREE.MeshStandardMaterial, u: Uniforms, vp: string, vb: strin
 /** Skóra: kolor z wierzchołków, plamy (ból, emocje, strefy), okno z wyraźnym brzegiem. */
 export function skinMaterial(u: Uniforms): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, metalness: 0 });
-  patch(m, u, '', '', `uniform vec4 uM[${MAX_M}]; uniform vec4 uMc[${MAX_M}]; uniform float uMs[${MAX_M}]; uniform int uMn;`, `
+  patch(m, u, 'attribute float aZ; varying float vZ;', 'vZ = aZ;', `varying float vZ; uniform float uZ; uniform vec4 uM[${MAX_M}]; uniform vec4 uMc[${MAX_M}]; uniform float uMs[${MAX_M}]; uniform int uMn;`, `
     float ww = win(); if (ww < 0. || vH > .5) discard;
+    if (uZ > 0.) { float zi = smoothstep(.34, .6, vZ), ze = 1. - smoothstep(.0, .17, abs(vZ - .47)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .13, .09), uZ * (zi * .34 + ze * .3)); }
     for (int i = 0; i < ${MAX_M}; i++) { if (i >= uMn) break; float k = distance(vB, uM[i].xyz) / uM[i].w; if (k > 1.15) continue; vec3 c = uMc[i].rgb; float a = uMc[i].a;
       if (uMs[i] < .5) diffuseColor.rgb = mix(diffuseColor.rgb, c, a * (1. - smoothstep(.15, 1., k)));
       else if (uMs[i] > 2.5) diffuseColor.rgb = mix(diffuseColor.rgb, c, a * (1. - smoothstep(.5, 1., k)));
@@ -103,7 +105,7 @@ export function handMaterial(): THREE.MeshStandardMaterial {
     s.vertexShader = 'varying float vY;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = position.y;');
     s.fragmentShader = 'varying float vY; uniform float uFade; uniform float uMine; uniform float uCut;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       if (uMine > .5 && vY < -.03) discard; float al = uFade * (uMine > .5 ? 1. : smoothstep(uCut, uCut + .1, vY)); vec2 cell = floor(gl_FragCoord.xy); if (al < .999 && fract(52.9829189 * fract(dot(cell, vec2(.06711056, .00583715)))) >= al) discard;`)
-      .replace('#include <opaque_fragment>', 'outgoingLight += (uMine > .5 ? diffuseColor.rgb * vec3(.26, .11, .08) : vec3(.05, .16, .15)) * pow(1. - saturate(dot(normalize(vViewPosition), normal)), 2.);\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', 'if (!gl_FrontFacing && uMine < .5) outgoingLight = vec3(.80, .85, .84); outgoingLight += (uMine > .5 ? diffuseColor.rgb * vec3(.26, .11, .08) : vec3(.05, .16, .15)) * pow(1. - saturate(dot(normalize(vViewPosition), normal)), 2.);\n#include <opaque_fragment>');
   };
   return m;
 }

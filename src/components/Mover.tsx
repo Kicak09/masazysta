@@ -53,7 +53,7 @@ export function Mover({ id, back, title, variants, start = 0, at, onAt, speed = 
     </>
   );
 }
-const Seg = ({ label, list, at, on }: { label: string; list: string[]; at: number; on: (n: number) => void }) => <div className="flex min-w-0 gap-0.5 overflow-x-auto rounded-full border border-line bg-panel/92 p-1 shadow-sm" role="radiogroup" aria-label={label}>{list.map((x, n) => <button key={x} type="button" role="radio" aria-checked={at === n} onClick={() => on(n)} className={`min-h-10 shrink-0 rounded-full px-2.5 text-[0.95rem] font-semibold ${at === n ? 'bg-main text-white' : 'text-ink'}`}>{x}</button>)}</div>;
+export const Seg = ({ label, list, at, on }: { label: string; list: string[]; at: number; on: (n: number) => void }) => <div className="flex min-w-0 gap-0.5 overflow-x-auto rounded-full border border-line bg-panel/92 p-1 shadow-sm" role="radiogroup" aria-label={label}>{list.map((x, n) => <button key={x} type="button" role="radio" aria-checked={at === n} onClick={() => on(n)} className={`min-h-10 shrink-0 rounded-full px-2.5 text-[0.95rem] font-semibold ${at === n ? 'bg-main text-white' : 'text-ink'}`}>{x}</button>)}</div>;
 /** Stukanie w rytmie kroków, żeby złapać rytm uchem. Gra tylko po naciśnięciu. */
 function Beat({ bpm }: { bpm: number }) {
   const [on, setOn] = useState(false), [n, setN] = useState(bpm);

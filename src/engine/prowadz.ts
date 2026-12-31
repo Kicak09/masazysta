@@ -1,4 +1,5 @@
 import type { Condition, Routine, RoutineStep } from '../types';
+import { LEGS, RIG_LEG } from '../data/masaze';
 import type { Exercise } from '../data/exercises';
 import { POINT_MUSCLE } from '../data';
 import { EXERCISE, PLANS } from '../data/exercises';
@@ -61,4 +62,4 @@ export function planRoutine(c: Condition, pts0: string[], solo: boolean, able: (
   return { id: 'plan', sport: null, who: solo ? 'sam' : 'para', name: solo ? 'Twój plan na dziś' : 'Wasz plan na dziś', claim: c.evNote, need: kit, ask: [], steps: [...hands, ...ex] };
 }
 /** Czy zestaw pracuje na nodze, dłonią albo wałkiem. */
-export const hasLeg = (r: Routine): boolean => r.ask.some((x) => /(łydka|noga) spuchnięta/.test(x)) || r.steps.some((s) => !!s.point && isLeg(POINT_MUSCLE[s.point]!.id));
+export const hasLeg = (r: Routine): boolean => r.ask.some((x) => /(łydka|noga) spuchnięta/.test(x)) || r.steps.some((s) => (!!s.point && isLeg(POINT_MUSCLE[s.point]!.id)) || (!!s.rub && LEGS.includes(s.rub.zone)) || (!!s.clip && RIG_LEG(s.clip)));

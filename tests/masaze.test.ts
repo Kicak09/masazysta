@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { ROUTINES } from '../src/data/routines';
+import { BOL, COVER, DYSC, HERE, HOW, KIEDY, LEGS, MASAZE, MASAZ_ZRODLA, pick, RIG_COVER, RIG_IDS } from '../src/data/masaze';
+import { STROKES } from '../src/masaz/ruchy';
+import { FIT, ZONES, type StrokeId, type ZoneId } from '../src/masaz/typy';
+import { rubClip, RUB_CLIPS } from '../src/motion/masaz';
+import { clean, EMPTY, reduce } from '../src/state';
+
+const rubs = ROUTINES.flatMap((r) => r.steps.flatMap((s) => (s.rub ? [{ r, s, rub: s.rub }] : [])));
+describe('masaż przed i po sporcie', () => {
+  it('każdy chwyt pasuje do miejsca i ma opis', () => { for (const { r, s, rub } of rubs) { expect(FIT[rub.zone], `${r.id} ${s.name}`).toContain(rub.stroke); expect(s.pose, `${r.id} ${s.name}`).toBe(ZONES[rub.zone].pose); expect((HERE[`${rub.zone}|${rub.stroke}`] ?? HOW[rub.stroke]).length).toBeGreaterThan(30); } });
+  it('każdy ruch z ruchem stawu istnieje, ma dwie nazwane kamery i zdania na żywo', () => { expect([...RUB_CLIPS].sort()).toEqual([...RIG_IDS].sort()); for (const id of RUB_CLIPS) { const m = rubClip(id)!; expect(m.views!.length, id).toBe(2); expect(m.hands!.length, id).toBeGreaterThan(0); expect(m.cues?.length ?? 0, id).toBeGreaterThan(1); } });
+  it('nogi zawsze pod ręcznikiem', () => { for (const z of LEGS) if (z !== 'posladek') expect(COVER[z], z).toBeTruthy(); for (const id of Object.keys(RIG_COVER)) expect(RIG_IDS).toContain(id); });
+  it('dla każdej dyscypliny, pory, osoby i bólu jest co zaproponować', () => { const none: string[] = []; for (const d of DYSC) for (const k of KIEDY) for (const w of ['para', 'sam'] as const) for (const b of BOL) if (!pick(d.id, k.id, w, b.id, {}, ROUTINES).length) none.push(`${d.id} ${k.id} ${w} ${b.id}`); expect(none).toEqual([]); });
+  it('po treningu we dwoje są co najmniej dwie wersje, w bieganiu i pływaniu co najmniej cztery', () => { for (const d of DYSC) { const n = new Set((['po', 'jutro'] as const).flatMap((k) => pick(d.id, k, 'para', 'malo', {}, ROUTINES).map((x) => x.id))).size; expect(n, d.id).toBeGreaterThanOrEqual(['bieganie', 'plywanie'].includes(d.id) ? 4 : 2); } });
+  it('zrobiony masaż schodzi na koniec, więc następnym razem jest inny', () => { const last: Record<string, string> = {}, seen: string[] = [], n = pick('bieganie', 'jutro', 'para', 'malo', last, ROUTINES).length; for (let i = 0; i < n; i++) { const r = pick('bieganie', 'jutro', 'para', 'malo', last, ROUTINES)[0]!; seen.push(r.id); last[r.id] = new Date(Date.UTC(2026, 0, i + 1)).toISOString(); } expect(new Set(seen).size).toBe(n); expect(pick('bieganie', 'jutro', 'para', 'malo', last, ROUTINES)[0]!.id).toBe(seen[0]); });
+  it('przy mocnym bólu zostaje tylko lekka praca', () => { for (const d of DYSC) for (const r of pick(d.id, 'jutro', 'para', 'mocno', {}, ROUTINES)) for (const s of r.steps) if (s.rub) expect(['glaskanie', 'wstrzasanie', 'trzymanie', 'kolka'], `${r.id} ${s.name}`).toContain(s.rub.stroke); });
+  it('przed startem krótko i bez głębokiej pracy', () => { for (const r of MASAZE.filter((x) => x.masaz!.kiedy.includes('przed'))) { expect(r.steps.reduce((a, s) => a + s.sec, 0), r.id).toBeLessThanOrEqual(600); for (const s of r.steps) if (s.rub) expect(['ucisk', 'przedramie', 'piesc'], `${r.id} ${s.name}`).not.toContain(s.rub.stroke); } });
+  it('dłonie nie dochodzą do pachwiny, fałdu pośladka ani dołu pod kolanem', () => { for (const z of ['udo-przod', 'udo-tyl', 'lydka', 'golen-przod'] as ZoneId[]) { const Z = ZONES[z], len = Math.hypot(...Z.b.map((x, i) => x - Z.a[i]!)) / 1000, size = { len, round: Z.rdzen / 1000, srodek: !!Z.srodek, waski: !!Z.waski }; for (const s of FIT[z] as StrokeId[]) for (let i = 0; i <= 40; i++) for (const h of STROKES[s].at(i / 40, size)) { const y = Z.a[2]! + h.u * (Z.b[2]! - Z.a[2]!); expect(y, `${z} ${s}`).toBeLessThan(Z.stop!.at[2]! - 25); } } });
+  it('źródła prowadzą do PubMed', () => { for (const x of MASAZ_ZRODLA) expect(x.url).toMatch(/^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/\d+\/$/); });
+  it('ostatni masaż przetrwa odświeżenie, uszkodzony zapis znika', () => { const at = '2026-12-01T10:00:00.000Z'; expect(reduce(EMPTY, { t: 'masaz', id: 'bieganie-para', at }).masaze).toEqual({ 'bieganie-para': at }); expect(clean({ masaze: { 'bieganie-para': at, zle: 5, x: 'y' } }).masaze).toEqual({ 'bieganie-para': at }); expect(clean({ masaze: 7 }).masaze).toEqual({}); });
+});

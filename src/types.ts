@@ -1,3 +1,4 @@
+import type { StrokeId, ZoneId } from './masaz/typy';
 /** Siła dowodów: A przeglądy i RCT, B małe badania lub konsensus, C tradycja zawodowa, D badania temu przeczą. */
 export type Ev = 'A' | 'B' | 'C' | 'D';
 export type Side = 'L' | 'R';
@@ -106,8 +107,17 @@ export interface Technique {
   demo: { point: string; grip: Grip; motion: Motion; pose: Pose; cross?: true };   // cross: skrzyżowane ręce
 }
 export interface Zone { id: string; name: string; what: string; harm: string; instead: string }
-export interface RoutineStep { name: string; sub?: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; mid?: true; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; edge?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
-export interface Routine { id: string; sport: Sport | null; who: 'sam' | 'para'; name: string; claim: string; need: string[]; ask: string[]; steps: RoutineStep[] }
+export interface RoutineStep { name: string; sub?: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; mid?: true; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; edge?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose;
+  /** Masaż większego miejsca obiema dłońmi: gdzie i jaką techniką. */
+  rub?: { zone: ZoneId; stroke: StrokeId };
+  /** Zmiana ułożenia przed drugą stroną, np. przewrócenie się na drugi bok. */
+  obrot?: string }
+/** Dyscypliny, po których i przed którymi można zrobić masaż. */
+export type DyscId = 'bieganie' | 'plywanie' | 'rower' | 'silownia-dol' | 'silownia-gora' | 'pilka' | 'rakieta' | 'wspinaczka' | 'skoki' | 'narty' | 'gory';
+export type Kiedy = 'przed' | 'po' | 'jutro';
+export interface Routine { id: string; sport: Sport | null; who: 'sam' | 'para'; name: string; claim: string; need: string[]; ask: string[]; steps: RoutineStep[];
+  /** Masaż sportowy: dla kogo, kiedy, jak się go czuje i do jakiej bolesności przy dotyku. */
+  masaz?: { dla: DyscId[]; kiedy: Kiedy[]; czuc: string; max: 3 | 5 | 10; uwaga?: string } }
 export type GearId = 'pistolet' | 'pilka' | 'walek' | 'banki' | 'noze' | 'hak' | 'olejek' | 'cieplo' | 'zimno' | 'tasma' | 'klin' | 'mata' | 'orbita' | 'kompresja' | 'tens' | 'pas';
 export interface Gear {
   id: GearId; name: string; aka?: string; short: string;

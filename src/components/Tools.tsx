@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Side } from '../types';
 import { useStage } from '../hooks/stage';
 import { Icon } from './ui';
@@ -11,14 +11,15 @@ export function HandButton() {
   return <button type="button" className={`hud-btn ${on ? 'bg-main text-white' : ''}`} aria-pressed={on} aria-label={on ? 'Palec przesuwa. Wróć do obracania' : 'Przesuwaj palcem zamiast obracać'} onClick={() => setOn(!on)}><Icon name="move" className="size-5" /></button>;
 }
 /** Pasek nad sceną: pauza, obracanie, powrót kamery, strona ciała i rodzaj podglądu. Działa na każdym kroku. */
-export function Tools({ whole, views, view, onView, side, onSide, motion, replay, back, plain }: { whole?: boolean; plain?: boolean; views?: View[]; view?: View; onView?: (v: View) => void; side?: Side; onSide?: (s: Side) => void; motion?: boolean; replay?: boolean; back?: { href: string; label: string } }) {
+export function Tools({ whole, views, view, onView, side, onSide, motion, replay, back, plain, extra }: { extra?: ReactNode; whole?: boolean; plain?: boolean; views?: View[]; view?: View; onView?: (v: View) => void; side?: Side; onSide?: (s: Side) => void; motion?: boolean; replay?: boolean; back?: { href: string; label: string } }) {
   const { stage } = useStage(); const [moved, setMoved] = useState(false), [paused, setPaused] = useState(false), [far, setFar] = useState(false);
   useEffect(() => { if (!stage) return; stage.onMoved = setMoved; stage.onLook = () => setFar(false); stage.pause(false); setPaused(false); return () => { stage.onMoved = null; stage.onLook = null; stage.pause(false); }; }, [stage]);
   const pause = (on: boolean) => { stage?.pause(on); setPaused(on); };
   return (
     <div className="stage-tools flex flex-col items-start gap-2">
       <div className="flex w-full flex-wrap items-center gap-1.5">
-        {back && <a className="hud-btn" href={`#${back.href}`}><Icon name="back" className="size-5" />{back.label}</a>}
+        {back && <a className="hud-btn" href={`#${back.href}`} aria-label={`Wróć: ${back.label}`}><Icon name="back" className="size-5" /><span className={extra ? 'max-sm:hidden' : ''}>{back.label}</span></a>}
+        {extra}
         {side && onSide && <Sides side={side} onSide={onSide} />}
         {whole && <button type="button" className="hud-btn" aria-pressed={far} aria-label={far ? 'Wróć do zbliżenia' : 'Pokaż całe ciało'} onClick={() => { stage?.far(!far); setFar(!far); }}><Icon name="body" className="size-5" /></button>}
         {moved && <button type="button" className="hud-btn" aria-label="Wróć do zbliżenia, które było na początku" onClick={() => stage?.recenter()}><Icon name="target" className="size-5" /><span className={whole ? 'max-sm:hidden' : ''}>Wróć</span></button>}

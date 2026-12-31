@@ -26,7 +26,7 @@ const show = (o: THREE.Object3D, a: number) => { o.visible = a > 0.02; if (o.vis
 const bold = (on: number) => Math.max(0, Math.min(1, (on - 0.2) * 8));
 const wipe = (g: THREE.Object3D) => { g.traverse((x) => { if (x instanceof THREE.Mesh) { x.geometry.dispose(); (x.material as THREE.Material).dispose(); } }); g.removeFromParent(); };
 
-export type Kind = 'nacisk' | 'jazda' | 'poprzek' | 'kolko' | 'unies' | 'scisk';
+export type Kind = 'nacisk' | 'jazda' | 'poprzek' | 'kolko' | 'unies' | 'scisk' | 'suw';
 interface Item { kind: Kind; g: THREE.Group }
 /** Miejsce, w którym palec albo dłoń dotyka ciała, w chwili rysowania. `on`: jak mocno pracuje (0–1). */
 export interface Touch { at: THREE.Vector3; d: THREE.Vector3; from: THREE.Vector3; on: number }
@@ -37,7 +37,7 @@ export class Signs {
   readonly group = new THREE.Group(); private items = new Map<string, Item>(); private arcs: { g: THREE.Group; back: THREE.Group; top: number }[] = [];
   clear(): void { for (const x of this.items.values()) wipe(x.g); this.items.clear(); this.was.clear(); for (const a of this.arcs) { wipe(a.g); wipe(a.back); } this.arcs = []; }
   private item(id: string, kind: Kind, along?: THREE.Vector3[]): THREE.Group {
-    let x = this.items.get(id); if (!x || x.kind !== kind) { if (x) wipe(x.g); const g = kind === 'jazda' ? ribbon(along!) : kind === 'poprzek' ? ribbon([V(-0.036), V(0.036)], 0.0052, true) : kind === 'kolko' ? circle(0.034) : kind === 'scisk' ? new THREE.Group().add(ribbon([V(-0.07), V(-0.035), V()], 0.0066), ribbon([V(0.07), V(0.035), V()], 0.0066)) : ribbon([V(0, -0.082), V(0, -0.04), V()], 0.0074); x = { kind, g }; this.items.set(id, x); this.group.add(g); } return x.g;
+    let x = this.items.get(id); if (!x || x.kind !== kind) { if (x) wipe(x.g); const g = kind === 'jazda' ? ribbon(along!) : kind === 'poprzek' ? ribbon([V(-0.036), V(0.036)], 0.0052, true) : kind === 'suw' ? ribbon([V(-0.05, -0.012), V(0, 0), V(0.05, -0.012)], 0.007) : kind === 'kolko' ? circle(0.034) : kind === 'scisk' ? new THREE.Group().add(ribbon([V(-0.07), V(-0.035), V()], 0.0066), ribbon([V(0.07), V(0.035), V()], 0.0066)) : ribbon([V(0, -0.082), V(0, -0.04), V()], 0.0074); x = { kind, g }; this.items.set(id, x); this.group.add(g); } return x.g;
   }
   hide(id: string): void { const x = this.items.get(id); if (x) x.g.visible = false; }
   /** Strzałka w głąb: kończy się na dłoni i kołysze się w rytm nacisku. `eye`: kierunek od kamery, żeby strzałka nie ustawiła się do niej czubkiem. */
@@ -49,6 +49,10 @@ export class Signs {
   squeeze(id: string, a: THREE.Vector3, b: THREE.Vector3, eye: THREE.Vector3, on: number, time: number): void {
     const g = this.item(id, 'scisk'), x = b.clone().sub(a); x.addScaledVector(eye, -x.dot(eye) * 0.8); const l = x.length(); if (l < 1e-3) { g.visible = false; return; } x.divideScalar(l); const y = eye.clone().negate().addScaledVector(x, eye.dot(x)).normalize(), gap = l / 2 + 0.012 + 0.007 * (0.5 + 0.5 * Math.sin(time * 2.6));
     g.position.copy(a).lerp(b, 0.5); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))); g.scale.setScalar(this.size); g.children[0]!.position.x = -gap / this.size; g.children[1]!.position.x = gap / this.size; show(g, bold(on));
+  }
+  /** Krótka strzałka nad dłonią: w którą stronę teraz jedzie. `up`: na zewnątrz ciała. */
+  slide(id: string, at: THREE.Vector3, dir: THREE.Vector3, up: THREE.Vector3, on: number): void {
+    const g = this.item(id, 'suw'), y = up.clone().normalize(), x = dir.clone().addScaledVector(y, -dir.dot(y)).normalize(); g.position.copy(at); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))); g.scale.setScalar(this.size); show(g, bold(on));
   }
   /** Droga dłoni po skórze. */
   road(id: string, path: THREE.Vector3[], on: number): void { show(this.item(id, 'jazda', path), bold(on)); }

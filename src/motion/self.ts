@@ -30,7 +30,7 @@ const MAKE: Record<string, () => Motion> = {
   },
   /* Siad: piłka toczy się od miejsca za palcami do miejsca tuż przed piętą i dalej nie wjeżdża. */
   'pilka-stopa': () => {
-    const R = 0.031, ANK = 0.056, seat = sit({}), a0 = solve(seat).p[J['stopa.R']]!; const t = slow('Tocz piłkę w stronę pięty i zatrzymaj się tuż przed nią', 'Wracaj do miejsca za palcami', 4);
+    const R = 0.031, ANK = 0.056, seat = sit({}), a0 = solve(seat).p[J['stopa.R']]!; const t = slow('Przesuń stopę do przodu. Zatrzymaj, gdy piłka jest przed piętą', 'Cofnij stopę: piłka wraca za palce', 4);
     const under = (s: number) => 0.172 - 0.096 * s, go = (s: number) => 0.02 + 0.192 * s;   // miejsce styku na podeszwie; stopa jedzie dwa razy dalej niż piłka
     return clip('sobie:pilka-stopa', t, (s) => { const f = foot('R', { y: 2 * R - 0.004, toes: 5 }); return { ...seat, R: { ...seat.R, ...legTo({ at: seat.at!, q: seat.q! }, 'R', [a0[0], f.at[1], a0[2] - 0.12 + go(s)], f.q) } }; }, { props: [CHAIR, { kind: 'kulka', at: (k) => { const s = t.s(k); return [a0[0] - 0.012, SOLE + R, a0[2] - 0.12 + go(s) - ANK + under(s)]; }, r: R }], views: names(['Z bliska', near(-72, 10, 1.1, [a0[0], 0.12, a0[2] + 0.02])], ['Od środka', near(64, 12, 1.1, [a0[0], 0.12, a0[2] + 0.02])], ['Cała postać', shot(-48, 8, 3, [0, 0.7, 0.1])]) });
   },

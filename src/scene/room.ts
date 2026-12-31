@@ -18,7 +18,7 @@ const planks = () => canvasTex(1024, 1024, (c) => {
 }, 3, 4);
 
 export const TOP = 0.74;                                     // wysokość blatu
-export interface Room { group: THREE.Group; table: THREE.Group; foot: THREE.Group; end: THREE.Object3D; pillow: THREE.Object3D; brow: THREE.Object3D; knees: THREE.Object3D; ankles: THREE.Object3D; extras: THREE.Object3D[] }
+export interface Room { group: THREE.Group; table: THREE.Group; foot: THREE.Group; end: THREE.Object3D; pillow: THREE.Object3D; brow: THREE.Object3D; knees: THREE.Object3D; ankles: THREE.Object3D; extras: THREE.Object3D[]; /** Podłoga ze ścianami na tej wysokości: ciało leży wtedy na macie, a nie na stole. */ ground(y: number): void }
 /** Jasny gabinet: stół z opuszczaną częścią pod stopy, okno, szafka z ręcznikami, roślina. */
 export function buildRoom(): Room {
   const g = new THREE.Group(); const W = 5, L = 7, H = 2.75;
@@ -58,7 +58,8 @@ export function buildRoom(): Room {
   /* Zwinięty ręcznik: na plecach pod kolanami, na brzuchu pod kostkami. */
   const roll = (r: number, len: number, z: number) => { const o = new THREE.Group(); o.add(...rolled(r, len)); o.rotation.z = Math.PI / 2; o.position.set(0, TOP + r, z); table.add(o); return o; }; const knees = roll(0.022, 0.52, 0.372), ankles = roll(0.047, 0.5, 0.6);
   for (const z of [-0.42, 0.5]) for (const x of [-0.28, 0.28]) { const l = box(0.05, TOP - T - 0.05, 0.05, under, x, (TOP - T - 0.05) / 2, z); table.add(l); } for (const z of [-0.42, 0.5]) table.add(box(0.56, 0.04, 0.03, under, 0, 0.22, z)); table.add(box(0.03, 0.04, 0.92, under, -0.28, 0.22, 0.04), box(0.03, 0.04, 0.92, under, 0.28, 0.22, 0.04)); g.add(table);
-  return { group: g, table, foot, end, pillow, brow, knees, ankles, extras: [...new Set(extras)] };
+  const rest = new THREE.Group(); rest.add(...g.children.filter((o) => o !== table)); g.add(rest);
+  return { ground: (y) => { rest.position.y = y; }, group: g, table, foot, end, pillow, brow, knees, ankles, extras: [...new Set(extras)] };
 }
 export function makeEnvironment(r: THREE.WebGLRenderer): THREE.Texture {
   const s = new THREE.Scene(); const m = (c: string, i: number) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide });

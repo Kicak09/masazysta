@@ -38,6 +38,10 @@ export interface Motion {
   person?: true;
   /** Kierunek pokazują strzałki przy dłoniach, więc bez łuku przy głowie albo stopie. */
   bezLuku?: true;
+  /** Strzałka pokazuje drogę bioder, a nie rąk. */
+  biodra?: true;
+  /** Drobne potrząsanie: mała strzałka w obie strony przy dłoniach, a w czasie odciągu krótka strzałka w stronę masującego. */
+  drobno?: { koniec: string; bok: V3; obok: V3; ciag: V3; od: number; do: number; ciagOd: number };
   /** Osoba, która pracuje, klęczy obok. */
   kleczy?: true;
   /** Samo ułożenie, bez ruchu. Palec może wtedy szukać miejsca na tak ułożonym ciele. */

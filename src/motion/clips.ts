@@ -105,7 +105,7 @@ const BELL = (s: Limb): Prop => ({ kind: 'hantel', at: on(HAND(s)) });
 type Make = () => Motion;
 const MAKE: Record<string, Make> = {
   /* siła nóg */
-  przysiad: () => clip('przysiad:dobrze', rep('Siadaj do tyłu, jak na krzesło: 3 sekundy', 'Wstawaj: 3 sekundy', 'Kolana nad palcami stóp'), (s) => squat(6 + 66 * s), { look: 0 }),
+  przysiad: () => ({ ...clip('przysiad:dobrze', rep('Siadaj do tyłu, jak na krzesło: 3 sekundy', 'Wstawaj: 3 sekundy', 'Kolana nad palcami stóp'), (s) => squat(6 + 66 * s), { look: 0 }), biodra: true }),
   'przysiad-zle': () => clip('przysiad:zle', rep('Kolana uciekają do środka', 'Kolana uciekają do środka', 'Tak nie'), (s) => squat(6 + 66 * s, { knock: 4 + 20 * s, feet: { x: 0.05, out: 14 } }), { look: 1 }),
   'przysiad-gleboki': () => clip('przysiad:gleboki', rep('Powoli w dół, aż kolana zegną się do kąta prostego', 'Powoli w górę', 'Gdzie boli?', { out: 3.5 }), (s) => squat(6 + 90 * s, { lean: 0.42, shin: 0.38 })),
   'siad-sciana': () => { const pose = (s: number): Pose => stand({ d: [0, lerp(-0.1, -0.27, s), 0], feet: both2({ z: 0.37, x: 0.03 }), arms: both({ ramie: { zgiecie: 6, bok: 6 }, lokiec: 12 }) }); return clip('siad-sciana:dobrze', tempo([1, 2.5, 'Zsuń się plecami po ścianie'], [1, 5, 'Trzymaj i oddychaj: do 45 sekund'], [0, 2.5, 'Wróć w górę'], [0, 0.8, 'Odpocznij']), pose, { props: [{ kind: 'sciana', z: wallAt(pose(1), -1) }], views: names(['Z boku', BOK], ['Skos', SKOS]) }); },

@@ -14,7 +14,7 @@ export interface Hold {
   /** Skąd wychodzi przedramię: wzdłuż drogi, w stronę masażysty, w górę od skóry. */
   from: [number, number, number];
 }
-export interface Size { len: number; round: number; srodek: boolean; waski: boolean }
+export interface Size { len: number; round: number; srodek: boolean; waski: boolean; /** Na końcu jest czerwony znak: opuszki kończą przed nim. */ granica?: boolean }
 export interface Cue { from: number; t: string; mocno: number }
 export interface Stroke {
   id: StrokeId; shape: Shape; two: boolean; dur(z: Size): number;
@@ -39,8 +39,10 @@ const apart = (z: Size) => (z.waski && z.len < 0.14 ? (z.round > 0.06 ? 0.129 : 
 /** Na udzie długi ruch kończy się wcześniej: palce wyprzedzają środek dłoni o jej połowę. */
 const top = (z: Size, back = 0.04) => (z.srodek || z.waski ? 1 : 1 - back / z.len);
 /** Tam i z powrotem po płacie, tak żeby para dłoni zmieściła się w całości. */
-const march = (k: number, z: Size) => { const room = max(0, z.len - apart(z)) / z.len, t = k < 0.5 ? k * 2 : 2 - k * 2; return 0.5 - room / 2 + room * ease(t); };
+const march = (k: number, z: Size) => { const room = max(0, z.len - apart(z)) / z.len, t = k < 0.5 ? k * 2 : 2 - k * 2; return 0.5 - room / 2 + room * ease(t) - (z.granica && z.waski ? 0.008 / z.len : 0); };
 const pair = (u: number, z: Size) => [u - apart(z) / 2 / z.len, u + apart(z) / 2 / z.len] as const;
+/** Środek pary dłoni, która stoi w miejscu: przy czerwonym znaku trochę bliżej początku. */
+const rest = (z: Size) => (z.granica && z.waski ? 0.5 - 0.014 / z.len : 0.5);
 /** Odległość dłoni od środka drogi, gdy jadą obok siebie palcami w tę samą stronę. */
 const beside = (z: Size) => (z.srodek ? 0.062 : min(0.05, z.round * 0.72));
 
@@ -48,7 +50,7 @@ export const STROKES: Record<StrokeId, Stroke> = {
   glaskanie: {
     id: 'glaskanie', shape: 'dlon', two: true, dev: 12, nodes: 14, dur: (z) => 4.5 + z.len / 0.055, sign: 'droga', say: ['jedzie w górę razem z drugą', 'jedzie w górę razem z drugą'],
     cues: [{ from: 0, t: 'Obie dłonie jadą w górę: powoli i z naciskiem', mocno: 4 }, { from: 0.58, t: 'Rozsuń dłonie na boki i odpuść nacisk', mocno: 1 }, { from: 0.68, t: 'Wróć lekko po bokach, nie odrywaj dłoni', mocno: 1 }],
-    at: (k, z) => { if (z.waski) { const b = span(k, 0.7, 0.96), p = 0.12 + 0.88 * hill(k, 0, 0.08, 0.42, 0.55); return [{ u: mix(span(k, 0.02, 0.6), 0, b), v: z.round < 0.035 ? -0.006 : 0.008, lift: 0, press: p, drag: [0.006 * p * (k < 0.6 ? 1 : -0.3), 0], from: [-0.28, 0.7, 0.85] }]; } const up = span(k, 0.02, 0.6), back = span(k, 0.68, 0.96), u = mix(up * top(z, 0.07), 0, back), out = hill(k, 0.57, 0.69, 0.92, 1), w = beside(z), v = w + out * (z.srodek ? 0.03 : max(0, min(z.round * 0.62, z.round * 1.1 - w))); const press = 0.12 + 0.88 * hill(k, 0, 0.08, 0.54, 0.62); return [1, -1].map((s) => ({ u: u - (s * (z.len < 0.18 ? 0.03 : 0.018)) / z.len, v: (v + (z.len < 0.18 && !z.srodek ? 0.006 : 0)) * s, lift: 0, press, drag: [0.006 * press * (k < 0.6 ? 1 : -0.3), 0], from: [-0.85, 0.2 * s, 0.62] })); },
+    at: (k, z) => { if (z.waski) { const b = span(k, 0.7, 0.96), p = 0.12 + 0.88 * hill(k, 0, 0.08, 0.42, 0.55); return [{ u: mix(span(k, 0.02, 0.6) * (z.granica ? 1 - 0.034 / z.len : 1), 0, b), v: z.round < 0.035 ? -0.006 : 0.008, lift: 0, press: p, drag: [0.006 * p * (k < 0.6 ? 1 : -0.3), 0], from: [-0.28, 0.7, 0.85] }]; } const up = span(k, 0.02, 0.6), back = span(k, 0.68, 0.96), u = mix(up * top(z, 0.074), 0, back), out = hill(k, 0.57, 0.69, 0.92, 1), w = beside(z), v = w + out * (z.srodek ? 0.03 : max(0, min(z.round * 0.62, z.round * 1.1 - w))); const press = 0.12 + 0.88 * hill(k, 0, 0.08, 0.54, 0.62); return [1, -1].map((s) => ({ u: u - (s * (z.len < 0.18 ? 0.03 : 0.018)) / z.len, v: (v + (z.len < 0.18 && !z.srodek ? 0.006 : 0)) * s, lift: 0, press, drag: [0.006 * press * (k < 0.6 ? 1 : -0.3), 0], from: [-0.85, s < 0 && !z.srodek ? -0.5 : 0.2 * s, 0.62] })); },
   },
   'na-zmiane': {
     id: 'na-zmiane', shape: 'dlon', two: true, nodes: 16, dur: (z) => 2 * (1.6 + z.len / 0.07), sign: 'droga', say: ['jedzie w górę, gdy druga wraca', 'jedzie w górę, gdy druga wraca'],
@@ -63,7 +65,7 @@ export const STROKES: Record<StrokeId, Stroke> = {
   ugniatanie: {
     id: 'ugniatanie', shape: 'objecie', two: true, dev: 20, nodes: 24, dur: () => 19, sign: 'unies', say: ['zbiera mięsień i unosi, gdy druga puszcza', 'zbiera mięsień i unosi, gdy druga puszcza'],
     cues: [{ from: 0, t: 'Jedna dłoń zbiera mięsień i unosi go od kości, druga puszcza', mocno: 4 }, { from: 0.5, t: 'Tak samo wracaj w dół. Rytm jak spokojny spacer', mocno: 4 }],
-    at: (k, z) => { const solo = z.len < 0.1 || z.round < 0.035, c = solo ? [mix(0.3, z.round < 0.035 ? 0.66 : 0.85, ease(k < 0.5 ? k * 2 : 2 - k * 2))] : pair(march(k, z), z), w = 2 * PI * k * 6; return (solo ? [0] : [0, 1]).map((i) => { const p = sin(w + (i ? PI : 0)), grab = max(0, p), off = max(0, -p); return { u: c[i]!, v: (z.round < 0.035 ? -0.004 : 0.012) - 0.02 * grab + 0.012 * off, lift: 0.012 * off * off + (z.round < 0.035 ? 0.004 : 0), press: 0.25 - 1.15 * grab, drag: [0, -0.008 * grab], from: [i ? 0.3 : -0.3, 0.7, 0.85] }; }); },
+    at: (k, z) => { const solo = z.len < 0.1 || z.round < 0.035, c = solo ? [mix(0.3, z.round < 0.035 ? 0.62 : 0.85, ease(k < 0.5 ? k * 2 : 2 - k * 2))] : pair(march(k, z), z), w = 2 * PI * k * 6; return (solo ? [0] : [0, 1]).map((i) => { const p = sin(w + (i ? PI : 0)), grab = max(0, p), off = max(0, -p); return { u: c[i]!, v: (z.round < 0.035 ? -0.004 : 0.012) - 0.02 * grab + 0.012 * off, lift: 0.012 * off * off + (z.round < 0.035 ? 0.004 : 0), press: 0.25 - 1.15 * grab, drag: [0, -0.008 * grab], from: [i ? 0.3 : -0.3, 0.7, 0.85] }; }); },
   },
   ucisk: {
     id: 'ucisk', shape: 'dlon', two: true, onTop: true, nodes: 16, dur: () => 18, sign: 'nacisk', say: ['leży na mięśniu', 'leży na pierwszej i dociska'],
@@ -98,7 +100,7 @@ export const STROKES: Record<StrokeId, Stroke> = {
   wstrzasanie: {
     id: 'wstrzasanie', shape: 'objecie', two: true, nodes: 14, dur: () => 10, sign: 'poprzek', say: ['kołysze mięsień na boki', 'kołysze mięsień razem z drugą'],
     cues: [{ from: 0, t: 'Obejmij luźno i kołysz mięsień na boki, bez wciskania', mocno: 2 }, { from: 0.5, t: 'Mięsień ma falować jak galaretka. Jeśli się napina, zwolnij', mocno: 2 }],
-    at: (k, z) => { const c = pair(0.5, z), w = 2 * PI * k * 12, s = sin(w); return [0, 1].map((i) => ({ u: c[i]!, v: 0.009 * s, lift: 0, press: 0.2, drag: [0, 0.011 * s], from: [i ? 0.3 : -0.3, 0.7, 0.85] })); },
+    at: (k, z) => { const c = pair(rest(z), z), w = 2 * PI * k * 12, s = sin(w); return [0, 1].map((i) => ({ u: c[i]!, v: 0.009 * s, lift: 0, press: 0.2, drag: [0, 0.011 * s], from: [i ? 0.3 : -0.3, 0.7, 0.85] })); },
   },
   kolka: {
     id: 'kolka', shape: 'dlon', two: false, nodes: 16, dur: () => 14, sign: 'kolko', say: ['robi wolne koła razem ze skórą'],
@@ -108,6 +110,6 @@ export const STROKES: Record<StrokeId, Stroke> = {
   trzymanie: {
     id: 'trzymanie', shape: 'dlon', two: true, nodes: 4, dur: () => 10, sign: 'brak', say: ['leży spokojnie i oddycha razem z osobą', 'leży spokojnie'],
     cues: [{ from: 0, t: 'Połóż ciepłe dłonie i nic nie rób. Wdech', mocno: 1 }, { from: 0.45, t: 'Długi wydech: mięsień opada pod dłońmi', mocno: 1 }],
-    at: (k, z) => { const c = pair(0.5, z); return [0, 1].map((i) => ({ u: c[i]!, v: 0, lift: 0, press: 0.22 + 0.14 * cos(2 * PI * k), from: [i ? 0.3 : -0.3, 0.7, 0.85] })); },
+    at: (k, z) => { const c = pair(rest(z), z); return [0, 1].map((i) => ({ u: c[i]!, v: 0, lift: 0, press: 0.22 + 0.14 * cos(2 * PI * k), from: [i ? 0.3 : -0.3, 0.7, 0.85] })); },
   },
 };

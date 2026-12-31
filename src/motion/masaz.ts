@@ -10,6 +10,7 @@ import type { Help, Motion, View } from './types';
  */
 const BED = 0.6, h = (pose: Help['pose'], at: V3, push: V3, from: V3, hand: 'R' | 'L', say: string, more: Partial<Help> = {}): Help => ({ pose, at, push, from, hand, say, ...more });
 const bed = (m: Motion, hands: Help[], bezLuku = false): Motion => ({ ...raise({ ...m, props: m.props?.map((p) => (p.kind === 'poduszka' ? { ...p, at: [p.at[0], p.at[1] + BED, p.at[2]] as V3 } : p)) }, BED), hands, place: 'stol', ...(bezLuku ? { bezLuku: true as const } : {}) });
+const drobno = (d: NonNullable<Motion['drobno']>, m: Motion): Motion => ({ ...m, drobno: d });
 /** Osoba na boku, ułożona wzdłuż stołu: głowa tam, gdzie zawsze. */
 const along = (m: Motion): Motion => { const q = ry(90), v = (x: View): View => ({ ...x, az: x.az + 90, at: turn(q, x.at) }); return { ...m, pose: (k) => { const p = m.pose(k); return { ...p, at: turn(q, p.at!), q: qm(q, p.q!) }; }, props: m.props?.map((p) => (p.kind === 'poduszka' ? { ...p, at: turn(q, p.at), size: [p.size[2], p.size[1], p.size[0]] as V3 } : p)), view: v(m.view), views: m.views?.map((x) => ({ ...x, view: v(x.view) })) }; };
 const wave = (k: number, n: number) => Math.sin(k * n * 2 * Math.PI);
@@ -40,8 +41,8 @@ const MAKE: Record<string, () => Motion> = {
   },
   'm-noga-wstrzasanie': () => {
     const t = tempo([1, 2, 'Jedna dłoń pod piętą, druga z góry na kostce. Unieś lekko'], [1, 2, 'Odchyl się: lekki, równy odciąg'], [1, 7, 'Potrząsaj drobno na boki. Fala idzie aż do biodra'], [0, 2, 'Zwolnij i odłóż nogę'], [0, 1, 'Odpocznij']);
-    return bed(clip('m-noga-wstrzasanie', t, (s, k) => { const q = k > 0.285 && k < 0.78 ? Math.sin(((k - 0.285) / 0.495) * 14 * 2 * Math.PI) * Math.min(1, (k - 0.285) * 16, (0.78 - k) * 16) : 0; return supine({ legs: { R: { biodro: { zgiecie: 15 * s, bok: 5 * s + 2.4 * q, rot: 5 * q }, kolano: 5 - 2 * q }, L: { biodro: { bok: 4 } } } }); }, { props: [MATZ], views: names(['Dłonie', near(-64, 24, 1.35, [-0.1, 0.22, 0.72])], ['Cała noga', shot(-72, 26, 2.5, [-0.05, 0.22, 0.4])], ['Cała postać', BACK]) }),
-      [h('dlon', [-0.08, 0.035, 0.002], [0, 0.25, 1], [-0.25, 0.1, 1], 'R', 'niesie piętę od spodu'), h('objecie', [-0.085, 0.085, 0.1], [0, -0.35, -1], [0.3, 0.6, 1], 'L', 'trzyma kostkę z góry')]);
+    return drobno({ koniec: 'stopa.R', bok: [1, 0, 0], obok: [0, 0.15, 0.02], ciag: [0, 0, 1], od: 0.285, do: 0.78, ciagOd: 0.14 }, bed(clip('m-noga-wstrzasanie', t, (s, k) => { const q = k > 0.285 && k < 0.78 ? Math.sin(((k - 0.285) / 0.495) * 14 * 2 * Math.PI) * Math.min(1, (k - 0.285) * 16, (0.78 - k) * 16) : 0; return supine({ legs: { R: { biodro: { zgiecie: 15 * s, bok: 5 * s + 2.4 * q, rot: 5 * q }, kolano: 5 - 2 * q }, L: { biodro: { bok: 4 } } } }); }, { props: [MATZ], views: names(['Dłonie', near(-64, 24, 1.35, [-0.1, 0.22, 0.72])], ['Cała noga', shot(-72, 26, 2.5, [-0.05, 0.22, 0.4])], ['Cała postać', BACK]) }),
+      [h('dlon', [-0.08, 0.035, 0.002], [0, 0.25, 1], [-0.25, 0.1, 1], 'R', 'niesie piętę od spodu'), h('objecie', [-0.085, 0.085, 0.1], [0, -0.35, -1], [0.3, 0.6, 1], 'L', 'trzyma kostkę z góry')]));
   },
   'm-noga-kolysanie': () => {
     const t = tempo([1, 1.4, 'Połóż dłonie na udzie i na goleni'], [1, 8, 'Lekko pchnij i pozwól nodze wrócić samej'], [0, 1.4, 'Pozwól, żeby sama się zatrzymała']);
@@ -55,8 +56,8 @@ const MAKE: Record<string, () => Motion> = {
   },
   'm-reka-wstrzasanie': () => {
     const t = tempo([1, 2, 'Obejmij nadgarstek i dół przedramienia. Unieś rękę w bok'], [1, 1.6, 'Lekki, równy odciąg. Nie nad głowę'], [1, 7, 'Potrząsaj drobno w górę i w dół'], [0, 2, 'Zwolnij i odłóż rękę'], [0, 1, 'Odpocznij']);
-    return bed(clip('m-reka-wstrzasanie', t, (s, k) => { const q = k > 0.265 && k < 0.78 ? Math.sin(((k - 0.265) / 0.515) * 14 * 2 * Math.PI) * Math.min(1, (k - 0.265) * 16, (0.78 - k) * 16) : 0; return supine({ arms: { R: { ramie: { bok: 8 + 32 * s, zgiecie: 14 * s + 2.6 * q, rot: 4 * q }, lokiec: 8 - 4 * q, palce: 18 } } }); }, { props: [MATZ], views: look('Cała ręka', shot(75, 40, 1.8, [-0.36, 0.22, -0.1]), shot(75, 26, 3.4, [0, 0.2, 0])) }),
-      [h('objecie', [-0.248, 0.862, 0.122], [0, 0, -1], [-0.2, -0.85, 0.5], 'R', 'trzyma nadgarstek'), h('objecie', [-0.246, 0.99, 0.086], [0.95, 0, 0.2], [-0.7, -0.75, 0.4], 'L', 'trzyma przedramię')]);
+    return drobno({ koniec: 'reka.R', bok: [0, 1, 0], obok: [-0.09, 0.02, 0.06], ciag: [-0.7, 0.15, 0.75], od: 0.265, do: 0.78, ciagOd: 0.147 }, bed(clip('m-reka-wstrzasanie', t, (s, k) => { const q = k > 0.265 && k < 0.78 ? Math.sin(((k - 0.265) / 0.515) * 14 * 2 * Math.PI) * Math.min(1, (k - 0.265) * 16, (0.78 - k) * 16) : 0; return supine({ arms: { R: { ramie: { bok: 8 + 32 * s, zgiecie: 14 * s + 2.6 * q, rot: 4 * q }, lokiec: 8 - 4 * q, palce: 18 } } }); }, { props: [MATZ], views: look('Cała ręka', shot(75, 40, 1.8, [-0.36, 0.22, -0.1]), shot(75, 26, 3.4, [0, 0.2, 0])) }),
+      [h('objecie', [-0.248, 0.862, 0.122], [0, 0, -1], [-0.2, -0.85, 0.5], 'R', 'trzyma nadgarstek'), h('objecie', [-0.236, 0.985, 0.04], [0, 0, 1], [-0.9, -0.35, -0.3], 'L', 'podpiera przedramię od spodu')]));
   },
   'm-klatka-ruch': () => {
     const t = tempo([0.02, 1.4, 'Płaska dłoń tuż pod obojczykiem, bliżej barku. Dociśnij lekko'], [1, 4, 'Trzymaj miejsce i powoli odsuwaj rękę w bok'], [1, 1, 'Zatrzymaj przy pierwszym oporze'], [0, 2.6, 'Odpuść i wróć z ręką'], [0, 0.8, 'Chwila przerwy. Po pięciu razach przesuń dłoń']);

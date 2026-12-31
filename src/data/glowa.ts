@@ -20,9 +20,6 @@ export const KRESY: { id: Cecha; q: string; hint?: string }[] = [
 export const BUDZI: { id: Budzi; n: string }[] = [{ id: 'szyja', n: 'Ruch albo długie ustawienie szyi' }, { id: 'zucie', n: 'Żucie lub zaciskanie zębów' }, { id: 'okulary', n: 'Okularki, kask, opaska' }, { id: 'wysilek', n: 'Bardzo mocny wysiłek' }, { id: 'infekcja', n: 'Infekcja z gęstym katarem' }, { id: 'nic', n: 'Nic z tego' }];
 
 export const ZDROWIE: { id: Zdrowie; n: string }[] = [{ id: 'krew', n: 'Leki na krzepliwość krwi' }, { id: 'ciaza', n: 'Ciąża albo do 6 tygodni po porodzie' }, { id: 'kosci', n: 'Osteoporoza ze złamaniami' }, { id: 'stawy', n: 'Reumatoidalne zapalenie stawów' }, { id: 'wiotkie', n: 'Wiotkie stawy (Ehlers-Danlos, Marfan)' }, { id: 'tetnice', n: 'Przebyty udar, rozwarstwienie tętnicy albo operacja szyi' }, { id: 'nic', n: 'Nic z tego' }];
-/** Nagły szczyt bólu: jedno zdanie w całym dziale. */
-export const NAGLY = 'Ból doszedł do szczytu w kilka minut albo szybciej, nawet jeśli nie jest najgorszy i już słabnie.';
-export const UPAL = 'Po wysiłku w upale: splątanie, chwiejny chód, wymioty albo bardzo gorące ciało. Chłodź wodą, aż przyjedzie pomoc, i nie podawaj picia na siłę.';
 
 /** Rodzaj bólu głowy. Progi i zdania: docs/research/16–18. */
 export interface Typ { n: string; med: string; krotko: string; co: string; odroznij: string; teraz: string[]; poza: string[]; nie: string[]; lekarz: string; cwicz?: string[]; para?: string; sam?: string; napad?: true; ev: Ev | null; dowod: string; zrodla: { t: string; url: string }[] }

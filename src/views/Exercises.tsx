@@ -4,6 +4,9 @@ import { EXERCISE, EXERCISES, EX_AREAS, KITS, LESS, PLANS, dose, usedIn, type Ex
 import { clipOf } from '../motion/clips';
 import { Mover, type Variant } from '../components/Mover';
 import { Peek } from '../components/Figure';
+import { advise, amount, history, morning, OK_PAIN } from '../engine/trening';
+import { useApp } from '../hooks/app';
+import { Morning } from '../components/Morning';
 import { Fold, Icon, Items, Note, Page } from '../components/ui';
 
 /** Ćwiczenie na liście: rusza się samo, a dawka jest w jednej linijce. */
@@ -21,6 +24,12 @@ export function Exercises() {
 const Tile = ({ t, children }: { t: string; children: ReactNode }) => <div className="rounded-xl bg-raised px-3 py-2"><p className="text-sm text-mute">{t}</p><p className="font-bold leading-snug">{children}</p></div>;
 export const Dose = ({ e }: { e: Exercise }) => <div className="grid grid-cols-2 gap-2"><Tile t="Ile">{dose(e)}</Tile><Tile t="Jak często">{e.days}</Tile>{e.slow && <Tile t="Tempo">{e.slow}</Tile>}{e.gear && <Tile t="Potrzebujesz">{e.gear}</Tile>}</div>;
 
+const day = (iso: string) => new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' });
+/** Ostatnie treningi słupkami i jedna rada: dołożyć, zostać czy zejść niżej. */
+function Past({ e }: { e: Exercise }) {
+  const { state } = useApp(); const all = history(state.done, e.id), tip = advise(e, state.done); if (!tip || morning(state.done).some((d) => d.ex === e.id)) return <Morning only={e.id} />; const l = all.slice(0, 7).reverse(), kg = l.some((d) => d.kg > 0), size = (d: (typeof l)[number]) => (kg ? d.kg : d.n), top = Math.max(1, ...l.map(size));
+  return <div className="space-y-3"><Note tone={tip.tone} title={tip.title}><p>{tip.text}</p></Note>{l.length > 1 && <div role="img" aria-label={`Ostatnie treningi: ${l.map((d) => `${day(d.at)}: ${amount(e, d)}, ból ${d.pain}`).join('; ')}`}><p className="mb-1 text-base text-mute">Ostatnie treningi{kg ? ', w kilogramach' : e.sec ? ', w sekundach' : ', powtórzenia'}</p><div className="flex h-24 items-end gap-1.5">{l.map((d) => <div key={d.id} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end"><span className="num text-base font-bold">{String(size(d)).replace('.', ',')}</span><span className={`w-full rounded-t-md ${d.pain > OK_PAIN || d.next === 'gorzej' ? 'bg-warn' : 'bg-main'}`} style={{ height: `${Math.max(6, (size(d) / top) * 48)}px` }} /><span className="num mt-0.5 text-sm text-mute">{day(d.at)}</span></div>)}</div>{l.some((d) => d.pain > OK_PAIN || d.next === 'gorzej') && <p className="mt-1 flex items-center gap-2 text-base text-mute"><span className="size-3 rounded-sm bg-warn" />Bolało ponad 3/10 albo rano było gorzej</p>}</div>}</div>;
+}
 /** Skąd przychodzi człowiek: plan problemu, gotowy zestaw albo lista. Od tego zależy, co jest następne. */
 function trail(id: string, from?: string): { back: { href: string; label: string }; list: string[]; head: string } {
   const kit = KITS.find((k) => from === `zestaw-${k.id}`); if (kit) return { back: { href: '/cwiczenia', label: 'Ćwiczenia' }, list: kit.ex, head: kit.name };
@@ -32,7 +41,7 @@ export function ExerciseGuide({ id, from }: { id: string; from?: string | undefi
   const variants: Variant[] = [{ name: 'Dobrze', move: clipOf(id)!, glow: e.muscles }, ...(e.bad ? [{ name: 'Częsty błąd', bad: true, move: clipOf(e.bad)!, glow: e.muscles }] : [])]; const [v, setV] = useState(0); const uses = usedIn(id);
   return <Mover id={`cw-${id}`} title={e.name} back={t.back} variants={variants} at={v} onAt={setV} speed={2} coach={e} next={nx ? { href: `/cwiczenia/${nx}/${from}`, name: EXERCISE[nx]!.name } : undefined} {...(e.each ? { side, onSide: setSide } : {})} {...(t.head ? { top: <p className="text-base font-semibold text-mute">{t.head}{t.list.length > 1 && i >= 0 && <span className="font-normal">, ćwiczenie {i + 1} z {t.list.length}</span>}</p> } : {})}>
     {v === 1 ? <Note tone="stop" title="Tak nie">{e.wrong}</Note> : <p className="text-lg font-semibold text-deep">{e.cue}</p>}
-    <Dose e={e} />{e.stop && <Note tone="warn">{e.stop}</Note>}
+    <Past e={e} /><Dose e={e} />{e.stop && <Note tone="warn">{e.stop}</Note>}
     <Items list={e.how} num />
     <div className="grid gap-2 sm:grid-cols-2"><Note tone="ok" title="Dołóż, gdy"><p>{e.more}</p></Note><Note tone="warn" title="Cofnij się, gdy"><p>{e.less ?? LESS}</p></Note></div>
     {uses.length > 0 && !t.head && <Fold title="Przy czym pomaga"><Items list={uses.map((c) => CONDITION[c]!.name)} /></Fold>}

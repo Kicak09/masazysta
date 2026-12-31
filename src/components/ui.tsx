@@ -36,6 +36,8 @@ export const Scale = ({ value, onChange, label }: { value: number | null; onChan
 );
 
 /** Mała litera na początku, ale nazwy własne i skróty (C7, Achilles) zostają. */
+/** „2 tygodnie”, „5 tygodni”. */
+export const plural = (n: number, one: string, few: string, many: string) => `${n} ${n === 1 ? one : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? few : many}`;
 export const low = (t: string): string => (/^(Achilles|[A-ZŻŹĆŁŚÓ]{1,3}\d|[A-ZŻŹĆŁŚÓ]{2})/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
 /** Krótka nazwa miejsca do wyliczanki: bez dopowiedzenia po przecinku. */
 export const brief = (t: string): string => low(t.split(/[,:(]/)[0]!.trim());

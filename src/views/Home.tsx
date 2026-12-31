@@ -10,6 +10,7 @@ import { useStage } from '../hooks/stage';
 import { EMPTY as BARE } from '../scene/empty';
 import { pending, type Entry } from '../state';
 import { Sheet } from '../components/Sheet';
+import { Morning } from '../components/Morning';
 import { Icon, Note, Scale } from '../components/ui';
 
 /** Którym ruchem sprawdzano ból, żeby następnego dnia zapytać o ten sam. */
@@ -35,6 +36,7 @@ export function Home() {
       <Sheet id={p ? 'pick' : 'start'} size={!p && asking ? 'true' : 'mid'}>
         <div className="space-y-4">
           {wait && !asking && <Note tone="main" title="Jak jest dzisiaj?"><p className="mb-3">{wait.title}, {dateText(wait.at)}: było {wait.before}, po pracy {wait.after}.</p>{same && <p className="mb-3"><b>Zrób ten sam ruch:</b> {same.charAt(0).toLowerCase()}{same.slice(1)}</p>}<Scale label="Ile boli dziś?" value={null} onChange={(n) => dispatch({ t: 'next', id: wait.id, next: n })} /></Note>}
+          {!wait && !asking && !p && <Morning />}
           {p ? <>
             <div className="flex items-start justify-between gap-2"><h1 className="text-2xl">Pod palcem, od góry</h1><button type="button" className="hud-btn shadow-none" aria-label="Zamknij" onClick={() => { setP(null); setOpen(null); }}><Icon name="close" className="size-5" /></button></div>
             <ol className="overflow-hidden rounded-2xl border border-line">{under.map((x) => { const b = base(x.id), m = MUSCLE[b], bad = DELICATE.has(b); return <li key={x.id} className={`border-b border-line last:border-b-0 ${open === b ? 'bg-main/8' : ''}`}>

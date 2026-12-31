@@ -11,6 +11,8 @@ import { ZONES } from '../data/zones';
 import { BONES } from '../data/atlas';
 import { search } from '../data/szukaj';
 import { Found } from '../components/Found';
+import { EXERCISE } from '../data/exercises';
+import { amount, DAWNS } from '../engine/trening';
 import { useApp, dateText, go } from '../hooks/app';
 import type { BodyPose, Stage } from '../scene/stage';
 import { useStage } from '../hooks/stage';
@@ -89,9 +91,10 @@ export const Rules = () => <Page title="Zasady" back="/wiecej">
 
 export function Journal() {
   const { state, dispatch } = useApp(); const [sure, setSure] = useState(false);
-  return <Page title="Dziennik" lead="Zapisany tylko na tym urządzeniu." back="/wiecej">{state.log.length === 0 ? <p>Jeszcze nic tu nie ma. Po pracy ocenisz ból i zapiszesz wynik jednym przyciskiem.</p> : <ul className="space-y-3">{state.log.map((e) => <li key={e.id} className="rounded-2xl bg-panel p-4"><div className="flex items-start gap-2"><div className="flex-1"><p className="font-bold">{e.title}</p><p className="text-base text-mute">{dateText(e.at)}{e.side && `, ${e.side === 'R' ? 'prawa' : 'lewa'} strona`}</p></div><button type="button" aria-label={`Usuń wpis: ${e.title}`} className="grid size-11 place-items-center rounded-full text-mute active:bg-raised" onClick={() => dispatch({ t: 'drop', id: e.id })}><Icon name="close" className="size-5" /></button></div>
+  return <Page title="Dziennik" lead="Zapisany tylko na tym urządzeniu." back="/wiecej">{state.log.length === 0 ? (state.done.length ? null : <p>Jeszcze nic tu nie ma. Po pracy ocenisz ból i zapiszesz wynik jednym przyciskiem.</p>) : <ul className="space-y-3">{state.log.map((e) => <li key={e.id} className="rounded-2xl bg-panel p-4"><div className="flex items-start gap-2"><div className="flex-1"><p className="font-bold">{e.title}</p><p className="text-base text-mute">{dateText(e.at)}{e.side && `, ${e.side === 'R' ? 'prawa' : 'lewa'} strona`}</p></div><button type="button" aria-label={`Usuń wpis: ${e.title}`} className="grid size-11 place-items-center rounded-full text-mute active:bg-raised" onClick={() => dispatch({ t: 'drop', id: e.id })}><Icon name="close" className="size-5" /></button></div>
     {e.before !== null && <p className="num mt-2 text-lg"><span className="text-mute">Ból:</span> <b>{e.before}</b> przed{e.after !== null && <>, <b>{e.after}</b> po</>}{e.next !== null && <>, <b>{e.next}</b> następnego dnia</>}</p>}{e.note && <p className="mt-2 whitespace-pre-wrap">{e.note}</p>}</li>)}</ul>}
-    {state.log.length > 0 && <button type="button" className={`btn mt-6 w-full ${sure ? 'btn-stop' : 'btn-quiet'}`} onClick={() => { if (sure) dispatch({ t: 'wipe' }); setSure(!sure); }}>{sure ? 'Na pewno usuń cały dziennik' : 'Usuń cały dziennik'}</button>}</Page>;
+    {state.done.length > 0 && <><h2 className="mt-7 mb-2 text-xl">Ćwiczenia</h2><Card>{state.done.slice(0, 60).map((d) => <div key={d.id} className="flex items-center gap-2 border-b border-line py-2.5 last:border-b-0"><a href={`#/cwiczenia/${d.ex}`} className="min-w-0 flex-1"><b className="block">{EXERCISE[d.ex]!.name}</b><span className="text-base text-mute">{dateText(d.at)}. {amount(EXERCISE[d.ex]!, d)}, ból {d.pain}/10{d.next ? `, rano ${DAWNS.find((x) => x.id === d.next)!.name.toLowerCase()}` : ''}</span></a><button type="button" aria-label={`Usuń: ${EXERCISE[d.ex]!.name}`} className="grid size-11 place-items-center rounded-full text-mute active:bg-raised" onClick={() => dispatch({ t: 'undone', id: d.id })}><Icon name="close" className="size-5" /></button></div>)}</Card></>}
+    {(state.log.length > 0 || state.done.length > 0) && <button type="button" className={`btn mt-6 w-full ${sure ? 'btn-stop' : 'btn-quiet'}`} onClick={() => { if (sure) dispatch({ t: 'wipe' }); setSure(!sure); }}>{sure ? 'Na pewno usuń cały dziennik' : 'Usuń cały dziennik'}</button>}</Page>;
 }
 
 /** Zdanie o tym, dokąd przesunąć palec: w układzie leżącej lub stojącej osoby, bez „lewo/prawo”. */

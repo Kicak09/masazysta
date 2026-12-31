@@ -14,6 +14,7 @@ import { EMPTY as BARE } from '../scene/empty';
 import { Sheet } from '../components/Sheet';
 import { Tools } from '../components/Tools';
 import { ExCard } from './Exercises';
+import { usual } from '../engine/trening';
 import { Evidence, Fold, Icon, Items, Note, Row, Scale } from '../components/ui';
 
 const FIT: Record<Fit, { t: string; n: number }> = { mocno: { t: 'Odpowiedzi mocno do tego pasują', n: 3 }, dosc: { t: 'Odpowiedzi dość dobrze pasują', n: 2 }, slabo: { t: 'To tylko luźne dopasowanie', n: 1 } };
@@ -51,6 +52,7 @@ export function Result({ k: all, onBack }: { k: Case; onBack: () => void }) {
       {o && <Note tone={o.id === 'lepiej' ? 'ok' : o.id === 'gorzej' ? 'stop' : 'warn'} title={o.title}>{o.text}</Note>}
     </section> : <Note tone="stop" title="Tu bez masażu">{c.massage === 'nie' ? `${c.handsNote} ${c.avoid}` : 'Najpierw niech ktoś to zbada. Do tego czasu nie uciskaj i nie rozciągaj tego miejsca.'}</Note>}
     {now.length > 0 && !(bone && c.urgency === 'sam') && <section><h2 className="mb-2 text-xl">Co pomaga od razu</h2><Items list={now} /></section>}
+    {!day && steps.length > 0 && <Tomorrow k={k} ex={steps[0]!.ex.slice(0, 2)} from={c.id} pain={after ?? before} legs={legs} />}
     {day && c.time && <p className="text-mute">{c.time}</p>}
     {joints.length > 0 && <div className="rounded-2xl bg-panel px-4"><Fold title="Staw w ruchu, bez bólu"><p className="mb-1 text-base text-mute">Dodatek, gdy sam masaż nie wystarcza.</p>{joints.slice(0, 3).map((j) => <Row key={j.id} href={`/stawy/${j.id}/boli`} title={j.name} sub={j.short} />)}</Fold></div>}
   </div>;
@@ -58,7 +60,7 @@ export function Result({ k: all, onBack }: { k: Case; onBack: () => void }) {
     {steps.map((s, i) => <section key={s.when + i}><h2 className="mb-2 flex items-center gap-2 font-semibold"><span className="num grid size-7 shrink-0 place-items-center rounded-full bg-main text-base font-bold text-white">{i + 1}</span>{s.when}</h2><div className="space-y-2">{s.ex.map((e) => <ExCard key={e} e={EXERCISE[e]!} from={c.id} />)}</div></section>)}
     {steps.length ? <><Note tone="main">W ćwiczeniach siłowych ból do 3/10 jest w porządku, jeśli następnego ranka nie jest gorzej.</Note><div className="rounded-2xl bg-panel px-4"><Fold title="To samo słowami"><Items list={fix} /></Fold></div></> : <Items list={fix} />}
   </div>;
-  const move = known && (desk ? <div className="space-y-4"><h2 className="text-xl">Co zmienić przy biurku</h2><Items list={deskTips(groupsOf(k.places))} /><a href="#/po/biurko-solo" className="btn btn-main w-full">Po biurku, około 10 minut<Icon name="next" className="size-5" /></a><div className="rounded-2xl bg-panel px-4"><Fold title="Skąd to wiem">{DESK_WHY.map((x) => <p key={x.url} className="mb-3">{x.t} <a className="font-semibold text-main underline" href={x.url} target="_blank" rel="noreferrer">Badanie</a></p>)}</Fold></div></div> : <div className="space-y-4">{runner ? <Lights say={c.sport} /> : c.sport && <p>{c.sport}</p>}{runner && <a href="#/powrot/boli" className="btn btn-main w-full"><Icon name="run" className="size-5" />Plan powrotu do biegania</a>}{c.time && <p className="text-mute">{c.time}</p>}
+  const move = known && (desk ? <div className="space-y-4"><h2 className="text-xl">Co zmienić przy biurku</h2><Items list={deskTips(groupsOf(k.places))} /><a href="#/po/biurko-solo" className="btn btn-main w-full">Po biurku, około 10 minut<Icon name="next" className="size-5" /></a><div className="rounded-2xl bg-panel px-4"><Fold title="Skąd to wiem">{DESK_WHY.map((x) => <p key={x.url} className="mb-3">{x.t} <a className="font-semibold text-main underline" href={x.url} target="_blank" rel="noreferrer">Badanie</a></p>)}</Fold></div></div> : <div className="space-y-4">{runner ? <Lights say={c.sport} /> : c.sport && <p>{c.sport}</p>}{(runner || k.sport === 'plywanie' || k.sport === 'rower') && <a href={`#/powrot/${k.sport}/boli`} className="btn btn-main w-full"><Icon name="run" className="size-5" />{runner ? 'Plan powrotu do biegania' : k.sport === 'rower' ? 'Plan powrotu na rower' : 'Plan powrotu do pływania'}</a>}{c.time && <p className="text-mute">{c.time}</p>}
     {faults.length > 0 && <section><h2 className="mb-1 text-xl">Co w bieganiu mogło się dołożyć</h2>{faults.map((f) => <Row key={f.id} href={`/bieganie/${f.id}/boli`} title={f.name} sub={`Hasło: ${f.cue}`} />)}<Row href="/bieganie/buty" title="Moje buty" sub="Sprawdź, czy boli w jednej parze częściej" /></section>}</div>);
   let body: ReactNode = null; if (known) body = at === 'dzis' ? today : at === 'cwicz' ? train : move;
 
@@ -87,6 +89,13 @@ export function Result({ k: all, onBack }: { k: Case; onBack: () => void }) {
       </Sheet>
     </>
   );
+}
+/** Jedno zdanie na jutro: ile, gdzie i w czym, z zapisanych biegów, o ile są. */
+function Tomorrow({ k, ex, from, pain, legs }: { k: Case; ex: string[]; from: string; pain: number | null; legs: boolean }) {
+  const { state } = useApp(); const u = usual(state.runs, state.shoes), km = u.km ? Math.max(1, Math.round(u.km * 0.6)) : null, run = k.sport === 'bieganie', swim = k.sport === 'plywanie', bike = k.sport === 'rower'; const link = 'font-semibold text-main underline';
+  const plan = run ? `biegnij ${km ? `około ${km} km` : 'połowę zwykłego dystansu'}, spokojnie i po płaskim${u.shoe ? `, w parze ${u.shoe}` : ', w butach, które dobrze znasz'}` : swim ? 'przepłyń połowę zwykłego dystansu, bez łapek i bez sprintów' : bike ? 'przejedź połowę zwykłego dystansu, na lekkim przełożeniu i po płaskim' : 'zrób połowę zwykłego treningu, bez skoków i sprintów';
+  return <section className="rounded-2xl border-2 border-main p-4"><h2 className="mb-2 text-xl">Dziś wieczorem i jutro</h2><ul className="space-y-2.5"><li><b>Wieczorem:</b> {ex.map((id, i) => <span key={id}>{i ? ' i ' : ''}<a className={link} href={`#/cwiczenia/${id}/${from}`}>{low(EXERCISE[id]!.name)}</a></span>)}.</li>
+    {pain !== null && pain > 5 ? <li><b>Jutro:</b> odpocznij od {run ? 'biegania' : swim ? 'pływania' : bike ? 'roweru' : 'treningu'}. Teraz boli za mocno.</li> : <><li><b>Jutro rano ból 0–2 na 10:</b> {plan}.</li><li><b>3 lub więcej:</b> zamiast tego {legs ? (run ? 'spokojny spacer albo rower, jeśli przy nich nie boli' : 'spokojny spacer, jeśli przy nim nie boli') : 'spacer albo nogi'}.</li></>}</ul></section>;
 }
 /** Światła: czy dziś biegać. Jedna zasada dla wszystkich przeciążeń. */
 const RULE = /^Biegaj, gdy ból to najwyżej 2\/10 i rano wszystko wraca do punktu wyjścia\. Zmień przy 3–5\/10: (.+?)\. Stop, gdy ból przekracza 5\/10, zmienia krok albo trzyma dłużej niż dobę\.\s*(.*)$/s;

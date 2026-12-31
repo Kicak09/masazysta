@@ -8,7 +8,8 @@ import { PART_OF } from '../src/data/kosci';
 import { EXERCISE, EXERCISES, KITS, PLANS } from '../src/data/exercises';
 import { JOINTS as STAWY } from '../src/data/joints';
 import { ASK, testRoute } from '../src/data/palec';
-import { after, NEW_BACK, RUNGS } from '../src/data/powrot';
+import { after, climb, dawn, LADDERS, NEW_BACK, RUNGS, startAt, weeksLeft, work } from '../src/data/powrot';
+import { advise, heavy, morning, restOf, type Done } from '../src/engine/trening';
 import { URGENT } from '../src/data/pilne';
 import { ROUTINES, total } from '../src/data/routines';
 import { search } from '../src/data/szukaj';
@@ -89,3 +90,19 @@ describe('szukanie', () => {
   it.each([['strzałkowy', 'miesien', 'fibulares'], ['peroneus', 'miesien', 'fibulares'], ['C7', 'kosc', 'c7'], ['kolce biodrowe', 'kosc', 'kolec'], ['zakrzep', 'boli', 'pilne'], ['112', 'boli', 'pilne'], ['kaptur', 'miesien', 'trapezius-gora']])('%s', (q, kind, id) => { expect(search(q).some((h) => h.kind === kind && h.id.includes(id)), JSON.stringify(search(q).map((h) => h.id))).toBe(true); });
 });
 describe('kiedy 112', () => { it('ma cztery progi i najważniejsze objawy', () => { expect(URGENT.length).toBe(4); const t = JSON.stringify(URGENT); for (const w of ['klatce', 'krocze', 'łydka', 'bełkotliwa', 'złamanie z przeciążenia']) expect(t).toContain(w); }); });
+
+describe('powrót do sportu od własnego poziomu', () => {
+  const S = ['bieganie', 'plywanie', 'rower'] as const;
+  it('start to najwyżej 80% tego, co idzie bez bólu, a po długiej przerwie niżej', () => { for (const s of S) for (const f of LADDERS[s].free) for (const top of [9, 3, 1]) { const k = startAt(s, f.v, top); if (k === null) { expect(f).toBe(LADDERS[s].free.at(-1)); expect(top).toBe(9); continue; } expect(k).toBeLessThanOrEqual(top); if (k > 0) expect(work(LADDERS[s].rungs[k]!)).toBeLessThanOrEqual(f.v * 0.8); } });
+  it('każda drabinka rośnie i ma osiem stopni', () => { for (const s of S) { const w = LADDERS[s].rungs.map(work); expect(w).toHaveLength(8); w.slice(1).forEach((x, i) => expect(x).toBeGreaterThanOrEqual(w[i]!)); } });
+  it('najdłuższy bieg nie rośnie szybciej niż o 10% albo pół kilometra', () => { let top = 5; for (const x of climb(5, 18)) { if (!x.easy) { expect(x.km).toBeLessThanOrEqual(Math.max(top + 0.5, top * 1.1) + 1e-9); top = x.km; } else expect(x.km).toBeLessThan(top); } expect(top).toBe(18); expect(climb(12, 10)).toEqual([]); });
+  it('ocena czeka do rana', () => { const b = { ...NEW_BACK, wait: '2026-12-01T18:00:00Z' }; expect(dawn(b, Date.parse('2026-12-01T20:00:00Z'))).toBe(false); expect(dawn(b, Date.parse('2026-12-02T06:00:00Z'))).toBe(true); expect(after(b, 'dobrze', '2026-12-02T06:00:00Z').wait).toBeNull(); });
+  it('cały plan od zera to około miesiąca', () => { expect(weeksLeft({ step: 0, good: 0 }, 'bieganie')).toBe(5); expect(weeksLeft({ step: 7, good: 1 }, 'bieganie')).toBe(1); });
+});
+describe('zapis ćwiczeń', () => {
+  const e = EXERCISE['przysiad']!, d = (i: number, x: Partial<Done> = {}): Done => ({ id: `d${i}`, at: new Date(Date.UTC(2026, 11, i, 18)).toISOString(), ex: 'przysiad', n: 12, kg: 0, pain: 1, next: 'tak', ...x });
+  it('dokłada dopiero po dwóch spokojnych, pełnych treningach', () => { expect(advise(e, [])).toBeNull(); expect(advise(e, [d(1)])!.tone).toBe('main'); expect(advise(e, [d(1), d(3)])!.tone).toBe('ok'); expect(advise(e, [d(1), d(3, { n: 9 })])!.tone).toBe('main'); });
+  it('gorszy ranek albo ból ponad 3/10 każe zejść niżej', () => { expect(advise(e, [d(1), d(3, { next: 'gorzej' })])!.tone).toBe('warn'); expect(advise(e, [d(1), d(3, { pain: 4 })])!.tone).toBe('warn'); });
+  it('rano pyta o ostatni dzień, tylko o to, co bez odpowiedzi', () => { const l = [d(1, { next: null }), d(2, { next: null, id: 'x' }), d(2)]; expect(morning(l, Date.parse('2026-12-03T06:00:00Z')).map((x) => x.id)).toEqual(['x']); expect(morning(l, Date.parse('2026-12-02T19:00:00Z')).map((x) => x.id)).toEqual(['d1']); expect(morning(l, Date.parse('2026-12-09T19:00:00Z'))).toEqual([]); });
+  it('ciężkie serie mają dłuższą przerwę niż rozciąganie', () => { expect(restOf(EXERCISE['siad-sciana']!)).toBeGreaterThanOrEqual(60); expect(restOf(EXERCISE['rozciaganie-lydki']!)).toBeLessThan(30); expect(heavy(EXERCISE['martwy-ciag']!)).toBe(true); expect(heavy(EXERCISE['kot']!)).toBe(false); });
+});

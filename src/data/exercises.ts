@@ -4,7 +4,7 @@ export interface Exercise {
   id: string; name: string; area: ExArea; cue: string;          // cue: jedno hasło, które trzyma ruch
   bad?: string; wrong?: string;                                // bad: ujęcie z typowym błędem, wrong: błąd jednym zdaniem
   sets: number; reps?: number; sec?: number; each?: true;      // sec: ile trzymać jedno powtórzenie; each: na każdą stronę
-  slow?: string; days: string; more: string; less?: string;
+  slow?: string; rest?: number; days: string; more: string; less?: string;   // rest: przerwa między seriami w sekundach
   muscles: string[]; gear?: string; how: string[]; stop?: string;
 }
 export const LESS = 'Ból w trakcie ponad 3/10 albo następnego dnia gorzej: wróć do lżejszej wersji.';
@@ -13,16 +13,17 @@ const EVERY = 'co drugi dzień', DAILY = 'codziennie', THREE = '3 razy w tygodni
 
 export const EXERCISES: Exercise[] = [
   /* kolano i udo */
-  { id: 'siad-sciana', name: 'Siad przy ścianie', area: 'kolano', cue: 'Trzymaj i oddychaj', sets: 4, sec: 30, days: DAILY, more: 'Trzymasz 4 razy po 45 sekund: zejdź trochę niżej.', muscles: ['vastus-lateralis', 'vastus-medialis', 'rectus-femoris'], how: ['Oprzyj plecy o ścianę, stopy daleko przed nią.', 'Zsuń się tylko tak nisko, jak kolano pozwala.', 'Między seriami odpocznij minutę lub dwie.'] },
+  { id: 'siad-sciana', name: 'Siad przy ścianie', area: 'kolano', cue: 'Trzymaj i oddychaj', sets: 4, sec: 30, rest: 90, days: DAILY, more: 'Trzymasz 4 razy po 45 sekund: zejdź trochę niżej.', muscles: ['vastus-lateralis', 'vastus-medialis', 'rectus-femoris'], how: ['Oprzyj plecy o ścianę, stopy daleko przed nią.', 'Zsuń się tylko tak nisko, jak kolano pozwala.', 'Między seriami odpocznij minutę lub dwie.'] },
   { id: 'przysiad', name: 'Przysiad', area: 'kolano', cue: 'Kolana nad palcami stóp', bad: 'przysiad-zle', wrong: 'Kolana schodzą się do środka.', sets: 3, reps: 12, slow: '3 s w dół, 3 s w górę', days: EVERY, more: 'Robisz 3 razy po 15 bez wysiłku: weź plecak lub hantle.', muscles: ['vastus-lateralis', 'vastus-medialis', 'rectus-femoris', 'gluteus-maximus'], how: ['Stań na szerokość bioder.', 'Siadaj do tyłu, jak na krzesło.', 'Zatrzymaj się, zanim zaboli mocniej niż 3/10.'] },
   { id: 'wstawanie', name: 'Wstawanie z krzesła', area: 'kolano', cue: 'Tylko dotknij krzesła', sets: 3, reps: 10, slow: '3 s w dół', days: EVERY, more: 'Robisz 3 razy po 12: weź niższe krzesło albo ciężar.', muscles: ['vastus-lateralis', 'vastus-medialis', 'gluteus-maximus'], gear: 'Krzesło', how: ['Stań tyłem do krzesła.', 'Siadaj powoli, nie opadaj.', 'Za ciężko? Połóż na krześle poduszkę.'] },
   { id: 'przysiad-jedna', name: 'Przysiad na jednej nodze', area: 'kolano', cue: 'Miednica równo, kolano nad stopą', bad: 'przysiad-jedna-zle', wrong: 'Kolano ucieka do środka, a miednica opada.', sets: 3, reps: 8, each: true, slow: '3 s w dół', days: EVERY, more: 'Robisz 3 razy po 12 równo: zejdź niżej albo weź ciężar.', muscles: ['vastus-lateralis', 'vastus-medialis', 'gluteus-medius', 'gluteus-maximus'], how: ['Trzymaj się lekko oparcia, jeśli chwiejesz się na boki.', 'Zejdź płytko, do jednej trzeciej przysiadu.', 'Ćwicz przed lustrem i patrz na kolano.'] },
   { id: 'zejscie-ze-stopnia', name: 'Zejście ze stopnia', area: 'kolano', cue: 'Tylko dotknij piętą podłogi', sets: 3, reps: 8, each: true, slow: '3 s w dół', days: EVERY, more: 'Robisz 3 razy po 12 równo: weź wyższy stopień.', muscles: ['vastus-lateralis', 'vastus-medialis', 'gluteus-medius'], gear: 'Stopień 10–20 cm', how: ['Stań na stopniu jedną nogą, druga wisi obok.', 'Opuszczaj piętę bardzo powoli.', 'Miednica i kolano nie uciekają na bok.'] },
   { id: 'wyprost-kolana', name: 'Prostowanie kolana', area: 'kolano', cue: 'Napnij przód uda na górze', sets: 3, reps: 12, each: true, slow: '2 s w górę, 3 s w dół', days: EVERY, more: 'Robisz 3 razy po 15: dodaj ciężarek lub gumę na kostkę.', muscles: ['rectus-femoris', 'vastus-lateralis', 'vastus-medialis'], gear: 'Krzesło', how: ['Usiądź głęboko na krześle.', 'Prostuj kolano tylko w zakresie bez ostrego bólu.', 'Opuszczaj wolniej, niż podnosisz.'] },
-  { id: 'nordyckie', name: 'Opadanie w przód z klęku', area: 'kolano', cue: 'Tułów prosty jak deska', sets: 2, reps: 5, slow: 'opadaj jak najwolniej', days: '1–2 razy w tygodniu', more: 'Co tydzień dodaj po jednym powtórzeniu, do 3 razy po 8.', less: 'Zakwasy na początku są normalne. Ostry ból w tyle uda: przerwij i wróć do mostka.', muscles: ['biceps-femoris', 'semitendinosus'], gear: 'Ktoś, kto trzyma kostki, i miękka mata', how: ['Uklęknij na czymś miękkim, druga osoba trzyma kostki.', 'Opadaj powoli, nie zginając bioder.', 'Złap się rękami i odepchnij do góry.'] },
+  { id: 'nordyckie', name: 'Opadanie w przód z klęku', area: 'kolano', cue: 'Tułów prosty jak deska', sets: 2, reps: 5, rest: 120, slow: 'opadaj jak najwolniej', days: '1–2 razy w tygodniu', more: 'Co tydzień dodaj po jednym powtórzeniu, do 3 razy po 8.', less: 'Zakwasy na początku są normalne. Ostry ból w tyle uda: przerwij i wróć do mostka.', muscles: ['biceps-femoris', 'semitendinosus'], gear: 'Ktoś, kto trzyma kostki, i miękka mata', how: ['Uklęknij na czymś miękkim, druga osoba trzyma kostki.', 'Opadaj powoli, nie zginając bioder.', 'Złap się rękami i odepchnij do góry.'] },
   { id: 'martwy-ciag', name: 'Skłon z ciężarem', area: 'kolano', cue: 'Biodra do tyłu, plecy proste', sets: 3, reps: 10, slow: '3 s w dół', days: EVERY, more: 'Robisz 3 razy po 12 z prostymi plecami: dołóż kilogram lub dwa.', muscles: ['biceps-femoris', 'semitendinosus', 'gluteus-maximus', 'longissimus'], gear: 'Hantle lub dwie butelki wody', how: ['Ugnij lekko kolana i zostaw je tak.', 'Cofaj biodra, ciężar sunie blisko ud.', 'Zatrzymaj się, gdy z tyłu ud mocno ciągnie.'] },
   { id: 'martwy-ciag-jedna', name: 'Skłon na jednej nodze', area: 'kolano', cue: 'Noga z tyłu przedłuża tułów', sets: 3, reps: 8, each: true, slow: '3 s w dół', days: EVERY, more: 'Robisz 3 razy po 10 bez chwiania: weź ciężar do ręki.', muscles: ['biceps-femoris', 'semitendinosus', 'gluteus-maximus', 'gluteus-medius'], how: ['Stań na jednej, lekko ugiętej nodze.', 'Pochylaj się, a druga noga idzie do tyłu.', 'Miednica zostaje równo do podłogi.'] },
-  { id: 'skoki', name: 'Lekkie podskoki', area: 'kolano', cue: 'Cicho i sprężyście', sets: 3, reps: 20, days: '2 razy w tygodniu', more: 'Trzy treningi bez gorszego poranka: skacz na jednej nodze.', less: 'Następnego ranka boli bardziej: odłóż skoki na tydzień.', muscles: ['gastrocnemius', 'soleus', 'vastus-lateralis', 'vastus-medialis'], how: ['Skacz nisko, na przodzie stóp.', 'Ląduj miękko, z ugiętymi kolanami.', 'Zacznij od skoków na obu nogach.'], stop: 'Zacznij dopiero, gdy przysiady i wspięcia na jednej nodze nie bolą.' },
+  { id: 'skoki', name: 'Lekkie podskoki', area: 'kolano', cue: 'Cicho i sprężyście', sets: 3, reps: 20, days: '2 razy w tygodniu', more: 'Trzy treningi bez gorszego poranka: przejdź na skoki na jednej nodze.', less: 'Następnego ranka boli bardziej: odłóż skoki na tydzień.', muscles: ['gastrocnemius', 'soleus', 'vastus-lateralis', 'vastus-medialis'], how: ['Skacz nisko, na przodzie stóp.', 'Ląduj miękko, z ugiętymi kolanami.', 'Zacznij od skoków na obu nogach.'], stop: 'Zacznij dopiero, gdy przysiady i wspięcia na jednej nodze nie bolą.' },
+  { id: 'skoki-jedna', name: 'Skoki na jednej nodze', area: 'kolano', cue: 'Ląduj cicho, kolano nad stopą', sets: 3, reps: 10, each: true, rest: 90, days: '2 razy w tygodniu', more: 'Robisz 3 razy po 15 bez gorszego poranka: możesz wrócić do szybkiego biegania.', less: 'Następnego ranka boli bardziej: wróć na tydzień do skoków na obu nogach.', muscles: ['gastrocnemius', 'soleus', 'vastus-lateralis', 'gluteus-medius'], how: ['Skacz nisko, na przodzie stopy.', 'Miednica zostaje równo, kolano nie ucieka do środka.', 'Chwiejesz się? Trzymaj się lekko oparcia.'], stop: 'Zacznij dopiero, gdy skoki na obu nogach nie bolą ani w trakcie, ani rano.' },
   { id: 'rozciaganie-przodu-uda', name: 'Rozciąganie przodu uda', area: 'kolano', cue: 'Kolana razem', sets: 2, sec: 30, each: true, days: DAILY, more: 'Nie trzeba więcej. Ma lekko ciągnąć, nie boleć.', muscles: ['rectus-femoris'], how: ['Oprzyj się o ścianę.', 'Przyciągnij piętę do pośladka.', 'Nie wyginaj krzyża.'] },
   { id: 'rozciaganie-tylu-uda', name: 'Rozciąganie tyłu uda', area: 'kolano', cue: 'Prostuj, aż lekko pociągnie', sets: 2, sec: 30, each: true, days: DAILY, more: 'Nie trzeba więcej. Ma lekko ciągnąć, nie boleć.', less: 'Prąd lub mrowienie w nodze: przerwij, to drażni nerw.', muscles: ['biceps-femoris', 'semitendinosus'], how: ['Połóż się i złap za udo.', 'Powoli prostuj kolano.', 'Druga noga leży spokojnie.'] },
   /* biodro i pośladek */
@@ -66,6 +67,7 @@ export const EXERCISES: Exercise[] = [
   { id: 'wioslowanie', name: 'Wiosłowanie gumą', area: 'bark', cue: 'Łokcie do tyłu, barki nisko', bad: 'wioslowanie-zle', wrong: 'Barki idą do uszu, a łokcie na boki.', sets: 3, reps: 12, slow: '3 s z powrotem', days: THREE, more: 'Robisz 3 razy po 15: weź mocniejszą gumę.', muscles: ['rhomboidei', 'trapezius-srodek', 'latissimus'], gear: 'Guma zaczepiona o klamkę', how: ['Zaczep gumę na wysokości brzucha.', 'Przyciągnij dłonie do żeber.', 'Zatrzymaj na sekundę i puszczaj powoli.'] },
   { id: 'bark-na-zewnatrz', name: 'Obrót ręki na zewnątrz', area: 'bark', cue: 'Łokieć zostaje przy boku', sets: 3, reps: 12, each: true, slow: '3 s z powrotem', days: EVERY, more: 'Robisz 3 razy po 15: weź mocniejszą gumę.', muscles: ['infraspinatus', 'teres-minor'], gear: 'Guma, zwinięty ręcznik pod pachę', how: ['Zegnij łokieć do kąta prostego.', 'Odsuń przedramię na zewnątrz.', 'Wracaj wolniej, niż odsuwasz.'] },
   { id: 'rece-bokiem', name: 'Unoszenie rąk bokiem', area: 'bark', cue: 'Barki z dala od uszu', sets: 2, reps: 12, slow: '3 s w dół', days: THREE, more: 'Robisz 2 razy po 15: dołóż pół kilograma.', muscles: ['deltoideus', 'supraspinatus', 'trapezius-gora'], gear: 'Lekkie hantle lub butelki 0,5 l', how: ['Stań prosto, łokcie lekko ugięte.', 'Unieś ręce do wysokości barków.', 'Boli w połowie drogi? Unoś niżej.'] },
+  { id: 'guma-nad-glowe', name: 'Guma nad głowę', area: 'bark', cue: 'Barki z dala od uszu', sets: 3, reps: 10, each: true, slow: '3 s w dół', days: EVERY, more: 'Robisz 3 razy po 15: weź mocniejszą gumę.', muscles: ['deltoideus', 'trapezius-gora', 'serratus-anterior'], gear: 'Guma', how: ['Stań na gumie, a drugi koniec złap przy barku.', 'Wyprostuj rękę w górę i lekko w przód.', 'Zatrzymaj się tam, gdzie zaczyna boleć ponad 3/10.'] },
   { id: 'lopatki-lezac', name: 'Ściąganie łopatek w leżeniu', area: 'bark', cue: 'Czoło blisko maty', sets: 3, reps: 10, slow: '2 s na górze', days: THREE, more: 'Robisz 3 razy po 15: weź do rąk małe butelki.', muscles: ['trapezius-srodek', 'trapezius-dol', 'rhomboidei'], how: ['Połóż się na brzuchu, ręce na boki i lekko w górę.', 'Ściągnij łopatki i unieś ręce.', 'Opuszczaj powoli.'] },
   { id: 'pompka-sciana', name: 'Pompka przy ścianie', area: 'bark', cue: 'Ciało proste jak deska', sets: 3, reps: 12, slow: '3 s do ściany', days: EVERY, more: 'Robisz 3 razy po 15: oprzyj dłonie niżej, na blacie.', muscles: ['pectoralis-major', 'triceps', 'serratus-anterior'], how: ['Oprzyj dłonie o ścianę na wysokości klatki.', 'Zbliż się powoli do ściany.', 'Odepchnij się, aż łokcie są prawie proste.'] },
   { id: 'reka-w-poprzek', name: 'Ręka w poprzek klatki', area: 'bark', cue: 'Bark nisko', sets: 3, sec: 30, each: true, days: DAILY, more: 'Nie trzeba więcej. Ma ciągnąć z tyłu barku.', less: 'Boli z przodu albo na szczycie barku: przerwij.', muscles: ['deltoideus', 'infraspinatus'], how: ['Unieś rękę przed siebie.', 'Drugą ręką przyciągnij ją do klatki.', 'Nie unoś barku do ucha.'] },
@@ -86,8 +88,8 @@ const START = 'Zacznij od', NEXT = 'Gdy to idzie z bólem najwyżej 3/10', LAST 
 const p = (...s: string[][]): Stage[] => s.map((ex, i) => ({ when: i === 0 ? START : i === s.length - 1 && i > 1 ? LAST : NEXT, ex }));
 export const PLANS: Record<string, Stage[]> = {
   'k-rzepkowo-udowy': p(['siad-sciana', 'noga-w-bok', 'przysiad'], ['mostek-jedna', 'przysiad-jedna'], ['zejscie-ze-stopnia']),
-  'k-itb': p(['noga-w-bok', 'mostek'], ['rownowaga', 'przysiad-jedna']),
-  'k-wiezadlo-rzepki': p(['siad-sciana'], ['przysiad', 'wyprost-kolana'], ['skoki']),
+  'k-itb': p(['noga-w-bok', 'mostek'], ['rownowaga', 'przysiad-jedna'], ['skoki', 'skoki-jedna']),
+  'k-wiezadlo-rzepki': p(['siad-sciana'], ['przysiad', 'wyprost-kolana'], ['skoki', 'skoki-jedna']),
   'k-sciegno-czworoglowego': p(['siad-sciana'], ['przysiad', 'wyprost-kolana']),
   'k-gesia-stopka': p(['mostek', 'pilka-kolana', 'rozciaganie-tylu-uda'], ['martwy-ciag']),
   'k-lakotka': p(['siad-sciana', 'mostek'], ['przysiad', 'rownowaga'], ['zejscie-ze-stopnia']),
@@ -110,13 +112,13 @@ export const PLANS: Record<string, Stage[]> = {
   'k-krzyzowo-biodrowy': p(['mostek', 'ptak-pies'], ['noga-w-bok', 'deska-bok']),
   'k-krzyz-sport': p(['kot', 'mostek', 'ptak-pies'], ['martwy-ciag', 'deska-bok']),
   's-plaszczkowaty': p(['wspiecia-ugiete'], ['wspiecia-jedna']),
-  's-achilles-srodek': p(['wspiecia', 'wspiecia-ugiete'], ['wspiecia-jedna'], ['wspiecia-stopien']),
-  's-achilles-przyczep': p(['wspiecia'], ['wspiecia-jedna'], ['skoki']),
+  's-achilles-srodek': p(['wspiecia', 'wspiecia-ugiete'], ['wspiecia-jedna', 'wspiecia-stopien'], ['skoki', 'skoki-jedna']),
+  's-achilles-przyczep': p(['wspiecia'], ['wspiecia-jedna'], ['skoki', 'skoki-jedna']),
   's-kurcz': p(['rozciaganie-lydki', 'wspiecia']),
   's-piszczelowy-przedni': p(['przod-stopy']),
   's-piszczelowy-tylny': p(['stopa-do-srodka', 'wspiecia'], ['wspiecia-jedna']),
   's-strzalkowe': p(['stopa-na-zewnatrz', 'rownowaga'], ['wspiecia']),
-  's-skrecenie': p(['rownowaga', 'wspiecia'], ['stopa-na-zewnatrz', 'wspiecia-jedna'], ['skoki']),
+  's-skrecenie': p(['rownowaga', 'wspiecia'], ['stopa-na-zewnatrz', 'wspiecia-jedna'], ['skoki', 'skoki-jedna']),
   's-pieta': p(['rozciaganie-podeszwy', 'rozciaganie-lydki'], ['wspiecia-recznik']),
   'g-napieciowy': p(['broda', 'wioslowanie'], ['broda-unies']),
   'g-glowa-trapez': p(['wioslowanie', 'rece-bokiem']),
@@ -127,7 +129,7 @@ export const PLANS: Record<string, Stage[]> = {
   'g-trapez': p(['rece-bokiem', 'wioslowanie']),
   'g-szyja-plywaka': p(['obrot-glowy', 'wioslowanie']),
   'g-szyja-kolarza': p(['izometria-karku', 'broda-siad']),
-  'g-stozek': p(['bark-na-zewnatrz'], ['wioslowanie', 'rece-bokiem']),
+  'g-stozek': p(['bark-na-zewnatrz'], ['wioslowanie', 'rece-bokiem'], ['guma-nad-glowe']),
   'g-podgrzebieniowy': p(['bark-na-zewnatrz', 'wioslowanie']),
   'g-biceps': p(['uginanie'], ['bark-na-zewnatrz']),
   'g-zamrozony-bark': p(['wahadlo', 'reka-po-scianie']),
@@ -151,7 +153,7 @@ export const PLANS: Record<string, Stage[]> = {
 /** Gotowe zestawy na liście ćwiczeń. */
 export const KITS: { id: string; name: string; why: string; ex: string[] }[] = [
   { id: 'biegacz', name: 'Siła dla biegaczy', why: 'Dwa razy w tygodniu, około 20 minut. Pomaga biec oszczędniej. O kontuzjach badania mówią różnie: w jednym było ich o połowę mniej, w innym tyle samo.', ex: ['wspiecia-ugiete', 'przysiad-jedna', 'mostek-jedna', 'noga-w-bok', 'deska-bok'] },
-  { id: 'plywak', name: 'Barki dla pływaków', why: 'Dwa lub trzy razy w tygodniu, na lądzie.', ex: ['bark-na-zewnatrz', 'wioslowanie', 'lopatki-lezac', 'otwieranie-klatki'] },
+  { id: 'plywak', name: 'Barki dla pływaków', why: 'Dwa lub trzy razy w tygodniu, na lądzie.', ex: ['bark-na-zewnatrz', 'wioslowanie', 'guma-nad-glowe', 'lopatki-lezac', 'otwieranie-klatki'] },
   { id: 'kolarz', name: 'Kark i plecy dla kolarzy', why: 'Dwa lub trzy razy w tygodniu.', ex: ['izometria-karku', 'ptak-pies', 'martwy-ciag', 'rozciaganie-zginacza'] },
   { id: 'biurko', name: 'Przerwa od biurka', why: 'Cztery minuty, bez przebierania się.', ex: ['broda-siad', 'obrot-glowy', 'skret-siedzac', 'wstawanie'] },
 ];

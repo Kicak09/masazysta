@@ -23,7 +23,7 @@ export interface Muscle {
   points: MusclePoint[];                                     // id zgodne z public/model/points.json
   grip: Grip; motion: Motion;
   /** Droga palców od łatwego punktu kostnego do mięśnia. `on` to punkt kostny z points.json (kosci). */
-  find: { t: string; on?: string; to?: ([number, number, number] | 'cel')[]; pt?: number[] }[];   // `to`: miejsca po drodze w mm atlasu (strona prawa), 'cel' to sam punkt; `pt`: krok tylko dla tych punktów
+  find: { t: string; od?: [number, number, number]; on?: string; to?: ([number, number, number] | 'cel')[]; pt?: number[] }[];   // `to`: miejsca po drodze w mm atlasu (strona prawa), 'cel' to sam punkt; `pt`: krok tylko dla tych punktów; `od`: skąd palec rusza na samym początku
   /** Ruch, po którym poznasz, że masz pod palcem właśnie ten mięsień. */
   check: string;
   press: string;                                             // jak i w którą stronę naciskać
@@ -77,7 +77,7 @@ export interface Condition {
   doctorIf: string;
 }
 /** Pytanie bezpieczeństwa. Odpowiedź „tak” zamyka pracę rękami. */
-export interface Gate { id: string; q: string; groups: Group[] | 'all'; places?: string[]; sports?: Sport[]; urgency: Exclude<Urgency, 'sam'>; title: string; what: string }
+export interface Gate { id: string; q: string; head: string; any: string[]; groups: Group[] | 'all'; places?: string[]; sports?: Sport[]; urgency: Exclude<Urgency, 'sam'>; title: string; what: string }
 
 export interface EmotionStep { t: string; place: string; grip: Grip; motion: Motion; pose: Pose; sec: number; clip?: string; both?: true; via?: [number, number, number][]; name?: string }   // via: długi ruch przez kilka miejsc (mm atlasu, strona prawa); both: dwie dłonie naraz, po prawej i po lewej
 /** Krok do zrobienia w pojedynkę: zawsze pokazany w ruchu. */
@@ -89,8 +89,8 @@ export interface Emotion {
   muscle: string[]; muscleText: string;                      // co mierzono w mięśniach (id miejsc)
   tradition: string[]; traditionText: string;
   steps: EmotionStep[]; solo: SoloStep[];
-  ask?: { q: string; then: string; now?: true }[];           // pytania przed pracą: jedno „tak” zatrzymuje; now: 112
-  breath: string; say: string[]; watch: string; done: string[]; never?: string;
+  ask?: { q: string; then: string; now?: true; dwoje?: true }[];  // pytania przed pracą: jedno „tak” zatrzymuje; now: 112; dwoje: tylko przy pracy we dwoje
+  breath: string; breathSolo?: string; say: string[]; watch: string; done: string[]; never?: string;
   ev: Ev; evNote: string;
 }
 export interface Technique {
@@ -100,7 +100,7 @@ export interface Technique {
   demo: { point: string; grip: Grip; motion: Motion; pose: Pose; cross?: true };   // cross: skrzyżowane ręce
 }
 export interface Zone { id: string; name: string; what: string; harm: string; instead: string }
-export interface RoutineStep { name: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
+export interface RoutineStep { name: string; sub?: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose }
 export interface Routine { id: string; sport: Sport | null; who: 'sam' | 'para'; name: string; claim: string; need: string[]; ask: string[]; steps: RoutineStep[] }
 export type GearId = 'pistolet' | 'pilka' | 'walek' | 'banki' | 'noze' | 'hak' | 'olejek' | 'cieplo' | 'zimno' | 'tasma' | 'klin' | 'mata' | 'orbita' | 'kompresja' | 'tens' | 'pas';
 export interface Gear {
@@ -150,4 +150,4 @@ export interface RunFault {
 }
 export interface RunDistance { id: string; name: string; pace: string; form: string[]; shoe: string; mistakes: string[]; build: string; ev: Ev; evNote: string }
 export interface ShoeType { id: string; name: string; what: string; good: string[]; care: string[]; shifts: string; loads: string[]; how: string[]; ev: Ev; evNote: string }
-export interface Shoe { id: string; name: string; type: string; facts: { k: string; v: string }[]; text: string; vs?: string; ev: Ev; evNote: string }
+export interface Shoe { id: string; name: string; type: string; facts: { k: string; v: string }[]; text: string; vs?: string; maybe?: string[]; ev: Ev; evNote: string }

@@ -50,7 +50,16 @@ export const FELT: { id: Felt; name: string; tone: 'ok' | 'warn' | 'stop'; then:
   { id: 'zle', name: 'Utykam, boli w spoczynku albo w nocy', tone: 'stop', then: 'Przerwij plan. Pokaż to lekarzowi lub fizjoterapeucie w tym tygodniu.' },
 ];
 /** `wait`: kiedy skończył się trening, który czeka na ocenę następnego ranka. `picked`: stopień startowy już wybrany. */
-export interface Back { step: number; good: number; hold: boolean; ready: boolean[]; last: string | null; picked: boolean; wait: string | null; from?: number }   // from: stopień, od którego ktoś zaczął
+export interface Back { step: number; good: number; hold: boolean; ready: boolean[]; last: string | null; picked: boolean; wait: string | null; from?: number; part?: Part }   // from: stopień, od którego ktoś zaczął
+/** Co bolało: od tego zależy próba siły przed pierwszym biegiem. */
+export type Part = 'kolano' | 'biodro' | 'stopa';
+export const PART: { id: Part; name: string; test: string }[] = [
+  { id: 'kolano', name: 'Kolano', test: '10 wolnych zejść ze stopnia na bolącej nodze: ból do 2/10, kolano nie ucieka do środka' },
+  { id: 'biodro', name: 'Biodro lub pośladek', test: '30 sekund na bolącej nodze: ból do 2/10, miednica nie opada' },
+  { id: 'stopa', name: 'Łydka, goleń, stopa', test: '20 wspięć na palce na bolącej nodze, bez przerwy' },
+];
+/** Lista „Czy to już czas?”, z próbą dobraną do miejsca bólu. */
+export const readyOf = (s: SportId, part: Part): string[] => LADDERS[s].ready.map((t, i) => (s === 'bieganie' && i === 1 ? PART.find((p) => p.id === part)!.test : t));
 export const NEW_BACK: Back = { step: 0, good: 0, hold: false, ready: [false, false, false], last: null, picked: false, wait: null };
 /** Ocena dopiero rano: osiem godzin po treningu. */
 export const dawn = (b: Back, now = Date.now()): boolean => !!b.wait && now - Date.parse(b.wait) >= 8 * 3600e3;
@@ -60,4 +69,4 @@ export function after(b: Back, f: Felt, at: string, len = RUNGS.length): Back {
   return b.good >= 1 ? { ...b, step: Math.min(len, b.step + 1), good: 0, last: at, wait: null } : { ...b, good: 1, last: at, wait: null };
 }
 const when = (x: unknown): string | null => (typeof x === 'string' && !Number.isNaN(Date.parse(x)) ? x : null);
-export const cleanBack = (x: unknown): Back | null => { const b = x as Partial<Back> | null; if (!b || typeof b.step !== 'number' || b.step < 0 || b.step > RUNGS.length || !Array.isArray(b.ready)) return null; return { step: Math.floor(b.step), good: b.good === 1 ? 1 : 0, hold: b.hold === true, ready: [0, 1, 2].map((i) => b.ready![i] === true), last: when(b.last), picked: b.picked === true || b.step > 0 || b.good === 1, wait: when(b.wait) }; };
+export const cleanBack = (x: unknown): Back | null => { const b = x as Partial<Back> | null; if (!b || typeof b.step !== 'number' || b.step < 0 || b.step > RUNGS.length || !Array.isArray(b.ready)) return null; return { step: Math.floor(b.step), good: b.good === 1 ? 1 : 0, hold: b.hold === true, ready: [0, 1, 2].map((i) => b.ready![i] === true), last: when(b.last), picked: b.picked === true || b.step > 0 || b.good === 1, wait: when(b.wait), ...(typeof b.from === 'number' ? { from: b.from } : {}), ...(PART.some((p) => p.id === b.part) ? { part: b.part! } : {}) }; };

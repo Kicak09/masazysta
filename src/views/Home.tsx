@@ -10,9 +10,9 @@ import { useStage } from '../hooks/stage';
 import { EMPTY as BARE } from '../scene/empty';
 import { pending, type Entry } from '../state';
 import { nextDay } from '../engine/nazajutrz';
-import { decide } from '../engine/triage';
+import { decide, groupsOf } from '../engine/triage';
 import { Sheet } from '../components/Sheet';
-import { Morning } from '../components/Morning';
+import { Morning, RunMorning, TodayCard } from '../components/Morning';
 import { Icon, Note, Scale } from '../components/ui';
 
 /** Którym ruchem sprawdzano ból, żeby następnego dnia zapytać o ten sam. */
@@ -39,7 +39,7 @@ export function Home() {
         <div className="space-y-4">
           {wait && !asking && <Note tone="main" title="Jak jest dzisiaj?"><p className="mb-3">{wait.title}, {dateText(wait.at)}: było {wait.before}, po pracy {wait.after}.</p>{same && <p className="mb-3"><b>Zrób ten sam ruch:</b> {same.charAt(0).toLowerCase()}{same.slice(1)}</p>}<Scale label="Ile boli dziś?" value={null} onChange={(n) => { setTold({ e: wait, n }); dispatch({ t: 'next', id: wait.id, next: n }); }} /></Note>}
           {told && !asking && !p && <Told {...told} />}
-          {!wait && !told && !asking && !p && <Morning />}
+          {!wait && !told && !asking && !p && <><Morning /><RunMorning /></>}
           {p ? <>
             <div className="flex items-start justify-between gap-2"><h1 className="text-2xl">Pod palcem, od góry</h1><button type="button" className="hud-btn shadow-none" aria-label="Zamknij" onClick={() => { setP(null); setOpen(null); }}><Icon name="close" className="size-5" /></button></div>
             <ol className="overflow-hidden rounded-2xl border border-line">{under.map((x) => { const b = base(x.id), m = MUSCLE[b], bad = DELICATE.has(b); return <li key={x.id} className={`border-b border-line last:border-b-0 ${open === b ? 'bg-main/8' : ''}`}>
@@ -51,6 +51,7 @@ export function Home() {
             <div><label className="mb-1.5 block font-semibold" htmlFor="szukaj">Czego szukasz?</label><div className="flex gap-2"><input id="szukaj" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="np. ból głowy, C7, strzałkowy" autoComplete="off" enterKeyHint="search" />{asking && <button type="button" className="btn btn-quiet px-3" aria-label="Wyczyść" onClick={() => setQ('')}><Icon name="close" className="size-5" /></button>}</div>
             {found.length > 0 && <Found list={found} />}{asking && !found.length && <p className="mt-2 text-mute">Nie mam nic pod tą nazwą. Napisz krócej, np. „łydka”, albo stuknij miejsce na ciele.</p>}</div>
             {!asking && <><div><p className="mb-1.5 font-semibold">Rozluźnij się po</p><div className="grid grid-cols-4 gap-2">{AFTER.map(([t, id]) => <a key={id} href={`#/po/${id}`} className="grid min-h-12 place-items-center rounded-xl border border-line bg-raised text-base font-semibold text-main active:bg-line">{t}</a>)}</div></div>
+            <TodayCard />
             <a href="#/pilne" className="btn btn-quiet w-full"><Icon name="warn" className="size-5 text-stop" />Kiedy 112, kiedy lekarz</a>
             {state.log[0] && <a href="#/dziennik" className="flex min-h-11 items-center justify-between font-semibold text-main">Ostatnio: {state.log[0].title}<Icon name="next" className="size-5" /></a>}</>}
           </>}
@@ -63,8 +64,8 @@ export function Home() {
 }
 /** Odpowiedź na „Jak jest dzisiaj?”: co ta liczba znaczy i jeden następny krok. */
 function Told({ e, n }: { e: Entry; n: number }) {
-  const { state } = useApp(); const r = nextDay(e.before!, e.after!, n), c = CONDITION[e.ref], k = state.draft?.k, mine = !!c && !!k && k.places.length > 0 && decide(k).top?.c.id === c.id, p = c?.massage !== 'nie' ? c?.hands[0] : undefined; const href = mine ? '#/boli/wynik' : r.work && p ? `#/punkt/${p}/${e.side ?? 'R'}/boli/${c!.id}` : '#/boli';
-  return <Note tone={r.tone} title={r.title}><p className="num">Było {e.before}, po pracy {e.after}, dziś {n}.</p><p className="mt-1">{r.text}</p><a href={href} className="btn btn-main mt-3 w-full">{mine ? 'Otwórz swój plan' : r.work && p ? 'Pokaż, gdzie pracować' : 'Sprawdź jeszcze raz'}<Icon name="next" className="size-5" /></a></Note>;
+  const { state } = useApp(); const r = nextDay(e.before!, e.after!, n), c = CONDITION[e.ref], k = state.draft?.k, mine = !!c && !!k && k.places.length > 0 && decide(k).top?.c.id === c.id, p = c?.massage !== 'nie' ? c?.hands[0] : undefined; const neck = !!c && Object.keys(c.places).length > 0 && groupsOf(Object.keys(c.places)).some((g) => g === 'szyja' || g === 'glowa'), worse = n > (e.before ?? 0); const href = !r.work ? '#/pilne' : mine ? '#/boli/wynik' : r.work && p ? `#/punkt/${p}/${e.side ?? 'R'}/boli/${c!.id}` : '#/boli';
+  return <Note tone={r.tone} title={r.title}><p className="num">Było {e.before}, po pracy {e.after}, dziś {n}.</p><p className="mt-1">{r.text}</p>{neck && worse && <p className="mt-2 font-semibold">Nagły, najsilniejszy w życiu ból głowy, opadający kącik ust, bełkotliwa mowa, podwójne widzenie, drętwa lub słaba ręka albo chwiejny chód: dzwoń pod 112. Nowe drętwienie rąk albo zawroty głowy: jeszcze dziś do lekarza.</p>}<a href={href} className="btn btn-main mt-3 w-full">{!r.work ? 'Kiedy 112, kiedy lekarz' : mine ? 'Otwórz swój plan' : r.work && p ? 'Pokaż, gdzie pracować' : 'Sprawdź jeszcze raz'}<Icon name="next" className="size-5" /></a></Note>;
 }
 function Tools2({ nerves, onNerves }: { nerves: boolean; onNerves: () => void }) {
   return <div className="stage-tools mt-14 flex flex-col items-start gap-2"><button type="button" className="hud-btn" aria-pressed={nerves} onClick={onNerves}><Icon name="warn" className="size-5" />Gdzie nie uciskać</button><Spin /></div>;

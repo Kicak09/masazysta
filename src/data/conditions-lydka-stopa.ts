@@ -297,7 +297,7 @@ export const CONDITIONS_STOPA: Condition[] = [
     fix: ['Wzmacniaj ścięgno: wspięcia na palce co najmniej 3 razy w tygodniu przez około 12 tygodni, tak ciężkie, jak ścięgno toleruje. To ma najmocniejsze dowody. Wolne wspięcia z dużym ciężarem działały tak samo dobrze jak codzienne opuszczanie pięty.', 'Kilometry, tempo i podbiegi zwiększaj po kolei, nigdy wszystko naraz.'],
     sport: 'Biegaj, gdy ból to najwyżej 2/10 i rano wszystko wraca do punktu wyjścia. Zmień przy 3–5/10: skróć dystans o jedną trzecią do połowy, bez podbiegów i sprintów. Stop, gdy ból przekracza 5/10, zmienia krok albo trzyma dłużej niż dobę.',
     time: 'Zwykle co najmniej 12 tygodni. W badaniu 34 osób po 5 latach wyzdrowiało około 8 na 10, u reszty dolegliwości zostały.',
-    retest: 'Pięć wspięć na palce na jednej nodze i uszczypnięcie ścięgna: ból 0–10 przed i po. Najważniejsza jest sztywność następnego ranka.',
+    retest: 'Pięć wspięć na palce na jednej nodze: ból 0–10 przed i po. Najważniejsza jest sztywność następnego ranka.',
     ev: 'B', evNote: 'W jednym badaniu 60 osób mocny ucisk mięśnia łydki przez fizjoterapeutę dał podobny efekt jak ćwiczenia ekscentryczne i szybszą poprawę w 4. tygodniu. Dołożony do ćwiczeń nie dał nic więcej. Najmocniejsze dowody mają ćwiczenia.',
     doctorIf: 'Trzask lub nagła słabość: dziś. Antybiotyk typu cyprofloksacyna lub lewofloksacyna (fluorochinolony) w ostatnich miesiącach: przestań biegać, nie masuj ścięgna i idź do lekarza w tym tygodniu. Jeśli bierzesz go nadal, zadzwoń dziś. Po 2 tygodniach jest wyraźnie gorzej albo po 6 tygodniach ćwiczeń nie ma postępu: fizjoterapeuta.',
   },

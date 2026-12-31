@@ -36,7 +36,7 @@ export const GRIPS: Record<string, () => Motion> = {
   },
   'ts-szczypniecie-achillesa': () => {
     const t = tempo([0.02, 1, 'Kciuk i palec z obu boków ścięgna, tuż nad piętą'], [1, 6, 'Lekko ściskaj i przesuwaj się w górę co szerokość palca'], [1, 1.2, 'Zapamiętaj, gdzie bolało'], [0, 0.8, 'Porównaj z drugą nogą']); const step = (k: number) => Math.floor(t.s(k) * 6) / 6;
-    return mine({ ...clip('ts-szczypniecie-achillesa', t, () => fig4({}, 0), { props: [CHAIR], views: names(['Ścięgno', near(-24, 52, 1.05, [0.03, 0.56, 0.25])], ['Cała postać', shot(-30, 10, 2.9, [0, 0.7, 0.1])]) }), hands: [h('szczypta', [-0.082, 0.075, 0.005], [0, 0, 1], [0.6, 0.4, -0.6], 'L', { slide: (k) => [0, 0.09 * step(k), 0] })] });
+    return mine({ ...clip('ts-szczypniecie-achillesa', t, () => fig4({}, 0), { props: [CHAIR], views: names(['Ścięgno', near(34, 58, 0.72, [0.06, 0.53, 0.33])], ['Cała postać', shot(-30, 10, 2.9, [0, 0.7, 0.1])]) }), hands: [h('szczypta', [-0.075, 0.076, 0.012], [0, 0, 1], [0.35, -1, 0], 'L', { slide: (k) => [0, 0.056 * step(k), 0.002 * Math.sin(step(k) * 40)] })] });
   },
   'ts-pieta-scisniecie': () => {
     const t = tempo([1, 1.6, 'Obejmij piętę nasadami obu dłoni'], [1, 3, 'Ściśnij samą kość z obu stron'], [0, 1.4, 'Puść i porównaj z drugą piętą'], [0, 0.8, 'Boli kość? Nie masuj, idź do lekarza']);

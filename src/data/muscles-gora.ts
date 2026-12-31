@@ -106,8 +106,8 @@ export const MUSCLES_GORA: Muscle[] = [
     ],
     grip: 'kolyska', motion: 'trzymanie',
     find: [
-      { t: 'Połóż opuszki na środku potylicy i zsuwaj je w dół, aż skończy się kość czaszki.', on: 'potylica' },
-      { t: 'Najpierw trafisz na dołek, a pod nim na duży, twardy guz. To pierwszy kolec pod czaszką, kręg C2.', on: 'c2' },
+      { t: 'Połóż opuszki na środku potylicy i zsuwaj je w dół, aż skończy się kość czaszki. Tam zaczyna się miękki dołek.', od: [0, 12, 1552], on: 'potylica', to: [[0, -33, 1476]] },
+      { t: 'Pod dołkiem trafisz na duży, twardy guz. To pierwszy kolec pod czaszką, kręg C2.', on: 'c2' },
       { t: 'Punkt pierwszy: od guza przejdź półtora palca w bok i odrobinę w górę.' },
       { t: 'Punkt drugi leży palec wyżej, tuż pod brzegiem czaszki.', pt: [1] },
     ],
@@ -657,7 +657,7 @@ export const MUSCLES_GORA: Muscle[] = [
   {
     id: 'flexores-carpi', pl: 'Zginacze nadgarstka', lat: 'musculus flexor carpi radialis, musculus flexor carpi ulnaris',
     feels: 'Ból wewnętrznej strony łokcia i nadgarstka od strony dłoni przy chwytaniu i podciąganiu.',
-    pose: 'plecy', poseNote: 'Przedramię podparte, dłoń do góry.',
+    pose: 'plecy', poseNote: 'Usiądź naprzeciwko albo obok, po stronie tej ręki.',
     points: [{ id: 'zginacz-nadgarstka-1', name: 'Cztery palce pod wewnętrznym łokciem', refers: ['lokiec-srodek', 'nadgarstek', 'nasada-kciuka'], refersText: 'Dłoniowa strona nadgarstka: przy kciuku albo przy małym palcu, zależnie od pasma.' }],
     grip: 'kciuk', motion: 'wzdluz',
     find: [
@@ -678,7 +678,7 @@ export const MUSCLES_GORA: Muscle[] = [
   {
     id: 'flexores-digitorum', pl: 'Zginacze palców', lat: 'musculi flexores digitorum superficialis et profundus',
     feels: 'Twarde, „napompowane” przedramię po wspinaniu, wiosłowaniu lub długim trzymaniu kierownicy.',
-    pose: 'plecy', poseNote: 'Przedramię podparte, dłoń do góry, palce luźno zgięte.',
+    pose: 'plecy', poseNote: 'Usiądź naprzeciwko albo obok, po stronie tej ręki.',
     points: [{ id: 'zginacze-palcow-1', name: 'Środek przedramienia od strony dłoni', refers: ['przedramie-przod', 'nadgarstek', 'palce-reki'], refersText: 'W praktyce w dół przedramienia, do palców.' }],
     grip: 'kciuk', motion: 'wzdluz',
     find: [

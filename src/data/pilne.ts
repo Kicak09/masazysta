@@ -12,13 +12,13 @@ export const URGENT: { when: string; tone: 'stop' | 'warn' | 'main'; act: string
     { t: 'Uraz szyi lub pleców i drętwienie albo brak siły', d: 'nie ruszaj tej osoby' },
     { t: 'Przegrzanie na treningu', d: 'bardzo gorące ciało i splątanie: chłodź wodą i dzwoń' } ] },
   { when: 'Jedź na SOR jeszcze dziś', tone: 'warn', act: 'Nie masuj tego miejsca.', list: [
-    { t: 'Jedna łydka spuchnięta, ciepła i bolesna', d: 'możliwy zakrzep' },
+    { t: 'Jedna łydka spuchnięta albo cieplejsza niż druga', d: 'wystarczy jedno z dwóch, gdy nie było urazu: możliwy zakrzep, także u osoby wysportowanej. To samo, gdy łydka boli bez powodu po operacji, gipsie, długiej podróży lub porodzie' },
     { t: 'Głęboki ból pachwiny lub biodra przy każdym kroku', d: 'zwłaszcza po dołożeniu kilometrów: możliwe pęknięcie szyjki kości udowej. Nie biegaj i nie sprawdzaj podskokami' },
     { t: 'Po urazie nie da się zrobić czterech kroków', d: 'albo kość jest krzywa, zimna, blada' },
     { t: 'Gorący, spuchnięty staw i gorączka' },
     { t: 'Od kilku dni słabnie stopa lub dłoń, zaczęła opadać', d: 'przy bólu krzyża albo karku. Osłabła w kilka minut? Dzwoń pod 112' },
     { t: 'Po pięćdziesiątce: ból skroni i szczęki przy żuciu albo gorsze widzenie', d: 'możliwe zapalenie tętnicy, zagraża wzrokowi' },
-    { t: 'Trzask z tyłu kostki i nie da się stanąć na palcach', d: 'możliwe zerwane ścięgno Achillesa' },
+    { t: 'Trzask lub uczucie kopnięcia z tyłu kostki', d: 'nawet jeśli chodzisz i stajesz na palcach: możliwe zerwane ścięgno Achillesa' },
     { t: 'Po wysiłku mocz jak cola, a mięśnie bardzo bolą i puchną' } ] },
   { when: 'Umów lekarza w tym tygodniu', tone: 'main', act: 'Do tego czasu nie masuj tego miejsca i nie biegaj, jeśli to noga.', list: [
     { t: 'Nowy ból głowy po 50. roku życia', d: 'taki, jakiego wcześniej nie było' },

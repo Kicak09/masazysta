@@ -5,6 +5,7 @@ import { BONE_LAY } from '../data/palec';
 import type { Route } from '../engine/droga';
 import { EMPTY as BARE } from '../scene/empty';
 import { useStage } from '../hooks/stage';
+import { usePro } from '../hooks/nazwy';
 import { Player, type PStep } from '../components/Player';
 import { Sheet } from '../components/Sheet';
 import { Tools, type View } from '../components/Tools';
@@ -13,22 +14,24 @@ import { Icon, Note, Page, Row, Star } from '../components/ui';
 const to = (id: string): Route => ({ from: null, legs: [{ to: { k: 'kosc', id } }] });
 const Card = ({ children }: { children: React.ReactNode }) => <div className="rounded-2xl bg-panel px-4">{children}</div>;
 
-export const Bones = () => <Page title="Znajdź kość palcem" lead="Guzki, kolce i brzegi, od których zaczynasz szukanie. Przy każdym palec pokazuje drogę." back="/wiecej">
+const Names = ({ pro, on }: { pro: boolean; on: (v: boolean) => void }) => <div className="flex items-center gap-2" role="radiogroup" aria-label="Które nazwy na górze"><span className="text-base text-mute">Nazwy:</span>{([['potoczne', false], ['fachowe', true]] as const).map(([t, v]) => <button key={t} type="button" role="radio" aria-checked={pro === v} className="chip" onClick={() => on(v)}>{t}</button>)}</div>;
+export function Bones() { const [pro, setPro] = usePro(); return <Page title="Znajdź kość palcem" lead="Guzki, kolce i brzegi, od których zaczynasz szukanie. Przy każdym palec pokazuje drogę." back="/wiecej">
   <Card><Row href="/kosci/kregi" title="Policz kręgi" sub="Zjedź palcem od czaszki do krzyża, kolec po kolcu" /><Row href="/cwicz/kosci" title="Sprawdź się" sub="Traf w kość na modelu" /></Card>
-  {BONE_AREAS.map((a) => <div key={a.id}><h2 className="mt-6 mb-2 text-xl">{a.name}</h2><Card>{BONES.filter((b) => b.area === a.id).map((b) => <Row key={b.id} href={`/kosci/${b.id}`} title={b.name} {...(b.pro ? { sub: b.pro } : {})} />)}</Card></div>)}</Page>;
+  <div className="mt-5"><Names pro={pro} on={setPro} /></div>
+  {BONE_AREAS.map((a) => <div key={a.id}><h2 className="mt-6 mb-2 text-xl">{a.name}</h2><Card>{BONES.filter((b) => b.area === a.id).map((b) => <Row key={b.id} href={`/kosci/${b.id}`} title={pro ? b.pro ?? b.name : b.name} {...(b.pro ? { sub: pro ? b.name : b.pro } : {})} />)}</Card></div>)}</Page>; }
 
 const MID = new Set(['c7', 'c2', 'th7', 'l4', 'krzyzowa', 'ogonowa', 'potylica', 'wciecie-mostka', 'kat-mostka', 'mostek', 'mieczykowaty', 'lonowa']);
 export function BoneGuide({ id }: { id: string }) {
-  const b = BONE[id]!, list = useMemo(() => BONES.filter((x) => x.area === b.area), [b]); const n = list.findIndex((x) => x.id === id), next: Bone = list[(n + 1) % list.length]!; const [side, setSide] = useState<Side>('R');
+  const b = BONE[id]!, list = useMemo(() => BONES.filter((x) => x.area === b.area), [b]); const n = list.findIndex((x) => x.id === id), next: Bone = list[(n + 1) % list.length]!; const [side, setSide] = useState<Side>('R'), [pro, setPro] = usePro(), title = pro ? b.pro ?? b.name : b.name;
   const steps = useMemo<PStep[]>(() => {
-    const s0 = { pose: b.pose, at: id, bone: id, route: to(id), label: b.name, ...(BONE_LAY[id] ? { lay: BONE_LAY[id] } : {}) };
+    const s0 = { pose: b.pose, at: id, bone: id, route: to(id), label: title, ...(BONE_LAY[id] ? { lay: BONE_LAY[id] } : {}) };
     return [
-      { ...s0, t: b.name, ...(id === 'kolec-tylny' ? { dots: id } : {}), body: <><ol className="space-y-2">{b.find.map((f, i) => <li key={f} className="flex gap-3"><span className="num mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-raised text-sm font-bold">{i + 1}</span><span>{f}</span></li>)}</ol>{b.care && <Note tone="warn" title="Ostrożnie">{b.care}</Note>}</> },
+      { ...s0, t: title, ...(id === 'kolec-tylny' ? { dots: id } : {}), body: <><ol className="space-y-2">{b.find.map((f, i) => <li key={f} className="flex gap-3"><span className="num mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-raised text-sm font-bold">{i + 1}</span><span>{f}</span></li>)}</ol>{b.care && <Note tone="warn" title="Ostrożnie">{b.care}</Note>}</> },
       { ...s0, t: 'Czy to na pewno to?', view: 'kosci', body: <><p><b>Czujesz.</b> {b.feel}</p><p><b>Łatwo pomylić.</b> {b.mix}</p>{!b.move && <p><b>Po co Ci to.</b> {b.why}</p>}<Star id={`k:${id}`} /></> },
       ...(b.move ? [{ t: 'Sprawdź ruchem', pose: b.pose, at: id, bone: id, view: 'kosci' as const, d: 0.85, check: { kind: b.move[0], say: ['Osoba rusza', 'Powrót'] as [string, string] }, tags: b.tags ?? [], body: <><p>{b.move[1]}</p><p><b>Po co Ci to.</b> {b.why}</p></> }] : []),
     ];
-  }, [b, id]);
-  return <Player id={`kosc-${id}`} title={b.pro ?? 'Znajdź kość palcem'} sub={<p className="lat">{b.lat}</p>} steps={steps} side={side} onSide={setSide} {...(MID.has(id) ? { mid: true } : {})} back={{ href: '/kosci', label: 'Kości' }} next={{ href: `/kosci/${next.id}`, label: 'Następna' }} />;
+  }, [b, id, title]);
+  return <Player id={`kosc-${id}`} title={(pro ? b.name : b.pro) ?? 'Znajdź kość palcem'} sub={<><p className="lat">{b.lat}</p>{b.pro && <Names pro={pro} on={setPro} />}</>} steps={steps} side={side} onSide={setSide} {...(MID.has(id) ? { mid: true } : {})} back={{ href: '/kosci', label: 'Kości' }} next={{ href: `/kosci/${next.id}`, label: 'Następna' }} />;
 }
 
 /** Liczenie kolców: palec zjeżdża z jednego na drugi. */

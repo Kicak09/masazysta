@@ -256,7 +256,7 @@ export const CONDITIONS_KOLANO: Condition[] = [
     fix: ['Obciążaj udo coraz mocniej, zaczynając nad głębokością, która boli. Głębokość zwiększaj na końcu, bo bardzo drażliwe ścięgno źle ją znosi.', 'Twarde przełożenia i głębokie przysiady z ciężarem dodawaj stopniowo.'],
     sport: bieg('bez skoków i podbiegów, na siłowni płytszy przysiad i mniejszy ciężar'),
     time: 'Jak przy innych ścięgnach licz raczej w miesiącach niż w dniach.',
-    retest: 'Powolny przysiad do pierwszego bólu: zapamiętaj głębokość i ocenę 0–10.',
+    retest: 'Powolny przysiad do pierwszego bólu, ból 0–10. Zapamiętaj też, jak nisko schodzisz.',
     ev: 'C', evNote: 'Nie znaleziono badań masażu przy tym ścięgnie. Ulga w napiętym udzie to praktyka, leczy stopniowe obciążanie.',
     doctorIf: 'Brak poprawy po 2 tygodniach: fizjoterapeuta. Nagły trzask, dołek nad rzepką albo brak wyprostu: lekarz dziś.' },
 
@@ -323,7 +323,7 @@ export const CONDITIONS_KOLANO: Condition[] = [
     fix: ['Ćwicz udo regularnie przez około 12 tygodni, w zakresie bez ostrego bólu. Przy zużytej łąkotce to dobra alternatywa dla operacji: po 5 latach wynik był podobny.', 'Głębokie zgięcie i skręty dodawaj na końcu.'],
     sport: bieg('krócej, po równym, bez zakrętów i zbiegów', 'Obrzęk po biegu to stop.'),
     time: 'Wiarygodnych liczb dla biegaczy nie znaleziono.',
-    retest: 'Przysiad do pierwszego bólu, głębokość i ocena 0–10.',
+    retest: 'Przysiad do pierwszego bólu, ból 0–10. Zapamiętaj też, jak nisko schodzisz.',
     ev: 'C', evNote: 'Badań masażu przy łąkotce nie znaleziono. Dowody dotyczą ćwiczeń, nie rąk.',
     doctorIf: 'Ból po jednym wyraźnym skręceniu, obrzęk lub przeskakiwanie: lekarz albo fizjoterapeuta w tym tygodniu. Kolano, którego nie da się wyprostować: dziś.' },
 
@@ -340,7 +340,7 @@ export const CONDITIONS_KOLANO: Condition[] = [
     now: ['Odłóż bieganie, skręty i głębokie przysiady do badania.', 'Trzymaj nogę wyżej, gdy siedzisz.', 'Zapisz, kiedy pojawił się obrzęk i co zaczepia. To pomoże w badaniu.'],
     fix: [],
     sport: 'Stop dla biegania i żabki do badania.', time: 'Zależy od rodzaju uszkodzenia.',
-    retest: 'Porównaj, czy kolano prostuje się tak samo jak drugie, i oceń ból 0–10. Nie dociskaj.',
+    retest: 'Wyprost kolana w leżeniu, ból 0–10. Porównaj, czy prostuje się tak samo jak drugie. Nie dociskaj.',
     ev: 'C', evNote: 'Nie znaleziono badań masażu. Praca na udzie służy tylko wygodzie.',
     doctorIf: 'W tym tygodniu. Dziś, gdy kolano się zablokowało i nie da się go wyprostować.' },
 
@@ -810,7 +810,7 @@ export const CONDITIONS_KOLANO: Condition[] = [
     fix: ['Nie rezygnuj z ruchu i wracaj do pełnych dystansów stopniowo.', 'Na rowerze popraw ustawienie: mniejszy sięg i wyższa kierownica. W przeglądzie badań dopasowanie roweru zmniejszało dolegliwości pleców.'],
     sport: bieg('krótsze odcinki, spokojne tempo, bez zbiegów', 'Ból krzyża jest u biegaczy dość rzadki, więc nie trzeba od razu skreślać biegania.'),
     time: 'Świeży ból pleców zwykle wyraźnie słabnie w pierwszym miesiącu, potem jeszcze trochę do trzeciego. U większości osób wraca w ciągu roku.',
-    retest: 'Skłon do przodu: odległość palców od podłogi i ból 0–10.',
+    retest: 'Skłon do przodu, ból 0–10. Zapamiętaj też, ile palcom brakuje do podłogi.',
     ev: 'B', evNote: 'Przegląd 25 badań: masaż zmniejsza ból pleców na krótko, a pewność tych danych jest niska. Zalecenia NICE dopuszczają go tylko razem z ćwiczeniami. Kupuje wygodę, resztę robi ruch.',
     doctorIf: 'Gorączka lub duży uraz: dziś. Przebyty nowotwór, sterydy, ból przy odginaniu dłużej niż 2–3 tygodnie albo brak poprawy: w tym tygodniu. ' + KROCZE },
 

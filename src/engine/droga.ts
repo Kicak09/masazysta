@@ -24,7 +24,7 @@ const same = (a: Where | null, b: Where) => !!a && JSON.stringify(a) === JSON.st
 export function routes(m: Muscle, point: string): Route[] {
   const find = pathTo(m, point), raw = m.find.filter((f) => !f.pt || f.pt.includes(m.points.findIndex((p) => p.id === point))), goal: Where = { k: 'punkt', id: point }; let cur: Where | null = null, bones: string[] = [];
   return find.map((f, i) => {
-    const from = cur, legs: Leg[] = [], ms = measures(f.t); const say = nth(raw[i]!.t); const to: Where[] = [];
+    const from: Where | null = cur ?? (f.od ? { k: 'mm', at: f.od } : null), legs: Leg[] = [], ms = measures(f.t); const say = nth(raw[i]!.t); const to: Where[] = [];
     if (f.on) { to.push({ k: 'kosc', id: f.on }); bones = [...bones, f.on]; } for (const x of f.to ?? []) to.push(x === 'cel' ? goal : { k: 'mm', at: x });
     if (say !== null && m.points[say]) to.push({ k: 'punkt', id: m.points[say]!.id });
     else if (!f.on && !f.to) { const next = raw.slice(i + 1).map((x) => nth(x.t)).find((x) => x !== null); to.push(next === undefined || next === null ? goal : { k: 'punkt', id: m.points[next]!.id }); }

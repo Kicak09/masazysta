@@ -1,4 +1,4 @@
-import { LIE, SIDE_WAY, sideMotion, wide } from '../motion/boku';
+import { LIE, PALM, SIDE_WAY, sideMotion, wide } from '../motion/boku';
 import { useMemo, useRef, useState } from 'react';
 import { INSTEAD, selfCheck, selfDone, selfPlan } from '../data/sobie';
 import type { Motion, Side } from '../types';
@@ -15,6 +15,7 @@ import { Player, type PStep } from '../components/Player';
 import { Evidence, Fold, Icon, Items, Note, Scale, czas, low } from '../components/ui';
 import { scenes } from '../engine/droga';
 import { checkMotion, MUSCLE_CHECK } from '../motion/checks';
+import { BONE_LAY } from '../data/palec';
 import { J, solve } from '../motion/rig';
 import { selfMotion } from '../motion/sobie';
 import { useStage } from '../hooks/stage';
@@ -59,15 +60,15 @@ function Work({ point, side0, from, cond }: Way) {
   const asked = useRef(false), plan = selfPlan(m), first = inTriage ? null : <div className="rounded-2xl bg-raised p-3"><p className="mb-2"><b>Zanim zaczniesz, zrób ten ruch.</b> {m.retest}</p><Scale label="Ile teraz boli?" value={before} onChange={(n) => { asked.current = true; setBefore(n); setKept(false); }} /></div>;
   const mine = useMemo<PStep[]>(() => [
     ...ask, { t: 'Gdzie jest i co robi', pose: m.pose, at: point, d: 0.95, view: 'miesnie', body: <><p>{m.feels}</p>{selfCheck(m) && <p>{selfCheck(m)}</p>}{own && first}</>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
-    own ? { t: INSTEAD(m) ? 'Na sobie: ruch zamiast ucisku' : 'Pracuj na sobie', pose: 'stoi', at: point, move: own, timer: { sec: dose?.light ? Math.min(plan.sec, dose.sec) : plan.sec, reps: plan.reps, hint: lim(plan.hint) }, body: <>{today}<p>{m.self}</p></>, after: <Note tone="warn" title="Omijaj">{m.avoid}{dose && ` ${dose.avoid}`}</Note> }
+    own ? { t: INSTEAD(m) ? 'Na sobie: ruch zamiast ucisku' : 'Pracuj na sobie', pose: 'stoi', at: point, move: own, timer: { sec: dose?.light ? Math.min(plan.sec, dose.sec) : plan.sec, reps: plan.reps, hint: lim(plan.hint) }, first: today, clock: 'top', body: <p>{m.self}</p>, after: <Note tone="warn" title="Omijaj">{m.avoid}{dose && ` ${dose.avoid}`}</Note> }
       : { t: 'Na sobie: nie uciskaj', pose: m.pose, at: point, view: 'miesnie', body: <><p>{m.self}</p><Note tone="warn" title="Dlaczego">{m.avoid}</Note></> },
   ], [m, point, own, clot, before, c]); // eslint-disable-line
   const neck = m.id === 'suboccipitales';
   const steps = useMemo<PStep[]>(() => [
     ...ask, { t: LIE(m.id)?.t ?? 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, ...(lies ? { move: wide(lies) } : {}), body: <><p>{lies ? LIE(m.id)!.p : m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p>{first}</> },
-    ...find.map((g, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, ...(lies ? { lay: wide(lies) } : neck ? { lay: 'kark-w-dol' as const } : {}), body: <>{g.t.map((x) => <p key={x}>{x}</p>)}{neck && i === 0 && <p className="text-base text-mute">Osoba dalej leży na plecach. Tu siedzi tylko po to, żeby było widać kark.</p>}</> } as PStep)),
+    ...find.map((g, i): PStep => { const up = !lies && !neck && i === 0 && g.route.legs.some((l) => l.to.k === 'kosc' && l.to.id === 'c7'); return ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, ...(PALM(m.id) ? { lay: 'dlon-w-gore' as const } : lies ? { lay: wide(lies) } : neck ? { lay: 'kark-w-dol' as const } : up ? { lay: BONE_LAY.c7! } : {}), body: <>{g.t.map((x) => <p key={x}>{x}</p>)}{neck && i === 0 && <p className="text-base text-mute">Osoba dalej leży na plecach. Tu siedzi tylko po to, żeby było widać kark.</p>}{up && <p className="text-base text-mute">Kręgi najłatwiej policzyć na siedząco. Potem osoba kładzie się na brzuchu.</p>}</> } as PStep); }),
     { t: 'Upewnij się, że to ten', pose: m.pose, at: point, d: 0.8, view: 'miesnie', label: m.pl, body: <><p>{m.check}</p>{upright(m.id) && <p className="text-base text-mute">Osoba robi ten ruch tam, gdzie leży. Model stoi lub siedzi, żeby było widać cały mięsień.</p>}</>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
-    { t: 'Pracuj', pose: m.pose, at: point, d: 0.9, ...(lies && !(dose && dose.grip !== m.grip) ? { move: lies } : { hands: { grip: dose?.grip ?? m.grip, motion: dose?.motion ?? m.motion } }), timer: { sec: dose?.sec ?? m.sec, reps: dose?.reps ?? m.reps, hint: lim(HINT[m.motion]) }, body: <>{today}<p>{dose?.press ?? m.press}</p></>, after: <><Note tone="warn" title="Omijaj">{m.avoid}{dose && ` ${dose.avoid}`}</Note>
+    { t: 'Pracuj', pose: m.pose, at: point, d: 0.9, ...(lies && !(dose && dose.grip !== m.grip) ? { move: lies } : { hands: { grip: dose?.grip ?? m.grip, motion: dose?.motion ?? m.motion } }), timer: { sec: dose?.sec ?? m.sec, reps: dose?.reps ?? m.reps, hint: lim(HINT[m.motion]) }, first: today, clock: 'top', body: <p>{dose?.press ?? m.press}</p>, after: <><Note tone="warn" title="Omijaj">{m.avoid}{dose && ` ${dose.avoid}`}</Note>
       <div><Fold title="Ile siły?">{<ul className="space-y-2">{PRESSURE_SCALE.map((p) => <li key={p.v}><b className="num">{p.v}</b> <b>{p.t}.</b> {p.d}</li>)}</ul>}</Fold>{zones.length > 0 && <Fold title="Co leży obok">{zones.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</div></> },
   ], [m, point, clot, lies, before, c]); // eslint-disable-line
   const uses = GEAR_FOR[m.id] ?? [], never = GEAR_NEVER[m.id]; const o = before !== null && after !== null ? outcome(before, after) : null;

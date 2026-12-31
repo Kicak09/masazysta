@@ -8,7 +8,7 @@ export const ASK = new Set(['t-po-urazie-kolana', 'ts-dziennik', 'tg-pound', 'tg
 const b = (id: string): Where => ({ k: 'kosc', id });
 /** Kości, po których palec trafia w miejsce testu. Bez wpisu palec idzie prosto na miejsce. `true`: kończy na ostatniej kości. */
 const VIA: Record<string, [string[], true?]> = {
-  't-dotyk-dol-rzepki': [['rzepka']], 't-szpara': [['rzepka', 'szpara-przysrodkowa'], true], 't-gesia-stopka': [['szpara-przysrodkowa']], 't-guzek-kolana': [['rzepka', 'guzowatosc'], true], 't-tyl-bok-kolana': [['szpara-boczna']], 't-wiezadlo-wewn': [['szpara-przysrodkowa'], true], 't-kretarz': [['grzebien-biodrowy', 'kretarz'], true], 't-dolek-krzyzowy': [['kolec-tylny'], true],
+  't-dotyk-dol-rzepki': [['rzepka']], 't-szpara': [['szpara-przysrodkowa', 'szpara-boczna'], true], 't-gesia-stopka': [['szpara-przysrodkowa']], 't-guzek-kolana': [['rzepka', 'guzowatosc'], true], 't-tyl-bok-kolana': [['szpara-boczna']], 't-wiezadlo-wewn': [['szpara-przysrodkowa'], true], 't-kretarz': [['grzebien-biodrowy', 'kretarz'], true], 't-dolek-krzyzowy': [['kolec-tylny'], true],
   'ts-wzdluz-piszczeli': [['kostka-przysrodkowa']], 'ts-miedzy-koscmi': [['kostka-boczna']], 'ts-ottawa': [['kostka-boczna', 'podstawa-piatej', 'kostka-przysrodkowa', 'lodkowata'], true], 'ts-punkt-n': [['kostka-przysrodkowa', 'lodkowata'], true], 'ts-brzeg-stopy': [['podstawa-piatej'], true],
   'tg-ucisk-podpotyliczne': [['potylica']], 'tg-ucisk-dzwigacz': [['kat-gorny']], 'tg-ucisk-podgrzebieniowy': [['grzebien-lopatki']], 'tg-ucisk-rownolegloboczny': [['brzeg-przysrodkowy'], true], 'tg-ucisk-prostownik': [['l4']], 'tg-ucisk-czworoboczny': [['grzebien-biodrowy']], 'tg-tabakierka': [['wyrostek-promieniowy']], 'tg-ucisk-mos': [['sutkowaty']], 'ti-ac-palec': [['obojczyk', 'barkowy'], true],
 };
@@ -23,5 +23,5 @@ export const BONE_LAY: Record<string, Lay> = {
   'kostka-przysrodkowa': 'kostka-na-kolanie', lodkowata: 'kostka-na-kolanie', 'guz-pietowy': 'kostka-na-kolanie', lokiec: 'lokiec-zgiety', 'nadklykiec-boczny': 'dlon-w-dol', 'glowa-promieniowa': 'dlon-w-dol', grochowata: 'dlon-w-gore', 'wyrostek-promieniowy': 'dlon-w-dol', 'wyrostek-lokciowy-dol': 'dlon-w-dol',
 };
 export function testRoute(t: Test): Route | null {
-  if (ASK.has(t.id)) return null; const turn = t.id === 'ts-ottawa' ? { turn: true as const } : {}; const [via, stop] = VIA[t.id] ?? [[]]; const legs = via.map((x) => ({ to: b(x) })); return { ...turn, from: null, legs: stop ? legs : [...legs, { to: { k: 'mm', at: PLACE[t.focus]!.at } }] };
+  if (ASK.has(t.id)) return null; const turn = t.id === 'ts-ottawa' || t.id === 't-szpara' ? { turn: true as const } : {}; const [via, stop] = VIA[t.id] ?? [[]]; const legs = via.map((x) => ({ to: b(x) })); return { ...turn, from: null, legs: stop ? legs : [...legs, { to: { k: 'mm', at: PLACE[t.focus]!.at } }] };
 }

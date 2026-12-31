@@ -14,10 +14,14 @@ interface PoseDef {
   /** Kierunek nacisku: mieszanka normalnej opuszki (1-k) i osi przedramienia (k). */
   k: number; normal?: [number, number, number]; r: number; deep: number; reach?: string;
 }
-export const POSES: Record<Exclude<Grip, 'kciuki' | 'kolyska' | 'oburacz'> | 'palec' | 'chwyt' | 'grzbiet', PoseDef> = {
+export const POSES: Record<Exclude<Grip, 'kciuki' | 'kolyska' | 'oburacz'> | 'palec' | 'chwyt' | 'grzbiet' | 'wglab' | 'objecie', PoseDef> = {
   palec: { bend: { wskazujacy1: [30, 0], wskazujacy2: [8], wskazujacy3: [-4], srodkowy1: [70, 0], srodkowy2: [78], srodkowy3: [40], serdeczny1: [76, -2], serdeczny2: [80], serdeczny3: [40], maly1: [80, -4], maly2: [78], maly3: [40], kciuk1: [24, 4], kciuk2: [22], kciuk3: [30], dlon: [-8] }, pad: ['wskazujacy'], on: ['wskazujacy3'], k: 0.4, r: 0.017, deep: 0.8 },
   kciuk: { bend: { ...four(52, 46, 22), kciuk1: [-8, -34, 0], kciuk2: [-10], kciuk3: [-14], dlon: [-6] }, pad: ['kciuk'], on: ['kciuk3'], k: 0.52, r: 0.02, deep: 1 },
   opuszki: { bend: { ...four(26, 4, -8), kciuk1: [4, 4], kciuk2: [6], dlon: [-10] }, pad: ['srodkowy'], on: ['srodkowy3'], k: 0.42, r: 0.03, deep: 0.85 },
+  /* Opuszki wchodzą prawie wzdłuż przedramienia: za brzeg talerza biodrowego. */
+  wglab: { bend: { ...four(20, 12, 8), kciuk1: [8, 2], kciuk2: [8], dlon: [4] }, pad: ['srodkowy'], on: ['srodkowy3'], k: 0.7, r: 0.03, deep: 0.85 },
+  /* Cała dłoń obejmuje kończynę: palce zawijają się z tyłu, kciuk leży z przodu. */
+  objecie: { bend: { ...four(24, 30, 18, -3), kciuk1: [4, -44], kciuk2: [6], kciuk3: [6], dlon: [-22] }, pad: ['srodek'], on: ['dlon'], k: 0, r: 0.05, deep: 0.4, normal: [0, 0, 1] },
   szczypta: { bend: { ...four(44, 12, 0), serdeczny1: [58], serdeczny2: [30], maly1: [64], maly2: [36], kciuk1: [16, -12], kciuk2: [2], kciuk3: [4], dlon: [-14] }, pad: ['kciuk', 'wskazujacy'], on: ['kciuk3', 'wskazujacy3'], k: 0.75, r: 0.026, deep: 0.35, normal: [0, 1, 0.35] },
   /* Kciuk po jednej stronie, palce po drugiej: łydka, udo, kark. */
   chwyt: { bend: { ...four(34, 22, 10, -4), kciuk1: [10, -46], kciuk2: [4], kciuk3: [6], dlon: [-18] }, pad: ['kciuk', 'srodkowy'], on: ['kciuk3', 'srodkowy3'], k: 0.75, r: 0.034, deep: 0.35, normal: [0, 1, 0.5] },
@@ -28,9 +32,13 @@ export const POSES: Record<Exclude<Grip, 'kciuki' | 'kolyska' | 'oburacz'> | 'pa
   przedramie: { bend: { ...four(12, 8, 4), dlon: [6] }, pad: ['przedramie'], on: ['przedramie'], k: 0, r: 0.05, deep: 0.75, normal: [-1, 0, 0] },
   lokiec: { bend: { przedramie: [96], ...four(34, 26, 14), dlon: [8] }, pad: ['lokiec'], on: ['przedramie'], k: 0.8, r: 0.024, deep: 1, normal: [0, -0.8, -0.6], reach: 'ramie' },
 };
+/* Dłonie w poprzek kończyny: otwarta leży na skórze, zamknięta zbiera mięsień między kciuk a palce. */
+const OPEN: Bend = { ...four(12, 18, 12, -4), kciuk1: [-4, -52], kciuk2: [0], kciuk3: [0], dlon: [-34] }, SHUT: Bend = { ...four(40, 42, 24, -1), kciuk1: [18, -34], kciuk2: [14], kciuk3: [14], dlon: [-20] };
+/** Ugniatanie: 0 to dłoń otwarta, 1 to mięsień zebrany w dłoni. */
+export const grab = (k: number): PoseDef => { const bend: Bend = {}; for (const n of Object.keys(SHUT)) bend[n] = [0, 1, 2].map((i) => (OPEN[n]?.[i] ?? 0) * (1 - k) + (SHUT[n]?.[i] ?? 0) * k) as [number, number, number]; return { ...POSES.objecie, k: 0.3, bend }; };
 /** Jedna dłoń z kośćmi. Lewa powstaje z odbicia prawej. */
 export class Hand {
-  readonly root = new THREE.Group(); readonly mat = handMaterial(); readonly wrist = new THREE.Vector3(); private turn = new THREE.Quaternion();
+  readonly root = new THREE.Group(); readonly mat = handMaterial(); readonly wrist = new THREE.Vector3(); readonly elbow = new THREE.Vector3(); private turn = new THREE.Quaternion();
   private bones: THREE.Bone[]; private rig: HandRig; private idx: Record<string, number>; private mesh: THREE.SkinnedMesh; private hold = new THREE.Group();
   constructor(b: BodyData, readonly left: boolean) {
     const h = b.hand; this.rig = h.rig; this.idx = Object.fromEntries(h.rig.names.map((n, i) => [n, i]));
@@ -59,6 +67,7 @@ export class Hand {
     const g = from.clone().addScaledVector(d, -from.dot(d)); if (g.lengthSq() < 1e-4) g.set(0, -1, 0).addScaledVector(d, d.y); g.normalize();
     const A = new THREE.Matrix4().makeBasis(f, s, f.clone().cross(s)), B = new THREE.Matrix4().makeBasis(d, g, d.clone().cross(g)); this.root.quaternion.setFromRotationMatrix(B.multiply(A.transpose()));
     this.root.position.copy(at).sub(c.applyQuaternion(this.root.quaternion)); const w = V().applyMatrix4(m('dlon')); if (this.left) w.x *= -1; this.wrist.copy(w).applyQuaternion(this.root.quaternion).add(this.root.position); this.turn.setFromRotationMatrix(m('dlon'));
+    const el = V().applyMatrix4(m('przedramie')); if (this.left) el.x *= -1; this.elbow.copy(el).applyQuaternion(this.root.quaternion).add(this.root.position);
   }
   /** Obrót dłoni ciała, przy którym leży dokładnie tam, gdzie ten model. `b`: obrót z dłoni ciała do modelu. */
   palm(b: THREE.Quaternion): [number, number, number, number] { const q = this.turn.clone().multiply(b); if (this.left) q.set(q.x, -q.y, -q.z, q.w); q.premultiply(this.root.quaternion); return [q.x, q.y, q.z, q.w]; }

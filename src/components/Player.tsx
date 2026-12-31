@@ -1,12 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Grip, Motion, Side } from '../types';
-import type { BodyPose, Label, Mark, Show, Stage } from '../scene/stage';
+import type { BodyPose, Label, Mark, Pin, Show, Stage } from '../scene/stage';
 import type { Motion as Clip } from '../motion/types';
 import { checkMotion } from '../motion/checks';
 import { mirror } from '../motion/mirror';
 import type { Route } from '../engine/droga';
 import { layOf, type Lay } from '../motion/ulozenia';
 import { LAND } from '../data/kosci';
+import { BONE } from '../data/atlas';
+import { LUMP, SPOTS } from '../data/nauka';
 import { useAwake, useStage } from '../hooks/stage';
 import { PLACE } from '../data/places';
 import { POINT_MUSCLE } from '../data';
@@ -21,10 +23,19 @@ export interface PStep {
   places?: string[]; cool?: string[]; blanket?: [number, number]; tense?: string[]; timer?: { sec: number; reps?: number; hint?: string[] }; glide?: Glide; route?: Route;                  // route: droga palca po skórze
   bone?: string; check?: { kind: string; say?: [string, string]; bare?: true }; tags?: [string, string][]; move?: Clip;   // bone: guzek zamiast punktu; check: mały ruch z palcem na miejscu; move: osoba w ruchu (strona prawa)
   dots?: string;                                               // punkt kostny zaznaczony plamką po obu stronach, np. dołeczki nad pośladkami
-  ends?: { a: string[]; b: string[] };                          // nauka: kości początku i końca mięśnia, w dwóch kolorach
+  ends?: { a: string[]; b: string[]; id?: string };                          // nauka: kości początku i końca mięśnia, w dwóch kolorach
   block?: boolean;                                             // dopóki true, nie da się przejść dalej
   lay?: Lay | Clip;                                                   // ułożenie, w którym palec szuka miejsca
+  first?: ReactNode; clock?: 'top';                            // first: ważne zdanie nad zegarem; clock: zegar przed opisem, gdy opis jest długi
   after?: ReactNode;                                           // pod minutnikiem: rzeczy, które czyta się przed pracą albo w przerwie
+}
+/** Część modelu zlewająca wiele kości: zamiast koloru dostaje plamkę na samym miejscu. */
+export const lump = (part: string): boolean => LUMP.has(part.replace(/\.[LR]$/, ''));
+/** Plamki na przyczepach mięśnia: początek pomarańczowy, koniec zielony. */
+export function spotsOf(stage: Stage, id: string | undefined, side: Side, names: boolean): Pick<Show, 'pins' | 'labels'> & { pins: Pin[] } {
+  const s = id ? SPOTS[id] : undefined, pins: Pin[] = [], labels: Label[] = []; if (!s) return { pins, labels };
+  for (const [list, color] of [[s.a ?? [], '#db6b0f'], [s.b ?? [], '#0f766e']] as const) for (const p of list) { const q = stage.boneSpot(p, side), t = typeof p === 'string' ? BONE[p]!.pro ?? BONE[p]!.name : p[3]; pins.push({ at: q, q, color }); if (names && t) labels.push({ at: q, text: t.replace(/ \(.*$/, ''), color }); }
+  return { pins, labels };
 }
 const RED = '#c2362b', TEAL = '#0f766e', BLUE = '#3d6fb0';
 const arr = (v: { x: number; y: number; z: number }): [number, number, number] => [v.x, v.y, v.z];
@@ -41,7 +52,7 @@ function show(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
   const clip = clipFor(stage, s, side);
   if (clip || s.bone) {
     const b = s.bone ? stage.boneAt(s.bone, side) : null, m = !b && stage.hasPoint(s.at) ? stage.point(s.at, side).m : ''; const layer = view === 'skora' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4, r = s.route;
-    return { pose: clip ? 'stoi' : s.pose, layer, window: null, glow: m && layer ? [m] : [], bones: s.glide && layer === 4 ? [stage.part(s.glide.move, side)].filter((x): x is string => !!x) : b?.part && layer === 4 ? [b.part] : [], held: s.glide && layer === 4 ? stage.part(s.glide.hold, side) : null, only: view === 'miesnie' && !!m, marks: b && clip && !layer ? [{ at: b.at, r: 0.013, color: TEAL, a: 1, style: 2 }] : s.dots && !layer ? (['R', 'L'] as const).map((x) => ({ at: stage.boneAt(s.dots!, x).at, r: 0.016, color: '#6b3216', a: 0.42, style: 0 as const })) : [], labels: clip && s.tags?.length ? s.tags.map(([id, text]) => ({ at: stage.land(id, side), text })) : s.label && !clip ? [{ at: b ? (layer ? b.q : b.at) : layer ? stage.point(s.at, side).q : stage.point(s.at, side).s, text: s.label }] : [], ring: null, trace: r && !clip ? { id: `${s.at}|${s.t}`, side, route: r } : null, work: null, hands: true, zones: view === 'nerwy', vessels: view === 'nerwy', arrows: [], tension: 1, move: clip };
+    return { pose: clip ? 'stoi' : s.pose, layer, window: null, glow: m && layer ? [m] : [], bones: s.glide && layer === 4 ? [stage.part(s.glide.move, side)].filter((x): x is string => !!x) : b?.part && layer === 4 && !lump(b.part) ? [b.part] : [], pins: b?.part && layer === 4 && lump(b.part) && !clip && !s.lay ? [{ at: b.q, q: b.q, color: TEAL }] : [], held: s.glide && layer === 4 ? stage.part(s.glide.hold, side) : null, only: view === 'miesnie' && !!m, marks: b && clip && !layer ? [{ at: b.at, r: 0.013, color: TEAL, a: 1, style: 2 }] : s.dots && !layer ? (['R', 'L'] as const).map((x) => ({ at: stage.boneAt(s.dots!, x).at, r: 0.016, color: '#6b3216', a: 0.42, style: 0 as const })) : [], labels: clip && s.tags?.length ? s.tags.map(([id, text]) => ({ at: stage.land(id, side), text })) : s.label && !clip ? [{ at: b ? (layer ? b.q : b.at) : layer ? stage.point(s.at, side).q : stage.point(s.at, side).s, text: s.label }] : [], ring: null, trace: r && !clip ? { id: `${s.at}|${s.t}`, side, route: r } : null, work: null, hands: true, zones: view === 'nerwy', vessels: view === 'nerwy', arrows: [], tension: 1, move: clip };
   }
   const real = stage.hasPoint(s.at), p = stage.point(s.at, side), m = p.m || null; const labels: Label[] = [], marks: Mark[] = [];
   if (s.land) { const at = stage.land(s.land.id, side); labels.push({ at, text: s.land.name }); marks.push({ at, r: 0.014, color: TEAL, a: 1, style: 2 }); }
@@ -51,7 +62,7 @@ function show(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
   for (const id of s.cool ?? []) for (const x of ['R', 'L'] as const) { const q = stage.place(id, x); marks.push({ at: q.at, r: q.r * 1.25, color: BLUE, a: 0.5, style: 0 }); }
   for (const id of s.places ?? []) { const q = stage.place(id, side); marks.push({ at: q.at, r: q.r * 1.1, color: RED, a: 0.55, style: 0 }); }
   if (!real) { const q = stage.place(s.at, side); marks.push({ at: q.at, r: q.r, color: s.hands ? TEAL : RED, a: 0.5, style: 0 }); }
-  if (s.ends) { const on = (l: string[]) => l.map((x) => stage.part(x, side)).filter((x): x is string => !!x), a = on(s.ends.a), b = on(s.ends.b).filter((x) => !a.includes(x)); return { pose: s.pose, layer: view === 'skora' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4, window: null, glow: m && view !== 'skora' ? [m] : [], bones: b, held: a, only: false, marks: [], labels: [], ring: null, trace: null, work: null, hands: false, zones: false, vessels: false, arrows: [], tension: 1, move: null }; }
+  if (s.ends) { const on = (l: string[]) => l.map((x) => stage.part(x, side)).filter((x): x is string => !!x), a = on(s.ends.a).filter((x) => !lump(x)), b = on(s.ends.b).filter((x) => !a.includes(x) && !lump(x)), w = view === 'skora' ? { pins: [], labels: [] } : spotsOf(stage, s.ends.id, side, true); return { pose: s.pose, layer: view === 'skora' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4, window: null, glow: m && view !== 'skora' ? [m] : [], bones: b, held: a, only: false, marks: [], ...w, ring: null, trace: null, work: null, hands: false, zones: false, vessels: false, arrows: [], tension: 1, move: null }; }
   const g = s.glide, bones = g ? [g.hold, g.move].map((x) => stage.part(x, side)).filter((x): x is string => !!x) : [];
   const arrows = g && !g.spin ? [{ at: p.s.clone().addScaledVector(p.d, -0.05), dir: p.s.clone().set(side === 'L' ? -g.dir[0] : g.dir[0], g.dir[2], -g.dir[1]).normalize(), color: TEAL }] : [];
   const layer = view === 'skora' || view === 'okno' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4;
@@ -65,14 +76,15 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
   // Kamera rusza się tylko przy zmianie kroku lub strony. Zmiana podglądu zostawia ujęcie, które ustawił człowiek.
   const clip = stage ? clipFor(stage, s, side) : null, [cue, setCue] = useState(''), [far, setFar] = useState(false);
   useEffect(() => { if (!stage || !clip?.cues) { setCue(''); return; } const c = clip.cues; stage.onPhase = (k) => setCue([...c].reverse().find((x) => x.from <= k + 1e-6)?.text ?? c[0]!.text); return () => { stage.onPhase = null; }; }, [stage, clip]);
-  useEffect(() => () => { stage?.set({ move: null }); }, [stage]);
+  useEffect(() => () => { stage?.set({ move: null, trace: null }); }, [stage]);
   useEffect(() => { if (stage && clip) stage.lookMove(clip, (far ? clip.views?.[1]?.view : null) ?? clip.view); }, [far]); // eslint-disable-line
-  useEffect(() => { if (!stage) return; setFar(false); if (clip) { stage.lookMove(clip, clip.view); stage.restart(); return; } if (s.route) { const first = i === 0; stage.lookTrace(first); stage.restart(); if (first) stage.intro(); return; } const p = stage.point(s.at, side); if (s.ends && p.m) { const e = stage.extent(p.m); stage.look({ at: e.c, n: p.d.clone().negate(), d: Math.max(0.55, Math.min(2.4, e.r * 4.2)) }); stage.restart(); return; } if (s.hands && s.pose !== 'stoi') stage.lookAtPoint(s.at, side, { point: s.at, side, ...s.hands }, s.d ?? 0.8); else stage.look({ at: p.s, n: p.d.clone().negate(), d: s.d ?? 0.9 }); stage.restart(); }, [stage, id, i, side]); // eslint-disable-line
+  useEffect(() => { if (!stage) return; setFar(false); if (clip) { stage.lookMove(clip, clip.view); stage.restart(); if (clip.place) stage.intro(); return; } if (s.route) { const first = i === 0; stage.lookTrace(first); stage.restart(); if (first) stage.intro(); return; } const p = stage.point(s.at, side); if (s.ends && p.m) { const e = stage.extent(p.m); stage.look({ at: e.c, n: p.d.clone().negate(), d: Math.max(0.55, Math.min(2.4, e.r * 4.2)) }); stage.restart(); return; } if (s.hands && s.pose !== 'stoi') { stage.lookAtPoint(s.at, side, { point: s.at, side, ...s.hands }, s.d ?? 0.8); stage.intro(); } else stage.look({ at: p.s, n: p.d.clone().negate(), d: s.d ?? 0.9 }); stage.restart(); }, [stage, id, i, side]); // eslint-disable-line
   const step = (n: number) => { setI(Math.max(0, Math.min(steps.length + (end ? 0 : -1), n))); setPick(null); };
   const views: View[] = s.ends ? ['skora', 'miesnie', 'kosci'] : clip ? ['skora', 'miesnie', 'kosci'] : s.route ? ['skora', 'miesnie', 'kosci', 'nerwy'] : stage?.hasPoint(s.at) ? ['skora', 'okno', 'miesnie', 'kosci', 'nerwy'] : ['skora', 'miesnie', 'kosci', 'nerwy'];
+  const clock = s.timer && <Timer key={`${id}-${i}`} sec={s.timer.sec} {...(s.timer.reps ? { reps: s.timer.reps } : {})} {...(s.timer.hint ? { hint: s.timer.hint } : {})} onRun={setBusy} />;
   return (
     <>
-      <Tools views={views} view={view} onView={setPick} side={side} {...(mid ? {} : { onSide })} whole={!clip && !last} motion={(!!s.route || !!clip || (!!s.hands && view !== 'okno')) && !last} back={back} />
+      <Tools views={views} view={view} onView={setPick} side={side} {...(mid ? {} : { onSide })} whole={!clip && !last && !s.hands} motion={(!!s.route || !!clip || (!!s.hands && view !== 'okno')) && !last} back={back} />
       <Sheet id={`${id}-${i}`} size={last ? 'true' : 'mid'} top={last ? 64 : clip ? 132 : 100} foot={
         <div className="flex items-center gap-2">
           <button type="button" className="btn btn-quiet" onClick={() => step(i - 1)} disabled={i === 0} aria-label="Poprzedni krok"><Icon name="back" className="size-5" /></button>
@@ -84,10 +96,12 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
           <div className="space-y-3">
             <h1 className="text-2xl" tabIndex={-1}>{s.t}</h1>
             {i === 0 && sub}
-            {s.hands && <p className="flex flex-wrap gap-x-2 rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep"><span>{GRIP[s.hands.grip]}:</span><span className="font-normal">{s.hands.via ? 'jeden długi, wolny ruch po strzałce' : MOTION[s.hands.motion]}</span></p>}
-            {cue && !last && <div className="flex items-center gap-2"><p className="flex-1 rounded-xl bg-main/8 px-3 py-2 text-lg font-semibold text-deep" aria-live="off">{cue}</p>{(clip?.views?.length ?? 0) > 1 && <button type="button" className="hud-btn min-h-12 shadow-none" aria-pressed={far} onClick={() => setFar(!far)}>{far ? 'Z bliska' : 'Całość'}</button>}</div>}
+            {s.hands && <div className="flex items-center gap-2"><p className="flex flex-1 flex-wrap gap-x-2 rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep"><span>{GRIP[s.hands.grip]}:</span><span className="font-normal">{s.hands.via ? 'jeden długi, wolny ruch po strzałce' : MOTION[s.hands.motion]}</span></p>{!clip && s.pose !== 'stoi' && <button type="button" className="hud-btn min-h-12 shrink-0 shadow-none" aria-pressed={far} onClick={() => { stage?.far(!far); setFar(!far); }}>{far ? 'Z bliska' : 'Jak stać'}</button>}</div>}
+            {cue && !last && <div className="flex items-center gap-2"><p className="flex-1 rounded-xl bg-main/8 px-3 py-2 text-lg font-semibold text-deep" aria-live="off">{cue}</p>{(clip?.views?.length ?? 0) > 1 && <button type="button" className="hud-btn min-h-12 shadow-none" aria-pressed={far} onClick={() => setFar(!far)}>{far ? 'Z bliska' : clip?.place ? 'Jak stać' : 'Całość'}</button>}</div>}
+            {s.first}
+            {s.clock === 'top' && clock}
             <div className="space-y-3">{s.body}</div>
-            {s.timer && <Timer key={`${id}-${i}`} sec={s.timer.sec} {...(s.timer.reps ? { reps: s.timer.reps } : {})} {...(s.timer.hint ? { hint: s.timer.hint } : {})} onRun={setBusy} />}
+            {s.clock !== 'top' && clock}
             {s.after}
             {i === 0 && warn}
           </div>

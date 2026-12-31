@@ -40,14 +40,14 @@ export class Own {
   /** Raz na ruch: o ile pochylić tułów i gdzie trzymać łokieć, żeby ręka sięgała, a nadgarstek był prosty. */
   private plan(m: Motion): { lean: number; out: number[]; tilt: V3[]; ok: boolean; miss: number } {
     const had = this.plans.get(m); if (had) return had; const ks = [0.05, 0.2, 0.35, 0.5, 0.65, 0.8], hs = m.hands!; const up = turn(m.pose(0).q ?? [0, 0, 0, 1], [0, 1, 0])[1] > 0.6; let a = 0, miss = 9;
-    for (; ; a += 6) { miss = 0; for (const x of hs) for (const k of ks) if (!x.show || x.show(k) > 0.5) miss = Math.max(miss, this.arm(lean(m.pose(k), a), x, k, 30).miss); if (miss < 0.004 || !up || a >= 72) break; }
-    const tilt = hs.map(() => NONE); const out = hs.map((x, i) => {
+    for (; ; a += 6) { miss = 0; for (const x of hs) for (const k of ks) if (x.own) if (!x.show || x.show(k) > 0.5) miss = Math.max(miss, this.arm(lean(m.pose(k), a), x, k, 30).miss); if (miss < 0.004 || !up || a >= 72) break; }
+    const tilt = hs.map(() => NONE); const out = hs.map((x, i) => { if (!x.own) return 30;
       let best = 30, low = 1e9; const seek = (t: V3, step: number, cost: number) => { for (let o = -60; o <= 130; o += step) { let w = cost; for (const k of [0.1, 0.6]) { const f = this.arm(lean(m.pose(k), a), x, k, o, t); w = Math.max(w, f.score + cost + f.miss * 4000); } if (w < low) { low = w; best = o; tilt[i] = t; } } };
       seek(NONE, 10, 0); if (low > 45) for (const t of TILTS) seek(t, 20, 12); return best; });
     const r = { lean: a, out, tilt, ok: miss < 0.012, miss }; this.plans.set(m, r); return r;
   }
   /** Ułożenie ciała z ręką przy miejscu pracy; `hold` mówi, jak położyć dokładną dłoń. Brak zasięgu: null. */
-  fit(m: Motion, k: number): { pose: Pose; hold: Fit[] } | null {
-    if (!m.hands?.some((x) => x.own)) return null; const n = this.plan(m); if (!n.ok) return null; let pose = lean(m.pose(k), n.lean); const hold = m.hands.map((x, i) => { const r = this.arm(pose, x, k, n.out[i]!, n.tilt[i]!); pose = r.pose; return r; }); return { pose, hold };
+  fit(m: Motion, k: number): { pose: Pose; hold: (Fit | null)[] } | null {
+    if (!m.hands?.some((x) => x.own)) return null; const n = this.plan(m); if (!n.ok) return null; let pose = lean(m.pose(k), n.lean); const hold = m.hands.map((x, i) => { if (!x.own) return null; /* dłoń drugiej osoby */ const r = this.arm(pose, x, k, n.out[i]!, n.tilt[i]!); pose = r.pose; return r; }); return { pose, hold };
   }
 }

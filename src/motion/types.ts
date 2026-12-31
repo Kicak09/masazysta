@@ -16,9 +16,12 @@ export type Prop =
   | { kind: 'narzedzie'; tool: 'pistolet' | 'orbita' | 'banka' | 'noz'; at: (k: number) => V3; push: V3 }   // sprzęt w dłoni, dotyka skóry w `at` i jedzie z ciałem
   | { kind: 'druga-osoba'; hips: V3; face: V3; lean: number; legs: 'kleczy' | 'stoi'; arms: Anchor[] }   // prosta sylwetka pomagającego: biodra, kierunek patrzenia, odchylenie, dłonie
   | { kind: 'guma'; path: (Anchor | V3)[]; r?: number; color?: string }   // guma albo pas: r to połowa grubości
+  | { kind: 'luk'; at: Anchor | V3; axis: V3; from: V3; deg: number; r: number }   // obrót: łuk wokół osi, od kierunku `from` o `deg` stopni
   | { kind: 'strzala'; at: Anchor; dir: V3 }                    // kierunek przesunięcia, jedzie z ciałem
   | { kind: 'pion'; at: Anchor; color?: string }               // pionowa linia od miejsca na ciele do podłoża
   | { kind: 'laczy'; a: Anchor; b: Anchor; more?: number; color?: string } // linia przez dwa miejsca, przedłużona na boki
+  | { kind: 'woda'; top: number }                               // kawałek basenu: powierzchnia na tej wysokości
+  | { kind: 'linia'; a: V3; b: V3; color?: string }            // linia nieruchoma w scenie
   | { kind: 'tor'; x: number; color?: string }                 // linia na taśmie bieżni
   | { kind: 'slad'; side: 'R' | 'L'; color?: string }          // gdzie stopa dotyka ziemi
   | { kind: 'fala'; side: 'R' | 'L' }                          // głośne lądowanie
@@ -27,7 +30,7 @@ export type Prop =
 export interface Anchor { on: V3 }
 export interface View { az: number; el: number; d: number; at: V3 }
 /** Dłoń drugiej osoby: trzyma, daje opór albo uciska miejsce, które jedzie razem z ciałem. `at` i `push` ze stania, `from` (skąd wychodzi przedramię) w układzie sceny. `own`: to ręka osoby na modelu, jej ramię dochodzi do dłoni samo. */
-export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'palec' | 'opuszki' | 'szczypta' | 'chwyt' | 'nasada' | 'grzbiet'; hand?: 'R' | 'L'; own?: true; show?(k: number): number; slide?(k: number): V3 }
+export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'palec' | 'opuszki' | 'szczypta' | 'chwyt' | 'nasada' | 'grzbiet' | 'wglab' | 'objecie'; hand?: 'R' | 'L'; own?: true; show?(k: number): number; slide?(k: number): V3 }
 /** Jeden ruch w pętli. `pose(k)` dostaje część cyklu 0–1. */
 export interface Motion {
   id: string; dur: number; pose(k: number): Pose; lift?: number;
@@ -39,6 +42,8 @@ export interface Motion {
   probe?: true;
   props?: Prop[]; belt?: number; view: View; views?: { name: string; view: View }[];
   hands?: Help[];
+  /** Gdzie stoi osoba, której dłonie widać. Wtedy z daleka widać całą jej sylwetkę. */
+  place?: 'stol' | 'mata' | 'krzeslo';
   /** Jak mocno napina się podświetlony mięsień (0–1): jaśnieje i pęcznieje. */
   flex?(k: number): number;
   /** Fazy z krótkim podpisem, żeby było wiadomo, co teraz robić. */

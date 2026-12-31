@@ -120,7 +120,7 @@ export const MUSCLES_DOL: Muscle[] = [
     sec: 90, reps: 2,
     done: ['Tępy ból schodzący w nogę słabnie.', 'Kciuki osiadają głębiej bez dokładania siły.'],
     retest: 'Kilkanaście kroków i stanie na jednej nodze: porównaj ból z boku lub z tyłu nogi.',
-    self: 'Stań bokiem do ściany z piłką pod grzebieniem biodrowym. Obróć się lekko w stronę piłki, by trafić w przednią część, albo lekko od niej, by trafić w tylną. Zostań 30 do 60 s.',
+    self: 'Stań bokiem do ściany z piłką pod grzebieniem biodrowym. Obróć się lekko w stronę piłki, by trafić w przednią część, albo lekko od niej, by trafić w tylną. Zostań w miejscu 30 do 60 s.',
     avoid: 'Nie zsuwaj się w tył i w dół, bo tam biegnie nerw kulszowy, i nie naciskaj krętarza. Tkliwy pośladek nie wyklucza problemu z korzeniem nerwowym: w badaniu 271 osób z podrażnionym korzeniem tkliwe punkty w pośladku miały trzy na cztery. Drętwienie, mrowienie lub osłabienie nogi: lekarz w tym tygodniu, a świeże opadanie stopy: dziś.',
     zones: ['kulszowy'],
     ev: 'C', evNote: 'Nie ma badań leczenia tego mięśnia rękami. Wiadomo tylko, że jego tkliwe punkty bywają częste: u 32 osób z bólem krzyża ucisk dawał ból schodzący w nogę w 42% zbadanych pośladków.',

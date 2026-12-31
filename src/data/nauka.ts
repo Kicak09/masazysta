@@ -88,3 +88,18 @@ export const EDGE: Record<string, [number, number, number][]> = {
 };
 /** Płaskie kości, w które trafia się na całej powierzchni pod skórą. */
 export const FLAT: Record<string, string> = { obojczyk: 'obojczyk', mostek: 'mostek', krzyzowa: 'krzyzowa', rzepka: 'rzepka' };
+/** Dokładne miejsce przyczepu tam, gdzie kość w modelu jest większa niż samo miejsce: punkt kostny z atlasu albo [x, y, z] w mm i podpis (strona prawa). */
+export type Spot = string | [number, number, number, string?];
+const TOES: Spot[] = [[-98, -206, 1, 'paliczki palców II–V'], [-113, -200, -1], [-127, -191, -1], [-136, -174, -2]];
+export const SPOTS: Record<string, { a?: Spot[]; b?: Spot[] }> = {
+  'trapezius-gora': { a: ['potylica'] }, 'levator-scapulae': { b: ['kat-gorny'] }, splenius: { b: ['sutkowaty'] }, scm: { b: ['sutkowaty'] }, masseter: { a: ['luk-jarzmowy'], b: ['kat-zuchwy'] }, longissimus: { b: ['sutkowaty'] },
+  infraspinatus: { b: ['guzek-wiekszy'] }, 'teres-minor': { b: ['guzek-wiekszy'] }, supraspinatus: { b: ['guzek-wiekszy'] }, 'teres-major': { a: ['kat-dolny'], b: ['guzek-mniejszy'] }, rhomboidei: { b: ['brzeg-przysrodkowy'] }, 'pectoralis-minor': { b: ['kruczy'] }, 'pectoralis-major': { b: ['guzek-wiekszy'] }, 'biceps-brachii': { a: ['kruczy'] }, triceps: { b: ['lokiec'] },
+  brachioradialis: { b: ['wyrostek-promieniowy'] }, 'extensor-carpi-radialis': { a: ['nadklykiec-boczny'], b: [[-272, -113, 790, 'podstawa II'], [-261, -111, 788, 'podstawa III']] }, 'extensor-digitorum': { a: ['nadklykiec-boczny'], b: [[-297, -139, 711, 'paliczki palców II–V'], [-270, -144, 706], [-249, -151, 702], [-225, -153, 712]] }, supinator: { a: ['nadklykiec-boczny'] },
+  'flexores-carpi': { a: ['nadklykiec-przysrodkowy'], b: [[-269, -127, 796, 'promieniowy: podstawa II'], [-236, -127, 804, 'łokciowy: grochowata']] }, 'flexores-digitorum': { a: ['nadklykiec-przysrodkowy'], b: [[-302, -159, 692, 'paliczki palców II–V'], [-276, -173, 679], [-251, -180, 682], [-224, -163, 704]] }, 'pronator-teres': { a: ['nadklykiec-przysrodkowy'] },
+  thenar: { a: [[-268, -127, 809, 'łódeczkowata i czworoboczna']], b: [[-301, -145, 783, 'paliczek bliższy kciuka'], [-284, -132, 801, 'I kość śródręcza']] }, 'adductor-pollicis': { a: [[-267, -124, 787, 'III kość śródręcza'], [-270, -125, 764]], b: [[-298, -141, 773, 'paliczek bliższy kciuka']] },
+  'rectus-abdominis': { a: ['lonowa'] }, 'gluteus-medius': { b: ['kretarz'] }, piriformis: { b: ['szczyt-kretarza'] }, tfl: { a: ['kolec-przedni'], b: ['guzek-gerdyego'] }, 'rectus-femoris': { a: ['kolec-przedni-dolny'], b: ['guzowatosc'] }, 'vastus-lateralis': { b: ['guzowatosc'] }, 'vastus-medialis': { b: ['guzowatosc'] }, sartorius: { a: ['kolec-przedni'] }, 'biceps-femoris': { a: ['guz-kulszowy'], b: ['glowa-strzalki'] }, semitendinosus: { a: ['guz-kulszowy'] },
+  gastrocnemius: { b: ['pieta'] }, soleus: { b: ['pieta'] }, 'tibialis-anterior': { b: [[-62, -105, 43, 'klinowata przyśrodkowa'], [-64, -125, 33, 'podstawa I']] }, fibulares: { b: [[-107, -82, 17, 'krótki: podstawa V'], [-79, -119, 26, 'długi: podstawa I']] }, 'tibialis-posterior': { b: ['lodkowata', [-69, -106, 29, 'klinowate'], [-89, -110, 28, 'podstawy II–IV']] },
+  'extensores-digitorum-pedis': { b: [[-101, -217, 4, 'paliczki palców II–V'], [-114, -206, 3], [-128, -195, 2], [-138, -178, 1]] }, 'abductor-hallucis': { a: ['guz-pietowy'], b: [[-64, -176, 4, 'paliczek bliższy palucha']] }, 'flexor-digitorum-brevis': { a: ['guz-pietowy'], b: TOES }, 'quadratus-plantae': { a: [[-77, -46, 9, 'kość piętowa'], [-83, -66, 14]] },
+};
+/** Części modelu, które zlewają wiele kości w jedną: tych nie kolorujemy w całości, bo uczyłyby źle. */
+export const LUMP = new Set(['step', 'stopa', 'dlon', 'nadgarstek']);

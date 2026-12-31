@@ -29,6 +29,8 @@ export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'pa
 /** Jeden ruch w pętli. `pose(k)` dostaje część cyklu 0–1. */
 export interface Motion {
   id: string; dur: number; pose(k: number): Pose; lift?: number;
+  /** Samo ułożenie, bez ruchu. Palec może wtedy szukać miejsca na tak ułożonym ciele. */
+  still?: true;
   /** Bieg: która noga jest w podporze i w jakiej części. */
   phase?(k: number, side: 'L' | 'R'): { stance: boolean; k: number };
   props?: Prop[]; belt?: number; view: View; views?: { name: string; view: View }[];

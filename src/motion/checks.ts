@@ -102,12 +102,19 @@ export const MUSCLE_CHECK: Record<string, string> = {
   'rectus-femoris': 'noga-gora', 'vastus-lateralis': 'kolano-napnij', 'vastus-medialis': 'kolano-napnij', adductores: 'kolana-razem', 'biceps-femoris': 'kolano-zgiecie', semitendinosus: 'kolano-zgiecie', gastrocnemius: 'stopa-dol', soleus: 'stopa-dol-zgiete', 'tibialis-anterior': 'stopa-gora-srodek', fibulares: 'podeszwa-zewn', 'tibialis-posterior': 'podeszwa-srodek', 'extensores-digitorum-pedis': 'palce-stopy-gora', 'abductor-hallucis': 'palce-stopy-dol', 'flexor-digitorum-brevis': 'palce-stopy-dol', 'quadratus-plantae': 'palce-stopy-dol',
 };
 const f = new Float32Array(JOINTS.length); const jointAt = (v: V3): number => { influence(v[0], v[1], v[2], f); let b = 0; f.forEach((x, i) => { if (x > f[b]!) b = i; }); return b; };
+/** Miejsca na końcach kończyn i głowy: po nich widać, która część ciała rusza się najbardziej. */
+const TIPS: V3[] = [[-0.33, 0.7, 0.06], [-0.27, 1, 0], [0.33, 0.7, 0.06], [-0.1, 0.03, 0.2], [-0.09, 0.05, -0.04], [-0.09, 0.45, 0.06], [0.09, 0.45, 0.06], [0, 1.55, 0.09], [-0.17, 1.33, 0], [0, 1.25, 0.11]];
+/** Kadr obejmuje palec i to, co się rusza. */
+function both(m: Motion, p: V3, d: number, extra?: V3): { at: V3; d: number } {
+  const a = solve(m.pose(0)), b = solve(m.pose(0.36)); let top = 0.022, far: V3 | null = null; for (const q of TIPS) { const j = jointAt(q), u = carry(a, j, q), v = carry(b, j, q), l = len(sub(v, u)); if (l > top) { top = l; far = scale(add(u, v), 0.5); } }
+  if (extra) { const e = carry(b, jointAt(extra), extra); if (!far || len(sub(e, p)) > len(sub(far, p))) far = e; } if (!far) return { at: p, d }; const l = len(sub(far, p)); return l < 0.16 ? { at: p, d } : { at: add(p, scale(sub(far, p), 0.46)), d: Math.min(2, Math.max(d, 0.42 + l * 1.75)) };
+}
 /** Ruch z palcem na miejscu. `at` i `push`: miejsce na skórze i kierunek nacisku w staniu, strona prawa. */
 export function checkMotion(kind: string, at: V3, push: V3, o: { finger?: Help['pose']; d?: number; say?: [string, string]; side?: 'R' | 'L' } = {}): Motion {
   const k = K[kind]!, j = jointAt(at), t = tempo([1, 1.6, o.say?.[0] ?? 'Teraz ruch: napina się'], [1, 1.4, o.say?.[0] ?? 'Teraz ruch: napina się'], [0, 1.4, o.say?.[1] ?? 'Rozluźnij: mięknie'], [0, 1.2, o.say?.[1] ?? 'Rozluźnij: mięknie']); let m = clip(`spr:${kind}:${at.map((x) => x.toFixed(2)).join()}`, t, (s) => k.pose(s), { props: k.props ?? [] });
   if (k.table) m = raise(m, 0.62); const s = solve(m.pose(0.36)), p = carry(s, j, at), n = unit(sub(p, carry(s, j, add(at, scale(push, 0.02)))));
   const flat = len([n[0], 0, n[2]]); const inner = p[1] < 0.75 && n[0] * p[0] < 0 && Math.abs(n[0]) > 0.45; const el = inner ? 46 : Math.max(k.table ? 4 : 8, Math.min(52, (Math.asin(Math.max(-1, Math.min(1, n[1]))) * 180) / Math.PI)); const az = flat > 0.55 && !(k.props?.includes(STOOL) && n[1] > 0.45) ? (Math.atan2(n[0], n[2]) * 180) / Math.PI : p[0] < 0.02 ? -112 : 112; const near: View = k.look ? { az: k.look[0], el: k.look[1], d: k.look[2], at: p } : { az: az - 24, el: el + 6, d: o.d ?? 0.95, at: p };
-  const wide = shot(az - 34, Math.min(30, el), 3.1, [0, Math.max(0.45, Math.min(0.85, p[1])), 0]); const from = unit(add(scale(n, 0.75), add([p[0] < -0.02 ? -0.35 : 0.3, 0.55, 0], flat > 0.8 ? [0, 0.1, 0] : [0, 0, 0.35])));
+  if (!k.look && !k.still) Object.assign(near, both(m, p, near.d, k.hand?.at)); const wide = shot(az - 34, Math.min(30, el), 3.1, [0, Math.max(0.45, Math.min(0.85, p[1])), 0]); const from = unit(add(scale(n, 0.75), add([p[0] < -0.02 ? -0.35 : 0.3, 0.55, 0], flat > 0.8 ? [0, 0.1, 0] : [0, 0, 0.35])));
   const views = names(['Z bliska', near], ['Cała postać', wide]); const hands: Help[] = [{ pose: o.finger ?? 'opuszki', at, push, from, hand: 'R' }, ...(k.hand ? [{ ...k.hand, hand: 'L' as const }] : [])]; const out: Motion = { ...m, hands, flex: (x) => t.s(x), views, view: near }; return o.side === 'L' ? mirror(out) : out;
 }
 void J;

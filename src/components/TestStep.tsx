@@ -2,7 +2,8 @@ import { useEffect, useMemo } from 'react';
 import type { Side, Test } from '../types';
 import { LAND } from '../data/kosci';
 import { PLACE } from '../data/places';
-import { testRoute } from '../data/palec';
+import { TEST_LAY, testRoute } from '../data/palec';
+import { layOf } from '../motion/ulozenia';
 import { testClip } from '../motion/tests';
 import { EMPTY as BARE } from '../scene/empty';
 import { useStage } from '../hooks/stage';
@@ -26,8 +27,8 @@ function Finger({ t, side, back, foot, top, more }: P & { foot: React.ReactNode;
   const { stage } = useStage(); const route = useMemo(() => testRoute(t), [t]);
   useEffect(() => {
     if (!stage) return; const q = stage.place(t.focus, side), names = (route?.legs ?? []).flatMap((l) => (l.to.k === 'kosc' ? [l.to.id] : []));
-    stage.set({ ...BARE, pose: t.pose, marks: route ? [] : [{ at: q.at, r: q.r * 1.1, color: '#c2362b', a: 0.55, style: 0 }], labels: names.length ? names.map((id) => ({ at: stage.land(id, side), text: LAND[id]!.split(/ \(|,/)[0]! })) : [{ at: q.at, text: PLACE[t.focus]!.name, tone: 'stop' }], trace: route ? { id: t.id, side, route } : null });
-    if (route) { stage.lookTrace(); stage.restart(); } else stage.look({ at: q.at, n: q.n, d: 1.1 });
+    stage.set({ ...BARE, pose: t.pose, marks: route ? [] : [{ at: q.at, r: q.r * 1.1, color: '#c2362b', a: 0.55, style: 0 }], labels: names.length ? names.map((id) => ({ at: stage.land(id, side), text: LAND[id]!.split(/ \(|,/)[0]! })) : [{ at: q.at, text: PLACE[t.focus]!.name, tone: 'stop' }], trace: route ? { id: t.id, side, route } : null, ...(route && TEST_LAY[t.id] ? { pose: 'stoi' as const, move: layOf(TEST_LAY[t.id]!, side) } : {}) });
+    if (route) { stage.lookTrace(); stage.restart(); } else stage.look({ at: q.at, n: q.n, d: 1.1 }); return () => stage.set({ move: null });
   }, [stage, t, side, route]);
   return <><Tools back={back} motion={!!route} plain={!route} /><Sheet id={`test-${t.id}`} size={route ? 'mid' : 'true'} foot={foot}><div className="space-y-3">{top}<h1 className="text-2xl">{t.name}</h1>{more}</div></Sheet></>;
 }

@@ -74,7 +74,7 @@ export const TESTS_STOPA: Test[] = [
   },
   {
     id: 'ts-tyl-piety', name: 'Kciuk na tylnej krawędzi pięty', who: 'sam', pose: 'brzuch', focus: 'achilles-przyczep',
-    how: ['Usiądź i oprzyj kostkę na drugim kolanie.', 'Znajdź kciukiem tylną, twardą krawędź kości pięty, tam gdzie kończy się ścięgno.', 'Naciśnij przyczep w obrębie najniższych 2 cm i porównaj z drugą nogą.'],
+    how: ['Usiądź z bosą stopą na podłodze i sięgnij ręką za piętę.', 'Znajdź kciukiem tylną, twardą krawędź kości pięty, tam gdzie kończy się ścięgno.', 'Naciśnij przyczep w obrębie najniższych 2 cm i porównaj z drugą nogą.'],
     positive: 'Znajomy ból na samej kości, a nie wyżej, na ścięgnie.',
     worth: 'Pomaga odróżnić przyczep od środka ścięgna. Dokładności nie zbadano.',
   },

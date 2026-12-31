@@ -91,6 +91,16 @@ export function through(body: BodyData, o: THREE.Vector3, d: THREE.Vector3, laye
   }
   return [...best].map(([part, dist]) => ({ part, dist, at: o.clone().addScaledVector(d, dist) })).sort((a, b) => a.dist - b.dist);
 }
+/** Czy coś zasłania promień od `o` w kierunku `d` na długości `max`. */
+export function blocked(p: ArrayLike<number>, idx: ArrayLike<number>, o: THREE.Vector3, d: THREE.Vector3, max: number): boolean {
+  const { x: dx, y: dy, z: dz } = d, { x: ox, y: oy, z: oz } = o;
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i]! * 3, ax = p[a]!, ay = p[a + 1]!, az = p[a + 2]!, rx = ax - ox, ry = ay - oy, rz = az - oz, al = rx * dx + ry * dy + rz * dz; if (al < -0.05 || al > max + 0.05 || rx * rx + ry * ry + rz * rz - al * al > 0.0025) continue;
+    const b = idx[i + 1]! * 3, c = idx[i + 2]! * 3, e1x = p[b]! - ax, e1y = p[b + 1]! - ay, e1z = p[b + 2]! - az, e2x = p[c]! - ax, e2y = p[c + 1]! - ay, e2z = p[c + 2]! - az; const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x, det = e1x * px + e1y * py + e1z * pz; if (det < 1e-12 && det > -1e-12) continue;
+    const inv = 1 / det, u = (-rx * px - ry * py - rz * pz) * inv; if (u < 0 || u > 1) continue; const qx = -ry * e1z + rz * e1y, qy = -rz * e1x + rx * e1z, qz = -rx * e1y + ry * e1x, v = (dx * qx + dy * qy + dz * qz) * inv; if (v < 0 || u + v > 1) continue; const t = (e2x * qx + e2y * qy + e2z * qz) * inv; if (t > 0 && t < max) return true;
+  }
+  return false;
+}
 /** Najbliższy punkt skóry i normalna. */
 export function nearestSkin(body: BodyData, p: THREE.Vector3): { at: THREE.Vector3; n: THREE.Vector3 } {
   const { pos, nor } = body.skin; let bi = 0, bd = Infinity; for (let i = 0; i < pos.length; i += 3) { const x = pos[i]! - p.x, y = pos[i + 1]! - p.y, z = pos[i + 2]! - p.z, q = x * x + y * y + z * z; if (q < bd) { bd = q; bi = i; } }

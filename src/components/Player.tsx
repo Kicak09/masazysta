@@ -5,6 +5,7 @@ import type { Motion as Clip } from '../motion/types';
 import { checkMotion } from '../motion/checks';
 import { mirror } from '../motion/mirror';
 import type { Route } from '../engine/droga';
+import { layOf, type Lay } from '../motion/ulozenia';
 import { LAND } from '../data/kosci';
 import { useAwake, useStage } from '../hooks/stage';
 import { PLACE } from '../data/places';
@@ -20,6 +21,7 @@ export interface PStep {
   places?: string[]; timer?: { sec: number; reps?: number; hint?: string[] }; glide?: Glide; route?: Route;                  // route: droga palca po skórze
   bone?: string; check?: { kind: string; say?: [string, string] }; tags?: [string, string][]; move?: Clip;   // bone: guzek zamiast punktu; check: mały ruch z palcem na miejscu; move: osoba w ruchu (strona prawa)
   block?: boolean;                                             // dopóki true, nie da się przejść dalej
+  lay?: Lay | Clip;                                                   // ułożenie, w którym palec szuka miejsca
   after?: ReactNode;                                           // pod minutnikiem: rzeczy, które czyta się przed pracą albo w przerwie
 }
 const RED = '#c2362b', TEAL = '#0f766e';
@@ -31,6 +33,9 @@ export function clipFor(stage: Stage, s: PStep, side: Side): Clip | null {
   if (!m) { const p = s.bone ? stage.boneAt(s.bone, 'R') : stage.point(s.at, 'R'); clips.set(key, (m = checkMotion(s.check.kind, arr('s' in p ? p.s : p.at), arr(p.d), { finger: s.bone ? 'palec' : 'opuszki', side, ...(s.d ? { d: s.d } : {}), ...(s.check.say ? { say: s.check.say } : {}) }))); } return m;
 }
 export function toShow(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
+  const o = show(stage, s, view, side); if (!s.lay || !s.route || o.move) return o; return { ...o, pose: 'stoi', move: typeof s.lay === 'string' ? layOf(s.lay, side) : side === 'L' ? mirror(s.lay) : s.lay };
+}
+function show(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
   const clip = clipFor(stage, s, side);
   if (clip || s.bone) {
     const b = s.bone ? stage.boneAt(s.bone, side) : null, m = !b && stage.hasPoint(s.at) ? stage.point(s.at, side).m : ''; const layer = view === 'skora' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4, r = s.route;

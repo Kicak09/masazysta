@@ -1,5 +1,6 @@
 import { LIE, SIDE_WAY, sideMotion, wide } from '../motion/boku';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { INSTEAD, selfCheck, selfPlan } from '../data/sobie';
 import type { Motion, Side } from '../types';
 import { MUSCLE, POINT_MUSCLE } from '../data';
 import { ZONES } from '../data/zones';
@@ -10,7 +11,8 @@ import { useApp, go, uid } from '../hooks/app';
 import { Player, type PStep } from '../components/Player';
 import { Evidence, Fold, Icon, Items, Note, Scale, czas, low } from '../components/ui';
 import { scenes } from '../engine/droga';
-import { MUSCLE_CHECK } from '../motion/checks';
+import { checkMotion, MUSCLE_CHECK } from '../motion/checks';
+import { J, solve } from '../motion/rig';
 import { selfMotion } from '../motion/sobie';
 import { useStage } from '../hooks/stage';
 
@@ -24,13 +26,16 @@ export const HINT: Record<Motion, string[]> = {
 };
 const BACK: Record<string, { href: string; label: string }> = { boli: { href: '/boli/wynik', label: 'Plan' }, miesnie: { href: '/miesnie', label: 'Mięśnie' } };
 const checkFor = (id: string): NonNullable<PStep['check']> => MUSCLE_CHECK[id] === 'spokoj' ? { kind: 'spokoj', say: id === 'diaphragma' ? ['Wdech: brzeg żeber się rozsuwa', 'Wydech: opada'] : ['Napnij: twardnieje pod palcem', 'Rozluźnij: mięknie'] } : { kind: MUSCLE_CHECK[id]! };
+/** Sprawdzenie widać na stojącym lub siedzącym modelu, choć osoba leży. */
+const upright = (id: string): boolean => { if (!MUSCLE_CHECK[id]) return false; const s = solve(checkMotion(MUSCLE_CHECK[id]!, [-0.1, 1, 0.1], [0, 0, -1]).pose(0)); return s.p[J.klatka]![1] - s.p[J.miednica]![1] > 0.12; };
 /** Łydka: zakrzep trzeba wykluczyć, zanim ktoś naciśnie. */
 const CALF = new Set(['gastrocnemius', 'soleus', 'popliteus', 'tibialis-posterior']);
 const CLOT = ['Jedna łydka jest wyraźnie grubsza albo spuchnięta', 'Skóra jest cieplejsza, czerwona albo sina', 'Boli od wczoraj lub kilku dni bez treningu ani urazu', 'W ostatnich 3 miesiącach: operacja, gips, długa podróż, poród, unieruchomienie, a łydka teraz boli', 'Był już kiedyś zakrzep'];
+const see = (e: HTMLElement | null) => { e?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 let alone = false;   // wybór „na sobie” zostaje przy przechodzeniu między mięśniami
 const v3 = (v: { x: number; y: number; z: number }): [number, number, number] => [v.x, v.y, v.z];
 type Way = { point: string; side0: Side; from?: string | undefined };
-export const Guide = (w: Way) => (POINT_MUSCLE[w.point]!.look ? <Look {...w} /> : <Work {...w} />);
+export const Guide = (w: Way) => (POINT_MUSCLE[w.point]!.look ? <Look {...w} /> : <Work key={w.point} {...w} />);
 /** Miejsce, którego apka świadomie nie uczy uciskać: samo oglądanie, bez dłoni, minutnika i sprzętu. */
 function Look({ point, side0, from }: Way) {
   const m = POINT_MUSCLE[point]!, pt = m.points.find((p) => p.id === point)!; const [side, setSide] = useState<Side>(side0); const near = ZONES.filter((z) => m.zones?.includes(z.id));
@@ -46,25 +51,27 @@ function Work({ point, side0, from }: Way) {
   const [clot, setClot] = useState<boolean | null>(null);
   const ask: PStep[] = CALF.has(m.id) ? [{ t: 'Zanim naciśniesz łydkę', pose: m.pose, at: point, d: 1.3, block: clot !== false, body: <><p>Czy jest choć jedno z tych?</p><Items list={CLOT} />
     <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Objawy zakrzepu">{([['Nic z tego', false], ['Tak, coś jest', true]] as const).map(([t, v]) => <button key={t} type="button" role="radio" aria-checked={clot === v} className={`min-h-12 rounded-xl border-2 font-bold ${clot === v ? (v ? 'border-stop bg-stop text-white' : 'border-main bg-main text-white') : 'border-line'}`} onClick={() => setClot(v)}>{t}</button>)}</div>
-    {clot && <Note tone="stop" title="Nie masuj. Lekarz jeszcze dziś">To może być zakrzep w żyle, a masaż mógłby go oderwać. Zadzwoń do przychodni albo jedź na SOR. Doszła duszność, ból w klatce albo omdlenie? Dzwoń pod 112.</Note>}</> }] : [];
+    {clot === false && <p ref={see} className="font-semibold text-main">Dobrze. Możesz iść dalej.</p>}{clot && <div ref={see}><Note tone="stop" title="Nie masuj. Lekarz jeszcze dziś">To może być zakrzep w żyle, a masaż mógłby go oderwać. Zadzwoń do przychodni albo jedź na SOR. Doszła duszność, ból w klatce albo omdlenie? Dzwoń pod 112.</Note></div>}</> }] : [];
+  const asked = useRef(false), plan = selfPlan(m), first = inTriage ? null : <div className="rounded-2xl bg-raised p-3"><p className="mb-2"><b>Zanim zaczniesz, zrób ten ruch.</b> {m.retest}</p><Scale label="Ile teraz boli?" value={before} onChange={(n) => { asked.current = true; setBefore(n); setKept(false); }} /></div>;
   const mine = useMemo<PStep[]>(() => [
-    { t: 'Gdzie jest i co robi', pose: m.pose, at: point, d: 0.95, view: 'miesnie', body: <><p>{m.feels}</p><p>{m.check}</p></>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
-    ...ask, own ? { t: 'Pracuj na sobie', pose: 'stoi', at: point, move: own, timer: { sec: Math.min(m.sec, 60), reps: 2, hint: ['Dociskaj powoli i oddychaj.', 'Najwyżej 5 na 10. Boli mocniej? Odsuń się albo zmniejsz nacisk.', 'Miękknie? Wystarczy, przejdź kawałek dalej.'] }, body: <p>{m.self}</p>, after: <Note tone="warn" title="Omijaj">{m.avoid}</Note> }
+    ...ask, { t: 'Gdzie jest i co robi', pose: m.pose, at: point, d: 0.95, view: 'miesnie', body: <><p>{m.feels}</p>{selfCheck(m) && <p>{selfCheck(m)}</p>}{own && first}</>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
+    own ? { t: INSTEAD(m) ? 'Na sobie: ruch zamiast ucisku' : 'Pracuj na sobie', pose: 'stoi', at: point, move: own, timer: { sec: plan.sec, reps: plan.reps, hint: plan.hint }, body: <p>{m.self}</p>, after: <Note tone="warn" title="Omijaj">{m.avoid}</Note> }
       : { t: 'Na sobie: nie uciskaj', pose: m.pose, at: point, view: 'miesnie', body: <><p>{m.self}</p><Note tone="warn" title="Dlaczego">{m.avoid}</Note></> },
-  ], [m, point, own, clot]); // eslint-disable-line
+  ], [m, point, own, clot, before]); // eslint-disable-line
+  const neck = m.id === 'suboccipitales';
   const steps = useMemo<PStep[]>(() => [
-    { t: LIE(m.id)?.t ?? 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, ...(lies ? { move: wide(lies) } : {}), body: <><p>{lies ? LIE(m.id)!.p : m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p></> },
-    ...find.map((g, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, body: <>{g.t.map((x) => <p key={x}>{x}</p>)}{lies && i === 0 && <p className="text-base text-mute">Drogę palca widać tu {m.pose === 'plecy' ? 'na plecach' : 'na brzuchu'}. W tym ułożeniu jest taka sama.</p>}</> } as PStep)),
-    { t: 'Upewnij się, że to ten', pose: m.pose, at: point, d: 0.8, view: 'miesnie', label: m.pl, body: <p>{m.check}</p>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
-    ...ask, { t: 'Pracuj', pose: m.pose, at: point, d: 0.7, ...(lies ? { move: lies } : { hands: { grip: m.grip, motion: m.motion } }), timer: { sec: m.sec, reps: m.reps, hint: HINT[m.motion] }, body: <p>{m.press}</p>, after: <><Note tone="warn" title="Omijaj">{m.avoid}</Note>
+    ...ask, { t: LIE(m.id)?.t ?? 'Ułóż osobę', pose: m.pose, at: point, d: 1.5, label: m.pl, ...(lies ? { move: wide(lies) } : {}), body: <><p>{lies ? LIE(m.id)!.p : m.pose === 'plecy' ? 'Leży na plecach.' : 'Leży na brzuchu.'}{m.poseNote ? ` ${m.poseNote}` : ''}</p><p>{m.feels}</p>{first}</> },
+    ...find.map((g, i): PStep => ({ t: find.length > 1 ? `Znajdź mięsień (${i + 1} z ${find.length})` : 'Znajdź mięsień', pose: m.pose, at: point, view: 'skora', route: g.route, label: i === find.length - 1 ? pt.name : undefined, ...(lies ? { lay: wide(lies) } : neck ? { lay: 'kark-w-dol' as const } : {}), body: <>{g.t.map((x) => <p key={x}>{x}</p>)}{neck && i === 0 && <p className="text-base text-mute">Osoba dalej leży na plecach. Tu siedzi tylko po to, żeby było widać kark.</p>}</> } as PStep)),
+    { t: 'Upewnij się, że to ten', pose: m.pose, at: point, d: 0.8, view: 'miesnie', label: m.pl, body: <><p>{m.check}</p>{upright(m.id) && <p className="text-base text-mute">Osoba robi ten ruch tam, gdzie leży. Model stoi lub siedzi, żeby było widać cały mięsień.</p>}</>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
+    { t: 'Pracuj', pose: m.pose, at: point, d: 0.7, ...(lies ? { move: lies } : { hands: { grip: m.grip, motion: m.motion } }), timer: { sec: m.sec, reps: m.reps, hint: HINT[m.motion] }, body: <p>{m.press}</p>, after: <><Note tone="warn" title="Omijaj">{m.avoid}</Note>
       <div><Fold title="Ile siły?">{<ul className="space-y-2">{PRESSURE_SCALE.map((p) => <li key={p.v}><b className="num">{p.v}</b> <b>{p.t}.</b> {p.d}</li>)}</ul>}</Fold>{zones.length > 0 && <Fold title="Co leży obok">{zones.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</div></> },
-  ], [m, point, clot, lies]); // eslint-disable-line
+  ], [m, point, clot, lies, before]); // eslint-disable-line
   const uses = GEAR_FOR[m.id] ?? [], never = GEAR_NEVER[m.id]; const o = before !== null && after !== null ? outcome(before, after) : null;
   const end = (
     <div className="space-y-4"><h1 className="text-2xl">Po czym poznasz, że puściło</h1><Items list={m.done} />
       <Note tone="main" title="Sprawdź tym samym ruchem">{m.retest}</Note>
       {inTriage ? <a className="btn btn-main w-full" href="#/boli/wynik">Wróć do planu i oceń ból</a> : <>
-        <Scale label="Ile bolał ten ruch przed pracą?" value={before} onChange={(n) => { setBefore(n); setKept(false); }} /><Scale label="Ile boli teraz?" value={after} onChange={(n) => { setAfter(n); setKept(false); }} />
+        {asked.current ? <p>Przed pracą: <b className="num">{before} na 10</b>.</p> : <Scale label="Ile bolał ten ruch przed pracą?" value={before} onChange={(n) => { setBefore(n); setKept(false); }} />}<Scale label="Ile boli teraz?" value={after} onChange={(n) => { setAfter(n); setKept(false); }} />
         {o && <Note tone={o.id === 'lepiej' ? 'ok' : o.id === 'gorzej' ? 'stop' : 'warn'} title={o.title}>{o.text}</Note>}
         {o && <button type="button" className="btn btn-quiet w-full" disabled={kept} onClick={() => { dispatch({ t: 'log', e: { id: uid(), at: new Date().toISOString(), kind: 'miesien', ref: point, title: m.pl, side, before, after, next: null, note: '' } }); setKept(true); }}><Icon name={kept ? 'check' : 'plus'} className="size-5" />{kept ? 'Zapisane w dzienniku' : 'Zapisz w dzienniku'}</button>}</>}
       <div>

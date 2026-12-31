@@ -64,7 +64,7 @@ export const TESTS_KOLANO: Test[] = [
     worth: 'U rosnącego nastolatka taki ból dobrze pasuje do choroby Osgooda-Schlattera. Liczb o trafności nie ma.',
     safety: 'U nastolatka zawsze sprawdź też biodro. Jeśli utyka albo biodro jest sztywne, jedź do lekarza dziś.' },
   { id: 't-tyl-bok-kolana', name: 'Ucisk tylno-bocznego rogu kolana', who: 'para', pose: 'plecy', focus: 'kolano-tyl-bok',
-    how: ['Osoba leży na plecach, kolano zgięte, stopa na stole.', 'Znajdź zewnętrzną szparę stawu i idź palcem do tyłu, aż do rogu kolana.', 'Zatrzymaj się przed twardym ścięgnem z tyłu i naciśnij krótko i lekko.', 'Porównaj z drugą stroną.'],
+    how: ['Osoba leży na plecach, kolano lekko zgięte na zwiniętym ręczniku.', 'Znajdź zewnętrzną szparę stawu i idź palcem do tyłu, aż do rogu kolana.', 'Zatrzymaj się przed twardym ścięgnem z tyłu i naciśnij krótko i lekko.', 'Porównaj z drugą stroną.'],
     positive: 'Znajomy ból w tylno-bocznym rogu, dalej z tyłu niż sam bok kolana.',
     worth: 'Trafności nie zbadano. Więcej mówi historia: boli z górki, a pod górkę nie.',
     safety: 'Nie wchodź palcem w dół pod kolanem. Mrowienie albo tętno pod palcem: puść od razu.' },

@@ -45,4 +45,4 @@ export function sideMotion(id: string, p: { s: V3; d: V3 }, side: 'R' | 'L' = 'R
 /** Co powiedzieć o ułożeniu. */
 export const LIE = (id: string): { t: string; p: string } | null => { const w = SIDE_WAY[id]; return !w ? null : w.base === 'siedzi' ? { t: 'Posadź osobę przy stole', p: 'Przedramię leży na stole, dłoń w dół, bark luźny.' } : w.base === 'kolano' ? { t: 'Ułóż osobę, zegnij kolano', p: 'Leży na brzuchu, goleń oparta na poduszce.' } : { t: 'Ułóż osobę na boku', p: 'Bolącą stroną do góry, poduszka pod głową i między kolanami.' }; };
 /** Samo ułożenie, widziane w całości, jeszcze bez dłoni. */
-export const wide = (m: Motion): Motion => { const { hands: _h, cues: _c, ...rest } = m; void _h; void _c; return { ...rest, id: `${m.id}:uloz`, view: m.views![1]!.view, views: [...m.views!].reverse() }; };
+export const wide = (m: Motion): Motion => { const { hands: _h, cues: _c, ...rest } = m; void _h; void _c; return { ...rest, id: `${m.id}:uloz`, still: true, view: m.views![1]!.view, views: [...m.views!].reverse() }; };

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Side } from '../types';
 import { BONE, BONE_AREAS, BONES, SPINE, type Bone } from '../data/atlas';
+import { BONE_LAY } from '../data/palec';
 import type { Route } from '../engine/droga';
 import { EMPTY as BARE } from '../scene/empty';
 import { useStage } from '../hooks/stage';
@@ -20,7 +21,7 @@ const MID = new Set(['c7', 'c2', 'th7', 'l4', 'krzyzowa', 'ogonowa', 'potylica',
 export function BoneGuide({ id }: { id: string }) {
   const b = BONE[id]!, list = useMemo(() => BONES.filter((x) => x.area === b.area), [b]); const n = list.findIndex((x) => x.id === id), next: Bone = list[(n + 1) % list.length]!; const [side, setSide] = useState<Side>('R');
   const steps = useMemo<PStep[]>(() => {
-    const s0 = { pose: b.pose, at: id, bone: id, route: to(id), label: b.name };
+    const s0 = { pose: b.pose, at: id, bone: id, route: to(id), label: b.name, ...(BONE_LAY[id] ? { lay: BONE_LAY[id] } : {}) };
     return [
       { ...s0, t: b.name, body: <><ol className="space-y-2">{b.find.map((f, i) => <li key={f} className="flex gap-3"><span className="num mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-raised text-sm font-bold">{i + 1}</span><span>{f}</span></li>)}</ol>{b.care && <Note tone="warn" title="Ostrożnie">{b.care}</Note>}</> },
       { ...s0, t: 'Czy to na pewno to?', view: 'kosci', body: <><p><b>Czujesz.</b> {b.feel}</p><p><b>Łatwo pomylić.</b> {b.mix}</p>{!b.move && <p><b>Po co Ci to.</b> {b.why}</p>}</> },

@@ -29,7 +29,7 @@ export interface Pin { at: THREE.Vector3; q: THREE.Vector3; color: string }
 export interface Show {
   pose: BodyPose; layer: number;                             // 0 skóra, 1–3 mięśnie coraz głębiej, 4 kości
   window: { point: string; side: Side } | null;              // okno anatomiczne nad punktem
-  glow: string[]; bones: string[]; held?: string | null;                           // podświetlone mięśnie / kości (id struktur)
+  glow: string[]; bones: string[]; held?: string | string[] | null;                           // podświetlone mięśnie / kości (id struktur)
   only: boolean;                                             // reszta mięśni przygaszona
   marks: Mark[]; labels: Label[]; ring: { point: string; side: Side } | null;
   work: Work | null; hands: boolean; zones: boolean; vessels: boolean; arrows: Arrow[]; pins?: Pin[]; tension: number;
@@ -89,6 +89,10 @@ export class Stage {
   /** Id struktury z końcówką strony, jeśli jest parzysta. */
   part(id: string, side: Side): string | null { return this.body.index.has(`${id}.${side}`) ? `${id}.${side}` : this.body.index.has(id) ? id : null; }
   hasPoint(id: string): boolean { return !!this.body.marks.punkty[`${id}.R`]; }
+  /** Środek i zasięg całego mięśnia, żeby kamera objęła go z obu końcami. */
+  extent(id: string): { c: THREE.Vector3; r: number } {
+    const p = this.body.parts[this.body.index.get(id)!]!, a = (p.kind === 'bone' ? this.body.bone : this.body.muscle).pos, b = new THREE.Box3(), v = new THREE.Vector3(); for (let i = p.v0; i < p.v0 + p.v; i++) b.expandByPoint(v.fromArray(a, i * 3)); return { c: b.getCenter(new THREE.Vector3()), r: b.getSize(new THREE.Vector3()).length() / 2 };
+  }
   layerOf(id: string): number { const i = this.body.index.get(id); return i === undefined ? 1 : this.body.parts[i]!.layer; }
   /** Miejsce opisane w drodze palca: guzek, punkt pracy, kolec kręgu albo milimetry atlasu. */
   private where(w: Where, side: Side): { at: THREE.Vector3; d: THREE.Vector3 } {
@@ -171,10 +175,10 @@ export class Stage {
   setPress(p: number | null): void { this.press = p; this.invalidate(); }
   private state() {
     const s = this.show, b = this.body, d = this.u.uState.value.image.data as Uint8Array; const win = s.window ? this.point(s.window.point, s.window.side) : null; const wl = win ? b.parts[b.index.get(win.m)!]!.layer : 0; const tr = !win && s.layer === 0 ? this.cut : ''; const open = (!!win && s.layer === 0) || !!tr; const tm = tr === 'punkt' ? s.trace?.part : undefined, tl = tm ? b.parts[b.index.get(tm)!]!.layer : 0, goal = tr === 'punkt' ? s.trace!.route.legs.at(-1)?.to ?? s.trace!.route.from : null, to = new Set(goal?.k === 'punkt' ? this.point(goal.id, s.trace!.side).over : []);
-    const glow = new Set(tm ? [...s.glow, tm] : s.glow), bones = new Set(s.bones), over = new Set(win?.over ?? []);
+    const kept = new Set(typeof s.held === 'string' ? [s.held] : s.held ?? []), glow = new Set(tm ? [...s.glow, tm] : s.glow), bones = new Set(s.bones), over = new Set(win?.over ?? []);
     b.parts.forEach((p, i) => {
       let vis = true; if (p.kind === 'muscle') vis = open || (s.layer > 0 && p.layer >= s.layer); if (['nerw', 'tetnica', 'zyla', 'nerka'].includes(p.kind)) vis = s.vessels || (s.zones && s.layer > 0); if (glow.has(p.id)) vis = true;
-      d[i * 4] = s.held === p.id ? 120 : glow.has(p.id) || bones.has(p.id) ? 255 : 0; d[i * 4 + 1] = tr ? (p.kind === 'muscle' && (tr === 'kosc' || (p.id !== tm && (p.layer < tl || to.has(p.id)))) ? 255 : 0) : open && p.id !== win!.m && (over.has(p.id) || p.layer < wl) ? 255 : 0; d[i * 4 + 2] = vis ? 255 : 0; d[i * 4 + 3] = Math.round(s.tension * 255);
+      d[i * 4] = kept.has(p.id) ? 120 : glow.has(p.id) || bones.has(p.id) ? 255 : 0; d[i * 4 + 1] = tr ? (p.kind === 'muscle' && (tr === 'kosc' || (p.id !== tm && (p.layer < tl || to.has(p.id)))) ? 255 : 0) : open && p.id !== win!.m && (over.has(p.id) || p.layer < wl) ? 255 : 0; d[i * 4 + 2] = vis ? 255 : 0; d[i * 4 + 3] = Math.round(s.tension * 255);
     });
     this.u.uState.value.needsUpdate = true; this.u.uFocus.value = s.only || open ? 1 : 0; this.u.uClip.value = open && s.move ? 1 : 0;
     this.skin.visible = s.layer === 0; this.ghost.visible = s.layer > 0 && (s.layer === 4 || !!s.work || !!s.ring); this.muscle.visible = open || (s.layer > 0 && (s.layer < 4 || s.glow.length > 0)); this.bone.visible = open || s.layer > 0; this.vessel.visible = (open || s.layer > 0) && (s.vessels || s.zones);

@@ -4,6 +4,10 @@ import { CONDITIONS, MUSCLES, TESTS } from '../src/data';
 import { PLACE, PLACES } from '../src/data/places';
 import { MOVES, SIGNS, WHENS } from '../src/data/vocab';
 import { EMOTIONS } from '../src/data/emotions';
+import { EDGE, FLAT, STUDY } from '../src/data/nauka';
+import { PART, PARTS } from '../src/data/grupy';
+import { BONE } from '../src/data/atlas';
+import { search } from '../src/data/szukaj';
 import { emoClip, SOLO_CLIPS } from '../src/motion/solo';
 import { TECHNIQUES } from '../src/data/techniques';
 import { ZONES } from '../src/data/zones';
@@ -13,7 +17,7 @@ import { JOINTS } from '../src/data/joints';
 import { SOMATICS } from '../src/data/somatics';
 import { GEAR, GEAR_FOR, GEAR_NEVER } from '../src/data/gear';
 
-const PARTS = new Set((JSON.parse(readFileSync(new URL('../public/model/body.json', import.meta.url), 'utf8')) as { parts: [string][] }).parts.map((x) => x[0]));
+const MODEL = new Set((JSON.parse(readFileSync(new URL('../public/model/body.json', import.meta.url), 'utf8')) as { parts: [string][] }).parts.map((x) => x[0]));
 const P = JSON.parse(readFileSync(new URL('../public/model/points.json', import.meta.url), 'utf8')) as { punkty: Record<string, { m: string }>; kosci: Record<string, unknown>; strefy: Record<string, unknown> };
 const has = (o: Record<string, unknown>, id: string) => `${id}.R` in o;
 const ids = (l: { id: string }[]) => new Set(l.map((x) => x.id));
@@ -53,6 +57,13 @@ describe('treść', () => {
     for (const id of ['smutek', 'wstyd', 'wina', 'samotnosc', 'bezradnosc', 'trauma']) expect(ask(id).some((a) => a.then.includes('116 123')), id).toBe(true);
     const used = new Set(EMOTIONS.flatMap((e) => [...e.solo.map((s) => s.clip), ...e.steps.map((s) => s.clip)])); expect(SOLO_CLIPS.filter((c) => !used.has(c)), 'ruch, którego nikt nie zobaczy').toEqual([]);
   });
+  it('każdy mięsień ma kartę na zajęcia, a jej kości są na modelu', () => {
+    expect(Object.keys(STUDY).sort()).toEqual(MUSCLES.map((m) => m.id).sort()); const part = (b: string) => MODEL.has(b) || MODEL.has(`${b}.R`);
+    for (const [id, s] of Object.entries(STUDY)) { expect(missing([...s.a, ...s.b], part), id).toEqual([]); expect([s.from, s.to, s.nerve].filter((x) => /\.$/.test(x)), `${id}: kropka dostawia się sama`).toEqual([]); }
+    expect(missing([...Object.keys(EDGE), ...Object.keys(FLAT)], (b) => b in BONE)).toEqual([]); expect(MUSCLES.filter((m) => /m\. |mm\. /.test(m.lat))).toEqual([]);
+    expect(PARTS.slice(0, -1).flatMap((p) => p.ids).filter((x) => !MUSCLES.some((m) => m.id === x))).toEqual([]); expect(PART('occipitalis')).toBe(0);
+  });
+  it.each([['wyrostek kolczysty C7', 'c7'], ['guzek kości łódkowatej', 'lodkowata'], ['PSIS', 'kolec-tylny'], ['ASIS', 'kolec-przedni'], ['guzek piszczeli', 'guzowatosc'], ['flexor carpi ulnaris', 'flexores-carpi'], ['ból łydki xyz', 'lydka-wewn']] as const)('wyszukiwarka zna „%s”', (q, id) => { expect(search(q).map((h) => h.id)).toContain(id); });
   it.each(TECHNIQUES.map((t) => [t.id, t] as const))('technika %s', (_, t) => { expect(has(P.punkty, t.demo.point), t.demo.point).toBe(true); });
   it.each(ROUTINES.map((r) => [r.id, r] as const))('rozluźnianie %s', (_, r) => { expect(missing(r.steps.flatMap((s) => (s.point ? [s.point] : [])), (x) => has(P.punkty, x))).toEqual([]); });
   it('sprzęt wskazuje istniejące mięśnie', () => {
@@ -63,7 +74,7 @@ describe('treść', () => {
     for (const m of ['scm', 'scaleni', 'suboccipitales', 'psoas', 'popliteus']) expect((GEAR_FOR[m] ?? []).filter((x) => ['pistolet', 'banki', 'noze', 'walek'].includes(x.gear)).map((x) => x.gear), m).toEqual([]);
   });
   it.each(JOINTS.map((j) => [j.id, j] as const))('staw %s', (_, j) => {
-    expect(j.place in PLACE).toBe(true); for (const b of [j.hold, j.move]) expect(PARTS.has(`${b}.R`) || PARTS.has(b), b).toBe(true);
+    expect(j.place in PLACE).toBe(true); for (const b of [j.hold, j.move]) expect(MODEL.has(`${b}.R`) || MODEL.has(b), b).toBe(true);
     if (CONDITIONS.length) expect(missing(j.conditions, (x) => CONDITIONS.some((c) => c.id === x))).toEqual([]);
     expect(Math.hypot(...j.glide)).toBeGreaterThan(0.5); expect(j.stop.length).toBeGreaterThan(0);
     if (['kark', 'szyja-bok', 'podstawa-czaszki', 'szyja-przod'].includes(j.place)) expect(j.who, 'szyja: nigdy na drugiej osobie').not.toBe('para');

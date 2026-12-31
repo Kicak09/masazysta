@@ -16,7 +16,7 @@ export const MUSCLES_GORA: Muscle[] = [
     ],
     grip: 'szczypta', motion: 'ucisk',
     find: [
-      { t: 'Znajdź najbardziej wystający guzek u podstawy karku (kręg C7).', on: 'c7' },
+      { t: 'Znajdź u podstawy karku dwa największe kolce. Osoba odchyla głowę: kolec, który zostaje pod palcem, to C7.', on: 'c7' },
       { t: 'Znajdź twardy brzeg kości na samym czubku barku (wyrostek barkowy).', on: 'barkowy' },
       { t: 'W połowie drogi między nimi leży gruby wałek mięśnia. Chwyć go między kciuk z tyłu a palce z przodu: to pierwszy punkt.' },
       { t: 'Drugi punkt jest dwa palce bliżej szyi, tam gdzie kaptur zaczyna wspinać się ku głowie.', pt: [1] },
@@ -81,7 +81,7 @@ export const MUSCLES_GORA: Muscle[] = [
     ],
     grip: 'kciuk', motion: 'ucisk',
     find: [
-      { t: 'Znajdź najbardziej wystający guzek u podstawy karku (kręg C7).', on: 'c7' },
+      { t: 'Znajdź u podstawy karku dwa największe kolce. Osoba odchyla głowę: kolec, który zostaje pod palcem, to C7.', on: 'c7' },
       { t: 'Idź od niego cztery palce w bok i niecałe dwa palce w dół, aż pod kapturem trafisz na twardy róg kości. To górny róg łopatki.', on: 'kat-gorny' },
       { t: 'Punkt pierwszy leży dwa palce nad tym rogiem, skośnie w stronę szyi.', pt: [0] },
       { t: 'Punkt drugi leży palec nad samym rogiem, od strony kręgosłupa. Naciskaj w dół, w stronę rogu łopatki.', pt: [1] },

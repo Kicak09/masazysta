@@ -1,5 +1,5 @@
 import { STUDIES } from '../data/badania';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { GearId, Side } from '../types';
 import { MUSCLES, MUSCLE } from '../data';
 import { GEAR, GEAR_FOR } from '../data/gear';
@@ -8,37 +8,25 @@ import { URGENT } from '../data/pilne';
 import { jointClip } from '../motion/stawy';
 import { METHOD_VERDICTS, PRESSURE_SCALE, RELEASE_SIGNS, STOP_SIGNALS, TECHNIQUES } from '../data/techniques';
 import { ZONES } from '../data/zones';
-import { BONES } from '../data/atlas';
+import { PART, PARTS } from '../data/grupy';
 import { search } from '../data/szukaj';
 import { Found } from '../components/Found';
 import { EXERCISE } from '../data/exercises';
 import { amount, DAWNS } from '../engine/trening';
-import { useApp, dateText, go } from '../hooks/app';
-import type { BodyPose, Stage } from '../scene/stage';
-import { useStage } from '../hooks/stage';
-import { EMPTY as BARE } from '../scene/empty';
+import { useApp, dateText } from '../hooks/app';
 import { Player, type PStep } from '../components/Player';
-import { Sheet } from '../components/Sheet';
-import { Tools } from '../components/Tools';
 import { EV, Evidence, Fold, Icon, Items, Note, Page, Row, czas } from '../components/ui';
 
-type V = ReturnType<Stage['point']>['s'];
 const Card = ({ children }: { children: React.ReactNode }) => <div className="rounded-2xl bg-panel px-4">{children}</div>;
 const Tag = ({ ev }: { ev: keyof typeof EV }) => <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-sm font-semibold ${EV[ev].c}`}>{EV[ev].t}</span>;
 
 export const More = () => <Page title="Więcej">
-  <Card><Row href="/kosci" title="Znajdź kość palcem" sub="Kolce, guzki i brzegi kości, z drogą palca i ruchem na sprawdzenie" /><Row href="/kosci/kregi" title="Policz kręgi" /><Row href="/cwicz/kosci" title="Sprawdź się" sub="Traf palcem w kość albo mięsień" /></Card><div className="h-5" />
+  <Card><Row href="/kosci" title="Znajdź kość palcem" sub="Kolce, guzki i brzegi kości, z drogą palca i ruchem na sprawdzenie" /><Row href="/kosci/kregi" title="Policz kręgi" /><Row href="/nauka" title="Na zajęcia" sub="Przyczepy, nerw i czynność mięśni, kości w kolorze na modelu" /><Row href="/cwicz/kosci" title="Sprawdź się" sub="Seria pytań z kości i mięśni, także po łacinie" /></Card><div className="h-5" />
   <Card><Row href="/techniki" title="Techniki" sub="Tkanki głębokie, punkty spustowe, powięź i inne, krok po kroku" /><Row href="/stawy" title="Stawy w ruchu, bez bólu" sub="Mobilizacja z ruchem, także z pasem (koncepcja Mulligana)" /><Row href="/metody" title="Która metoda działa?" sub="Rolfing, bańki, kinezjologia i inne, uczciwie" /><Row href="/sprzet" title="Sprzęt" sub="Co masz, jak tego użyć i co warto dokupić" /><Row href="/miesnie" title="Wszystkie mięśnie" /></Card>
   <div className="mt-5"><Card><Row href="/dziennik" title="Dziennik" sub="Ból przed i po, i jak było następnego dnia" /><Row href="/zasady" title="Zasady i miejsca, których nie uciskasz" /><Row href="/zrodla" title="Skąd to wiem" sub="Badania, ograniczenia i licencja modelu" /></Card></div>
 </Page>;
 
-const PARTS: { name: string; ids: string[] }[] = [
-  { name: 'Głowa i szyja', ids: ['temporalis', 'masseter', 'frontalis', 'suboccipitales', 'splenius', 'semispinalis-capitis', 'scm', 'scaleni'] }, { name: 'Kark, łopatka i bark', ids: ['trapezius-gora', 'trapezius-srodek', 'trapezius-dol', 'levator-scapulae', 'rhomboidei', 'supraspinatus', 'infraspinatus', 'teres-minor', 'teres-major', 'latissimus', 'deltoideus', 'serratus-anterior', 'pectoralis-major', 'pectoralis-minor'] },
-  { name: 'Ręka', ids: ['biceps-brachii', 'triceps', 'brachioradialis', 'extensor-carpi-radialis', 'extensor-digitorum', 'flexores-carpi', 'flexores-digitorum', 'pronator-teres', 'supinator', 'thenar', 'adductor-pollicis'] }, { name: 'Plecy i brzuch', ids: ['longissimus', 'iliocostalis', 'multifidus', 'quadratus-lumborum', 'rectus-abdominis', 'diaphragma'] },
-  { name: 'Biodro i pośladek', ids: ['gluteus-maximus', 'gluteus-medius', 'gluteus-minimus', 'piriformis', 'tfl', 'iliacus', 'psoas'] }, { name: 'Udo', ids: ['rectus-femoris', 'vastus-lateralis', 'vastus-medialis', 'sartorius', 'adductores', 'biceps-femoris', 'semitendinosus'] }, { name: 'Podudzie i stopa', ids: [] },
-];
-const PART = (id: string) => { const n = PARTS.findIndex((p) => p.ids.includes(id)); return n < 0 ? PARTS.length - 1 : n; };
-export const Muscles = () => { const [q, setQ] = useState(''); const list = search(q, 14); return <Page title="Mięśnie" back="/wiecej"><input className="field mb-4" aria-label="Szukaj" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nazwa, miejsce albo co boli" />{q.trim().length > 1 ? list.length ? <Found list={list} /> : <p>Nie mam nic pod tą nazwą. Spróbuj krótszego słowa.</p> : PARTS.map((p, n) => <div key={p.name}><h2 className="mt-6 mb-2 text-xl first:mt-0">{p.name}</h2><Card>{MUSCLES.filter((m) => PART(m.id) === n).map((m) => <Row key={m.id} href={`/punkt/${m.points[0]!.id}/R/miesnie`} title={m.pl} sub={m.look ? `Tylko do obejrzenia. ${m.feels}` : m.feels} />)}</Card></div>)}</Page>; };
+export const Muscles = () => { const [q, setQ] = useState(''); const list = search(q, 14); return <Page title="Mięśnie" back="/wiecej"><input className="field mb-4" aria-label="Szukaj" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nazwa, miejsce albo co boli" />{q.trim().length > 1 ? list.length ? <Found list={list} /> : <p>Nie mam nic pod tą nazwą. Spróbuj krótszego słowa.</p> : PARTS.map((p, n) => <div key={p.name}><h2 className="mt-6 mb-2 text-xl first:mt-0">{p.name}</h2><Card>{MUSCLES.filter((m) => PART(m.id) === n).map((m) => <Row key={m.id} href={`/punkt/${m.points[0]!.id}/R/miesnie`} title={m.pl} lat={m.lat} sub={m.look ? `Tylko do obejrzenia. ${m.feels}` : m.feels} />)}</Card></div>)}</Page>; };
 
 export const Techniques = () => <Page title="Techniki" back="/wiecej"><Card>{TECHNIQUES.map((t) => <Row key={t.id} href={`/techniki/${t.id}`} title={t.name} sub={t.short} tag={<Tag ev={t.ev} />} />)}</Card></Page>;
 export function TechniqueGuide({ id }: { id: string }) {
@@ -97,27 +85,6 @@ export function Journal() {
     {(state.log.length > 0 || state.done.length > 0) && <button type="button" className={`btn mt-6 w-full ${sure ? 'btn-stop' : 'btn-quiet'}`} onClick={() => { if (sure) dispatch({ t: 'wipe' }); setSure(!sure); }}>{sure ? 'Na pewno usuń cały dziennik' : 'Usuń cały dziennik'}</button>}</Page>;
 }
 
-/** Zdanie o tym, dokąd przesunąć palec: w układzie leżącej lub stojącej osoby, bez „lewo/prawo”. */
-function wayTo(from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }): string {
-  const up = (to.y - from.y) * 100, side = (Math.abs(to.x) - Math.abs(from.x)) * 100; const w: string[] = []; if (Math.abs(up) > 1.2) w.push(up > 0 ? 'w stronę głowy' : 'w stronę stóp'); if (Math.abs(side) > 1.2) w.push(side > 0 ? 'na zewnątrz' : 'do środka ciała'); return w.length ? w.join(' i ') : 'odrobinę obok';
-}
-interface Ask { id: string; name: string; sub: string; pose: BodyPose; at: (st: Stage, s: Side) => { point: string; at: V; q: V }[]; hint: string[]; sure: string; href: (point: string, s: Side) => string; hrefText: string; part: ((s: Side) => string) | null }
-const ASKS: Record<'miesnie' | 'kosci', Ask[]> = {
-  miesnie: MUSCLES.filter((m) => !m.advanced && !m.look).map((m) => ({ id: m.id, name: m.pl, sub: m.lat, pose: m.pose, at: (st, s) => m.points.map((p) => { const x = st.point(p.id, s); return { point: p.id, at: x.s, q: x.q }; }), hint: m.find.map((f) => f.t), sure: m.check, href: (p, s) => `/punkt/${p}/${s}/gabinet`, hrefText: 'Pokaż, jak pracować', part: (s) => `${m.id}.${s}` })),
-  kosci: BONES.filter((b) => !['ogonowa', 'lonowa'].includes(b.id)).map((b) => ({ id: b.id, name: b.name, sub: b.pro ? `${b.pro}, ${b.lat}` : b.lat, pose: b.pose, at: (st, s) => { const x = st.boneAt(b.id, s); return [{ point: b.id, at: x.at, q: x.q }]; }, hint: b.find, sure: b.move?.[1] ?? b.feel, href: (p) => `/kosci/${p}`, hrefText: 'Pokaż drogę palca', part: null })),
-};
-/** Ćwiczenie: traf w mięsień albo kość na modelu. Odległość liczy się po skórze modelu, w centymetrach. */
-export function Practice({ what }: { what: 'miesnie' | 'kosci' }) {
-  const { stage } = useStage(); const pool = ASKS[what]; const [n, setN] = useState(() => Math.floor(Math.random() * pool.length)), [res, setRes] = useState<{ cm: number; point: string; side: Side; way: string; on: boolean } | null>(null), [score, setScore] = useState({ ok: 0, all: 0 }), [help, setHelp] = useState(false); const m = pool[n % pool.length]!; const tol = what === 'kosci' ? 1.6 : 2;
-  useEffect(() => { if (!stage) return; const p = m.at(stage, 'R')[0]!, d = p.q.clone().sub(p.at).normalize(); stage.set({ ...BARE, pose: m.pose }); stage.look({ at: p.at.clone().setX(0), n: d.negate(), d: 1.7 }); setRes(null); setHelp(false); }, [stage, m]);
-  useEffect(() => { if (!stage) return; stage.onPick = (x) => { if (!x || res) return; const side: Side = x.at.x <= 0 ? 'R' : 'L'; const best = m.at(stage, side).map((p) => ({ ...p, cm: p.at.distanceTo(x.at) * 100 })).sort((a, b) => a.cm - b.cm)[0]!; const on = !!m.part && x.under.some((u) => u.id.replace(/\.[LR]$/, '') === m.id); const ok = on || best.cm <= tol; setRes({ cm: best.cm, point: best.point, side, on, way: wayTo(x.at, best.at) }); setScore((s) => ({ ok: s.ok + +ok, all: s.all + 1 }));
-    const part = m.part?.(side); stage.set({ layer: part ? stage.layerOf(part) : 4, glow: part ? [part] : [], bones: part ? [] : [stage.boneAt(m.id, side).part].filter((b): b is string => !!b), only: !!part, marks: [], pins: [{ at: x.at, q: x.at, color: ok ? '#0f766e' : '#c2362b' }, { at: best.at, q: best.q, color: '#0f766e' }], labels: [{ at: x.at, text: 'Twój palec', tone: ok ? 'ok' : 'stop' }, ...(best.cm > 1 ? [{ at: best.at, text: what === 'kosci' ? m.name : 'Miejsce pracy', tone: 'ok' as const }] : [])] }); stage.look({ at: best.at.clone().lerp(x.at, best.cm < 12 ? 0.5 : 0), n: best.at.clone().sub(best.q).normalize(), d: best.cm < 12 ? 0.85 : 1 }); }; return () => { stage.onPick = null; }; }, [stage, m, res]); // eslint-disable-line
-  const ok = !!res && (res.on || res.cm <= tol), next = () => setN((n + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length);
-  return <><Tools back={what === 'kosci' ? { href: '/kosci', label: 'Kości' } : { href: '/wiecej', label: 'Więcej' }} /><Sheet id={`cwicz-${what}-${n}-${res ? 1 : 0}`} size="mid" foot={<button type="button" className="btn btn-main w-full" onClick={next}>{res ? 'Następne' : 'Inne pytanie'}</button>}>
-    <div className="space-y-3"><div className="flex gap-2" role="radiogroup" aria-label="Czego szukasz">{([['kosci', 'Kości'], ['miesnie', 'Mięśnie']] as const).map(([id, name]) => <button key={id} type="button" role="radio" aria-checked={what === id} className="chip flex-1 justify-center" onClick={() => go(id === 'kosci' ? '/cwicz/kosci' : '/cwicz')}>{name}</button>)}</div>
-      <p className="text-base text-mute">{score.all ? `Trafione ${score.ok} z ${score.all}` : 'Obróć ciało i stuknij tam, gdzie to leży'}</p><h1 className="text-2xl">{m.name}</h1><p className="lat">{m.sub}</p>
-      {res ? <Note tone={ok ? 'ok' : 'warn'} title={ok ? (res.on && res.cm > tol ? 'Trafione w ten mięsień' : 'Trafione') : res.cm < 5 ? `Blisko: jeszcze ${Math.max(1, Math.round(res.cm))} cm` : `Jeszcze nie tu: ${res.cm < 25 ? `${Math.round(res.cm)} cm obok` : 'to w innej części ciała'}`}>{(!ok || res.cm > tol) && <p className="mb-2">{ok ? 'Najlepsze miejsce do pracy leży' : 'Przesuń palec'} {res.way}{ok && `, ${Math.round(res.cm)} cm dalej`}.</p>}<p>{m.sure}</p><button type="button" className="btn btn-quiet mt-3" onClick={() => go(m.href(res.point, res.side))}>{m.hrefText}</button></Note> : help ? <Items list={m.hint} num /> : <button type="button" className="btn btn-quiet" onClick={() => setHelp(true)}>Podpowiedz drogę palców</button>}</div></Sheet></>;
-}
 export const Sources = () => <Page title="Skąd to wiem" back="/wiecej"><div className="space-y-4">
   <p>Treść opiera się na przeglądach badań, wytycznych i podręcznikach palpacji. Przy każdej poradzie jest ocena, jak mocne są dowody.</p>
   <Note tone="warn" title="Ograniczenia">Apka nie bada ciała i nie stawia diagnozy. Dopasowuje odpowiedzi do opisów. Porady sprawdzono drugi raz ze źródłami, ale większość prac tylko w streszczeniu, bo pełne teksty są płatne. Nie oglądał ich fizjoterapeuta. Miejsca nacisku wyznaczono na jednym modelu, więc u Ciebie mogą leżeć trochę inaczej. Zawsze potwierdź mięsień ruchem.</Note>

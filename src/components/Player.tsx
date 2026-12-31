@@ -19,7 +19,8 @@ export interface PStep {
   t: string; body: ReactNode; pose: BodyPose; at: string;       // at: punkt pracy albo miejsce na ciele
   d?: number; view?: View; label?: string; land?: { id: string; name: string } | undefined; hands?: { grip: Grip; motion: Motion; both?: boolean | undefined; two?: boolean | undefined };
   places?: string[]; tense?: string[]; timer?: { sec: number; reps?: number; hint?: string[] }; glide?: Glide; route?: Route;                  // route: droga palca po skórze
-  bone?: string; check?: { kind: string; say?: [string, string] }; tags?: [string, string][]; move?: Clip;   // bone: guzek zamiast punktu; check: mały ruch z palcem na miejscu; move: osoba w ruchu (strona prawa)
+  bone?: string; check?: { kind: string; say?: [string, string]; bare?: true }; tags?: [string, string][]; move?: Clip;   // bone: guzek zamiast punktu; check: mały ruch z palcem na miejscu; move: osoba w ruchu (strona prawa)
+  ends?: { a: string[]; b: string[] };                          // nauka: kości początku i końca mięśnia, w dwóch kolorach
   block?: boolean;                                             // dopóki true, nie da się przejść dalej
   lay?: Lay | Clip;                                                   // ułożenie, w którym palec szuka miejsca
   after?: ReactNode;                                           // pod minutnikiem: rzeczy, które czyta się przed pracą albo w przerwie
@@ -29,8 +30,8 @@ const arr = (v: { x: number; y: number; z: number }): [number, number, number] =
 const clips = new Map<string, Clip>();
 /** Ruch pokazywany w tym kroku, już na właściwą stronę ciała. */
 export function clipFor(stage: Stage, s: PStep, side: Side): Clip | null {
-  if (s.move) return side === 'L' ? mirror(s.move) : s.move; if (!s.check) return null; const key = `${s.check.kind}|${s.bone ?? s.at}|${side}|${s.check.say?.[0] ?? ''}`; let m = clips.get(key);
-  if (!m) { const p = s.bone ? stage.boneAt(s.bone, 'R') : stage.point(s.at, 'R'); clips.set(key, (m = checkMotion(s.check.kind, arr('s' in p ? p.s : p.at), arr(p.d), { finger: s.bone ? 'palec' : 'opuszki', side, ...(s.d ? { d: s.d } : {}), ...(s.check.say ? { say: s.check.say } : {}) }))); } return m;
+  if (s.move) return side === 'L' ? mirror(s.move) : s.move; if (!s.check) return null; const key = `${s.check.bare ? 'bez|' : ''}${s.check.kind}|${s.bone ?? s.at}|${side}|${s.check.say?.[0] ?? ''}`; let m = clips.get(key);
+  if (!m) { const p = s.bone ? stage.boneAt(s.bone, 'R') : stage.point(s.at, 'R'); clips.set(key, (m = checkMotion(s.check.kind, arr('s' in p ? p.s : p.at), arr(p.d), { finger: s.bone ? 'palec' : 'opuszki', side, ...(s.d ? { d: s.d } : {}), ...(s.check.say ? { say: s.check.say } : {}) }))); if (s.check.bare) { const { hands: _, ...rest } = m; clips.set(key, (m = { ...rest, view: { ...m.view, d: m.view.d * 1.4 }, views: [] })); } } return m;
 }
 export function toShow(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
   const o = show(stage, s, view, side); if (!s.lay || !s.route || o.move) return o; return { ...o, pose: 'stoi', move: typeof s.lay === 'string' ? layOf(s.lay, side) : side === 'L' ? mirror(s.lay) : s.lay };
@@ -48,6 +49,7 @@ function show(stage: Stage, s: PStep, view: View, side: Side): Partial<Show> {
   for (const id of s.tense ?? []) { const q = stage.place(id, side); marks.push({ at: q.at, r: q.r * 0.85, color: '#8a4b00', a: 0.95, style: 2 }); }
   for (const id of s.places ?? []) { const q = stage.place(id, side); marks.push({ at: q.at, r: q.r * 1.1, color: RED, a: 0.55, style: 0 }); }
   if (!real) { const q = stage.place(s.at, side); marks.push({ at: q.at, r: q.r, color: s.hands ? TEAL : RED, a: 0.5, style: 0 }); }
+  if (s.ends) { const on = (l: string[]) => l.map((x) => stage.part(x, side)).filter((x): x is string => !!x), a = on(s.ends.a), b = on(s.ends.b).filter((x) => !a.includes(x)); return { pose: s.pose, layer: view === 'skora' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4, window: null, glow: m && view !== 'skora' ? [m] : [], bones: b, held: a, only: false, marks: [], labels: [], ring: null, trace: null, work: null, hands: false, zones: false, vessels: false, arrows: [], tension: 1, move: null }; }
   const g = s.glide, bones = g ? [g.hold, g.move].map((x) => stage.part(x, side)).filter((x): x is string => !!x) : [];
   const arrows = g && !g.spin ? [{ at: p.s.clone().addScaledVector(p.d, -0.05), dir: p.s.clone().set(side === 'L' ? -g.dir[0] : g.dir[0], g.dir[2], -g.dir[1]).normalize(), color: TEAL }] : [];
   const layer = view === 'skora' || view === 'okno' ? 0 : view === 'miesnie' ? (m ? stage.layerOf(m) : 1) : 4;
@@ -63,9 +65,9 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
   useEffect(() => { if (!stage || !clip?.cues) { setCue(''); return; } const c = clip.cues; stage.onPhase = (k) => setCue([...c].reverse().find((x) => x.from <= k + 1e-6)?.text ?? c[0]!.text); return () => { stage.onPhase = null; }; }, [stage, clip]);
   useEffect(() => () => { stage?.set({ move: null }); }, [stage]);
   useEffect(() => { if (stage && clip) stage.view3((far ? clip.views?.[1]?.view : null) ?? clip.view); }, [far]); // eslint-disable-line
-  useEffect(() => { if (!stage) return; setFar(false); if (clip) { stage.view3(clip.view); stage.restart(); return; } if (s.route) { stage.lookTrace(); stage.restart(); return; } const p = stage.point(s.at, side); if (s.hands && s.pose !== 'stoi') stage.lookAtPoint(s.at, side, { point: s.at, side, ...s.hands }, s.d ?? 0.8); else stage.look({ at: p.s, n: p.d.clone().negate(), d: s.d ?? 0.9 }); stage.restart(); }, [stage, id, i, side]); // eslint-disable-line
+  useEffect(() => { if (!stage) return; setFar(false); if (clip) { stage.view3(clip.view); stage.restart(); return; } if (s.route) { stage.lookTrace(); stage.restart(); return; } const p = stage.point(s.at, side); if (s.ends && p.m) { const e = stage.extent(p.m); stage.look({ at: e.c, n: p.d.clone().negate(), d: Math.max(0.55, Math.min(2.4, e.r * 4.2)) }); stage.restart(); return; } if (s.hands && s.pose !== 'stoi') stage.lookAtPoint(s.at, side, { point: s.at, side, ...s.hands }, s.d ?? 0.8); else stage.look({ at: p.s, n: p.d.clone().negate(), d: s.d ?? 0.9 }); stage.restart(); }, [stage, id, i, side]); // eslint-disable-line
   const step = (n: number) => { setI(Math.max(0, Math.min(steps.length + (end ? 0 : -1), n))); setPick(null); };
-  const views: View[] = clip ? ['skora', 'miesnie', 'kosci'] : s.route ? ['skora', 'miesnie', 'kosci', 'nerwy'] : stage?.hasPoint(s.at) ? ['skora', 'okno', 'miesnie', 'kosci', 'nerwy'] : ['skora', 'miesnie', 'kosci', 'nerwy'];
+  const views: View[] = s.ends ? ['skora', 'miesnie', 'kosci'] : clip ? ['skora', 'miesnie', 'kosci'] : s.route ? ['skora', 'miesnie', 'kosci', 'nerwy'] : stage?.hasPoint(s.at) ? ['skora', 'okno', 'miesnie', 'kosci', 'nerwy'] : ['skora', 'miesnie', 'kosci', 'nerwy'];
   return (
     <>
       <Tools views={views} view={view} onView={setPick} side={side} {...(mid ? {} : { onSide })} motion={(!!s.route || !!clip || (!!s.hands && view !== 'okno')) && !last} back={back} />

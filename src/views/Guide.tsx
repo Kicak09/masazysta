@@ -40,7 +40,7 @@ export const Guide = (w: Way) => (POINT_MUSCLE[w.point]!.look ? <Look {...w} /> 
 function Look({ point, side0, from }: Way) {
   const m = POINT_MUSCLE[point]!, pt = m.points.find((p) => p.id === point)!; const [side, setSide] = useState<Side>(side0); const near = ZONES.filter((z) => m.zones?.includes(z.id));
   const steps = useMemo<PStep[]>(() => [{ t: 'Tylko do obejrzenia', pose: m.pose, at: point, d: 0.85, view: 'miesnie', label: m.pl, body: <><Note tone="stop" title="Tu nie uczę uciskać">{m.look}</Note><p>{m.feels}</p><p>{pt.refersText}</p>{near.length > 0 && <Fold title="Co leży obok">{near.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</> }], [m, point]); // eslint-disable-line
-  return <Player id={point} title={`${m.pl}: ${low(pt.name)}`} sub={<p className="lat text-lg">{m.lat}</p>} steps={steps} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} />;
+  return <Player id={point} title={`${m.pl}: ${low(pt.name)}`} sub={<><p className="lat text-lg">{m.lat}</p><a className="inline-flex min-h-11 items-center font-semibold text-main" href={`#/nauka/${m.id}`}>Przyczepy, nerw i czynność</a></>} steps={steps} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} />;
 }
 function Work({ point, side0, from }: Way) {
   const m = POINT_MUSCLE[point]!, pt = m.points.find((p) => p.id === point)!; const { state, dispatch } = useApp(); const [side, setSide] = useState<Side>(side0); const [before, setBefore] = useState<number | null>(null), [after, setAfter] = useState<number | null>(null), [kept, setKept] = useState(false);
@@ -82,6 +82,6 @@ function Work({ point, side0, from }: Way) {
       </div>
     </div>);
   const who = <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Na kim pracujesz">{([['Na kimś', false], ['Na sobie', true]] as const).map(([t, v]) => <button key={t} type="button" role="radio" aria-checked={solo === v} className={`min-h-12 rounded-xl border-2 font-bold ${solo === v ? 'border-main bg-main text-white' : 'border-main/50 text-main'}`} onClick={() => { alone = v; setSolo(v); }}>{t}</button>)}</div>;
-  return <Player id={`${point}${solo ? '-sam' : ''}`} title={`${m.pl}: ${low(pt.name)}`} sub={<><p className="lat text-lg">{m.lat}</p>{who}</>} steps={solo ? mine : steps} end={end} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} {...(m.advanced && !solo ? { warn: <Note tone="warn" title="Trudniejsze miejsce">Zacznij tu dopiero, gdy pewnie trafiasz w łatwiejsze mięśnie. Naciskaj połową zwykłej siły.</Note> } : {})} />;
+  return <Player id={`${point}${solo ? '-sam' : ''}`} title={`${m.pl}: ${low(pt.name)}`} sub={<><p className="lat text-lg">{m.lat}</p>{who}<a className="inline-flex min-h-11 items-center font-semibold text-main" href={`#/nauka/${m.id}`}>Przyczepy, nerw i czynność</a></>} steps={solo ? mine : steps} end={end} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} {...(m.advanced && !solo ? { warn: <Note tone="warn" title="Trudniejsze miejsce">Zacznij tu dopiero, gdy pewnie trafiasz w łatwiejsze mięśnie. Naciskaj połową zwykłej siły.</Note> } : {})} />;
 }
 export const muscleExists = (id: string) => id in MUSCLE;

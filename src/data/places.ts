@@ -37,6 +37,7 @@ export const PLACES: Place[] = [
   q('golen-bok-gora', 'Zewnętrzny bok goleni, góra', 'podudzie', [-138, -66, 322], 24, ['golen-bok'], { 'golen-przod': 0.7 }),
   q('golen-bok-dol', 'Zewnętrzny bok goleni, dół', 'podudzie', [-125, -52, 172], 26, ['golen-bok'], { 'kostka-zewn-tyl': 0.6, 'nad-kostka': 0.5 }),
   q('golen-brzeg-gora', 'Wewnętrzny brzeg piszczeli, góra', 'podudzie', [-46, -76, 302], 24, ['golen-brzeg'], { 'gesia-stopka': 0.6 }),
+  q('miedzy-brwiami', 'Między brwiami, nasada nosa', 'glowa', [-4, -196, 1545], 14, ['czolo'], { 'oko': 0.7 }),
   q('golen-dol', 'Przód goleni, tuż nad stopą', 'podudzie', [-82, -95, 150], 20, ['golen-kosc'], { 'golen-przod': 0.7, 'skok-przod': 0.6 }),
   q('rzepka-nad-bok', 'Nad rzepką, od zewnątrz', 'kolano', [-118, -130, 470], 16, ['rzepka-gora'], { 'udo-przod': 0.6, 'kolano-bok': 0.5 }),
   q('rzepka-nad-wewn', 'Nad rzepką, od wewnątrz', 'kolano', [-50, -125, 470], 18, ['rzepka-gora'], { 'udo-przod': 0.6, 'kolano-wewn': 0.4 }),

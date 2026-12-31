@@ -220,7 +220,7 @@ export const TESTS_GORA: Test[] = [
     safety: 'Nie rób testu przy silnym, narastającym bólu, gorączce, wymiotach, w ciąży lub po świeżej operacji. Tętno pod palcem: puść.' },
 ];
 
-const GLOWA_LEKARZ = 'Masz w domu ciśnieniomierz? Zmierz ciśnienie. 180 na 120 albo więcej: odpocznij 5 minut, zmierz jeszcze raz i jeśli dalej tyle jest, zadzwoń do lekarza jeszcze dziś. W tym tygodniu: nowy ból głowy po 50. roku życia, zmiana dotychczasowego wzorca, ból od kaszlu lub wysiłku albo zmieniający się po wstaniu i położeniu, nowy ból przy nowotworze lub słabej odporności. Także leki: tryptany, kodeina lub tabletki złożone przez 10 i więcej dni w miesiącu, zwykłe przeciwbólowe przez 15 i więcej. Dziś: ból po uderzeniu w głowę, w ciąży lub po porodzie, bolesne czerwone oko. Od razu 112: ból nagły i najsilniejszy w życiu, gorączka ze sztywnym karkiem, kłopot z mową, widzeniem, siłą lub równowagą. Gdy głowa boli też innych domowników albo ból mija na dworze, to może być czad: wyjdźcie na zewnątrz i stamtąd dzwońcie pod 112.';
+const GLOWA_LEKARZ = 'Od razu 112: ból nagły i najsilniejszy w życiu, gorączka ze sztywnym karkiem, kłopot z mową, widzeniem, siłą lub równowagą. Gdy głowa boli też innych domowników albo ból mija na dworze, to może być czad: wyjdźcie na zewnątrz i stamtąd dzwońcie.\nDziś: ból po uderzeniu w głowę, w ciąży lub po porodzie, bolesne czerwone oko, ciśnienie 180 na 120 lub więcej także po 5 minutach odpoczynku.\nW tym tygodniu: nowy ból głowy po 50. roku życia, zmiana dotychczasowego wzorca, ból od kaszlu lub wysiłku albo zmieniający się po wstaniu i położeniu, nowy ból przy nowotworze lub słabej odporności. Także leki: tryptany, kodeina lub tabletki złożone przez 10 i więcej dni w miesiącu, zwykłe przeciwbólowe przez 15 i więcej.';
 const BRAK_PRACY = 'Tu nie pracujemy rękami, chodzi o bezpieczeństwo.';
 
 export const CONDITIONS_GORA: Condition[] = [
@@ -305,7 +305,7 @@ export const CONDITIONS_GORA: Condition[] = [
     time: 'Brak zmiany po 2–3 tygodniach: idź do fizjoterapeuty.',
     retest: 'Obrót głowy przy brodzie zbliżonej do klatki. Porównaj obie strony.',
     ev: 'C', evNote: 'W badaniu 84 osób masaż karku wypadł słabiej niż delikatna mobilizacja szyi u fizjoterapeuty, a przegląd 41 badań ocenia sam masaż jako mało skuteczny. Wytyczne stawiają na pierwszym miejscu lekkie ćwiczenia szyi i łopatek.',
-    doctorIf: 'Do fizjoterapeuty: ból wraca co tydzień albo szyja nie odzyskuje obrotu. ' + GLOWA_LEKARZ },
+    doctorIf: GLOWA_LEKARZ + '\nDo fizjoterapeuty: ból wraca co tydzień albo szyja nie odzyskuje obrotu.' },
   { id: 'g-migrena', name: 'Migrena', med: 'Migrena',
     places: { skron: 3, oko: 3, czolo: 2, potylica: 2, ciemie: 1, kark: 1 },
     spread: ['dlon'], when: ['ciagle'], signs: ['pulsuje'],
@@ -321,7 +321,7 @@ export const CONDITIONS_GORA: Condition[] = [
     sport: 'W czasie napadu odpuść trening. Między napadami regularny, spokojny ruch jest w porządku.',
     retest: 'Między napadami: obrót głowy w obie strony. Efekt oceniaj po liczbie napadów w miesiącu, a nie po jednej sesji.',
     ev: 'B', evNote: 'Zbiorcza analiza różnych bólów głowy sugeruje, że praca na mięśniach może zmniejszać częstość i siłę napadów, ale pewność jest bardzo niska. Nie znaleźliśmy badań, że masaż przerywa trwający napad.',
-    doctorIf: 'Umów lekarza, jeśli nie masz jeszcze rozpoznania albo napady są coraz częstsze: są skuteczne leki. ' + GLOWA_LEKARZ },
+    doctorIf: GLOWA_LEKARZ + '\nUmów lekarza: nie masz jeszcze rozpoznania albo napady są coraz częstsze. Są skuteczne leki.' },
   { id: 'g-neuralgia-potyliczna', name: 'Strzelający ból z tyłu głowy', med: 'Neuralgia potyliczna',
     places: { potylica: 3, 'podstawa-czaszki': 3, ciemie: 2, ucho: 1, oko: 1, kark: 1 },
     spread: ['palec', 'linia'], onset: 'nagle', moves: ['odchylenie-glowy'], when: ['ruch', 'noc'], signs: ['mrowienie'],
@@ -337,7 +337,7 @@ export const CONDITIONS_GORA: Condition[] = [
     sport: 'Poluzuj pasek okularów i kask. Przerwij ćwiczenia, które wywołują strzały.',
     retest: 'Liczba strzałów w ciągu dnia, nie ucisk palcem.',
     ev: 'C', evNote: 'Nie znaleźliśmy badań masażu przy neuralgii potylicznej. Praca na barkach ma tylko dać ulgę, leczenie ustala lekarz.',
-    doctorIf: 'Umów lekarza w tym tygodniu, żeby potwierdzić rozpoznanie. Dziś, jeśli pojawia się wysypka z pęcherzykami lub stałe drętwienie. ' + GLOWA_LEKARZ },
+    doctorIf: GLOWA_LEKARZ.replace('Dziś: ', 'Dziś: wysypka z pęcherzykami, stałe drętwienie, ').replace('W tym tygodniu: ', 'W tym tygodniu: wizyta, żeby potwierdzić rozpoznanie. Także ') },
   { id: 'g-zuchwa', name: 'Ból mięśni żucia', med: 'Zaburzenia skroniowo-żuchwowe, mięśniowe (TMD)',
     places: { zuchwa: 3, ucho: 3, skron: 2, oko: 1 },
     spread: ['palec', 'miesien'], onset: 'stopniowo', moves: ['zucie'], when: ['rano', 'po'], signs: ['blokuje'],

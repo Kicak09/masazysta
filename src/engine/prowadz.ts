@@ -29,13 +29,16 @@ const lay = (id: string): string => { const m = POINT_MUSCLE[id]!, l = LIE(m.id)
 /** Miejsce, które opis każe zostawić na koniec. */
 const last = (c: Condition, pts: string[]): string | undefined => (/na końcu/i.test(c.handsNote) ? pts.at(-1) : undefined);
 /** Kolejność miejsc na liście w wyniku: ta sama, w jakiej poprowadzi plan. */
-export const planOrder = (c: Condition, pts: string[]): string[] => inOrder(pts, last(c, pts));
+export const planOrder = (c: Condition, pts: string[]): string[] => inOrder(pts, last(c, pts), after(c));
+/** Pierwsze ćwiczenie robi się na plecach? Wtedy praca rękami też kończy się na plecach i nie trzeba się znów przewracać. */
+const SUPINE = new Set(['broda', 'broda-unies', 'mostek', 'mostek-jedna', 'martwy-robak', 'pilka-kolana', 'rozciaganie-tylu-uda']);
+const after = (c: Condition): number | undefined => (c.urgency === 'sam' && SUPINE.has(PLANS[c.id]?.[0]?.ex[0] ?? '') ? 0 : undefined);
 /** Jak leży osoba: na plecach, na boku, na brzuchu albo siedzi przy stole. Sąsiednie liczby dzieli jedno przewrócenie. */
 const turned = (id: string): number => { const m = POINT_MUSCLE[id]!, l = LIE(m.id); return !l ? (m.pose === 'brzuch' ? 2 : 0) : /Posadź/.test(l.t) ? 4 : /na boku/.test(l.t) ? 1 : /na brzuchu/.test(l.p) ? 2 : 0; };
 /** Jak najmniej przewracania: wszystko w jednej pozycji naraz, zaczynając możliwie od najważniejszego miejsca. `tail` zostaje na koniec. */
-export function inOrder(pts: string[], tail?: string): string[] {
+export function inOrder(pts: string[], tail?: string, end?: number): string[] {
   const kinds = [...new Set(pts.map(turned))], all = (l: number[]): number[][] => (l.length < 2 ? [l] : l.flatMap((x) => all(l.filter((y) => y !== x)).map((r) => [x, ...r]))); const rank = (k: number) => pts.findIndex((p) => turned(p) === k);
-  const cost = (o: number[]) => o.reduce((s, k, i) => s + (i ? Math.abs(k - o[i - 1]!) : rank(k) * 0.6), 0) + (tail && turned(tail) !== o.at(-1) ? 9 : 0); const best = all(kinds).reduce((a, b) => (cost(b) < cost(a) ? b : a));
+  const cost = (o: number[]) => o.reduce((s, k, i) => s + (i ? Math.abs(k - o[i - 1]!) : rank(k) * 0.6), 0) + (tail && turned(tail) !== o.at(-1) ? 9 : 0) + (end !== undefined && o.includes(end) && o.at(-1) !== end ? 2.5 : 0); const best = all(kinds).reduce((a, b) => (cost(b) < cost(a) ? b : a));
   return best.flatMap((k) => { const l = pts.filter((p) => turned(p) === k); return [...l].sort((a, b) => +(a === tail) - +(b === tail) || l.findIndex((x) => lay(x) === lay(a)) - l.findIndex((x) => lay(x) === lay(b))); });
 }
 
@@ -44,7 +47,7 @@ export function planRoutine(c: Condition, pts0: string[], solo: boolean, able: (
   const kit: string[] = []; const pack = (l: string[]) => { for (const x of l) if (!kit.includes(x)) kit.push(x); }; const once = (id: string, grip?: string) => !twin || (solo ? ONCE.has(id) : grip === 'kolyska');
   const pts = !solo ? pts0.filter((p, i) => !(POINT_MUSCLE[p]!.grip === 'kolyska' && pts0.findIndex((x) => POINT_MUSCLE[x] === POINT_MUSCLE[p]) < i)) : pts0.filter((p, i) => !LOW.has(p) || pts0.findIndex((x) => LOW.has(x)) === i);   // na sobie to jedno i to samo miejsce: piłka obok kręgosłupa, nad miednicą
   const tail = last(c, pts);
-  const use = solo ? pts.filter((p, i) => able(p) && pts.findIndex((x) => able(x) && POINT_MUSCLE[x] === POINT_MUSCLE[p]) === i) : inOrder(pts, tail); let was = '';
+  const use = solo ? pts.filter((p, i) => able(p) && pts.findIndex((x) => able(x) && POINT_MUSCLE[x] === POINT_MUSCLE[p]) === i) : inOrder(pts, tail, after(c)); let was = '';
   const hands = use.map((p): RoutineStep => {
     const m = POINT_MUSCLE[p]!, d = doseFor(c, m), low = solo && LOW.has(p), where = low ? 'Obok kręgosłupa, tuż nad miednicą' : cap(m.points.find((x) => x.id === p)!.name); const one = once(m.id, d.grip), side = { ...(one ? {} : { both: true }), ...((solo ? ONCE.has(m.id) : d.grip === 'kolyska') ? { mid: true as const } : {}) };
     if (solo) { const s = selfPlan(m), how = able(p); if (typeof how === 'object') pack(how.need); return { name: low ? 'Obok kręgosłupa' : prosto(m.id), sub: m.pl, t: `${where}. ${brief(untimed(m.self))}`, ...oneGo(m.id, d.light ? Math.min(s.sec, d.sec) : s.sec, s.reps), ...side, point: p, own: 'sam', set: typeof how === 'object' ? how.set : 'Ustaw się tak jak na ekranie.', ...(INSTEAD(m) ? {} : { warn: `Nacisk najwyżej ${Math.min(s.max || d.top, d.top)} na 10.` }) }; }

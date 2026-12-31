@@ -15,7 +15,7 @@ export function score(places: string[]) {
 export function useKeep(k: Case | null, v: Verdict | null): (before: number | null, after: number | null) => void {
   const { state, dispatch } = useApp();
   return (before, after) => {
-    if (!k?.places[0]) return; const mem = score(k.places), c = v?.top?.c, was = state.log.find((e) => e.id === mem.text('wpis') && e.next === null), id = was?.id ?? uid(), p = PLACE[k.places[0]]!; mem.set('wpis', id);
+    if (!k?.places[0]) return; const mem = score(k.places), c = v?.kind === 'nie-wiem' ? undefined : v?.top?.c, was = state.log.find((e) => e.id === mem.text('wpis') && e.next === null), id = was?.id ?? uid(), p = PLACE[k.places[0]]!; mem.set('wpis', id);
     dispatch({ t: 'log', e: { id, at: was?.at ?? new Date().toISOString(), kind: 'bol', ref: c?.id ?? v?.gate?.id ?? '', title: `${p.name}${c ? `: ${c.name}` : ''}`, side: isBoth(k) ? null : k.side, before, after, next: null, note: was?.note ?? '' } });
   };
 }

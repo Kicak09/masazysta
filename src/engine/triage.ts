@@ -1,6 +1,6 @@
 import { SOLO } from '../data/solotest';
 import type { Condition, Gate, Group, Onset, Side, Sport, Spread, Test, Urgency } from '../types';
-import { CONDITIONS, POINT_MUSCLE, TEST } from '../data';
+import { CONDITION, CONDITIONS, POINT_MUSCLE, TEST } from '../data';
 import { GATES, IMPACT } from '../data/gates';
 import { PLACE, roots } from '../data/places';
 import type { Opt } from '../data/vocab';
@@ -42,6 +42,8 @@ export interface Verdict {
   waits?: boolean;
   /** Punkty z planu, które leżą na bolącym miejscu, choć opis każe je omijać. */
   drop?: string[];
+  /** Płyn w kolanie: bez biegania i bez masażu, dopóki ktoś go nie obejrzy. */
+  fluid?: boolean;
   /** Omijać trzeba wszystkie punkty, więc zostają same ćwiczenia. */
   bare?: boolean;
 }
@@ -69,10 +71,29 @@ const hit = (have: string[] | undefined, said: string[]) => said.filter((x) => h
 
 /** Problemy, które z definicji są bólem głowy. Ktoś, kto wskazał sam kark, nie powinien ich dostać. */
 const HEADACHE = new Set(['g-napieciowy', 'g-glowa-trapez', 'g-glowa-mos', 'g-glowa-ciemie', 'g-szyjnopochodny', 'g-migrena', 'g-neuralgia-potyliczna']);
-export const headAsk = (places: string[]): boolean => { const g = groupsOf(places); return g.includes('szyja') && !g.includes('glowa'); };
+export const headAsk = (places: string[]): boolean => { const g = groupsOf(places); return (g.includes('szyja') || roots(places).includes('bark-gora')) && !g.includes('glowa'); };
 /** Opisy pisane tylko dla trenujących: bez sportu wygrywa ich ogólny odpowiednik. */
 const SPORTY = new Set(['k-krzyz-sport', 'g-szyja-plywaka', 'g-szyja-kolarza']);
+/** Kość pęka od powtarzanego obciążania. Bez sportu mówimy o niej dopiero, gdy boli przy obciążaniu nogi albo po trzymaniu w jednym punkcie w nocy. */
+export const BONE = /zmeczeniowe|s-(piszczel|pieta|srodstopie)-zlamanie|s-lodkowata|s-piata-kosc|i-kregoszczelina|i-zebro-wioslarza/;
+const LOAD = ['ladowanie', 'kazdy-krok', 'stanie-jedna', 'skok', 'wybicie', 'z-gorki', 'marsz', 'chodzenie'];
+/** Opis, którego nazwa mówi o konkretnym objawie, wymaga, żeby ktoś ten objaw podał. */
+const tested = (id: string) => (k: Case): boolean => Object.entries(k.tests).some(([t, r]) => r === 'tak' && (CONDITION[id]?.tests?.[t]?.[0] ?? 0) > 0);
+const said = (...l: string[]) => (k: Case): boolean => [...k.signs, ...k.when, ...k.moves].some((x) => l.includes(x));
+const nerve = (...l: string[]) => (k: Case): boolean => k.spread === 'linia' || said('mrowienie', 'promieniuje', 'slabosc', ...l)(k);
+const NEEDS: Record<string, (k: Case) => boolean> = {
+  ...Object.fromEntries(['k-rwa-kulszowa', 'k-rwa-udowa', 'g-rwa', 'g-korzen-szyjny', 'g-gorny-otwor', 'g-nerw-lokciowy', 's-kanal-stepu', 'k-meralgia', 'g-guyon'].map((x) => [x, nerve('obrzek')])),
+  'g-ciesn': nerve('noc'), 'i-plecak': said('slabosc', 'mrowienie'), 'k-siodelko': (k) => k.sport === 'rower' || said('mrowienie')(k),
+  'k-kolano-zabkarza': (k) => k.sport === 'plywanie' || said('zabka')(k), 'i-bark-miotacza': (k) => !daily(k.sport) || said('rzut', 'reka-w-gore')(k), 'i-palec-wspinacza': (k) => !daily(k.sport) || said('trzask', 'podciaganie', 'chwyt')(k),
+  'k-lakotka-blokuje': said('blokuje', 'obrzek', 'ucieka', 'trzask'), 'k-dwuglowy-naderwanie': (k) => k.onset === 'nagle' || said('siniak', 'trzask')(k), 'g-polimialgia': (k) => said('obie-strony')(k) || k.when.includes('rano'),
+  's-ciasnota-ostra': (k) => k.onset === 'nagle' || said('mrowienie', 'slabosc', 'obrzek')(k), 'g-rdzen-szyjny': said('slabosc', 'mrowienie', 'ucieka'), 'g-niestabilny-bark': (k) => k.onset === 'nagle' || said('ucieka', 'trzask', 'blokuje')(k), 'k-torbiel-bakera': said('obrzek', 'blokuje'),
+  's-ciasnota-wysilkowa': (k) => !daily(k.sport) || said('staly-dystans', 'mrowienie')(k), 'k-pachwina-przepuklina': said('kaszel', 'dzwiganie'),
+  'g-krzyz-zapalny': (k) => k.when.some((x) => x === 'noc' || x === 'rano') || k.tests['tg-krzyz-rano'] === 'tak',
+  'g-krzyz-wyprost': (k) => k.moves.some((x) => ['odgiecie', 'motylek', 'rzut'].includes(x)) || k.tests['tg-przod-tyl'] === 'tak',
+};
+const unsaid = (c: Condition, k: Case): boolean => (NEEDS[c.id] ? !NEEDS[c.id]!(k) && !tested(c.id)(k) : BONE.test(c.id) && daily(k.sport) && !k.moves.some((x) => LOAD.includes(x)) && !k.signs.some((x) => x === 'kosc' || x === 'zmiana-treningu' || x === 'malo-energii') && !Object.entries(k.tests).some(([t, r]) => r === 'tak' && (c.tests?.[t]?.[0] ?? 0) > 0));
 export function score(c: Condition, k: Case): Match | null {
+  if (unsaid(c, k)) return null;
   if ((HEADACHE.has(c.id) && !k.head && !groupsOf(k.places).includes('glowa')) || (SPORTY.has(c.id) && daily(k.sport))) return null;
   const place = placeWeight(c, k.places, k.dots); if (!place) return null; if (denied(c.id, k) && !Object.entries(k.tests).some(([t, r]) => r === 'tak' && (c.tests?.[t]?.[0] ?? 0) > 0)) return null; let s = place * 1.6; const why: string[] = [];
   // „Tylko gdy na tym leżę” to ból od ucisku, nie ból nocny, który każe myśleć o pękniętej kości. Chyba że boli też lądowanie albo każdy krok.
@@ -86,6 +107,9 @@ export function score(c: Condition, k: Case): Match | null {
   // Jedna spuchnięta łydka bez wyraźnego powodu: najpierw zakrzep, a rozpad mięśni tylko z drugą nogą albo ciemnym moczem.
   if (k.signs.includes('obrzek') && !k.signs.includes('obie-strony') && k.places.some(CALF) && k.onset !== 'nagle') { if (c.id === 's-zakrzep') s += 4; if (c.id === 'i-rabdo' && k.tests['ti-mocz'] !== 'tak') s -= 4; }
   if (c.key && !c.key.some((x) => k.signs.includes(x) || k.tests[x] === 'tak')) s -= 3.5;
+  if (c.id === 'g-krzyz-zapalny' && !k.when.includes('noc') && k.tests['tg-krzyz-rano'] !== 'tak') s -= 3;   // sama poranna sztywność zdarza się przy zwykłym bólu krzyża
+  // Stan nagły, którego objawom ktoś przed chwilą zaprzeczył: zostaje na liście „kiedy to coś poważnego”, ale nie wygrywa samym miejscem.
+  if ((c.urgency === 'teraz' || c.urgency === 'dzis') && k.clear?.length && k.onset !== 'nagle' && !/^(g-klatka-pilne|g-brzuch-narzady)$/.test(c.id) && !why.some((x) => /^[st]:/.test(x))) s -= 4;
   return { c, score: Math.round(s * 10) / 10, why, place };
 }
 export const rank = (k: Case, all = CONDITIONS): Match[] => all.map((c) => score(c, k)).filter((x): x is Match => !!x).sort((a, b) => b.score - a.score);
@@ -142,8 +166,13 @@ export const apart = (c: Condition): boolean => /z dala od boles|Zostaw bolesne 
 /** Środki tych punktów na skórze, prawa strona, w milimetrach. Zgodność z modelem pilnuje test. */
 export const SPOT: Record<string, [number, number, number]> = { 'brzuchaty-1': [-58, 11.2, 320], 'brzuchaty-2': [-100, 12.3, 320], 'brzuchaty-3': [-50, 8, 280], 'plaszczkowaty-2': [-115, 3, 330], 'ramienno-promieniowy-1': [-261.2, -101.2, 1010], 'prostownik-nadgarstka-1': [-261.5, -55.5, 1005], 'przywodziciel-kciuka-1': [-283, -114.9, 758], 'dzwigacz-1': [-58, -3.9, 1385], 'dzwigacz-2': [-71.5, 7.1, 1369.5], 'trapez-2': [-59.6, -37.4, 1412.6], 'polkolcowy-1': [-17, -37.5, 1440] };
 const sore = (k: Case, point: string): boolean => { const s = SPOT[point]; if (!s) return false; const far = k.spread === 'dlon' || k.spread === 'miesien' ? 50 : 35; return k.places.some((p) => { const d = k.dots?.[p]?.at, a = d ? [d[0] * 1000, -d[2] * 1000, d[1] * 1000] : PLACE[p]!.at; return Math.hypot(a[0]! - s[0], a[1]! - s[1], a[2]! - s[2]) < far; }); };
+/** Staw, w którym zebrał się płyn, jest podrażniony od środka. Przeciążenie mięśnia albo pasma płynu nie robi, więc plan biegania na jutro byłby błędem. */
+const wet = (v: Verdict, k: Case): Verdict => {
+  const c = v.top?.c, knee = groupsOf(k.places).includes('kolano'); if (!c || !knee || v.kind === 'pilne' || !(k.tests['t-obrzek'] === 'tak' || k.signs.includes('obrzek')) || (c.id === 'k-kolano-zwyrodnienie' && daily(k.sport))) return v;
+  return { ...v, kind: 'lekarz', fluid: true, fit: v.fit === 'mocno' ? 'dosc' : v.fit, hands: c.massage !== 'nie' && !!k.seen, waits: c.massage !== 'nie', soon: v.soon ?? 'tydzien', because: 'Mięsień ani pasmo nie robią płynu w kolanie. Robi go podrażniony staw: łąkotka, chrząstka albo świeży uraz. Najpierw niech ktoś to zbada, potem masaż.' };
+};
 export function decide(k: Case): Verdict {
-  const v = judge(k), c = v.top?.c; if (!v.hands || !c) return v;
+  const v = wet(judge(k), k), c = v.top?.c; if (!v.hands || !c || v.fluid) return v;
   const unsure = Object.entries(k.tests).find(([t, a]) => a === 'nie-wiem' && ALARM.has(t)); if (unsure) return { ...v, kind: 'lekarz', hands: false, because: `Test „${TEST[unsure[0]]!.name}” to pytania o coś poważnego, a odpowiedź brzmi „nie wiem”. Bez jasnej odpowiedzi nie pokażę masażu. Cofnij się i odpowiedz, a jeśli dalej nie masz pewności, zapytaj lekarza.` };
   if (!apart(c)) return v; const drop = c.hands.filter((p) => sore(k, p)); if (!drop.length) return v; return drop.length === c.hands.length ? { ...v, drop, hands: false, bare: true } : { ...v, drop };
 }

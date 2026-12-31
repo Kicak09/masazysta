@@ -66,7 +66,7 @@ export const MUSCLES_DOL: Muscle[] = [
       { t: 'Znajdź guz siedzeniowy, czyli kość, na której się siedzi. Punkt drugi leży na szerokość dłoni nad nim i trzy palce na zewnątrz, w grubej części pośladka. Bliżej guza biegnie nerw kulszowy, więc tam nie schodź.', on: 'guz-kulszowy', pt: [1] },
     ],
     check: 'Poproś o zgięcie kolana i lekkie uniesienie uda nad stół: pośladek twardnieje pod ręką.',
-    press: 'Połóż miękką część przedramienia przy kości krzyżowej i oprzyj na niej ciężar ciała. Jedź powoli, skośnie w dół i na zewnątrz, w stronę kości biodra z boku. Na drugim punkcie zostań przy szerokim kontakcie, bez czubka łokcia, bo głęboko pod nim biegnie nerw kulszowy: tam najwyżej 3/10 i bez długiego trzymania. Na punkcie pierwszym do 4/10.',
+    press: 'Połóż miękką część przedramienia przy kości krzyżowej i oprzyj na niej ciężar ciała. Jedź powoli, skośnie w dół i na zewnątrz, w stronę kości biodra z boku. Ból do 4/10. Na drugim punkcie zostań przy szerokim kontakcie, bez czubka łokcia, bo głęboko pod nim biegnie nerw kulszowy: tam najwyżej 3/10 i bez długiego trzymania.',
     sec: 60, reps: 3,
     done: [STALY, 'Przedramię sunie równo i nie zatrzymuje się na twardych miejscach.'],
     retest: 'Wstanie z krzesła albo wejście na stopień: porównaj ból pośladka przed i po.',
@@ -88,7 +88,7 @@ export const MUSCLES_DOL: Muscle[] = [
     find: [
       { t: 'Połóż dłoń na boku tułowia i znajdź grzebień biodrowy, czyli górną krawędź miednicy.', on: 'grzebien-biodrowy' },
       { t: 'Punkt pierwszy (tył): od kości pod dołeczkiem nad pośladkiem przesuń się dwa palce na zewnątrz i trochę w górę, tuż pod krawędź miednicy.', on: 'kolec-tylny', pt: [0] },
-      { t: 'Punkt drugi (środek): w połowie długości grzebienia zsuń kciuki o dwa palce w dół.', on: 'grzebien-biodrowy', pt: [1] },
+      { t: 'Punkt drugi (środek): w połowie długości grzebienia zsuń palec o dwa palce w dół.', on: 'grzebien-biodrowy', pt: [1] },
       { t: 'Punkt trzeci (przód): od przedniego kolca idź cztery palce do tyłu, trzymając się pod krawędzią miednicy.', on: 'kolec-przedni', pt: [2] },
     ],
     check: 'Poproś o lekkie odsunięcie wyprostowanej nogi w bok: mięsień twardnieje pod palcami.',

@@ -23,11 +23,13 @@ export function TearStop({ part }: { part: Tear }) {
   return <Stop title={`${HERE[part]}: na razie bez masażu`}><p>Mięsień albo ścięgno mogło się naderwać. Bez ucisku, wałka, grzania i rozciągania. Pokaż nogę lekarzowi lub fizjoterapeucie w tym tygodniu. Jeszcze dziś, gdy łydka mocno spuchła, jest ciepła albo nie możesz stanąć na palcach.</p>
     <div className="mt-3 grid gap-2"><button type="button" className="btn btn-quiet w-full" onClick={off}>Zbadane, mogę lekko pracować</button><button type="button" className="btn btn-quiet w-full" onClick={off}>To była pomyłka w odpowiedziach</button></div></Stop>;
 }
+/** „Nic z tego” dla tej części nogi pamiętamy do końca dnia, do zamknięcia karty. */
+export function legsToday(part: Tear | null, set = false): boolean { const key = `noga-${part ?? 'cala'}`, day = new Date().toDateString(); try { if (set) sessionStorage.setItem(key, day); return sessionStorage.getItem(key) === day; } catch { return set; } }
 /** Pytania przed pracą na nodze: stuka się to, co się zgadza. Gdy nic, przycisk na dole prowadzi dalej. */
 export function LegAsk({ part, ok }: { part: Tear | null; ok: boolean }) {
   const { state, dispatch } = useApp(); if (state.clot) return <ClotStop />; if (part && state.tear?.part === part) return <TearStop part={part} />;
   const now = () => new Date().toISOString();
-  return <>{ok ? <p className="flex items-center gap-2 font-semibold text-main"><Icon name="check" className="size-5" />Nic się nie zgadza. Możesz iść dalej.</p> : <p className="font-semibold">Stuknij, jeśli coś się zgadza:</p>}<AskList rows={[...CLOT_ASK.map((t) => ({ t, on: () => dispatch({ t: 'clot', at: now() }) })), ...(part ? [{ t: TEAR_ASK, on: () => dispatch({ t: 'tear', tear: { at: now(), part } }) }] : [])]} /></>;
+  return <>{ok ? <p className="flex items-center gap-2 font-semibold text-main"><Icon name="check" className="size-5" />Dziś nic się nie zgadza. Możesz iść dalej.</p> : <p className="font-semibold">Stuknij, jeśli coś się zgadza:</p>}{ok && <p className="text-base text-mute">Inna osoba albo coś się zmieniło? Stuknij, co się zgadza:</p>}<AskList rows={[...CLOT_ASK.map((t) => ({ t, on: () => dispatch({ t: 'clot', at: now() }) })), ...(part ? [{ t: TEAR_ASK, on: () => dispatch({ t: 'tear', tear: { at: now(), part } }) }] : [])]} /></>;
 }
 /** Lista, w której stuka się to, co się zgadza. */
 export const AskList = ({ rows }: { rows: { t: string; on: () => void }[] }) => <ul className="space-y-2">{rows.map(({ t, on }) => <li key={t}><button type="button" className="flex min-h-12 w-full items-center gap-3 rounded-xl border-2 border-line px-3 py-2 text-left active:bg-raised" onClick={on}><span className="size-5 shrink-0 rounded-md border-2 border-mute" aria-hidden="true" /><span className="min-w-0 flex-1">{t}</span></button></li>)}</ul>;

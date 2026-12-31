@@ -34,6 +34,8 @@ export interface Help { at: V3; push: V3; from: V3; pose: 'dlon' | 'kciuk' | 'pa
 /** Jeden ruch w pętli. `pose(k)` dostaje część cyklu 0–1. */
 export interface Motion {
   id: string; dur: number; pose(k: number): Pose; lift?: number;
+  /** Rusza się osoba, a dłoń tylko stawia opór: strzałka i podpis mówią o osobie. */
+  person?: true;
   /** Samo ułożenie, bez ruchu. Palec może wtedy szukać miejsca na tak ułożonym ciele. */
   still?: true;
   /** Bieg: która noga jest w podporze i w jakiej części. */

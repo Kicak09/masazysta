@@ -28,6 +28,15 @@ export const Note = ({ tone, title, children }: { tone: 'ok' | 'warn' | 'stop' |
 export const Items = ({ list, num }: { list: string[]; num?: boolean }) => num
   ? <ol className="space-y-2">{list.map((x, i) => <li key={i} className="flex gap-3"><span className="num mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-raised text-sm font-bold">{i + 1}</span><span>{x}</span></li>)}</ol>
   : <ul className="space-y-1.5">{list.map((x, i) => <li key={i} className="flex gap-2.5"><span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-main" /><span>{x}</span></li>)}</ul>;
+/** Jeden krok naraz, dużym drukiem, na życzenie czytany na głos: przy teście ręce są zajęte, a oczy na osobie. */
+export function OneByOne({ list }: { list: string[] }) {
+  const [i, setI] = useState(0), [loud, setLoud] = useState(false), [all, setAll] = useState(false); const n = Math.min(i, list.length - 1), go = (k: number) => { setI(k); if (loud) speak(list[k]!); };
+  useEffect(() => { setI(0); return () => { try { window.speechSynthesis?.cancel(); } catch { /* bez głosu */ } }; }, [list]);
+  if (list.length < 2) return <Items list={list} num />;
+  return <section className="rounded-2xl bg-raised p-3"><div className="flex items-center justify-between gap-2"><p className="font-semibold text-mute">Krok {n + 1} z {list.length}</p><div className="flex gap-2"><button type="button" className="hud-btn min-h-11 shadow-none" aria-pressed={loud} onClick={() => { const on = !loud; setLoud(on); if (on) speak(list[n]!); }}>Czytaj</button><button type="button" className="hud-btn min-h-11 min-w-11 shadow-none" aria-label="Poprzedni krok testu" disabled={n === 0} onClick={() => go(n - 1)}><Icon name="back" className="size-5" /></button><button type="button" className="hud-btn min-h-11 min-w-11 shadow-none" aria-label="Następny krok testu" disabled={n === list.length - 1} onClick={() => go(n + 1)}><Icon name="next" className="size-5" /></button></div></div>
+    <p className="my-2 text-xl leading-snug" aria-live="polite">{list[n]}</p>
+    <button type="button" className="mt-1 min-h-11 font-semibold text-main" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Zwiń kroki' : 'Pokaż wszystkie kroki'}</button>{all && <Items list={list} num />}</section>;
+}
 export const Chip = ({ on, onClick, children, radio }: { on: boolean; onClick: () => void; children: ReactNode; radio?: boolean }) => <button type="button" className="chip" {...(radio ? { role: 'radio', 'aria-checked': on } : { 'aria-pressed': on })} onClick={onClick}>{on && !radio && <Icon name="check" className="size-4" />}{children}</button>;
 
 const FACE = ['Nic nie boli', 'Ledwo czuję', 'Lekko', 'Wyraźnie, ale do zniesienia', 'Przeszkadza', 'Mocno przeszkadza', 'Mocno', 'Bardzo mocno', 'Trudno wytrzymać', 'Prawie nie do wytrzymania', 'Najgorszy, jaki znam'];

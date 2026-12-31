@@ -6,7 +6,7 @@ import { nth, pathTo } from './szukaj';
 export type Where = { k: 'kosc'; id: string } | { k: 'punkt'; id: string } | { k: 'mm'; at: [number, number, number] } | { k: 'rog'; first: 'pion' | 'poziom' };
 export interface Leg { to: Where; n?: number }                 // n: szerokości palca na tym odcinku
 /** `turn`: miejsca leżą po obu stronach ciała, więc kamera obraca się za palcem. */
-export interface Route { from: Where | null; legs: Leg[]; line?: [string, string]; turn?: true; hold?: Hold }
+export interface Route { from: Where | null; legs: Leg[]; line?: [string, string]; turn?: true; hold?: Hold; grab?: true; own?: true }   // own: szukasz na sobie, więc dłoń jest przejrzysta i bez przedramienia obcej osoby; grab: na końcu chwyt między kciuk a palce, a nie jeden palec
 
 const WORDS: [RegExp, number][] = [
   [/niecałe dwie szerokości dłoni/, 8.5], [/dwóch szerokości dłoni/, 9], [/niecałe dwa palce/, 1.6], [/półtorej szerokości dłoni/, 6.75], [/dwie szerokości dłoni/, 9], [/ponad szerokość dłoni/, 5], [/szerokość dłoni/, 4.5],
@@ -40,7 +40,7 @@ export function routes(m: Muscle, point: string): Route[] {
 }
 /** Kroki do pokazania: zdania, przy których palec już nigdzie nie jedzie, dołączają do poprzedniego obrazu. */
 export function scenes(m: Muscle, point: string): { t: string[]; route: Route }[] {
-  const f = pathTo(m, point), r = routes(m, point), out: { t: string[]; route: Route }[] = []; f.forEach((x, i) => { const last = out[out.length - 1]; if (!r[i]!.legs.length && last) last.t.push(x.t); else out.push({ t: [x.t], route: r[i]! }); }); return out;
+  const f = pathTo(m, point), r = routes(m, point), out: { t: string[]; route: Route }[] = []; f.forEach((x, i) => { const last = out[out.length - 1]; const grab = /[Cc]hwyć/.test(x.t) ? { grab: true as const } : {}; if (!r[i]!.legs.length && last) { last.t.push(x.t); last.route = { ...last.route, ...grab }; } else out.push({ t: [x.t], route: { ...r[i]!, ...grab } }); }); return out;
 }
 /** Cała droga naraz, bez dzielenia na kroki: do szukania na sobie. */
 export function wholeRoute(m: Muscle, point: string): Route { const l = scenes(m, point).map((s) => s.route), line = l.find((r) => r.line)?.line; return { from: l[0]?.from ?? null, legs: l.flatMap((r) => r.legs), ...(line ? { line } : {}) }; }

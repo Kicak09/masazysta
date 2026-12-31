@@ -64,6 +64,7 @@ export const GATES: Gate[] = [
   {
     id: 'g-brzuch', groups: ['przod', 'bark'], places: ['brzuch', 'podbrzusze', 'pod-zebrami', 'bark-gora'], urgency: 'teraz',
     q: 'Brzuch jest twardy lub boli coraz mocniej, jest krew w wymiotach lub czarny stolec, był cios w brzuch albo ból pojawił się przy możliwej ciąży?',
+    note: 'Pytam, bo podrażniona przepona potrafi boleć w barku i karku.',
     head: 'Brzuch', any: ['jest twardy lub boli coraz mocniej', 'krew w wymiotach lub czarny stolec', 'był cios w brzuch', 'możliwa ciąża'],
     title: 'Pilny problem w brzuchu',
     what: 'Dzwoń pod 112 albo jedź od razu na SOR. Nie uciskaj brzucha, nic nie jedz i nie pij. Krwawienie w brzuchu potrafi dać ból na samym czubku barku. Przy możliwej ciąży powiedz o niej od razu, bo ciąża może rozwijać się poza macicą, także bez krwawienia.',

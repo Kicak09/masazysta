@@ -13,7 +13,7 @@ import { Mover } from './Mover';
 import { lump } from './Player';
 import { Sheet } from './Sheet';
 import { Tools, type View } from './Tools';
-import { Fold, Items, Note } from './ui';
+import { Fold, Note, OneByOne } from './ui';
 
 export type Answer = 'tak' | 'nie' | 'nie-wiem';
 interface P { t: Test; side: Side; n?: string; back: { href: string; label: string }; onAnswer?: (a: Answer, tests?: Record<string, 'tak' | 'nie'>) => void; onSkip?: () => void; onSide?: (s: Side) => void;
@@ -24,7 +24,7 @@ export function TestStep(p: P) {
   const own = p.solo && p.t.who === 'para' ? SOLO[p.t.id] : undefined; const t = useMemo<Test>(() => (own ? { ...p.t, who: 'sam', how: own.how } : p.t), [p.t, own]); const move = useMemo(() => (own ? soloClip : testClip)(t.id, p.side), [t, own, p.side]);
   const foot = p.onAnswer && t.pick ? <div><p className="mb-2 leading-snug font-semibold">Gdzie boli?</p><div className="flex gap-2">{t.pick.map((x) => <button key={x.t} type="button" className="btn btn-main flex-1 px-2" onClick={() => p.onAnswer!('tak', x.tests)}>{x.t}</button>)}</div><button type="button" className="btn btn-quiet mt-2 w-full" onClick={() => p.onAnswer!('nie-wiem')}>Nie wiem</button></div> : p.onAnswer && <div><p className="mb-2 leading-snug"><b>„Tak”, jeśli:</b> {t.positive.charAt(0).toLowerCase() + t.positive.slice(1)}</p><div className="flex gap-2">{([['tak', 'Tak'], ['nie', 'Nie'], ['nie-wiem', 'Nie wiem']] as const).map(([id, name]) => <button key={id} type="button" className={`btn flex-1 ${id === 'nie-wiem' ? 'btn-quiet' : 'btn-main'}`} onClick={() => p.onAnswer!(id)}>{name}</button>)}</div></div>;
   const top = <p className="text-base font-semibold text-mute">{p.n}<span className="font-normal">{p.n ? ', ' : ''}{t.who === 'sam' ? 'zrobisz sam lub sama' : 'potrzebna druga osoba'}</span>{TEST_PRO[t.id] && <span className="block font-normal">Nazwa podręcznikowa: <b className="font-semibold">{TEST_PRO[t.id]}</b></span>}</p>;
-  const more = <><Items list={t.how} num />{t.safety && <Note tone="warn">{t.safety}</Note>}{!p.onAnswer && <Note tone="main" title="Co oznacza wynik „tak”">{t.positive}</Note>}<div><Fold title="Ile wart jest ten test?"><p>{t.worth}</p></Fold></div>{t.who === 'para' && p.onAlone && (p.onAnswer || SOLO[t.id]) && <button type="button" className="btn btn-quiet w-full" onClick={p.onAlone}>Nie ma kto pomóc</button>}{p.onSkip && <button type="button" className="min-h-11 font-semibold text-main" onClick={p.onSkip}>Pomiń testy i pokaż wynik</button>}</>;
+  const more = <><OneByOne list={t.how} />{t.safety && <Note tone="warn">{t.safety}</Note>}{!p.onAnswer && <Note tone="main" title="Co oznacza wynik „tak”">{t.positive}</Note>}<div><Fold title="Ile wart jest ten test?"><p>{t.worth}</p></Fold></div>{t.who === 'para' && p.onAlone && (p.onAnswer || SOLO[t.id]) && <button type="button" className="btn btn-quiet w-full" onClick={p.onAlone}>Nie ma kto pomóc</button>}{p.onSkip && <button type="button" className="min-h-11 font-semibold text-main" onClick={p.onSkip}>Pomiń testy i pokaż wynik</button>}</>;
   if (move) return <Mover id={`test-${t.id}`} title={t.name} back={p.back} variants={[{ name: 'Test', move, ...(TEST_GLOW[t.id] ? { glow: TEST_GLOW[t.id]! } : {}) }]} speed={1} foot={foot} top={top} {...(p.onSide ? { side: p.side, onSide: p.onSide } : {})}>{more}</Mover>;
   return <Finger {...p} t={t} lay={own ? own.lay : TEST_LAY[t.id]} foot={foot} top={top} more={more} />;
 }

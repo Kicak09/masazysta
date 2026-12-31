@@ -19,4 +19,9 @@ export const HOLD: Record<string, Hold> = {
   'kolec-tylny': { pose: 'kciuk', from: [-0.3, -1, -0.35] },
   kretarz: { pose: 'opuszki', from: [-0.35, 1, -0.45] },
   'kat-dolny': { pose: 'opuszki', from: [0.75, -0.55, -0.6] },
+  'grzebien-biodrowy': { pose: 'opuszki', from: [-0.75, 0.6, -0.45] },
+  // tętno: zawsze dwie opuszki, nigdy kciuk
+  'tetno-grzbietowa': { pose: 'opuszki', from: [-0.8, 0.5, 0.2] },
+  'tetno-promieniowa': { pose: 'opuszki', from: [-0.7, 0.4, 0.4] },
+  'tetno-szyjna': { pose: 'opuszki', from: [-0.8, -0.1, 0.5] },
 };

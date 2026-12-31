@@ -83,9 +83,9 @@ export interface Condition {
   doctorIf: string;
 }
 /** Pytanie bezpieczeństwa. Odpowiedź „tak” zamyka pracę rękami. */
-export interface Gate { id: string; q: string; head: string; any: string[]; groups: Group[] | 'all'; places?: string[]; sports?: Sport[]; urgency: Exclude<Urgency, 'sam'>; title: string; what: string }
+export interface Gate { id: string; q: string; head: string; any: string[]; groups: Group[] | 'all'; places?: string[]; note?: string; sports?: Sport[]; urgency: Exclude<Urgency, 'sam'>; title: string; what: string }
 
-export interface EmotionStep { t: string; place: string; grip: Grip; motion: Motion; pose: Pose; sec: number; clip?: string; both?: true; via?: [number, number, number][]; name?: string }   // via: długi ruch przez kilka miejsc (mm atlasu, strona prawa); both: dwie dłonie naraz, po prawej i po lewej
+export interface EmotionStep { t: string; place: string; grip: Grip; motion: Motion; pose: Pose; sec: number; clip?: string; both?: true; via?: [number, number, number][]; name?: string; max?: number }   // max: najwyższy ból na tym kroku; via: długi ruch przez kilka miejsc (mm atlasu, strona prawa); both: dwie dłonie naraz, po prawej i po lewej
 /** Krok do zrobienia w pojedynkę: zawsze pokazany w ruchu. */
 export interface SoloStep { t: string; place: string; clip: string; sec: number }
 export interface Emotion {

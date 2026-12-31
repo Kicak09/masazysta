@@ -1,3 +1,4 @@
+import { usePro } from '../hooks/nazwy';
 import { LIE, SIDE_WAY, sideMotion, wide } from '../motion/boku';
 import { useMemo, useRef, useState } from 'react';
 import { INSTEAD, selfCheck, selfDone, selfFind, selfPlan } from '../data/sobie';
@@ -8,7 +9,7 @@ import { GEAR_FOR, GEAR_NEVER, GEAR } from '../data/gear';
 import { PRESSURE_SCALE } from '../data/techniques';
 import { outcome } from '../engine/triage';
 import { doseFor, oneGo, topAt } from '../engine/dawka';
-import { LegAsk } from '../components/Clot';
+import { LegAsk, legsToday } from '../components/Clot';
 import { tearPart } from '../engine/noga';
 import { gentle, isLeg } from '../engine/prowadz';
 import { findLay } from '../motion/szukanie';
@@ -45,27 +46,30 @@ type Way = { point: string; side0: Side; from?: string | undefined; cond?: strin
 export const Guide = (w: Way) => (POINT_MUSCLE[w.point]!.look ? <Look {...w} /> : <Work key={w.point} {...w} />);
 /** Miejsce, którego apka świadomie nie uczy uciskać: samo oglądanie, bez dłoni, minutnika i sprzętu. */
 function Look({ point, side0, from }: Way) {
+  const [pro] = usePro();
   const m = POINT_MUSCLE[point]!, pt = m.points.find((p) => p.id === point)!; const [side, setSide] = useState<Side>(side0); const near = ZONES.filter((z) => m.zones?.includes(z.id));
   const steps = useMemo<PStep[]>(() => [{ t: 'Tylko do obejrzenia', pose: m.pose, at: point, d: 0.85, view: 'miesnie', label: m.pl, body: <><Note tone="stop" title="Tu nie uczę uciskać">{m.look}</Note><p>{m.feels}</p><p>{pt.refersText}</p>{near.length > 0 && <Fold title="Co leży obok">{near.map((z) => <p key={z.id} className="mb-2"><b>{z.name}.</b> {z.what} {z.instead}</p>)}</Fold>}</> }], [m, point]); // eslint-disable-line
-  return <Player id={point} title={`${m.pl}: ${low(pt.name)}`} sub={<><p className="lat text-lg">{m.lat}</p><a className="inline-flex min-h-11 items-center font-semibold text-main" href={`#/nauka/${m.id}`}>Przyczepy, nerw i czynność</a></>} steps={steps} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} />;
+  return <Player id={point} title={`${m.pl}: ${low(pt.name)}`} sub={<>{pro && <p className="lat text-lg">{m.lat}</p>}<a className="inline-flex min-h-11 items-center font-semibold text-main" href={`#/nauka/${m.id}`}>Przyczepy, nerw i czynność</a></>} steps={steps} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} />;
 }
 /** Ręcznik na biodrach przy pracy blisko pachwiny (od, do w metrach od stóp). */
 const TOWEL: [number, number] = [0.76, 1.04];
 function Work({ point, side0, from, cond }: Way) {
+  const [pro] = usePro();
   const m = POINT_MUSCLE[point]!, pt = m.points.find((p) => p.id === point)!; const { state, dispatch } = useApp(); const [side, setSide] = useState<Side>(side0); const [before, setBefore] = useState<number | null>(null), [after, setAfter] = useState<number | null>(null), [kept, setKept] = useState(false);
   const zones = ZONES.filter((z) => m.zones?.includes(z.id)); const inTriage = from === 'boli'; const { stage } = useStage(); const [solo, setSolo] = useAlone();
   const own = useMemo(() => { if (!stage) return null; const p = stage.point(point, 'R'); return selfMotion(m.id, { s: v3(p.s), d: v3(p.d) }); }, [stage, m, point]);
   const find = useMemo(() => scenes(m, point), [m, point]);
   const lies = useMemo(() => { if (!stage || !SIDE_WAY[m.id]) return null; const p = stage.point(point, 'R'); return sideMotion(m.id, { s: v3(p.s), d: v3(p.d) }); }, [stage, m, point]);
-  const [clear, setClear] = useState(false), asks = isLeg(m.id), part = tearPart(m.id), held = asks && (!!state.clot || (!!part && state.tear?.part === part)), clot = held ? true : clear ? false : null;
-  const ask: PStep[] = asks ? [{ t: 'Zanim naciśniesz nogę', gate: true, pose: m.pose, at: point, d: 1.3, block: clot !== false, ...(clot === null ? { pass: { label: 'Nic z tego', on: () => setClear(true) } } : {}), body: <LegAsk part={part} ok={clear} /> }] : [];
+  const [clear, setClear] = useState(() => legsToday(tearPart(m.id))), asks = isLeg(m.id), part = tearPart(m.id), held = asks && (!!state.clot || (!!part && state.tear?.part === part)), clot = held ? true : clear ? false : null;
+  const ask: PStep[] = asks ? [{ t: 'Zanim naciśniesz nogę', gate: true, pose: m.pose, at: point, d: 1.3, block: clot !== false, ...(clot === null ? { pass: { label: 'Nic z tego', on: () => { setClear(true); legsToday(part, true); } } } : {}), body: <LegAsk part={part} ok={clear} /> }] : [];
   const c = cond ? CONDITION[cond] : undefined, dose = c ? doseFor(c, m) : null, top = Math.min(dose?.top ?? 10, topAt(m, point)), lim = (l: string[]) => l.map((x) => x.replace(/(Powyżej|[Nn]ajwyżej|najwyżej do) \d na 10/, `$1 ${top} na 10`));
   // Nad zegarem najwyżej jedno zdanie. Opis całego planu stoi pod przyciskiem Start.
   const today = dose?.light && <p className="rounded-xl border-2 border-warn px-3 py-2 font-semibold">Przy tym bólu lżej: do {dose.top} na 10, {czas(dose.sec)}</p>, whole = c && dose && <Note tone="main" title="W Twoim planie"><p>{dose.note}</p></Note>;
-  const asked = useRef(false), plan = selfPlan(m), first = inTriage ? null : <div className="rounded-2xl bg-raised p-3"><p className="mb-2"><b>Zanim zaczniesz, zrób ten ruch.</b> {m.retest}</p><Scale label="Ile teraz boli?" value={before} onChange={(n) => { asked.current = true; setBefore(n); setKept(false); }} /></div>;
+  const again = solo ? m.retest.replace('Zapytaj też o ból', 'Oceń też ból') : m.retest;
+  const asked = useRef(false), plan = selfPlan(m), first = inTriage ? null : <div className="rounded-2xl bg-raised p-3"><p className="mb-2"><b>Zanim zaczniesz, zrób ten ruch.</b> {again}</p><Scale label="Ile teraz boli?" value={before} onChange={(n) => { asked.current = true; setBefore(n); setKept(false); }} /></div>;
   const mine = useMemo<PStep[]>(() => [
     ...ask, { t: 'Gdzie jest i co robi', pose: 'stoi', at: point, d: 0.95, view: 'miesnie', body: <><p>{m.feels}</p>{selfCheck(m) && <p>{selfCheck(m)}</p>}{own && first}</>, ...(MUSCLE_CHECK[m.id] ? { check: checkFor(m.id) } : {}) },
-    ...(own && !INSTEAD(m) && !own.id.includes('recznik') ? [{ t: 'Znajdź to miejsce na sobie', pose: 'stoi', at: point, view: 'skora', route: wholeRoute(m, point), label: pt.name, body: <><Items list={pathTo(m, point).map((x) => selfFind(x.t))} num />{own.props?.some((x) => x.kind === 'kulka') && <p>Nie sięgasz tam ręką? Wystarczy, że wiesz, gdzie to jest. Zaraz trafisz w to miejsce piłką.</p>}</> } as PStep] : []),
+    ...(own && !INSTEAD(m) && !own.id.includes('recznik') ? [{ t: 'Znajdź to miejsce na sobie', pose: 'stoi', at: point, view: 'skora', route: { ...wholeRoute(m, point), own: true as const }, label: pt.name, body: <><Items list={pathTo(m, point).map((x) => selfFind(x.t))} num />{own.props?.some((x) => x.kind === 'kulka') && <p>Nie sięgasz tam ręką? Wystarczy, że wiesz, gdzie to jest. Zaraz trafisz w to miejsce piłką.</p>}</> } as PStep] : []),
     own ? { t: INSTEAD(m) ? 'Na sobie: ruch zamiast ucisku' : 'Pracuj na sobie', pose: 'stoi', at: point, move: own, timer: { ...(c ? oneGo(m.id, dose?.light ? Math.min(plan.sec, dose.sec) : plan.sec, plan.reps) : { sec: plan.sec, reps: plan.reps }), hint: lim(plan.hint) }, first: today, clock: 'top', body: <p>{m.self}</p>, after: <>{whole}<Note tone="warn" title="Omijaj">{m.avoid}{dose && ` ${dose.avoid}`}</Note></> }
       : { t: 'Na sobie: nie uciskaj', pose: m.pose, at: point, view: 'miesnie', body: <><p>{m.self}</p><Note tone="warn" title="Dlaczego">{m.avoid}</Note></> },
   ], [stage, m, point, own, clot, before, c]); // eslint-disable-line
@@ -80,7 +84,7 @@ function Work({ point, side0, from, cond }: Way) {
   const uses = GEAR_FOR[m.id] ?? [], never = GEAR_NEVER[m.id]; const o = before !== null && after !== null ? outcome(before, after) : null;
   const end = (
     <div className="space-y-4"><h1 className="text-2xl">Po czym poznasz, że wystarczy</h1><Items list={solo ? selfDone(m) : m.done} />
-      <Note tone="main" title="Sprawdź tym samym ruchem">{m.retest}</Note>
+      <Note tone="main" title="Sprawdź tym samym ruchem">{again}</Note>
       {inTriage ? <a className="btn btn-main w-full" href="#/boli/wynik">Wróć do planu i oceń ból</a> : <>
         {asked.current ? <p>Przed pracą: <b className="num">{before} na 10</b>.</p> : <Scale label="Ile bolał ten ruch przed pracą?" value={before} onChange={(n) => { setBefore(n); setKept(false); }} />}<Scale label="Ile boli teraz?" value={after} onChange={(n) => { setAfter(n); setKept(false); }} />
         {o && <Note tone={o.id === 'lepiej' ? 'ok' : o.id === 'gorzej' ? 'stop' : 'warn'} title={o.title}>{o.text}</Note>}
@@ -93,6 +97,6 @@ function Work({ point, side0, from, cond }: Way) {
       </div>
     </div>);
   const who = <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Na kim pracujesz">{([['Na kimś', false], ['Na sobie', true]] as const).map(([t, v]) => <button key={t} type="button" role="radio" aria-checked={solo === v} className={`min-h-12 rounded-xl border-2 font-bold ${solo === v ? 'border-main bg-main text-white' : 'border-main/50 text-main'}`} onClick={() => setSolo(v)}>{t}</button>)}</div>;
-  return <Player id={`${point}${solo ? '-sam' : ''}`} title={`${m.pl}: ${low(pt.name)}`} sub={<><p className="lat text-lg">{m.lat}</p>{who}<a className="inline-flex min-h-11 items-center font-semibold text-main" href={`#/nauka/${m.id}`}>Przyczepy, nerw i czynność</a></>} steps={solo ? mine : steps} end={end} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} {...(m.advanced && !solo ? { warn: <Note tone="warn" title="Trudniejsze miejsce">Zacznij tu dopiero, gdy pewnie trafiasz w łatwiejsze mięśnie. Naciskaj połową zwykłej siły.</Note> } : {})} />;
+  return <Player id={`${point}${solo ? '-sam' : ''}`} title={`${m.pl}: ${low(pt.name)}`} sub={<>{pro && <p className="lat text-lg">{m.lat}</p>}{who}<a className="inline-flex min-h-11 items-center font-semibold text-main" href={`#/nauka/${m.id}`}>Przyczepy, nerw i czynność</a></>} steps={solo ? mine : steps} end={end} back={BACK[from ?? ''] ?? { href: '/', label: 'Gabinet' }} side={side} onSide={setSide} {...(m.advanced && !solo ? { warn: <Note tone="warn" title="Trudniejsze miejsce">Zacznij tu dopiero, gdy pewnie trafiasz w łatwiejsze mięśnie. Naciskaj połową zwykłej siły.</Note> } : {})} />;
 }
 export const muscleExists = (id: string) => id in MUSCLE;

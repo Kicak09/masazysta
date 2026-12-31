@@ -20,7 +20,7 @@ const ENDS = ['iego', 'owej', 'owym', 'ami', 'ach', 'ego', 'emu', 'owy', 'owa', 
 export const stem = (w: string): string => { if (w.length < 5) return w; const e = ENDS.find((x) => w.endsWith(x) && w.length - x.length >= 4); return e ? w.slice(0, -e.length) : w; };
 /** Potoczne słowa i odmiany, których nie ma w nazwach. */
 const SAME: Record<string, string> = {
-  kolce: 'kolec', kolcow: 'kolec', guzy: 'guz', guzki: 'guzek', wyrostki: 'wyrostek', kretarze: 'kretarz', lopatki: 'lopatka', glowy: 'glowa', migrena: 'glowa', kregi: 'kregoslup', kregow: 'kregoslup', krzyza: 'ledzwie', krzyz: 'ledzwie', krzyzu: 'ledzwie', plecow: 'plecy', szyi: 'szyja', szyje: 'szyja', barku: 'bark', barki: 'bark', reki: 'reka', rece: 'reka', dloni: 'dlon', lokcia: 'lokiec', lokcie: 'lokiec', nogi: 'noga', stop: 'stopa', piety: 'pieta', posladek: 'posladek', posladka: 'posladek', dupa: 'posladek', tylek: 'posladek', biodra: 'biodro', bioder: 'biodro', kolana: 'kolano', kolan: 'kolano', kostki: 'kostka', kostek: 'kostka', lydki: 'lydka', uda: 'udo', ud: 'udo', szczeka: 'zuchwa', szczeki: 'zuchwa', peroneus: 'fibularis', czworka: 'quadriceps', czworki: 'quadriceps', czworke: 'quadriceps', tylu: 'tyl', dwojka: 'hamstring', dwojki: 'hamstring', czworoglowy: 'uda', rotatory: 'stozek', shin: 'golen', piszczele: 'golen',
+  kolce: 'kolec', kolcow: 'kolec', guzy: 'guz', guzki: 'guzek', wyrostki: 'wyrostek', kretarze: 'kretarz', lopatki: 'lopatka', glowy: 'glowa', migrena: 'glowa', kregi: 'kregoslup', kregow: 'kregoslup', krzyza: 'ledzwie', krzyz: 'ledzwie', krzyzu: 'ledzwie', plecow: 'plecy', szyi: 'szyja', szyje: 'szyja', barku: 'bark', barki: 'bark', reki: 'reka', rece: 'reka', dloni: 'dlon', lokcia: 'lokiec', lokcie: 'lokiec', nogi: 'noga', stop: 'stopa', piety: 'pieta', posladek: 'posladek', posladka: 'posladek', dupa: 'posladek', tylek: 'posladek', biodra: 'biodro', bioder: 'biodro', kolana: 'kolano', kolan: 'kolano', kostki: 'kostka', kostek: 'kostka', lydki: 'lydka', uda: 'udo', ud: 'udo', szczeka: 'zuchwa', szczeki: 'zuchwa', peroneus: 'fibularis', czworka: 'quadriceps', czworki: 'quadriceps', czworke: 'quadriceps', tylu: 'tyl', dwojka: 'hamstring', dwojki: 'hamstring', czworoglowy: 'quadriceps', czworoglowego: 'quadriceps', rotatory: 'stozek', shin: 'golen', piszczele: 'golen',
 };
 const words = (...t: (string | undefined)[]) => plain(t.filter(Boolean).join(' ')).split(' ').filter((w) => w.length > 1);
 const PLACE_SAY: Record<string, string> = {
@@ -38,13 +38,22 @@ const COND_SAY: Record<string, string> = {
 const OFTEN = new Set(['g-napieciowy', 'g-trapez', 'g-krzyz', 'g-zuchwa', 'k-rzepkowo-udowy', 'k-kretarz', 'potylica', 'ledzwie', 'kark', 'biodro-bok', 'lydka-wewn']), SELDOM = new Set(['i-duszenie', 'g-naczynia', 'g-tetnica-skroniowa', 'i-kregoszczelina', 'g-krzyz-wyprost', 'g-krzyz-zapalny', 's-lydka-naderwanie', 's-achilles-zerwanie', 'k-zerwany-wyprost', 'k-dwuglowy-naderwanie', 'k-czworoglowy-naderwanie', 's-zlamanie-kostki', 'g-bark-uraz', 'i-zerwanie-sztanga', 'k-zmeczeniowe-krzyzowa', 'g-neuralgia-potyliczna']);
 const TENDON = new Set(['achilles']);
 const BONE_SAY: Record<string, string> = { ogonowa: 'guziczna coccyx', 'kolec-tylny': 'psis sips dolek krzyzowo biodrowy', 'kolec-przedni': 'asis sias', guzowatosc: 'guzek piszczeli osgood', lodkowata: 'guzek kosci lodkowatej navicularis', kretarz: 'trochanter', 'guz-kulszowy': 'guzowatosc kulszowa siedzenie', potylica: 'inion guzek potyliczny' };
+/** Nazwy z zajęć, które prowadzą do tego samego pytania. Testów Spurlinga i Jobe’a apka nie uczy, więc pokazuje to, co sprawdza podobną rzecz. */
+const TEST_SAY: Record<string, string> = {
+  'tg-szyja-czy-bark': 'spurling korzen szyjny', 'tg-luk-bolesny': 'jobe empty can pusta puszka nadgrzebieniowy', 'tg-phalen': 'tinel ciesn nadgarstka',
+  't-noble': 'it band itb itbs pasmo biodrowo piszczelowe', 't-ucisk-miednicy': 'staw krzyzowo biodrowy', 't-kolano-pionowo': 'staw krzyzowo biodrowy', 't-slr': 'nerw kulszowy ischias', 't-slr-zdrowa': 'nerw kulszowy ischias',
+};
+const MORE_SAY: Record<string, string> = {
+  'k-itb': 'it band itb itbs pasmo biodrowo piszczelowe', 'k-rwa-kulszowa': 'ischias nerw kulszowy rwa', 'g-rwa': 'ischias nerw kulszowy', 'k-gruszkowaty': 'nerw kulszowy', 'k-krzyzowo-biodrowy': 'staw krzyzowo biodrowy si', 'g-stozek': 'jobe', 'g-ciesn': 'tinel', 's-kanal-stepu': 'tinel',
+  'nadklykiec-boczny-uda': 'klykiec', 'nadklykiec-boczny': 'klykiec', 'nadklykiec-przysrodkowy': 'klykiec', 'kolec-tylny': 'staw krzyzowo biodrowy',
+};
 const EMO_SAY: Record<string, string> = {
   zlosc: 'zly wsciekly nerwy agresja szczeka zacisnieta zaciskam zeby piesci', lek: 'strach stres nerwy panika niepokoj boje', 'napiecie-przed-startem': 'stres trema zawody', stres: 'nerwy napiecie zmeczenie spiety', przeciazenie: 'stres zmeczenie', bezsennosc: 'sen spac nie moge zasnac noc', smutek: 'placz zal strata depresja', samotnosc: 'przytulenie', trauma: 'stres wypadek', gula: 'placz', radosc: 'szczescie',
 };
 /** Słowa, które w anatomii znaczą to samo albo są mylone. */
 const ALIKE: string[][] = [['guzek', 'guz', 'guzowatosc', 'tuberositas', 'tuberculum', 'tuber'], ['kolec', 'wyrostek', 'spina', 'processus', 'kolczysty'], ['brzeg', 'krawedz', 'grzebien', 'margo', 'crista'], ['szpara', 'szczelina'], ['glowa', 'glowka', 'caput']];
 const KIN = new Map(ALIKE.flatMap((g) => g.map((w) => [w, g] as const)));
-const EXTRA_SAY: Record<string, string> = { 'rotatores-coxae': 'gemelli obturator zaslaniacz blizniacze czworoboczny uda' };
+const EXTRA_SAY: Record<string, string> = { 'rotatores-coxae': 'gemelli obturator zaslaniacz blizniacze czworoboczny uda', 'vastus-intermedius': 'quadriceps czworoglowy uda' };
 /** Zapytanie słowo w słowo takie jak nazwa, także fachowa albo łacińska. */
 const exact = (e: Entry, q: string): boolean => [e.title, e.pro, e.sub].some((x) => !!x && plain(x).replace(/^musculus /, '') === q.replace(/^musculus |^m /, ''));
 let made: Entry[] | null = null;
@@ -52,11 +61,11 @@ function index(): Entry[] {
   if (made) return made; const e = (kind: HitKind, id: string, title: string, sub: string, href: string, ...say: (string | undefined)[]): Entry => ({ kind, id, title, sub, href, name: words(title), words: words(title, sub, ...say) });
   return (made = [
     ...PLACES.map((p) => e('boli', p.id, p.name, 'Dobierz pytania, testy i pomoc', `/boli/tu/${p.id}`, p.group === 'bark' ? 'bark' : p.group, PLACE_SAY[p.id])),
-    ...CONDITIONS.filter((c) => Object.keys(c.places).length > 0).map((c) => { const id = Object.entries(c.places).sort((a, b) => b[1] - a[1])[0]![0]; return e('boli', c.id, c.name, 'Sprawdź w „Co boli?”', `/boli/tu/${id}`, COND_SAY[c.id]); }),
+    ...CONDITIONS.filter((c) => Object.keys(c.places).length > 0).map((c) => { const id = Object.entries(c.places).sort((a, b) => b[1] - a[1])[0]![0]; return e('boli', c.id, c.name, 'Sprawdź w „Co boli?”', `/boli/tu/${id}`, COND_SAY[c.id], MORE_SAY[c.id]); }),
     ...MUSCLES.map((m) => e('miesien', m.id, m.pl, m.lat, `/punkt/${m.points[0]!.id}/R/gabinet`, MUSCLE_SAY[m.id], m.points.map((p) => p.name).join(' '))),
     ...EXTRAS.map((m) => e('miesien', m.id, m.pl, m.lat, `/nauka/${m.id}`, EXTRA_SAY[m.id])),
-    ...BONES.map((b) => ({ ...e('kosc', b.id, b.name, [b.pro, b.lat].filter(Boolean).join(', '), `/kosci/${b.id}`, ...(b.say ?? []), BONE_SAY[b.id], /^(c|th|l)\d+$/.test(b.id) ? 'wyrostek kolczysty kolce kregu' : ''), ...(b.pro ? { pro: b.pro } : {}), ...(TENDON.has(b.id) ? { tendon: true as const } : {}) })),
-    ...TESTS.filter((t) => !t.part).map((t) => e('test', t.id, t.name, TEST_PRO[t.id] ?? PLACE[t.focus]!.name, `/testy/${t.id}`, 'test testy', PLACE[t.focus]!.name)),
+    ...BONES.map((b) => ({ ...e('kosc', b.id, b.name, [b.pro, b.lat].filter(Boolean).join(', '), `/kosci/${b.id}`, ...(b.say ?? []), BONE_SAY[b.id], MORE_SAY[b.id], /^(c|th|l)\d+$/.test(b.id) ? 'wyrostek kolczysty kolce kregu' : ''), ...(b.pro ? { pro: b.pro } : {}), ...(TENDON.has(b.id) ? { tendon: true as const } : {}) })),
+    ...TESTS.filter((t) => !t.part).map((t) => e('test', t.id, t.name, TEST_PRO[t.id] ?? PLACE[t.focus]!.name, `/testy/${t.id}`, 'test testy', PLACE[t.focus]!.name, TEST_SAY[t.id])),
     ...CLASSICS.map((t) => e('test', `klasyczny-${t.id}`, t.name, 'Test z zajęć, pokazany w ruchu', `/testy/klasyczne/${t.id}`, 'test testy', t.checks, t.say)),
     e('test', 'testy', 'Testy', 'Wszystkie, od głowy do stóp', '/testy', 'testy kliniczne ortopedyczne badanie'),
     e('procedura', 'jak-biegac', 'Jak biegać', 'Dobry krok, błędy i buty w ruchu', '/bieganie', 'bieganie bieg technika krok buty novablast'),
@@ -83,5 +92,5 @@ export function search(q: string, max = 10): Hit[] {
   // Krótkie słowo, które coś nazywa dokładnie („lęk”), nie łapie przy okazji słów zaczynających się tak samo („lekkie”).
   if (ask.length === 1 && ask[0]!.length <= 3) { const same = out.filter((x) => x.e.words.includes(ask[0]!)); if (same.length) out = same; }
   // Z każdego rodzaju bierzemy najlepsze, żeby kości nie zniknęły pod listą dolegliwości.
-  const left: Record<HitKind, number> = { boli: ache ? 6 : 4, test: 3, miesien: 4, kosc: 4, cwiczenie: 2, staw: 2, emocja: 3, procedura: 3 }; return out.sort((a, b) => b.n - a.n || a.i - b.i).filter((x) => left[x.e.kind]-- > 0).slice(0, max).map(({ e }) => { const said = e.kind === 'kosc' && !!e.pro && ask.some((w) => !hit(e.name, w) && hit(words(e.sub), w) > 0); return { kind: e.kind, id: e.id, title: e.title, sub: e.sub, href: said ? `${e.href}/fachowe` : e.href, ...(said ? { said: true as const } : {}), ...(e.pro ? { pro: e.pro } : {}), ...(e.tendon ? { tendon: true as const } : {}), ...(ache && !HELPS.has(e.kind) ? { more: true as const } : {}), ...(near ? { near: true as const } : {}) }; });
+  const left: Record<HitKind, number> = { boli: ache ? 6 : 4, test: ask.length > 1 ? 6 : 3, miesien: 4, kosc: 4, cwiczenie: 2, staw: 2, emocja: 3, procedura: 3 }; return out.sort((a, b) => b.n - a.n || a.i - b.i).filter((x) => left[x.e.kind]-- > 0).slice(0, max).map(({ e }) => { const said = e.kind === 'kosc' && !!e.pro && ask.some((w) => !hit(e.name, w) && hit(words(e.sub), w) > 0); return { kind: e.kind, id: e.id, title: e.title, sub: e.sub, href: said ? `${e.href}/fachowe` : e.href, ...(said ? { said: true as const } : {}), ...(e.pro ? { pro: e.pro } : {}), ...(e.tendon ? { tendon: true as const } : {}), ...(ache && !HELPS.has(e.kind) ? { more: true as const } : {}), ...(near ? { near: true as const } : {}) }; });
 }

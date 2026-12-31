@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { CONDITION } from '../data';
-import { EXERCISE, EXERCISES, EX_AREAS, KITS, LESS, PLANS, stagesFor, dose, kitMinutes, usedIn, type Exercise } from '../data/exercises';
+import { EXERCISE, EXERCISES, EX_AREAS, KITS, LESS, PLANS, stagesFor, dose, fitted, kitMinutes, usedIn, type Exercise, type Trial } from '../data/exercises';
 import { clipOf } from '../motion/clips';
 import { Mover, type Variant } from '../components/Mover';
 import { Peek } from '../components/Figure';
-import { advise, amount, history, morning, OK_PAIN } from '../engine/trening';
+import { advise, amount, history, morning, OK_PAIN, restOf } from '../engine/trening';
 import { useApp } from '../hooks/app';
+import { score } from '../hooks/ocena';
 import { Morning } from '../components/Morning';
 import { Fold, Icon, Items, Note, Page } from '../components/ui';
 
@@ -22,7 +23,8 @@ export function Exercises() {
 }
 
 const Tile = ({ t, children }: { t: string; children: ReactNode }) => <div className="rounded-xl bg-raised px-3 py-2"><p className="text-sm text-mute">{t}</p><p className="font-bold leading-snug">{children}</p></div>;
-export const Dose = ({ e }: { e: Exercise }) => <div className="grid grid-cols-2 gap-2"><Tile t="Ile">{dose(e)}</Tile><Tile t="Jak często">{e.days}</Tile>{e.slow && <Tile t="Tempo">{e.slow}</Tile>}{e.gear && <Tile t="Potrzebujesz">{e.gear}</Tile>}</div>;
+const pause = (s: number) => (s < 60 ? `${s} sekund` : s === 60 ? 'Minuta' : s % 60 ? `${Math.floor(s / 60)},5 minuty` : `${s / 60} minuty`);
+export const Dose = ({ e }: { e: Exercise }) => <div className="grid grid-cols-2 gap-2"><Tile t="Ile">{dose(e)}</Tile><Tile t="Jak często">{e.days}</Tile>{e.slow && <Tile t="Tempo">{e.slow}</Tile>}{e.sets > 1 && <Tile t="Przerwa między seriami">{pause(restOf(e))}</Tile>}{e.gear && <Tile t="Potrzebujesz">{e.gear}</Tile>}</div>;
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' });
 /** Ostatnie treningi słupkami i jedna rada: dołożyć, zostać czy zejść niżej. */
@@ -37,9 +39,10 @@ function trail(id: string, from?: string): { back: { href: string; label: string
   return { back: { href: '/cwiczenia', label: 'Ćwiczenia' }, list: [], head: '' };
 }
 export function ExerciseGuide({ id, from }: { id: string; from?: string | undefined }) {
-  const e = EXERCISE[id]!, t = trail(id, from), i = t.list.indexOf(id), nx = i >= 0 ? t.list[i + 1] : undefined; const { state } = useApp(); const hurt = !!from && !!PLANS[from] && state.draft ? state.draft.k.side : null, [side, setSide] = useState<'R' | 'L'>(hurt ?? 'R');   // z planu: zaczynamy od nogi, która boli
+  const { state } = useApp(), e = fitted(EXERCISE[id]!, from, state.draft ? (score(state.draft.k.places).text('proba') as Trial | null) : null), t = trail(id, from), i = t.list.indexOf(id), nx = i >= 0 ? t.list[i + 1] : undefined; const hurt = !!from && !!PLANS[from] && state.draft ? state.draft.k.side : null, [side, setSide] = useState<'R' | 'L'>(hurt ?? 'R');   // z planu: zaczynamy od nogi, która boli
   const variants: Variant[] = [{ name: 'Dobrze', move: clipOf(id)!, glow: e.muscles }, ...(e.bad ? [{ name: 'Częsty błąd', bad: true, move: clipOf(e.bad)!, glow: e.muscles }] : [])]; const sets = KITS.find((k) => from === `zestaw-${k.id}`)?.sets; const [v, setV] = useState(0); const uses = usedIn(id);
   return <Mover id={`cw-${id}`} title={e.name} back={t.back} variants={variants} at={v} onAt={setV} speed={2} coach={sets ? { ...e, sets } : e} next={nx ? { href: `/cwiczenia/${nx}/${from}`, name: EXERCISE[nx]!.name } : undefined} {...(e.each ? { side, onSide: setSide } : {})} {...(t.head ? { top: <p className="text-base font-semibold text-mute">{t.head}{t.list.length > 1 && i >= 0 && <span className="font-normal">, ćwiczenie {i + 1} z {t.list.length}</span>}</p> } : {})}>
+    {e.sets * (e.reps ?? 0) !== EXERCISE[id]!.sets * (EXERCISE[id]!.reps ?? 0) && <p className="font-semibold">Dawka na start z Twojej próby: {dose(e)}{e.sets === 4 ? ', z plecakiem 3–5 kg' : ''}.</p>}
     {v === 1 ? <Note tone="stop" title="Tak nie">{e.wrong}</Note> : <p className="text-lg font-semibold text-deep">{e.cue}</p>}
     <Past e={e} /><Dose e={e} />{e.stop && <Note tone="warn">{e.stop}</Note>}
     <Items list={e.how} num />

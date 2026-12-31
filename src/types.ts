@@ -108,6 +108,8 @@ export interface Technique {
 }
 export interface Zone { id: string; name: string; what: string; harm: string; instead: string }
 export interface RoutineStep { name: string; sub?: string; t: string; warn?: string; sec: number; reps?: number; own?: 'sam' | 'bok'; set?: string; mid?: true; both?: boolean; clip?: string; move?: string; point?: string; from?: [number, number, number]; to?: [number, number, number]; edge?: [number, number, number]; stop?: string; two?: boolean; grip?: Grip; motion?: Motion; pose?: Pose;
+  /** Najpierw trzeba coś znaleźć palcem: zegar czeka na „Mam miejsce”. */
+  mam?: true;
   /** Masaż większego miejsca obiema dłońmi: gdzie i jaką techniką. */
   rub?: { zone: ZoneId; stroke: StrokeId };
   /** Co ile sekund jeden ruch, gdy na ekranie jest zwolniony: kropka miga w tym rytmie. */

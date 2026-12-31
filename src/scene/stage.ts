@@ -33,7 +33,7 @@ export type Tone = 'info' | 'stop' | 'ok';
 export interface Insets { bottom: number; right: number; top: number; bar?: number }   // bar: dolny brzeg przycisków, pod nim zaczynają się podpisy
 export interface Mark { at: THREE.Vector3; r: number; color: string; a: number; style?: 0 | 1 | 2 | 3 }
 /** `d`: kierunek w głąb ciała. Z nim podpis znika, gdy miejsce jest po drugiej stronie ciała. */
-export interface Label { at: THREE.Vector3; text: string; tone?: Tone; d?: THREE.Vector3; color?: string; part?: string; col?: true; who?: 'R' | 'L' | 'ty' | 'ruch' | 'biodra' }   // who: podpis dłoni pomagającego albo jego samego, jedzie razem z nim; part: kość, z którą podpis jedzie; col: podpisy w jednej kolumnie, od góry do dołu
+export interface Label { at: THREE.Vector3; text: string; tone?: Tone; d?: THREE.Vector3; color?: string; part?: string; col?: true; who?: 'R' | 'L' | 'ty' | 'ruch' | 'pcha' | 'biodra' }   // who: podpis dłoni pomagającego albo jego samego, jedzie razem z nim; part: kość, z którą podpis jedzie; col: podpisy w jednej kolumnie, od góry do dołu
 export interface Work { point: string; side: Side; grip: Grip; motion: Motion; from?: [number, number, number] | undefined; to?: [number, number, number] | undefined; two?: boolean | undefined; both?: boolean | undefined; cross?: boolean | undefined; via?: [number, number, number][] | undefined }   // via: długi ruch przez kilka miejsc (mm atlasu, strona prawa)
   // cross: skrzyżowane ręce, które powoli się rozsuwają
   //   // both: ta sama praca naraz po prawej i po lewej
@@ -542,7 +542,7 @@ export class Stage {
   }
   /** Podpisy dłoni: od razu wiadomo, którą ręką pracujesz i gdzie stoisz. */
   private names(): Label[] {
-    const s = this.show, w = s.work, m = s.move; if (!s.hands || s.trace) return []; const at = () => new THREE.Vector3(); if (m?.probe) return []; const both = ['R', 'L'] as const, ty: Label[] = [{ at: at(), text: 'Tu jesteś Ty', who: 'ty' }, ...(m && active(m) ? [{ at: at(), text: 'Ruch tej osoby', who: 'ruch', color: '#b4551a' } as Label] : m?.rusza === 'ty' ? [{ at: at(), text: 'Ty prowadzisz', who: 'ruch', color: '#0b7a6c' } as Label] : []), ...(m?.props?.some((p) => p.kind === 'druga-osoba') ? [{ at: at(), text: 'Twoje biodra', who: 'biodra' } as Label] : [])];
+    const s = this.show, w = s.work, m = s.move; if (!s.hands || s.trace) return []; const at = () => new THREE.Vector3(); if (m?.probe) return []; const both = ['R', 'L'] as const, ty: Label[] = [{ at: at(), text: 'Tu jesteś Ty', who: 'ty' }, ...(m && active(m) ? [{ at: at(), text: 'Ruch tej osoby', who: 'ruch', color: '#b4551a' } as Label] : m?.rusza === 'ty' ? [{ at: at(), text: 'Ty prowadzisz', who: 'ruch', color: '#0b7a6c' } as Label] : []), ...(m?.hands?.some((x) => x.opor) ? [{ at: at(), text: 'Osoba pcha', who: 'pcha', color: '#b4551a' } as Label] : []), ...(m?.props?.some((p) => p.kind === 'druga-osoba') ? [{ at: at(), text: 'Twoje biodra', who: 'biodra' } as Label] : [])];
     return w || s.rub || m?.hands ? [...both.map((who): Label => ({ at: at(), text: '', who })), ...ty] : [];
   }
   /** Podpis dłoni: czyja, która i co teraz robi. */
@@ -556,6 +556,7 @@ export class Stage {
   private track2(l: Label): boolean {
     if (l.who === 'ty') { const p = this.person.pose; if (!p || !this.person.group.visible || this.mate < 0.6) return false; const m = this.man.matrixWorld.clone().invert(); l.at.copy(this.person.head()).applyMatrix4(m); return true; }
     if (l.who === 'biodra') { const p = this.show.move?.props?.find((x) => x.kind === 'druga-osoba'); if (p?.kind !== 'druga-osoba') return false; l.at.set(...p.hips); l.at.y += 0.04; return true; }
+    if (l.who === 'pcha') { const m = this.show.move, i = m?.hands?.findIndex((x) => x.opor) ?? -1; if (!m || i < 0) return false; const x = m.hands![i]!, k = this.moveT / m.dur; if (k <= x.opor![0] || k >= x.opor![1]) return false; const g = this.touch(m, x, i, k); l.at.copy(g.at).addScaledVector(g.d, 0.06).add(new THREE.Vector3(0, 0.085, 0)); return true; }
     if (l.who === 'ruch') { if (!this.signs.mid || !this.signs.moves) return false; l.at.copy(this.signs.mid); return true; }
     const h = this.hands[l.who === 'R' ? 0 : 1]!; if (!h.root.visible || (h.mat.userData.fade as { value: number }).value < 0.6 || this.cur.d > 3.6) return false; l.at.copy(h.wrist).lerp(h.elbow, 0.12); return true;
   }

@@ -86,7 +86,7 @@ export const SELF_STOP: Record<string, { at: [number, number, number]; t: string
 };
 /** Jak mocno, 0–5, gdy dłoń dociska i trzyma. Przy kołysaniu i potrząsaniu dłonie nie uciskają. */
 const RIG_MOC: Record<string, number> = { 'walek-lydka': 3, 'walek-udo': 3, 'walek-tyl-uda': 3, 'pilka-posladek': 3, 'pilka-stopa': 3, 'pilka-lopatka': 3, 'golen-sobie': 2, 'kaptur-sobie': 3, 'klatka-sobie': 2, 'przedramie-w-gore': 2, 'm-lydka-ruch': 4, 'm-udo-tyl-ruch': 4, 'm-udo-przod-ruch': 4, 'm-posladek-ruch': 4, 'm-klatka-ruch': 2, 'm-bok-plecow-ruch': 3, 'm-przedramie-ruch': 3 };
-export const rigForce = (id: string, zdanie: string): number => (/^Bez nacisku/.test(zdanie) ? 0 : /^(Odpuść|Wróć|Wracaj|Jeszcze raz|Puść|Głowa wraca|Chwila|Osoba prostuje)/.test(zdanie) ? 1 : RIG_MOC[id] ?? (id.startsWith('s-noz') ? 2 : 1));
+export const rigForce = (id: string, zdanie: string): number => (/^Bez nacisku/.test(zdanie) ? 0 : /^(Odpuść|Wróć|Wracaj|Jeszcze raz|Puść|Głowa wraca|Chwila|Osoba prostuje)/.test(zdanie) ? 1 : RIG_MOC[id] ?? (id.startsWith('s-punkt') ? (/^Zapytaj/.test(zdanie) ? 0 : 3) : id.startsWith('s-noz') ? 2 : 1));
 export const RIG_IDS = Object.keys(RIG), RIG_LEG = (id: string): boolean => !!RIG[id]?.noga;
 
 /* ---------- układanie programu ---------- */

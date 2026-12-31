@@ -47,6 +47,8 @@ export interface Motion {
   /** Drobne potrząsanie: mała strzałka w obie strony przy dłoniach, a w czasie odciągu krótka strzałka w stronę masującego. */
   /** Łuk ruchu rysowany w tym miejscu ciała (staw i punkt w staniu), gdy koniec ręki albo nogi wypada poza kadr. */
   luk?: { j: string; p: V3; oba?: true };
+  /** Strzałka idzie dokładnie za ruchem: znika, gdy ciało stoi, i pokazuje też drogę na drugą stronę. */
+  wiernie?: true;
   drobno?: { koniec: string; bok: V3; obok: V3; ciag: V3; od: number; do: number; ciagOd: number };
   /** Osoba, która pracuje, klęczy obok. */
   kleczy?: true;

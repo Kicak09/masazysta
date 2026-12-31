@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Grip, Motion, Side } from '../types';
 import type { BodyPose, Label, Mark, Pin, Show, Stage } from '../scene/stage';
 import type { Motion as Clip } from '../motion/types';
@@ -83,6 +83,7 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
   // Kamera rusza się tylko przy zmianie kroku lub strony. Zmiana podglądu zostawia ujęcie, które ustawił człowiek.
   const clip = stage ? clipFor(stage, s, side) : null, [cue, setCue] = useState(''), [far, setFar] = useState(false);
   useEffect(() => { if (!stage || !clip?.cues) { setCue(''); return; } const c = clip.cues; stage.onPhase = (k) => setCue([...c].reverse().find((x) => x.from <= k + 1e-6)?.text ?? c[0]!.text); return () => { stage.onPhase = null; }; }, [stage, clip]);
+  const [where, setWhere] = useState(''), peek = useRef<() => void>(() => {}); useEffect(() => { if (!stage) return; stage.onCrew = setWhere; stage.onPeek = () => peek.current(); return () => { stage.onCrew = null; stage.onPeek = null; }; }, [stage]); useEffect(() => setWhere(''), [id, i]); peek.current = () => { if (clip) setFar(true); else { stage?.far(true); setFar(true); } };
   useEffect(() => () => { stage?.set({ move: null, trace: null }); }, [stage]);
   useEffect(() => { if (stage && clip) stage.lookMove(clip, (far ? clip.views?.[1]?.view : null) ?? clip.view); }, [far]); // eslint-disable-line
   useEffect(() => { if (!stage) return; setFar(false); if (clip) { stage.lookMove(clip, clip.view); stage.restart(); if (clip.place) stage.intro(); return; } if (s.route) { const first = i === 0; stage.lookTrace(first); stage.restart(); if (first) stage.intro(); return; } const p = stage.point(s.at, side), mu = s.ends ? (s.ends.id && stage.part(s.ends.id, side)) || p.m : ''; if (mu) { const e = stage.extent(mu), sole = s.pose === 'brzuch', at = e.c.clone(), n = p.d.clone().negate(); if (sole) at.z -= 0.035; else at.y += e.r * 0.3; const face = FACE[mu.replace(/\.[LR]$/, '')]; stage.look({ at, ...(face === undefined ? { n, see: [{ p: e.c, n }] } : { az: face * (side === 'L' ? -1 : 1), el: 6 }), d: Math.max(0.55, Math.min(2.7, e.r * 5)) }); stage.restart(); return; } if (s.hands && s.pose !== 'stoi') { stage.lookAtPoint(s.at, side, { point: s.at, side, ...s.hands }, s.d ?? 0.8); stage.intro(); } else stage.look({ at: p.s, n: p.d.clone().negate(), d: s.d ?? 0.9 }); stage.restart(); }, [stage, id, i, side]); // eslint-disable-line
@@ -104,6 +105,7 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
             <h1 className="text-2xl" tabIndex={-1}>{s.t}</h1>
             {i === 0 && sub}
             {s.hands && <div className="flex items-center gap-2"><p className="flex flex-1 flex-wrap gap-x-2 rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep"><span>{GRIP[s.hands.grip]}:</span><span className="font-normal">{s.hands.via ? 'jeden długi, wolny ruch po strzałce' : MOTION[s.hands.motion]}</span></p>{!clip && s.pose !== 'stoi' && <button type="button" className="hud-btn min-h-12 shrink-0 shadow-none" aria-pressed={far} onClick={() => { stage?.far(!far); setFar(!far); }}>{far ? 'Z bliska' : 'Jak stać'}</button>}</div>}
+            {where && !last && (s.hands || clip?.place) && <p className="flex items-center gap-2"><Icon name="body" className="size-5 shrink-0 text-main" />{where}.</p>}
             {s.hands && far && !clip && <p className="rounded-xl bg-main/8 px-3 py-2">{stanceOf(s.hands.grip, s.pose, s.at)}</p>}
             {cue && !last && <div className="flex items-center gap-2"><p className="flex-1 rounded-xl bg-main/8 px-3 py-2 text-lg font-semibold text-deep" aria-live="off">{cue}</p>{(clip?.views?.length ?? 0) > 1 && <button type="button" className="hud-btn min-h-12 shadow-none" aria-pressed={far} onClick={() => setFar(!far)}>{far ? 'Z bliska' : clip?.place ? 'Jak stać' : 'Całość'}</button>}</div>}
             {s.ends && <Ends key={`${id}-${i}`} stage={stage} id={s.ends.id} at={s.at} side={side} onBones={() => setPick('kosci')} />}

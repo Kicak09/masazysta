@@ -1,0 +1,90 @@
+import * as THREE from 'three';
+import { carry, J, solve } from '../motion/rig';
+import type { V3 } from '../motion/math';
+import type { Help, Motion } from '../motion/types';
+
+/**
+ * Znaki kierunku: skąd i dokąd idzie nacisk, którędy jedzie dłoń i w którą stronę rusza się ciało.
+ * Zawsze na wierzchu i z białą obwódką, żeby było je widać na skórze, na dłoni i na mięśniach.
+ */
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), TEAL = '#0b7a6c', AMBER = '#b4551a';
+const ink = (color: string, o = 1) => new THREE.MeshBasicMaterial({ color, toneMapped: false, depthTest: false, transparent: true, opacity: o });
+/** Gruba strzałka wzdłuż punktów. `both`: groty na obu końcach. */
+export function ribbon(points: THREE.Vector3[], r = 0.0062, both = false, tint = TEAL): THREE.Group {
+  const g = new THREE.Group(), curve = new THREE.CatmullRomCurve3(points, false, 'centripetal'), len = curve.getLength(), head = Math.min(r * 5.4, len * 0.45), wide = head * 0.62; const a = both ? head / len : 0, b = 1 - head / len;
+  const body = new THREE.CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => curve.getPointAt(a + ((b - a) * i) / 24)));
+  for (const [edge, color, order] of [[r * 0.55, '#ffffff', 20], [0, tint, 21]] as const) {
+    const m = ink(color), add = (o: THREE.BufferGeometry, at = V(), dir: THREE.Vector3 | null = null) => { const q = new THREE.Mesh(o, m); q.position.copy(at); if (dir) q.quaternion.setFromUnitVectors(UP, dir); q.renderOrder = order; g.add(q); };
+    add(new THREE.TubeGeometry(body, 28, r + edge, 10)); const cap = (u: number, s: number) => { const p = curve.getPointAt(u), t = curve.getPointAt(u + s * (head / len)), d = t.clone().sub(p).normalize(); add(new THREE.ConeGeometry(wide + edge * 1.9, head + edge * 3.2, 22), p.clone().addScaledVector(d, head / 2), d); }; cap(b, 1); if (both) cap(a, -1); else add(new THREE.SphereGeometry(r + edge, 14, 10), body.getPointAt(0));
+  }
+  return g;
+}
+/** Kółko ze strzałką w płaszczyźnie prostopadłej do osi Y. */
+const circle = (r: number) => ribbon(Array.from({ length: 22 }, (_, i) => { const a = (i / 21) * 5.1; return V(Math.cos(a) * r, 0, Math.sin(a) * r); }), 0.0048);
+const show = (o: THREE.Object3D, a: number) => { o.visible = a > 0.02; if (o.visible) o.traverse((x) => { if (x instanceof THREE.Mesh) (x.material as THREE.MeshBasicMaterial).opacity = a; }); };
+/** Znak jest albo dobrze widoczny, albo wcale: półprzezroczysty wygląda jak brudna plama. */
+const bold = (on: number) => Math.max(0, Math.min(1, (on - 0.2) * 8));
+const wipe = (g: THREE.Object3D) => { g.traverse((x) => { if (x instanceof THREE.Mesh) { x.geometry.dispose(); (x.material as THREE.Material).dispose(); } }); g.removeFromParent(); };
+
+export type Kind = 'nacisk' | 'jazda' | 'poprzek' | 'kolko' | 'unies';
+interface Item { kind: Kind; g: THREE.Group }
+/** Miejsce, w którym palec albo dłoń dotyka ciała, w chwili rysowania. `on`: jak mocno pracuje (0–1). */
+export interface Touch { at: THREE.Vector3; d: THREE.Vector3; from: THREE.Vector3; on: number }
+
+export class Signs {
+  /** Z daleka znaki rosną, żeby było je widać tak samo dobrze jak z bliska. */
+  size = 1;
+  readonly group = new THREE.Group(); private items = new Map<string, Item>(); private arcs: { g: THREE.Group; back: THREE.Group; top: number }[] = [];
+  clear(): void { for (const x of this.items.values()) wipe(x.g); this.items.clear(); this.was.clear(); for (const a of this.arcs) { wipe(a.g); wipe(a.back); } this.arcs = []; }
+  private item(id: string, kind: Kind, along?: THREE.Vector3[]): THREE.Group {
+    let x = this.items.get(id); if (!x || x.kind !== kind) { if (x) wipe(x.g); const g = kind === 'jazda' ? ribbon(along!) : kind === 'poprzek' ? ribbon([V(-0.036), V(0.036)], 0.0052, true) : kind === 'kolko' ? circle(0.034) : ribbon([V(0, -0.082), V(0, -0.04), V()], 0.0074); x = { kind, g }; this.items.set(id, x); this.group.add(g); } return x.g;
+  }
+  hide(id: string): void { const x = this.items.get(id); if (x) x.g.visible = false; }
+  /** Strzałka w głąb: kończy się na dłoni i kołysze się w rytm nacisku. `eye`: kierunek od kamery, żeby strzałka nie ustawiła się do niej czubkiem. */
+  press(id: string, t: Touch, time: number, eye: THREE.Vector3, up = false): void {
+    const g = this.item(id, up ? 'unies' : 'nacisk'), d = up ? t.d.clone().negate() : t.d.clone(), c = d.dot(eye), flat = (v: THREE.Vector3) => v.clone().addScaledVector(eye, -v.dot(eye)); if (Math.abs(c) > 0.5) { const s = flat(d).multiplyScalar(1.2).addScaledVector(flat(t.from), up ? 0 : 0.6); if (s.lengthSq() < 0.01) s.copy(flat(UP)).negate(); d.copy(s.normalize().multiplyScalar(0.87)).addScaledVector(eye, Math.sign(c) * 0.49).normalize(); }
+    const z = this.size, beat = 0.5 + 0.5 * Math.sin(time * 2.6); g.scale.setScalar(z); g.position.copy(t.at).addScaledVector(t.d, -0.018).addScaledVector(d, z * (up ? 0.115 + beat * 0.014 : -0.004 - beat * 0.02)); g.quaternion.setFromUnitVectors(UP, d); show(g, bold(t.on));
+  }
+  /** Droga dłoni po skórze. */
+  road(id: string, path: THREE.Vector3[], on: number): void { show(this.item(id, 'jazda', path), bold(on)); }
+  /** Droga na ciele, które samo się rusza: rysowana od nowa, gdy ciało wyraźnie zmieni położenie. */
+  private was = new Map<string, THREE.Vector3>();
+  moving(id: string, path: THREE.Vector3[], on: number): void { const mid = path[path.length >> 1]!, w = this.was.get(id); if (!w || w.distanceTo(mid) > 0.004) { const x = this.items.get(id); if (x) { wipe(x.g); this.items.delete(id); } this.was.set(id, mid.clone()); } this.road(id, path, on); }
+  /** W poprzek włókien albo kółko: tuż przed palcami, żeby dłoń go nie zasłaniała. */
+  rub(id: string, t: Touch, axis: THREE.Vector3 | null, time: number, k = 1): void {
+    const g = this.item(id, axis ? 'poprzek' : 'kolko'), f = t.from.clone().addScaledVector(t.d, -t.from.dot(t.d)).normalize(); const y = t.d.clone().negate(), x = (axis ?? f).clone().addScaledVector(y, -(axis ?? f).dot(y)).normalize(); g.position.copy(t.at).addScaledVector(t.d, -0.014).addScaledVector(f, axis ? -0.045 : 0);
+    if (axis) g.position.addScaledVector(x, Math.sin(time * 2) * 0.01); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))); g.scale.setScalar(this.size * k); if (!axis) g.rotateY(-time * 1.5); show(g, bold(t.on));
+  }
+  /** Którędy rusza się ciało: łuk od najbardziej ruchomego końca (palce, stopa, głowa, kolano). */
+  arc(m: Motion | null): void {
+    for (const a of this.arcs) { wipe(a.g); wipe(a.back); } this.arcs = []; this.mid = null; if (!m || m.still || m.phase || m.props?.some((p) => ['bieznia', 'woda', 'narzedzie', ...(m.id.startsWith('staw:') ? [] : ['luk', 'strzala'])].includes(p.kind))) return;
+    const N = 28, ends: { n: string; j: number; p: V3; out: V3 }[] = [{ n: 'glowa', j: J.glowa!, p: [0, 1.74, 0.02], out: [0, 0.05, 0] }, ...(['R', 'L'] as const).flatMap((s) => { const x = s === 'R' ? -1 : 1; return [{ n: `reka.${s}`, j: J[`dlon.${s}`]!, p: [x * 0.29, 0.7, 0.06] as V3, out: [0, -0.05, 0] as V3 }, { n: `stopa.${s}`, j: J[`stopa.${s}`]!, p: [x * 0.12, 0.02, 0.17] as V3, out: [0, 0.01, 0.05] as V3 }, { n: `kolano.${s}`, j: J[`podudzie.${s}`]!, p: [x * 0.09, 0.47, 0.06] as V3, out: [0, 0, 0.07] as V3 }]; })];
+    const all = ends.map(() => [] as THREE.Vector3[]); for (let i = 0; i < N; i++) { const s = solve(m.pose(i / N)); ends.forEach((e, k) => all[k]!.push(V(...carry(s, e.j, [e.p[0] + e.out[0], e.p[1] + e.out[1], e.p[2] + e.out[2]])))); }
+    const far = all.map((l) => { let d = 0, at = 0; l.forEach((p, i) => { const q = p.distanceTo(l[0]!); if (q > d + 1e-4) { d = q; at = i; } }); return { d, at }; }); const worth = far.map((x, i) => x.d * (ends[i]!.n.startsWith('kolano') ? 1.8 : 1)), first = worth.indexOf(Math.max(...worth)), top = far[first]!.d; if (top < (active(m) || m.hands?.some((x) => !x.own) ? 0.012 : 0.045)) return;
+    const tint = active(m) ? AMBER : TEAL, best = first, n = ends[best]!.n, twin = ends.findIndex((e) => e.n !== n && e.n.split('.')[0] === n.split('.')[0]); for (const k of [best, twin]) {
+      if (k < 0 || far[k]!.d < top * 0.8) continue; const l = all[k]!.slice(0, far[k]!.at + 1); const line: THREE.Vector3[] = []; for (const p of l) if (!line.length || line[line.length - 1]!.distanceTo(p) > 0.008) line.push(p.clone()); const end = l[l.length - 1]!; if (line.length > 1 && line[line.length - 1]!.distanceTo(end) < 0.006) line[line.length - 1]!.copy(end); if (line.length < 2) line.splice(0, line.length, l[0]!.clone(), end.clone()); if (top < 0.12) { const d = line[line.length - 1]!.clone().sub(line[line.length - 2]!).normalize(); line.push(line[line.length - 1]!.clone().addScaledVector(d, 0.12 - top)); }
+      const r = Math.min(0.011, 0.0062 + top * 0.012) * Math.max(1, Math.min(2, m.view.d / 1.7)), g = ribbon(line, r, false, tint), back = ribbon([...line].reverse(), r, false, tint); this.group.add(g, back); this.arcs.push({ g, back, top: far[k]!.at / N }); if (k === best) this.mid = line[line.length >> 1]!.clone();
+    }
+  }
+  /** `k`: chwila ruchu. W drodze powrotnej strzałka pokazuje drogę powrotną. */
+  mid: THREE.Vector3 | null = null;
+  moves = false;
+  body(k: number, on: boolean): void { this.moves = on && this.arcs.length > 0; for (const a of this.arcs) { const out = k < a.top - 0.02; show(a.g, on && out ? 0.95 : 0); show(a.back, on && !out ? 0.95 : 0); } }
+}
+export interface Role { kind: 'nacisk' | 'jazda' | 'kolko' | 'trzyma'; path: V3[]; max: number; say: string; push: boolean }   // push: dłoń działa siłą, choć skóra się nie ugina
+/** Co robi dłoń w ruchu nagranym jako klip: naciska, jedzie, robi kółka, daje opór, prowadzi ruch czy tylko trzyma. `far`: o ile metrów jedzie razem z ciałem. */
+export function plan(m: Motion, i: number, far: number): Role {
+  const x = m.hands![i]!, N = 24, ks = Array.from({ length: N }, (_, k) => k / N), max = x.dent ? Math.max(...ks.map((k) => x.dent!(k))) : 0, words = (m.cues ?? []).map((c) => c.text).join(' '), r = (kind: Role['kind'], say: string, push = false, path: V3[] = []): Role => ({ kind, say, push, path, max });
+  const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dist = (a: V3, b: V3) => Math.sqrt(dot(sub(a, b), sub(a, b))), pinch = x.pose === 'szczypta' || x.pose === 'chwyt'; if (x.lies) return r('trzyma', 'leży na drugiej dłoni');
+  const straight = m.props?.find((p) => p.kind === 'strzala'), round = m.props?.some((p) => p.kind === 'luk');
+  if (m.id.startsWith('staw:') && (straight || round)) { if (round) return r('trzyma', 'obraca po strzałce'); const pull = m.props!.some((p) => p.kind === 'druga-osoba'), S = straight as { at: { on: V3 }; dir: V3 }, worth = (h: Help) => dot(h.push, S.dir) - dist(h.at, S.at.on) * 2, best = m.hands!.every((h) => worth(h) <= worth(x)); return r('trzyma', pull ? 'trzyma, ciągnie pas' : best ? 'przesuwa po strzałce' : 'trzyma nieruchomo'); }
+  if (x.slide) {
+    const on = ks.filter((k) => (!x.dent || x.dent(k) > max * 0.55) && (!x.show || x.show(k) > 0.5)), p = (on.length > 2 ? on : ks).map((k) => x.slide!(k)), a = p[0]!, wide = Math.max(...p.map((q) => dist(q, a))), end = p.find((q) => dist(q, a) > wide * 0.97) ?? a, last = p[p.length - 1]!, along = wide > 0.002 ? dot(sub(end, a), x.push) / wide / Math.sqrt(dot(x.push, x.push)) : 0;
+    const axis = sub(end, a), bow = wide > 0.002 ? Math.max(...p.map((q) => { const v = sub(q, a), t = dot(v, axis) / dot(axis, axis); return dist(v, [axis[0] * t, axis[1] * t, axis[2] * t]); })) : 0; if (wide > 0.004 && wide < 0.08 && bow > wide * 0.25) return r('kolko', 'robi małe kółka'); if (Math.abs(along) > 0.85) return along > 0 && wide > 0.03 ? r('trzyma', 'połóż dokładnie tutaj', true) : pinch ? r('trzyma', 'ściska i unosi') : r('nacisk', 'ściska kość', true);
+    const b = x.dent ? last : end; if (wide > 0.012) return r('jazda', 'jedzie po strzałce', false, [0, 0.25, 0.5, 0.75, 1].map((t): V3 => [0, 1, 2].map((e) => x.at[e]! + a[e]! + (b[e]! - a[e]!) * t) as V3)); if (pinch) return r('trzyma', 'ściska z obu stron');
+  }
+  if (max > 0.001) return i && m.hands![0]!.pose === 'kciuk' && x.pose === 'kciuk' ? r('nacisk', 'dociska z góry') : r('nacisk', 'naciska w głąb'); if (/opór|zatrzymujesz/.test(words)) return i ? r('trzyma', 'trzyma nieruchomo') : r('trzyma', 'daje opór', true); if (!i && /[Nn]aciskaj|lekko naciskasz|Dociśnij|Naciśnij/.test(words)) return r('trzyma', 'naciska po strzałce', true);
+  if (x.pose === 'grzbiet') return r('trzyma', 'sprawdza ciepło'); if (x.pose === 'kciuk' || x.pose === 'palec') return r('trzyma', 'leży w tym miejscu', true); if (pinch) return r('trzyma', 'ściska z obu stron'); if (x.own) return r('trzyma', 'leży spokojnie'); return far > 0.05 && !/Osoba/.test(words) && !m.id.startsWith('staw:') ? r('trzyma', 'prowadzi ruch po strzałce') : r('trzyma', 'trzyma nieruchomo');
+}
+/** Czy w tym klipie rusza się sama osoba, a pomagający tylko trzyma albo daje opór. */
+export const active = (m: Motion): boolean => !!m.hands?.some((x) => !x.own) && (m.id.startsWith('staw:') || (m.cues ?? []).some((c) => /Osoba/.test(c.text)));

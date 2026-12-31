@@ -1,3 +1,4 @@
+import { ribbon } from './znaki';
 import * as THREE from 'three';
 import type { Anchor, Prop } from '../motion/types';
 import type { V3 } from '../motion/math';
@@ -76,8 +77,8 @@ export class Props {
     }
     else if (p.kind === 'hantel') { const o = new THREE.Group(), m = mat('#3b4744', 0.45); const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.16, 16), m); o.add(bar); for (const y of [-0.075, 0.075]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.045, 24), m); h.position.y = y; h.castShadow = true; o.add(h); } g.add(o); const a = new THREE.Vector3(...p.at.on); this.live.push((c) => { const q = c(a), t = c(a.clone().add(new THREE.Vector3(0.05, 0, 0))); o.position.copy(q); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), t.sub(q).normalize()); }); }
     else if (p.kind === 'luk') {
-      const o = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#0d8f83', depthTest: false, transparent: true }), end = (p.deg * Math.PI) / 180, pt = (a: number) => new THREE.Vector3(Math.cos(a) * p.r, 0, Math.sin(a) * p.r); class Arc extends THREE.Curve<THREE.Vector3> { override getPoint(t: number) { return pt(end * t); } }
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(new Arc(), 28, 0.0055, 10), m), tip = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.034, 18), m); const dir = pt(end + 0.02 * Math.sign(end)).sub(pt(end)).normalize(); tip.position.copy(pt(end)).addScaledVector(dir, 0.012); tip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); tube.renderOrder = tip.renderOrder = 8; o.add(tube, tip); g.add(o);
+      const o = new THREE.Group(), end = (p.deg * Math.PI) / 180, pt = (a: number) => new THREE.Vector3(Math.cos(a) * p.r, 0, Math.sin(a) * p.r);
+      o.add(ribbon(Array.from({ length: 24 }, (_, q) => pt((end * q) / 23)), Math.max(0.0062, Math.min(0.012, p.r * 0.019)))); g.add(o);
       const P = p; if (!isAnchor(P.at)) { const x = new THREE.Vector3(...P.from).normalize(), y = new THREE.Vector3(...P.axis).normalize(); o.position.set(...P.at); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))); return; } const on = P.at.on; this.live.push((c) => { const a = new THREE.Vector3(...on), s = c(a.clone()), y = c(a.clone().add(new THREE.Vector3(...P.axis).normalize())).sub(s).normalize(), x0 = c(a.clone().add(new THREE.Vector3(...P.from).normalize())).sub(s), x = x0.addScaledVector(y, -x0.dot(y)).normalize(); o.position.copy(s); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))); });
     }
     else if (p.kind === 'strzala') { const o = arrow(); g.add(o); const a0 = new THREE.Vector3(...p.at.on), b0 = a0.clone().add(new THREE.Vector3(...p.dir)); this.live.push((c) => { const a = c(a0.clone()), d = c(b0.clone()).sub(a).normalize(); o.position.copy(a); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); }); }
@@ -92,4 +93,4 @@ export class Props {
 }
 
 /** Strzałka widoczna także przez skórę: pokazuje, w którą stronę idzie kość. */
-function arrow(): THREE.Group { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#0d8f83', depthTest: false, transparent: true }); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.07, 12), m), h = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.034, 18), m); s.position.y = 0.035; h.position.y = 0.085; s.renderOrder = h.renderOrder = 8; g.add(s, h); return g; }
+const arrow = (): THREE.Group => ribbon([0, 0.055, 0.11].map((y) => new THREE.Vector3(0, y, 0)), 0.0068);

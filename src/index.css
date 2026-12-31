@@ -68,6 +68,10 @@
   .mini > :nth-child(1) { position: absolute; left: 4px; top: 2px; width: 42px; height: 92px; background-size: 42px 92px; }
   .mini > :nth-child(2) { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-stop); border: 1.5px solid #fff; }
   .mini > :nth-child(3) { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 0.8rem; line-height: 1.15rem; font-weight: 600; color: var(--color-mute); }
+  .pin-do { display: block; font-weight: 500; font-size: 0.85rem; color: var(--color-mute); }
+  .peek { position: absolute; left: 0; top: 0; width: 104px; height: 124px; border-radius: 12px; border: 1.5px solid var(--color-main); background: rgb(251 252 250 / 0.95); overflow: hidden; pointer-events: auto; cursor: pointer; }
+  .peek > canvas { display: block; width: 104px; height: 101px; object-fit: cover; }
+  .peek > div { text-align: center; font-size: 0.85rem; line-height: 1.3rem; font-weight: 600; color: var(--color-ink); }
   .pin-stop { border-color: var(--color-stop); color: var(--color-stop); }
   .pin-ok { border-color: var(--color-ok); }
 }

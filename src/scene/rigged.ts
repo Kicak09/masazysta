@@ -20,8 +20,9 @@ export class Rigged {
   }
   private chunkOf(k: string): Chunk { const b = this.body; return k === 'skin' ? b.skin : k === 'muscle' ? b.muscle : k === 'bone' ? b.bone : b.vessel; }
   private rigid(id: string, side: string): number | null { const r = RIGID[id]; if (!r) return null; return J[(['.R', '.L'].includes(side) && !['miednica', 'glowa', 'klatka'].includes(r) ? r + side : r) as JointId]; }
+  last: Pose | null = null;
   set(pose: Pose | null): void {
-    const on = !!pose; if (pose) { this.now = solve(pose); matrices(this.now, this.u.uB.value); for (const { mesh, chunk } of this.meshes) if (mesh.visible) this.weigh(mesh, chunk); } else this.now = null;
+    this.last = pose; const on = !!pose; if (pose) { this.now = solve(pose); matrices(this.now, this.u.uB.value); for (const { mesh, chunk } of this.meshes) if (mesh.visible) this.weigh(mesh, chunk); } else this.now = null;
     for (const { mesh, chunk } of this.meshes) { if (chunk.patch) mesh.geometry.setDrawRange(0, chunk.idx.length + chunk.patch.length); const m = mesh.material as THREE.MeshStandardMaterial, want = on && !!mesh.geometry.getAttribute('aJ'); if (!!m.defines?.RIG !== want && (want || m.defines?.RIG)) { m.defines ??= {}; if (want) m.defines.RIG = '1'; else delete m.defines.RIG; m.needsUpdate = true; } if (want) mesh.customDepthMaterial = this.depth; else delete (mesh as { customDepthMaterial?: THREE.Material }).customDepthMaterial; }
     this.on = on;
   }
@@ -29,6 +30,13 @@ export class Rigged {
   skin(): Float32Array {
     const { mesh, chunk } = this.meshes[0]!; if (!this.now) return chunk.pos; this.weigh(mesh, chunk); const J = mesh.geometry.getAttribute('aJ').array, W = mesh.geometry.getAttribute('aW').array, m = this.u.uB.value, p = chunk.pos, o = new Float32Array(p.length);
     for (let i = 0; i < p.length / 3; i++) { const x = p[i * 3]!, y = p[i * 3 + 1]!, z = p[i * 3 + 2]!; for (let e = 0; e < 4; e++) { const w = W[i * 4 + e]! / 255; if (!w) continue; const k = J[i * 4 + e]! * 12; for (let r = 0; r < 3; r++) o[i * 3 + r] = o[i * 3 + r]! + w * (m[k + r * 4]! * x + m[k + r * 4 + 1]! * y + m[k + r * 4 + 2]! * z + m[k + r * 4 + 3]!); } } return o;
+  }
+  /** Skóra i jej normalne po ułożeniu. `off`: wierzchołki tej ręki się pomija. */
+  private shells: { on: Solved | null; pos: Float32Array; nor: Float32Array } | null = null; private limb: Partial<Record<'R' | 'L', Uint8Array>> = {};
+  shell(off?: 'R' | 'L', rest = false): { pos: Float32Array; nor: Float32Array; skip?: (i: number) => boolean } {
+    const { mesh, chunk } = this.meshes[0]!, n = chunk.pos.length / 3; let s = this.shells; if (rest || !this.now) s = { on: null, pos: chunk.pos, nor: chunk.nor }; else if (!s || s.on !== this.now) {
+      this.weigh(mesh, chunk); const J = mesh.geometry.getAttribute('aJ').array, W = mesh.geometry.getAttribute('aW').array, m = this.u.uB.value, q = chunk.nor, o = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let e = 0; e < 4; e++) { const w = W[i * 4 + e]! / 255; if (!w) continue; const k = J[i * 4 + e]! * 12; for (let r = 0; r < 3; r++) o[i * 3 + r] = o[i * 3 + r]! + w * (m[k + r * 4]! * q[i * 3]! + m[k + r * 4 + 1]! * q[i * 3 + 1]! + m[k + r * 4 + 2]! * q[i * 3 + 2]!); } s = { on: this.now, pos: this.skin(), nor: o }; this.shells = s; }
+    if (!off) return s; const l = (this.limb[off] ??= (() => { const a = new Uint8Array(n), side = off === 'R' ? -1 : 1, f = this.f; for (let i = 0; i < n; i++) { const x = chunk.pos[i * 3]!; if (x * side < 0.1) continue; influence(x, chunk.pos[i * 3 + 1]!, chunk.pos[i * 3 + 2]!, f, chunk.arm ? chunk.arm[i] : -1); let w = 0; for (const j of ['ramie', 'ramie-pol', 'przedramie', 'lokiec-pol', 'dlon', 'palce']) w += f[J[`${j}.${off}` as JointId]]!; a[i] = w > 0.5 ? 1 : 0; } return a; })()); return { ...s, skip: (i) => l[i] === 1 };
   }
   /** Punkt na ciele (ze stania) po ułożeniu. `part`: punkt należy do tej kości, więc jedzie z nią, a nie ze skórą nad nią. */
   carry(v: THREE.Vector3, part?: string): THREE.Vector3 {

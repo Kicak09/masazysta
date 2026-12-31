@@ -14,7 +14,7 @@ const axes = (s: Stance) => { const f = s.face.clone().normalize(), side = UP.cl
 const shoulder = (s: Stance, hand: 'R' | 'L') => { const { side, up } = axes(s); return s.hips.clone().addScaledVector(up, 0.45).addScaledVector(side, hand === 'R' ? -0.185 : 0.185); };
 
 /** Szuka miejsca, z którego oba łokcie wypadają na długość ramienia od barków, bez skręcania się i bez wchodzenia na stół. */
-export function stance(arms: Reach[], place: Place, floor: number): Stance {
+export function stance(arms: Reach[], place: Place, floor: number, body: [THREE.Vector3, number][] = []): Stance {
   const e = arms.reduce((s, a) => s.add(a.elbow), V()).divideScalar(arms.length), w = arms.reduce((s, a) => s.add(a.wrist), V()).divideScalar(arms.length); let best: Stance | null = null, low = 1e9;
   const box = place === 'glowa' ? { x: 0.37, z0: -1.04, z1: 0.93 } : place === 'stol' ? { x: 0.37, z0: -0.99, z1: 0.93 } : place === 'mata' ? { x: 0.3, z0: -0.95, z1: 0.95 } : { x: 0.52, z0: -0.42, z1: 0.82 }; const kinds: [Legs, number[]][] = place === 'mata' ? [['kleczy', [0.3, 0.4, 0.5]]] : place === 'glowa' ? [['siedzi', [0.5, 0.58]]] : [['stoi', [0.74, 0.82, 0.9]], ['siedzi', [0.5, 0.58]]];
   const ring: { at: (t: number, o: number) => THREE.Vector3; f: THREE.Vector3; c: number }[] = [1, -1].map((s) => ({ at: (t: number, o: number) => V(s * (box.x + o), 0, t), f: V(-s, 0, 0), c: e.z })); ring.push({ at: (t, o) => V(t, 0, box.z0 - o), f: V(0, 0, 1), c: e.x }, { at: (t, o) => V(t, 0, box.z1 + o), f: V(0, 0, -1), c: e.x });
@@ -23,6 +23,7 @@ export function stance(arms: Reach[], place: Place, floor: number): Stance {
     const s: Stance = { hips: r.at(r.c + t, legs === 'siedzi' ? o + 0.12 : o).setY(floor + h), face: r.f.clone().applyAxisAngle(UP, yaw * RAD), lean, legs }, { f } = axes(s); let c = (lean / 48) ** 2 * (legs === 'siedzi' ? 1.6 : 0.5) + (yaw / 35) ** 2 * 0.12 + (hs.at(-1)! - h) ** 2 * 4 + (legs === 'siedzi' ? 0.3 : 0);
     for (const a of arms) { const b = shoulder(s, a.side), d = a.elbow.clone().sub(b), l = d.length(); c += (l - ARM) ** 2 * 45 + Math.max(0, a.elbow.y - b.y + 0.05) ** 2 * 30 + Math.max(0, -d.dot(f) - 0.04) ** 2 * 30; }
     const look = w.clone().sub(s.hips).setY(0).normalize().dot(f); c += (1 - look) * 0.8; const chest = s.hips.clone().addScaledVector(axes(s).up, 0.33); if (Math.abs(chest.x) < box.x - 0.05 && chest.z > box.z0 && chest.z < box.z1 && chest.y < floor + (place === 'mata' ? 0.45 : 1.02)) c += 2;
+    if (c < low && body.length) { const { up } = axes(s); for (const [h, r] of [[0.7, 0.12], [0.55, 0.09], [0.36, 0.17], [0.16, 0.14], [0, 0.15]] as const) { const p = s.hips.clone().addScaledVector(up, h); for (const [q, w] of body) c += Math.max(0, r + w + 0.02 - p.distanceTo(q)) ** 2 * 160; } }
     if (c < low) { low = c; best = s; }
   }
   return best!;
@@ -43,6 +44,8 @@ export class Person {
   private tube(on: THREE.Object3D, r0: number, r1: number) { const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1, 20), this.mat); c.castShadow = c.receiveShadow = true; on.add(c); return c; }
   private ball(on: THREE.Object3D, at: THREE.Vector3, r: number, s?: [number, number, number]) { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), this.mat); c.castShadow = c.receiveShadow = true; c.position.copy(at); if (s) c.scale.set(...s); on.add(c); return c; }
   private put(o: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) { const d = b.clone().sub(a), l = d.length() || 1e-4; o.position.copy(a).addScaledVector(d, 0.5); o.scale.y = l; o.quaternion.setFromUnitVectors(UP, d.divideScalar(l)); }
+  /** Środek głowy sylwetki. */
+  head(): THREE.Vector3 { this.group.updateMatrixWorld(true); return this.trunk.localToWorld(V(0, 0.72, 0.015)); }
   stand(s: Stance | null, floor: number): void {
     this.pose = s; this.legs.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); this.legs.clear(); if (!s) { this.group.visible = false; return; }
     const { f, side, up } = axes(s); this.trunk.position.copy(s.hips); this.trunk.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, side.clone().cross(up)));

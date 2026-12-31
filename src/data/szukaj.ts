@@ -15,7 +15,7 @@ const ENDS = ['iego', 'owej', 'owym', 'ami', 'ach', 'ego', 'emu', 'owy', 'owa', 
 export const stem = (w: string): string => { if (w.length < 5) return w; const e = ENDS.find((x) => w.endsWith(x) && w.length - x.length >= 4); return e ? w.slice(0, -e.length) : w; };
 /** Potoczne słowa i odmiany, których nie ma w nazwach. */
 const SAME: Record<string, string> = {
-  glowy: 'glowa', migrena: 'glowa', kregi: 'kregoslup', kregow: 'kregoslup', krzyza: 'ledzwie', krzyz: 'ledzwie', krzyzu: 'ledzwie', plecow: 'plecy', szyi: 'szyja', szyje: 'szyja', barku: 'bark', barki: 'bark', reki: 'reka', rece: 'reka', dloni: 'dlon', lokcia: 'lokiec', lokcie: 'lokiec', nogi: 'noga', stop: 'stopa', piety: 'pieta', posladek: 'posladek', posladka: 'posladek', dupa: 'posladek', tylek: 'posladek', biodra: 'biodro', bioder: 'biodro', kolana: 'kolano', kolan: 'kolano', kostki: 'kostka', kostek: 'kostka', lydki: 'lydka', uda: 'udo', ud: 'udo', szczeka: 'zuchwa', szczeki: 'zuchwa', peroneus: 'fibularis', czworoglowy: 'uda', rotatory: 'stozek', shin: 'golen', piszczele: 'golen',
+  kolce: 'kolec', kolcow: 'kolec', guzy: 'guz', guzki: 'guzek', wyrostki: 'wyrostek', kretarze: 'kretarz', lopatki: 'lopatka', glowy: 'glowa', migrena: 'glowa', kregi: 'kregoslup', kregow: 'kregoslup', krzyza: 'ledzwie', krzyz: 'ledzwie', krzyzu: 'ledzwie', plecow: 'plecy', szyi: 'szyja', szyje: 'szyja', barku: 'bark', barki: 'bark', reki: 'reka', rece: 'reka', dloni: 'dlon', lokcia: 'lokiec', lokcie: 'lokiec', nogi: 'noga', stop: 'stopa', piety: 'pieta', posladek: 'posladek', posladka: 'posladek', dupa: 'posladek', tylek: 'posladek', biodra: 'biodro', bioder: 'biodro', kolana: 'kolano', kolan: 'kolano', kostki: 'kostka', kostek: 'kostka', lydki: 'lydka', uda: 'udo', ud: 'udo', szczeka: 'zuchwa', szczeki: 'zuchwa', peroneus: 'fibularis', czworoglowy: 'uda', rotatory: 'stozek', shin: 'golen', piszczele: 'golen',
 };
 const words = (...t: (string | undefined)[]) => plain(t.filter(Boolean).join(' ')).split(' ').filter((w) => w.length > 1);
 const PLACE_SAY: Record<string, string> = {
@@ -33,6 +33,7 @@ function index(): Entry[] {
     ...MUSCLES.map((m) => e('miesien', m.id, m.pl, m.lat, `/punkt/${m.points[0]!.id}/R/gabinet`, MUSCLE_SAY[m.id], m.points.map((p) => p.name).join(' '))),
     ...BONES.map((b) => e('kosc', b.id, b.name, [b.pro, b.lat].filter(Boolean).join(', '), `/kosci/${b.id}`, ...(b.say ?? []))),
     e('kosc', 'kregi', 'Policz kręgi', 'Od czaszki do krzyża', '/kosci/kregi', 'kregoslup kolec c7 c6 th1 l5 l3 liczenie'),
+    e('boli', 'pilne', 'Kiedy 112, kiedy lekarz', 'Objawy, przy których się nie masuje', '/pilne', 'sor pogotowie alarm zakrzep zawal udar lekarz szpital pilne nagly'),
     ...EXERCISES.map((x) => e('cwiczenie', x.id, x.name, 'Ćwiczenie pokazane w ruchu', `/cwiczenia/${x.id}`)),
     ...JOINTS.map((j) => e('staw', j.id, j.name, 'Ruch w stawie bez bólu', `/stawy/${j.id}`, 'mulligan pas')),
   ]);

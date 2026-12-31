@@ -35,8 +35,8 @@ export function useInsets(sheet: RefObject<HTMLElement | null>, top = 64): void 
   const { stage } = useStage();
   useEffect(() => {
     const el = sheet.current; if (!stage || !el) return;
-    const f = () => { const r = el.getBoundingClientRect(), c = stage.canvas.getBoundingClientRect(), side = getComputedStyle(el).getPropertyValue('--side').trim() === '1'; stage.setInsets(side ? { right: c.right - r.left, bottom: 0, top } : { right: 0, bottom: Math.max(0, Math.min(c.bottom - r.top, c.height * 0.76)), top }); };
-    const o = new ResizeObserver(f); o.observe(el); window.addEventListener('resize', f); f(); return () => { o.disconnect(); window.removeEventListener('resize', f); };
+    const f = () => { const r = el.getBoundingClientRect(), c = stage.canvas.getBoundingClientRect(), side = getComputedStyle(el).getPropertyValue('--side').trim() === '1'; const bar = Math.max(top, ...[...document.querySelectorAll('.stage-tools')].map((x) => x.getBoundingClientRect().bottom - c.top)); stage.setInsets(side ? { right: c.right - r.left, bottom: 0, top, bar } : { right: 0, bottom: Math.max(0, Math.min(c.bottom - r.top, c.height * 0.76)), top, bar }); };
+    const o = new ResizeObserver(f); o.observe(el); document.querySelectorAll('.stage-tools').forEach((x) => o.observe(x)); window.addEventListener('resize', f); f(); return () => { o.disconnect(); window.removeEventListener('resize', f); };
   }, [stage, sheet, top]);
 }
 /** Ekran nie gaśnie, gdy masz zajęte ręce. */

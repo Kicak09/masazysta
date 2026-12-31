@@ -3,7 +3,7 @@ export type Ev = 'A' | 'B' | 'C' | 'D';
 export type Side = 'L' | 'R';
 export type Pose = 'plecy' | 'brzuch';                       // leży na plecach / na brzuchu
 /** Chwyty, które umie pokazać scena. */
-export type Grip = 'kciuk' | 'kciuki' | 'opuszki' | 'szczypta' | 'dlon' | 'nasada' | 'piesc' | 'przedramie' | 'lokiec' | 'kolyska';
+export type Grip = 'kciuk' | 'kciuki' | 'opuszki' | 'szczypta' | 'dlon' | 'nasada' | 'piesc' | 'przedramie' | 'lokiec' | 'kolyska' | 'oburacz';
 /** Jak pracuje dłoń na mięśniu: nacisk w miejscu, wolne przesuwanie wzdłuż włókien, przecieranie w poprzek, trzymanie bez nacisku, ugniatanie. */
 export type Motion = 'ucisk' | 'wzdluz' | 'w-poprzek' | 'trzymanie' | 'ugniatanie';
 /** teraz = 112, dzis = SOR lub nocna pomoc, tydzien = lekarz/fizjo w tym tygodniu, sam = można pracować samodzielnie. */
@@ -79,7 +79,7 @@ export interface Condition {
 /** Pytanie bezpieczeństwa. Odpowiedź „tak” zamyka pracę rękami. */
 export interface Gate { id: string; q: string; groups: Group[] | 'all'; places?: string[]; sports?: Sport[]; urgency: Exclude<Urgency, 'sam'>; title: string; what: string }
 
-export interface EmotionStep { t: string; place: string; grip: Grip; motion: Motion; pose: Pose; sec: number }
+export interface EmotionStep { t: string; place: string; grip: Grip; motion: Motion; pose: Pose; sec: number; clip?: string }
 export interface Emotion {
   id: string; name: string; short: string;
   felt: string[]; feltText: string;                          // tu ludzie to czują (id miejsc)

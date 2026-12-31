@@ -17,7 +17,7 @@ const D = Math.PI / 180, SVG = 'http://www.w3.org/2000/svg';
 const smooth = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 export type BodyPose = Pose | 'stoi';
 export type Tone = 'info' | 'stop' | 'ok';
-export interface Insets { bottom: number; right: number; top: number }
+export interface Insets { bottom: number; right: number; top: number; bar?: number }   // bar: dolny brzeg przycisków, pod nim zaczynają się podpisy
 export interface Mark { at: THREE.Vector3; r: number; color: string; a: number; style?: 0 | 1 | 2 | 3 }
 export interface Label { at: THREE.Vector3; text: string; tone?: Tone }
 export interface Work { point: string; side: Side; grip: Grip; motion: Motion; from?: [number, number, number] | undefined; to?: [number, number, number] | undefined; two?: boolean | undefined }   // from, to: droga dłoni w mm atlasu (strona prawa); two: dwie dłonie na zmianę
@@ -171,9 +171,10 @@ export class Stage {
       const path = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map((k) => { if (!len || !k) return p.s.clone(); const o = p.s.clone().addScaledVector(axis, k * len).addScaledVector(p.d, -0.06), h = through(this.body, o, p.d, ['skin'], 0.12)[0]; return h ? h.at : p.s.clone().addScaledVector(axis, k * len); });
       return { path, d: p.d, amp, r: def.r };
     };
-    if (w.from && w.to) { const m = w.side === 'L' ? -1 : 1, a = toScene([w.from[0] * m, w.from[1], w.from[2]]), b = toScene([w.to[0] * m, w.to[1], w.to[2]]), p = this.point(w.point, w.side); const n = new THREE.Vector3(), path = Array.from({ length: 13 }, (_, i) => { const s = nearestSkin(this.body, a.clone().lerp(b, i / 12)); n.add(s.n); return s.at; }); this.contacts = [{ path, d: n.normalize().negate(), amp: Math.min(p.g * 0.7, 0.012) + 0.002, r: POSES[w.grip === 'kciuki' ? 'kciuk' : w.grip === 'kolyska' ? 'opuszki' : w.grip].r }]; return; }
-    if (w.two) { const c = one(w.side, POSES[w.grip === 'kciuki' ? 'kciuk' : w.grip === 'kolyska' ? 'opuszki' : w.grip]), p = this.point(w.point, w.side), f = this.fibre(p.m, p.q, p.d); this.contacts = [1, -1].map((g) => ({ ...c, path: c.path.map((x) => nearestSkin(this.body, x.clone().addScaledVector(f, 0.058 * g)).at) })); return; }
-    if (w.grip === 'kolyska') this.contacts = [one('R', POSES.opuszki), one('L', POSES.opuszki)]; else this.contacts = [one(w.side, POSES[w.grip === 'kciuki' ? 'kciuk' : w.grip])];
+    if (w.from && w.to) { const m = w.side === 'L' ? -1 : 1, a = toScene([w.from[0] * m, w.from[1], w.from[2]]), b = toScene([w.to[0] * m, w.to[1], w.to[2]]), p = this.point(w.point, w.side); const n = new THREE.Vector3(), path = Array.from({ length: 13 }, (_, i) => { const s = nearestSkin(this.body, a.clone().lerp(b, i / 12)); n.add(s.n); return s.at; }); this.contacts = [{ path, d: n.normalize().negate(), amp: Math.min(p.g * 0.7, 0.012) + 0.002, r: poseOf(w.grip).r }]; return; }
+    if (w.two) { const c = one(w.side, poseOf(w.grip)), p = this.point(w.point, w.side), f = this.fibre(p.m, p.q, p.d); this.contacts = [1, -1].map((g) => ({ ...c, path: c.path.map((x) => nearestSkin(this.body, x.clone().addScaledVector(f, 0.058 * g)).at) })); return; }
+    if (w.grip === 'oburacz') { const a = one(w.side, POSES.dlon), s0 = a.path[4]!; let deep = 0.03; for (let k = 0.02; k < 0.14; k += 0.004) { const q = nearestSkin(this.body, s0.clone().addScaledVector(a.d, k)); if (q.n.dot(a.d) > 0.4) { deep = k; break; } } const b = nearestSkin(this.body, s0.clone().addScaledVector(a.d, deep + 0.02)); this.contacts = [a, { ...a, path: a.path.map(() => b.at), d: a.d.clone().negate(), amp: a.amp * 0.5 }]; return; }
+    if (w.grip === 'kolyska') this.contacts = [one('R', POSES.opuszki), one('L', POSES.opuszki)]; else this.contacts = [one(w.side, poseOf(w.grip))];
   }
   /** Kierunek włókien przy punkcie, z gradientu współrzędnej u zapisanej w modelu. */
   private fibre(part: string, q: THREE.Vector3, d: THREE.Vector3): THREE.Vector3 {
@@ -193,8 +194,8 @@ export class Stage {
     this.contacts.forEach((c, i) => {
       const kk = w?.two && i ? -k : k; const x = ((kk + 1) / 2) * (c.path.length - 1), a = Math.min(c.path.length - 2, Math.floor(x)); const s = c.path[a]!.clone().lerp(c.path[a + 1]!, x - a); const amp = c.amp * this.pressNow * (w?.two ? 1 + 0.45 * Math.sin(tt * 1.5 + (i ? Math.PI : 0)) * +live : breathe) * (1 - lift);
       this.u.uC.value[i]!.set(s.x, s.y, s.z, c.r); this.u.uD.value[i]!.set(c.d.x, c.d.y, c.d.z, amp); if (!w || !this.show.hands) return;
-      const side: Side = w.grip === 'kolyska' || w.two ? (i ? 'L' : 'R') : w.side; const at = s.clone().addScaledVector(c.d, amp - 0.11 * (1 - enter) - 0.03 * lift); const from = this.reach(s, c.d, w, w.two ? w.side : side); if (w.two) from.applyAxisAngle(c.d, (i ? 1 : -1) * 24 * D); const R = side === 'R';
-      const g = w.grip === 'kciuki' ? 'kciuk' : w.grip === 'kolyska' ? 'opuszki' : w.grip; const flip = w.grip === 'przedramie' ? !R : R; const h = this.hands[flip ? 0 : 1]!; h.place(POSES[g], at, c.d, from); h.fade = enter;
+      const side: Side = w.grip === 'kolyska' || w.grip === 'oburacz' || w.two ? (i ? 'L' : 'R') : w.side; const at = s.clone().addScaledVector(c.d, amp - 0.11 * (1 - enter) - 0.03 * lift); const from = this.reach(s, c.d, w, w.two || w.grip === 'oburacz' ? w.side : side); if (w.two) from.applyAxisAngle(c.d, (i ? 1 : -1) * 24 * D); const R = side === 'R';
+      const g = w.grip === 'kciuki' ? 'kciuk' : w.grip === 'kolyska' ? 'opuszki' : w.grip === 'oburacz' ? 'dlon' : w.grip; const flip = w.grip === 'przedramie' ? !R : R; const h = this.hands[flip ? 0 : 1]!; h.place(POSES[g], at, c.d, from); h.fade = enter;
       if (w.grip === 'kciuki') { const o = this.hands[flip ? 1 : 0]!; const turned = from.clone().applyAxisAngle(c.d, (flip ? 1 : -1) * 55 * D); o.place(POSES.kciuk, at.clone().addScaledVector(c.d, -0.0165), c.d, turned); o.fade = enter; }
     });
     const pulse = this.show.ring && !this.calm; if (pulse) this.ring.scale.setScalar(1 + 0.09 * Math.sin(performance.now() / 260));
@@ -254,7 +255,7 @@ export class Stage {
     if (!this.pills.length) return; const W = this.w - this.inset.right, H = this.h - this.inset.bottom, boxes: { x: number; y: number; w: number; h: number }[] = [], v = new THREE.Vector3(); this.man.updateMatrixWorld();
     const live = this.pills.map((p) => { v.copy(this.rig.on ? this.rig.carry(p.l.at) : p.l.at).applyMatrix4(this.man.matrixWorld).project(this.cam); return { p, x: ((v.x + 1) / 2) * this.w, y: ((1 - v.y) / 2) * this.h, on: v.z < 1 }; });
     for (const { p, x, y, on } of live.sort((a, b) => a.y - b.y)) {
-      const vis = on && x > -30 && x < W + 30 && y > this.inset.top - 30 && y < H + 30; p.el.style.opacity = vis ? '1' : '0'; p.line.style.display = p.dot.style.display = vis ? '' : 'none'; if (!vis) continue; const w = p.el.offsetWidth, h = p.el.offsetHeight, right = x > W * 0.5; let bx = right ? x + 34 : x - 34 - w, by = y - h - 22; bx = Math.max(8, Math.min(W - w - 8, bx)); by = Math.max(this.inset.top + 6, Math.min(H - h - 8, by));
+      const vis = on && x > -30 && x < W + 30 && y > 0 && y < H + 30; p.el.style.opacity = vis ? '1' : '0'; p.line.style.display = p.dot.style.display = vis ? '' : 'none'; if (!vis) continue; const w = p.el.offsetWidth, h = p.el.offsetHeight, right = x > W * 0.5; let bx = right ? x + 34 : x - 34 - w, by = y - h - 22; bx = Math.max(8, Math.min(W - w - 8, bx)); by = Math.max((this.inset.bar ?? this.inset.top) + 6, Math.min(H - h - 8, by));
       for (let n = 0; n < 12; n++) { const c = boxes.find((b) => bx < b.x + b.w + 6 && bx + w + 6 > b.x && by < b.y + b.h + 6 && by + h + 6 > b.y); if (!c) break; by = c.y + c.h + 7; } boxes.push({ x: bx, y: by, w, h }); p.el.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;
       const ex = Math.max(bx, Math.min(bx + w, x)), ey = Math.max(by, Math.min(by + h, y)); for (const [k, n] of [['x1', x], ['y1', y], ['x2', ex], ['y2', ey]] as const) p.line.setAttribute(k, n.toFixed(1)); p.dot.setAttribute('cx', x.toFixed(1)); p.dot.setAttribute('cy', y.toFixed(1));
     }
@@ -303,6 +304,7 @@ function pin(a: Pin): THREE.Group {
   const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: a.color, toneMapped: false, depthTest: false, transparent: true }), w = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, depthTest: false, transparent: true, opacity: 0.9 }); const ball = (at: THREE.Vector3, r: number) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r * 1.35, 20, 14), w), i = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m); o.renderOrder = 6; i.renderOrder = 7; o.position.copy(at); i.position.copy(at); g.add(o, i); };
   ball(a.at, 0.0036); const v = a.q.clone().sub(a.at), l = v.length(); if (l > 0.003) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, l, 10), m); c.renderOrder = 7; c.position.copy(a.at).addScaledVector(v, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); g.add(c); ball(a.q, 0.0028); } return g;
 }
+const poseOf = (g: Grip) => POSES[g === 'kciuki' ? 'kciuk' : g === 'kolyska' ? 'opuszki' : g === 'oburacz' ? 'dlon' : g];
 function arrow(a: Arrow): THREE.Group {
   const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: a.color, toneMapped: false, depthTest: false, transparent: true }); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.065, 12), m), h = new THREE.Mesh(new THREE.ConeGeometry(0.0125, 0.028, 20), m); s.position.y = 0.0325; h.position.y = 0.078; for (const o of [s, h]) { o.renderOrder = 6; g.add(o); } g.position.copy(a.at); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.dir.clone().normalize()); return g;
 }

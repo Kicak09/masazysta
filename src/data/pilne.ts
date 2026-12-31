@@ -1,0 +1,27 @@
+/** Kiedy nie masować, tylko szukać pomocy. Te same progi, których pilnują pytania w „Co boli?”. */
+export const URGENT: { when: string; tone: 'stop' | 'warn' | 'main'; act: string; list: { t: string; d?: string }[] }[] = [
+  { when: 'Dzwoń pod 112', tone: 'stop', act: 'Teraz, nie czekaj, aż przejdzie.', list: [
+    { t: 'Ból lub ucisk w klatce', d: 'zwłaszcza z dusznością, zimnym potem, bólem ręki, żuchwy albo pleców' },
+    { t: 'Nagła duszność albo omdlenie', d: 'szczególnie gdy wcześniej spuchła jedna łydka' },
+    { t: 'Opadający kącik ust, bełkotliwa mowa, nagle słaba ręka lub noga' },
+    { t: 'Nagły, najsilniejszy w życiu ból głowy' },
+    { t: 'Po uderzeniu w głowę', d: 'utrata przytomności, wymioty, drgawki, coraz większa senność' },
+    { t: 'Uraz szyi lub pleców i drętwienie albo brak siły', d: 'nie ruszaj tej osoby' },
+    { t: 'Przegrzanie na treningu', d: 'bardzo gorące ciało i splątanie: chłodź wodą i dzwoń' } ] },
+  { when: 'Jedź na SOR jeszcze dziś', tone: 'warn', act: 'Nie masuj tego miejsca.', list: [
+    { t: 'Drętwieje krocze, trudno oddać mocz albo słabną nogi', d: 'przy bólu krzyża: od razu, także w nocy' },
+    { t: 'Jedna łydka spuchnięta, ciepła i bolesna', d: 'możliwy zakrzep' },
+    { t: 'Po urazie nie da się zrobić czterech kroków', d: 'albo kość jest krzywa, zimna, blada' },
+    { t: 'Gorący, spuchnięty staw i gorączka' },
+    { t: 'Nagły brak siły', d: 'opada stopa lub dłoń' },
+    { t: 'Trzask z tyłu kostki i nie da się stanąć na palcach', d: 'możliwe zerwane ścięgno Achillesa' },
+    { t: 'Po wysiłku mocz jak cola, a mięśnie bardzo bolą i puchną' } ] },
+  { when: 'Umów lekarza w tym tygodniu', tone: 'main', act: 'Do tego czasu nie biegaj.', list: [
+    { t: 'Boli jeden punkt na kości, coraz mocniej przy bieganiu', d: 'albo w nocy i w spoczynku: możliwe złamanie z przeciążenia' },
+    { t: 'Ból w pachwinie przy każdym kroku lub podskoku' },
+    { t: 'Ból w nocy, który nie zależy od pozycji', d: 'z chudnięciem, gorączką albo po przebytym nowotworze' },
+    { t: 'Mrowienie lub osłabienie, które nie mija od kilku dni' } ] },
+  { when: 'Umów fizjoterapeutę', tone: 'main', act: 'Możesz dalej robić to, co nie nasila bólu.', list: [
+    { t: 'Po 2–4 tygodniach lżejszego treningu i ćwiczeń nie jest lepiej' },
+    { t: 'Ból wraca za każdym razem, gdy dokładasz kilometry' } ] },
+];

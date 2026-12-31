@@ -40,10 +40,10 @@ const K: Record<string, Kind> = {
   'podeszwa-srodek-plecy': { pose: (s) => back({ biodro: { zgiecie: 3 }, kolano: 4, kostka: { grzbiet: -10, srodek: 22 * s } }), props: [MATZ] },
   'podeszwa-zewn-plecy': { pose: (s) => back({ biodro: { zgiecie: 3 }, kolano: 4, kostka: { grzbiet: -8, srodek: 6 - 20 * s } }), props: [MATZ] },
   /* na brzuchu */
-  'bark-ucho': { pose: (s) => prone(arm({ bark: { unies: 18 * s }, ramie: { zgiecie: 4, bok: 12, rot: 20 }, lokiec: 14 })), props: [MATZ] },
+  'bark-ucho': { pose: (s) => prone(arm({ bark: { unies: 18 * s } })), props: [MATZ] },
   'bark-ucho-dlon': { pose: (s) => prone(arm({ ...BEHIND(0), bark: { unies: 16 * s } })), props: [MATZ] },
-  'lopatka-tyl': { pose: (s) => prone(arm({ bark: { przod: -14 * s }, ramie: { zgiecie: 2 - 4 * s, bok: 16, rot: 20 }, lokiec: 14 })), props: [MATZ] },
-  'lopatka-dol': { pose: (s) => prone(arm({ bark: { przod: -8 * s, unies: -12 * s }, ramie: { zgiecie: 2, bok: 14, rot: 20 }, lokiec: 14 })), props: [MATZ] },
+  'lopatka-tyl': { pose: (s) => prone(arm({ bark: { przod: -16 * s } })), props: [MATZ] },
+  'lopatka-dol': { pose: (s) => prone(arm({ bark: { przod: -8 * s, unies: -12 * s } })), props: [MATZ] },
   'glowa-obrot': { pose: (s) => prone({ trunk: { glowa: [-3 * s, 0, -16 * s], szyja: [-3 * s, 0, -10 * s] } }), props: [MATZ] },
   'glowa-tyl': { pose: (s) => prone({ trunk: { glowa: [-9 * s, 0, 0], szyja: [-8 * s, 0, 0] } }), props: [MATZ] },
   'obrot-zewn': { pose: (s) => prone(arm(HANG(-90 - 24 * s))), table: true, hand: h([-0.262, 0.85, 0.085], [0.2, 0, 1], [-0.5, -0.3, -0.9]) },
@@ -95,7 +95,7 @@ const K: Record<string, Kind> = {
 export type CheckKind = keyof typeof K; export const CHECKS = Object.keys(K);
 /** Mięsień: jaki ruch go napina. Bez wpisu apka pokazuje sam mięsień (np. gdy skurczu nie da się wyczuć). */
 export const MUSCLE_CHECK: Record<string, string> = {
-  'trapezius-gora': 'bark-ucho', 'trapezius-srodek': 'lopatka-tyl', 'trapezius-dol': 'lopatka-dol', 'levator-scapulae': 'bark-ucho-dlon', suboccipitales: 'broda-siad', splenius: 'glowa-obrot', 'semispinalis-capitis': 'glowa-tyl', temporalis: 'spokoj', masseter: 'spokoj', frontalis: 'spokoj',
+  'trapezius-gora': 'bark-ucho', 'trapezius-srodek': 'lopatka-tyl', 'trapezius-dol': 'lopatka-dol', 'levator-scapulae': 'bark-ucho-dlon', suboccipitales: 'broda-siad', splenius: 'glowa-obrot', 'semispinalis-capitis': 'glowa-tyl', temporalis: 'spokoj', masseter: 'spokoj', frontalis: 'spokoj', occipitalis: 'spokoj',
   infraspinatus: 'obrot-zewn', 'teres-minor': 'obrot-zewn', 'teres-major': 'obrot-srodek', supraspinatus: 'reka-bok', rhomboidei: 'dlon-znad-plecow', latissimus: 'reka-do-boku', 'serratus-anterior': 'siegnij', 'pectoralis-major': 'do-srodka', 'pectoralis-minor': 'dlon-od-plecow', deltoideus: 'ramie-bok', 'biceps-brachii': 'lokiec-zgiecie', triceps: 'lokiec-prosto', brachioradialis: 'lokiec-kciuk',
   'extensor-carpi-radialis': 'nadgarstek-gora', 'extensor-digitorum': 'palec-gora', 'flexores-carpi': 'nadgarstek-zgiecie', 'flexores-digitorum': 'palce-zgiecie', 'pronator-teres': 'dlon-dol', thenar: 'kciuk-maly', 'adductor-pollicis': 'kciuk-kartka',
   longissimus: 'klatka-gora', iliocostalis: 'klatka-gora', multifidus: 'reka-gora', 'quadratus-lumborum': 'biodro-zebra', 'rectus-abdominis': 'glowa-gora', diaphragma: 'spokoj', iliacus: 'kolano-gora', 'gluteus-maximus': 'udo-gora', 'gluteus-medius': 'noga-bok', 'gluteus-minimus': 'noga-skret', piriformis: 'stopa-w-dlon', tfl: 'noga-gora-srodek',

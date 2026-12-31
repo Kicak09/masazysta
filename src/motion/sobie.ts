@@ -29,6 +29,7 @@ const BASE: Record<Base, { pose(s: number): Pose; props: Prop[] }> = {
 };
 const EXTRA: Record<string, () => Motion> = {
   recznik: () => clip('sobie:recznik', tempo([1, 4, 'Wdech nosem, głowa ciężka'], [0, 6, 'Długi wydech: kark opada na ręcznik'], [0, 1, 'Nie kręć głową']), (s) => supine({ trunk: { klatka: [-1.2 * s, 0, 0], glowa: [-3, 0, 0], szyja: [1, 0, 0] } }), { props: [MATZ, { kind: 'walek', at: [0, SOLE + 0.048, -0.63], r: 0.034, len: 0.34 }], views: names(['Z boku', near(-84, 8, 1.35, [0, 0.12, -0.6])], ['Cała postać', shot(-62, 20, 3.3, [0, 0.3, -0.1])]) }),
+  piesc: () => ({ ...clip('sobie:piesc', tempo([1, 4, 'Wdech: osoba zaciska pięść, na pół siły'], [0, 5, 'Wydech: puszcza, a Ty tylko otaczasz'], [0, 2.5, 'Poczekaj dwa oddechy']), (s) => supine({ arms: { R: { ramie: { zgiecie: 6, bok: 20 }, lokiec: 26, dlon: { skret: -30 }, palce: 18 + 66 * s } } }), { props: [MATZ], views: names(['Z bliska', near(-96, 30, 1.05, [-0.4, 0.2, 0.02])], ['Cała postać', shot(-76, 24, 3.2, [0, 0.3, -0.1])]) }), hands: [{ pose: 'dlon', at: [-0.285, 0.75, 0.09], push: [1, 0, 0], from: [0.05, 0.4, 1], hand: 'R' }] }),
   przechyl: () => clip('sobie:przechyl', tempo([1, 3.5, 'Powoli pochyl głowę w drugą stronę'], [1, 9, 'Trzy spokojne oddechy'], [0, 3, 'Wróć'], [0, 1.2, 'Bark zostaje nisko']), (s) => sit({ trunk: { szyja: [0, -15 * s, 0], glowa: [0, -13 * s, 0] } }), { props: [CHAIR], views: names(['Z przodu', near(-6, 6, 1.6, [0, 1.06, 0])], ['Cała postać', shot(-24, 8, 3, [0, 0.8, 0])]) }),
   'obroty-dloni': () => clip('sobie:obroty-dloni', tempo([1, 3, 'Obróć dłoń do góry'], [1, 0.8, 'Łokieć zostaje przy boku'], [-1, 5, 'Teraz w dół'], [-1, 0.8, 'Łokieć zostaje przy boku'], [0, 2.4, 'Wróć']), (s) => sit({ arms: { R: { ramie: { zgiecie: 4, bok: 6 }, lokiec: 88, dlon: { skret: -4 - 70 * s }, palce: 14 } } }), { props: [CHAIR], views: names(['Z bliska', near(-34, 20, 1.3, [-0.22, 0.86, 0.18])], ['Cała postać', shot(-30, 8, 3, [0, 0.8, 0])]) }),
 };
@@ -54,6 +55,7 @@ function hand(id: string, at: V3, d: V3, w: Extract<Way, { reka: Base }>): Motio
 }
 const made = new Map<string, Motion | null>();
 /** `id`: mięsień, `p`: punkt na modelu (strona prawa, metry). Brak ruchu oznacza, że tego miejsca się na sobie nie uciska. */
+export const extraClip = (id: string): Motion | null => { if (!made.has(id)) made.set(id, EXTRA[id]?.() ?? null); return made.get(id)!; };
 export function selfMotion(id: string, p: { s: V3; d: V3 }, side: 'R' | 'L' = 'R'): Motion | null {
   const key = `${id}|${p.s.map((x) => x.toFixed(2)).join()}`; if (!made.has(key)) { const w = SELF_WAY[id]; made.set(key, !w ? null : 'clip' in w ? selfClip(w.clip) ?? EXTRA[w.clip]?.() ?? null : 'move' in w ? clipOf(w.move) : 'sciana' in w ? wall(id, p.s, p.d, !!w.up, w.turn) : hand(id, p.s, p.d, w)); }
   const m = made.get(key)!; return m && side === 'L' ? mirror(m) : m;

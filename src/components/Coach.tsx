@@ -3,7 +3,7 @@ import type { Exercise } from '../data/exercises';
 import type { Motion } from '../motion/types';
 import { useApp } from '../hooks/app';
 import { useAwake } from '../hooks/stage';
-import { Icon, Sound, ding, mmss, speak, wake } from './ui';
+import { Icon, Sound, ding, mmss, speak, wake, low } from './ui';
 
 export interface Drive { restart(): void; pause(on: boolean): void; scrub(k: number): void; flip(on: boolean): void; busy(on: boolean): void }
 type Phase = 'stop' | 'start' | 'seria' | 'przerwa' | 'koniec';
@@ -28,7 +28,7 @@ export function Coach({ e, move, drive, loop, next }: { e: Exercise; move: Motio
   useEffect(() => { if (on) drive.pause(hold || (ph === 'seria' && !!e.sec && e.id !== 'wahadlo')); }, [hold]); // eslint-disable-line
   useEffect(() => () => { loop.current = null; }, []); // eslint-disable-line
   if (ph === 'stop') return <div className="flex gap-2"><button type="button" className="btn btn-main min-h-14 flex-1 text-lg" onClick={begin}><Icon name="play" />Ćwicz ze mną</button><Sound /></div>;
-  if (ph === 'koniec') return <div className="space-y-2"><p className="text-center text-lg font-bold text-ok">Zrobione: {e.name.toLowerCase()}</p><div className="flex gap-2"><button type="button" className="btn btn-quiet flex-1" onClick={begin}><Icon name="replay" className="size-5" />Jeszcze raz</button>{next && <a className="btn btn-main flex-1" href={`#${next.href}`}>Dalej: {next.name.toLowerCase()}<Icon name="next" className="size-5" /></a>}</div></div>;
+  if (ph === 'koniec') return <div className="space-y-2"><p className="text-center text-lg font-bold text-ok">Zrobione: {low(e.name)}</p><div className="flex gap-2"><button type="button" className="btn btn-quiet flex-1" onClick={begin}><Icon name="replay" className="size-5" />Jeszcze raz</button>{next && <a className="btn btn-main flex-1" href={`#${next.href}`}>Dalej: {low(next.name)}<Icon name="next" className="size-5" /></a>}</div></div>;
   const big = ph === 'seria' && e.reps ? String(rep + 1) : mmss(Math.ceil(left)), side = e.each ? (half ? 'druga strona' : 'pierwsza strona') : '';
   return <div className="flex items-center gap-3" role="group" aria-label="Prowadzenie ćwiczenia">
     <button type="button" className="hud-btn min-h-14 min-w-14 shadow-none" aria-label={hold ? 'Wznów' : 'Pauza'} onClick={() => setHold(!hold)}><Icon name={hold ? 'play' : 'pause'} className="size-6" /></button>

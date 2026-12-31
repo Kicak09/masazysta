@@ -13,7 +13,7 @@ import { Pain, PainAt } from './views/Pain';
 import { PLACE } from './data/places';
 import { Guide } from './views/Guide';
 import { EmotionGuide, Emotions } from './views/Emotions';
-import { Gear, JointGuide, Joints, Journal, Methods, More, Muscles, Practice, Rules, Sources, TechniqueGuide, Techniques } from './views/More';
+import { Gear, JointGuide, Joints, Journal, Methods, More, Muscles, Practice, Rules, Sources, TechniqueGuide, Techniques, Urgent } from './views/More';
 import { Distances, FaultGuide, GoodStep, InShoes, Running, Shoes } from './views/Running';
 import { RUN_FAULTS } from './data/running';
 import { ExerciseGuide, Exercises } from './views/Exercises';
@@ -22,6 +22,7 @@ import { RoutineGuide, Routines } from './views/Routines';
 import { BoneGuide, Bones, CountSpine } from './views/Bones';
 import { BONES } from './data/atlas';
 import { EXERCISES } from './data/exercises';
+import { Oops } from './components/Oops';
 import { Update } from './components/Update';
 
 const TABS = [{ id: '', label: 'Gabinet', icon: 'body' }, { id: 'boli', label: 'Co boli?', icon: 'target' }, { id: 'emocje', label: 'Emocje', icon: 'heart' }, { id: 'po', label: 'Trening', icon: 'run' }, { id: 'wiecej', label: 'Więcej', icon: 'list' }];
@@ -31,7 +32,7 @@ const has = (l: { id: string }[], id?: string) => !!id && l.some((x) => x.id ===
 function Shell() {
   const { state, dispatch, saved } = useApp(); const [page = '', a, b, c] = useRoute(); const main = useRef<HTMLElement>(null);
   const guide = page === 'punkt' && !!a && a in POINT_MUSCLE ? <Guide key={a} point={a} side0={b === 'L' ? 'L' : ('R' as Side)} from={c} /> : page === 'emocje' && has(EMOTIONS, a) ? <EmotionGuide key={a} id={a!} /> : page === 'po' && has(ROUTINES, a) ? <RoutineGuide key={a} id={a!} /> : page === 'techniki' && has(TECHNIQUES, a) ? <TechniqueGuide key={a} id={a!} /> : page === 'stawy' && has(JOINTS, a) ? <JointGuide key={a} id={a!} from={b} /> : page === 'bieganie' && a === 'krok' ? <GoodStep /> : page === 'bieganie' && a === 'dystanse' ? <Distances /> : page === 'bieganie' && a === 'w-butach' ? <InShoes /> : page === 'bieganie' && a !== 'skok-obciazenia' && has(RUN_FAULTS, a) ? <FaultGuide key={a} id={a!} from={b} /> : page === 'cwiczenia' && has(EXERCISES, a) ? <ExerciseGuide key={a} id={a!} from={b} /> : page === 'boli' && a === 'tu' && !!b && b in PLACE ? <PainAt key={b} place={b} /> : page === 'boli' ? <Pain sub={a} /> : page === 'cwicz' ? <Practice key={a ?? 'miesnie'} what={a === 'kosci' ? 'kosci' : 'miesnie'} /> : page === 'kosci' && a === 'kregi' ? <CountSpine /> : page === 'kosci' && has(BONES, a) ? <BoneGuide key={a} id={a!} /> : null;
-  const text = guide ? null : { emocje: <Emotions />, po: <Routines />, wiecej: <More />, miesnie: <Muscles />, cwiczenia: <Exercises />, powrot: <Return from={a} />, bieganie: a === 'buty' ? <Shoes /> : a === 'skok-obciazenia' ? <FaultGuide id={a} from={b} /> : <Running />, techniki: <Techniques />, stawy: <Joints />, sprzet: <Gear />, metody: <Methods />, zasady: <Rules />, dziennik: <Journal />, zrodla: <Sources />, kosci: <Bones /> }[page] ?? null;
+  const text = guide ? null : { emocje: <Emotions />, po: <Routines />, wiecej: <More />, miesnie: <Muscles />, cwiczenia: <Exercises />, powrot: <Return from={a} />, bieganie: a === 'buty' ? <Shoes /> : a === 'skok-obciazenia' ? <FaultGuide id={a} from={b} /> : <Running />, techniki: <Techniques />, stawy: <Joints />, sprzet: <Gear />, metody: <Methods />, zasady: <Rules />, pilne: <Urgent />, dziennik: <Journal />, zrodla: <Sources />, kosci: <Bones /> }[page] ?? null;
   const is3d = !text, tab = ['', 'boli', 'emocje', 'po'].includes(page) ? page : ['bieganie', 'cwiczenia', 'powrot'].includes(page) ? 'po' : text || page === 'cwicz' || ['techniki', 'stawy', 'kosci'].includes(page) ? 'wiecej' : ''; const key = [page, a, b].join('/');
   useEffect(() => { if (!is3d) main.current?.focus({ preventScroll: true }); }, [key, is3d]);
   return (
@@ -40,7 +41,7 @@ function Shell() {
         {!guide && <nav aria-label="Główna nawigacja" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:top-0 lg:bottom-auto lg:border-t-0 lg:border-b"><div className="mx-auto flex max-w-5xl">{TABS.map((t) => <a key={t.id} href={`#/${t.id}`} aria-current={tab === t.id ? 'page' : undefined} className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[0.8rem] font-semibold lg:flex-row lg:gap-2 lg:text-base ${tab === t.id ? 'text-main' : 'text-mute'}`}><Icon name={t.icon} />{t.label}</a>)}</div></nav>}
         <main ref={main} tabIndex={-1} className={is3d ? 'outline-none' : 'px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-28 outline-none lg:pt-24 lg:pb-10'}>
           {!saved && <p role="alert" className="relative z-20 mb-4 rounded-xl border border-stop bg-panel p-3">Ta przeglądarka nie zapisuje danych, np. w trybie prywatnym. Dziennik zniknie po zamknięciu strony.</p>}
-          {guide ?? text ?? <Home />}
+          <Oops at={key}>{guide ?? text ?? <Home />}</Oops>
         </main>
       </StageProvider>
       {!state.agreed && <Welcome onOk={() => dispatch({ t: 'agree' })} />}

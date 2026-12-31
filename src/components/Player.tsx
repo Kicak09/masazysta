@@ -19,6 +19,7 @@ export interface PStep {
   d?: number; view?: View; label?: string; land?: { id: string; name: string } | undefined; hands?: { grip: Grip; motion: Motion };
   places?: string[]; timer?: { sec: number; reps?: number; hint?: string[] }; glide?: Glide; route?: Route;                  // route: droga palca po skórze
   bone?: string; check?: { kind: string; say?: [string, string] }; tags?: [string, string][]; move?: Clip;   // bone: guzek zamiast punktu; check: mały ruch z palcem na miejscu; move: osoba w ruchu (strona prawa)
+  block?: boolean;                                             // dopóki true, nie da się przejść dalej
   after?: ReactNode;                                           // pod minutnikiem: rzeczy, które czyta się przed pracą albo w przerwie
 }
 const RED = '#c2362b', TEAL = '#0f766e';
@@ -66,7 +67,7 @@ export function Player({ id, title, sub, steps, end, back, side, onSide, warn, m
         <div className="flex items-center gap-2">
           <button type="button" className="btn btn-quiet" onClick={() => step(i - 1)} disabled={i === 0} aria-label="Poprzedni krok"><Icon name="back" className="size-5" /></button>
           <div className="flex flex-1 justify-center gap-1" aria-hidden="true">{[...steps, ...(end ? [0] : [])].map((_, n) => <span key={n} className={`h-1.5 max-w-6 flex-1 rounded-full ${n === i ? 'bg-main' : n < i ? 'bg-main/45' : 'bg-line'}`} />)}</div>
-          {i < steps.length - (end ? 0 : 1) ? <button type="button" className="btn btn-main" onClick={() => step(i + 1)}>Dalej<Icon name="next" className="size-5" /></button> : <a className="btn btn-main" href={`#${(next ?? back).href}`}>{next ? next.label : 'Gotowe'}{next && <Icon name="next" className="size-5" />}</a>}
+          {i < steps.length - (end ? 0 : 1) ? <button type="button" className="btn btn-main" disabled={!!s.block} onClick={() => step(i + 1)}>Dalej<Icon name="next" className="size-5" /></button> : <a className="btn btn-main" href={`#${(next ?? back).href}`}>{next ? next.label : 'Gotowe'}{next && <Icon name="next" className="size-5" />}</a>}
         </div>}>
         <p className="text-base font-semibold text-mute">{title}{!last && steps.length > 1 && <span className="block font-normal">{`Krok ${i + 1} z ${steps.length}`}</span>}</p>
         {last ? end : (

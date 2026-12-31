@@ -10,7 +10,7 @@ import { useApp } from '../hooks/app';
 import { useAwake, useStage } from '../hooks/stage';
 import { Sheet } from '../components/Sheet';
 import { Tools } from '../components/Tools';
-import { Evidence, Fold, GRIP, Icon, Items, mmss, MOTION, Note, Page, Row, Sound, czas, ding, speak, wake } from '../components/ui';
+import { Evidence, Fold, GRIP, Icon, Items, mmss, MOTION, Note, Page, Row, Sound, czas, ding, speak, wake, low } from '../components/ui';
 
 const Card = ({ children }: { children: React.ReactNode }) => <div className="rounded-2xl bg-panel px-4">{children}</div>;
 const mins = (r: Routine) => `około ${Math.round(total(r) / 60)} min`;
@@ -56,6 +56,6 @@ export function RoutineGuide({ id }: { id: string }) {
       <div className="h-2 overflow-hidden rounded-full bg-line"><div className={`h-full ${gap ? 'bg-warn' : 'bg-main'}`} style={{ width: `${Math.min(100, ((all - left) / all) * 100)}%` }} /></div>
       {s.grip && <p className="rounded-xl bg-main/8 px-3 py-2 font-semibold text-deep">{s.two ? 'Obie dłonie na zmianę' : GRIP[s.grip]}: <span className="font-normal">{s.from ? 'jedź po zaznaczonej drodze' : MOTION[s.motion!]}</span></p>}
       <p className="text-lg">{s.t}</p>{s.warn && <Note tone="warn">{s.warn}</Note>}
-      <div className="flex items-center gap-3"><p className="flex-1 text-base text-mute">{next ? `Potem: ${next.n === t.n ? 'ta sama praca, lewa strona' : next.step.name.toLowerCase()}` : 'To ostatni krok'}</p><Sound /></div>
+      <div className="flex items-center gap-3"><p className="flex-1 text-base text-mute">{next ? `Potem: ${next.n === t.n ? 'ta sama praca, lewa strona' : low(next.step.name)}` : 'To ostatni krok'}</p><Sound /></div>
     </div></Sheet></>;
 }

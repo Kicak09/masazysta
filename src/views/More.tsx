@@ -3,6 +3,7 @@ import type { GearId, Side } from '../types';
 import { MUSCLES, MUSCLE } from '../data';
 import { GEAR, GEAR_FOR } from '../data/gear';
 import { BELT, JOINT_RULES, JOINTS } from '../data/joints';
+import { URGENT } from '../data/pilne';
 import { jointClip } from '../motion/stawy';
 import { METHOD_VERDICTS, PRESSURE_SCALE, RELEASE_SIGNS, STOP_SIGNALS, TECHNIQUES } from '../data/techniques';
 import { ZONES } from '../data/zones';
@@ -76,6 +77,9 @@ const MuscleUses = ({ id }: { id: GearId }) => { const on = Object.entries(GEAR_
 
 export const Methods = () => <Page title="Która metoda działa?" lead="Od najlepiej sprawdzonych do tych, które można pominąć." back="/wiecej"><Card>{METHOD_VERDICTS.map((m) => <Fold key={m.name} title={m.name} tag={<span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-sm font-semibold ${V[m.verdict].c}`}>{V[m.verdict].t}</span>}><p>{m.why}</p><p className="mt-2 text-base text-mute">{EV[m.ev].t}</p></Fold>)}<Row href="/stawy" title="Mobilizacja z ruchem (Mulligan)" sub="Osobny dział, z oceną każdej techniki" /></Card></Page>;
 
+export const Urgent = () => <Page title="Kiedy 112, kiedy lekarz" lead="Gdy pasuje choć jedno, masaż poczeka." back="/">
+  <a className="btn btn-stop mb-5 min-h-14 w-full text-lg" href="tel:112">Zadzwoń pod 112</a>
+  <div className="space-y-4">{URGENT.map((u) => <Note key={u.when} tone={u.tone} title={u.when}><p className="mb-2">{u.act}</p><ul className="space-y-2">{u.list.map((x) => <li key={x.t}><b>{x.t}</b>{x.d && <span>: {x.d}</span>}</li>)}</ul></Note>)}</div></Page>;
 export const Rules = () => <Page title="Zasady" back="/wiecej">
   <h2 className="mb-2 text-xl">Przerwij od razu, gdy pojawi się</h2><Card><ul className="space-y-3 py-4">{STOP_SIGNALS.map((s) => <li key={s.t}><b className="text-stop">{s.t}.</b> {s.d}</li>)}</ul></Card>
   <h2 className="mt-6 mb-2 text-xl">Ile siły</h2><Card><ul className="space-y-3 py-4">{PRESSURE_SCALE.map((p) => <li key={p.v}><b className="num">{p.v}: {p.t}.</b> {p.d}</li>)}</ul></Card>

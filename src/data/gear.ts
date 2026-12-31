@@ -265,7 +265,7 @@ export const GEAR: Gear[] = [
     ],
     buy: ['Na próbę 4–5 silikonowych w różnych rozmiarach: nie mają części do zepsucia i dobrze się suwają.', 'Z pompką i zaworkiem wygodniej ustawić słabe ssanie i zostawić w miejscu.', 'Brzeg musi być gładki i gruby. Jeden zestaw na jedną osobę, chyba że porządnie dezynfekujesz.'],
     price: 'Silikonowe 4–5 sztuk około 26–50 zł, 12 sztuk z pompką około 30–50 zł (oferty z wyszukiwarki, grudzień 2026).',
-    ev: 'B', evNote: 'W badaniu 90 osób z bólem krzyża bańki nie były lepsze od udawanych, w mniejszym (37 osób) były. Trzy nowe badania z 2026 roku też są sprzeczne. Gdy partner robił masaż bańką w domu dwa razy w tygodniu, ból szyi spadł po 12 tygodniach tyle samo, co po ćwiczeniach relaksacyjnych. Ślady znikają zwykle w ciągu kilku dni do 2 tygodni.',
+    ev: 'C', evNote: 'W badaniu 90 osób z bólem krzyża bańki nie były lepsze od udawanych, w mniejszym (37 osób) były. Trzy nowe badania z 2026 roku też są sprzeczne. Gdy partner robił masaż bańką w domu dwa razy w tygodniu, ból szyi spadł po 12 tygodniach tyle samo, co po ćwiczeniach relaksacyjnych. Ślady znikają zwykle w ciągu kilku dni do 2 tygodni.',
   },
   {
     id: 'mata', name: 'Mata z kolcami', aka: 'mata do akupresury',

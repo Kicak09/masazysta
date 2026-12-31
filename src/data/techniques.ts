@@ -298,7 +298,7 @@ export const TECHNIQUES: Technique[] = [
     done: 'Skóra jest ciepła i zaróżowiona, a osoba mówi, że jest luźniej. Kolor śladu nic nie znaczy.',
     stop: 'Ból, pęcherze, zawroty głowy. Nie stawiaj na uszkodzonej skórze, przy zaburzeniach krzepnięcia i przy lekach przeciwkrzepliwych. Baniek z ogniem w domu nie używaj.',
     myth: 'Ciemny ślad to nie „wyciągnięte toksyny”, tylko siniak od podciśnienia. Nie mierzy też, jak bardzo ktoś był spięty.',
-    ev: 'B', evNote: 'W porównaniu z udawanymi bańkami korzyść jest bardzo niepewna: w pięciu badaniach (281 osób) wynik nie wykluczał braku efektu, a nowsze badania bólu krzyża są sprzeczne. Nie zaleca się baniek jako jedynego leczenia.',
+    ev: 'C', evNote: 'W porównaniu z udawanymi bańkami korzyść jest bardzo niepewna: w pięciu badaniach (281 osób) wynik nie wykluczał braku efektu, a nowsze badania bólu krzyża są sprzeczne. Nie zaleca się baniek jako jedynego leczenia.',
     demo: { point: 'najdluzszy-piersiowy', grip: 'dlon', motion: 'trzymanie', pose: 'brzuch' },
   },
   {

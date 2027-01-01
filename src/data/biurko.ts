@@ -1,9 +1,9 @@
 import type { Group, Sport } from '../types';
 /** Czy to odpowiedź „bez sportu”: biurko albo „nie wiem”. */
 export const daily = (s: Sport | null): boolean => !s || s === 'biurko';
-/** Rady pisane dla konkretnego sportu pokazujemy tylko tym, którzy go podali. */
-const ONLY: [RegExp, Sport][] = [[/^(Rower:|Na rowerze)/, 'rower'], [/^(Pływanie:|W wodzie (wybierz|odłóż))/, 'plywanie'], [/^Siłownia/, 'silownia'], [/^Bieganie/, 'bieganie']];
-export const forSport = (list: string[], s: Sport | null): string[] => list.filter((x) => { const o = ONLY.find(([r]) => r.test(x)); return !o || o[1] === s; });
+/** Rady pisane dla konkretnego sportu pokazujemy tylko tym, którzy go podali, i na początku. */
+const ONLY: [RegExp, Sport][] = [[/^(Rower:|Na rowerze)/, 'rower'], [/^(Pływanie:|W wodzie (wybierz|odłóż))/, 'plywanie'], [/^Siłownia/, 'silownia'], [/^(Bieganie|Biegnij|Biegaj|Skróć (dystans|krok)|Na razie bez zbiegów|Częstszy krok)/, 'bieganie']];
+export const forSport = (list: string[], s: Sport | null): string[] => { const of = (x: string) => ONLY.find(([r]) => r.test(x))?.[1], own = list.filter((x) => of(x) === s && s), rest = list.filter((x) => !of(x)); return s === 'bieganie' ? list.filter((x) => !of(x) || of(x) === s) : [...own, ...rest]; };
 
 /** Co zmienić przy biurku. Dobierane do miejsca bólu. */
 const BREAK = 'Co 30 minut zmień pozycję, a co godzinę wstań na 2–3 minuty.';

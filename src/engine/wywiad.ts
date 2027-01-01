@@ -62,6 +62,8 @@ export const odd = (k: Case): boolean => {
 export const hipToday = (k: Case): boolean => !!k.about?.includes('kuleje') && k.places.some((p) => /^(biodro|pachwina)/.test(p)) && ((k.when.includes('noc') && k.night !== 'bok') || k.when.includes('ciagle')) && (k.age === 'od50' || !!k.ease?.includes('nic') || irritable(k) === 'duza');
 /** Pachwina lub przód biodra boli przy lądowaniu po treningach: szyjka kości udowej, dopóki badanie jej nie wykluczy. */
 export const groinLanding = (k: Case): boolean => k.moves.includes('ladowanie') && k.onset !== 'nagle' && !daily(k.sport) && ['bieganie', 'pilka', 'skoki', 'rakieta', 'taniec', 'gory', 'walka'].includes(k.sport ?? '') && k.places.some((p) => /^(pachwina|biodro-przod)$/.test(p)) && k.trend !== 'lepiej';
+/** Rwa bez mrowienia i osłabienia, słaba i nienarastająca: wytyczne zaczynają od ruchu w domu, a nie od wizyty. */
+export const mildRoot = (k: Case): boolean => k.pain !== undefined && k.pain <= 4 && (k.trend === 'lepiej' || k.trend === 'tak-samo') && !stuck(k) && k.calm !== 'dlugo' && !k.ease?.includes('nic') && !k.when.includes('noc') && !k.signs.some((x) => ['mrowienie', 'slabosc', 'obie-strony', 'ucieka'].includes(x));
 /** Łydka boli stale i coraz mocniej, od niedawna i bez urazu: zwykły mięsień i zakrzep wyglądają wtedy tak samo. */
 export const calfToday = (k: Case): boolean => k.places.some((p) => /^(lydka|kolano-tyl)/.test(p)) && k.onset !== 'nagle' && k.trend === 'gorzej' && (k.since === 'swiezy' || k.since === 'tygodnie') && k.when.includes('ciagle') && !k.signs.includes('obie-strony');
 /** Każdy krok boli, mocno i coraz mocniej, a ktoś biega lub skacze: najpierw kość. */
@@ -76,11 +78,14 @@ const MUSCLE = /trapez|sztywny-kark|szyja-(plywaka|kolarza)|napieciowy|glowa-|sz
 /** Przy mocno rozdrażnionym bólu i przy utykaniu trening czeka na dwa spokojne poranki. Jedno polecenie na wszystkich kartach. */
 export const halt = (k: Case): boolean => irritable(k) === 'duza' || !!k.about?.includes('kuleje');
 /** Jedno zdanie o tym, co jest teraz najważniejsze. Masaż nie zawsze jest pierwszy, nawet w apce do masażu. */
+/** Rwa, a nie „naderwanie”. */
+export const ROOT = /^[gk]-rwa/;
 export interface Lead { id: 'odciazenie' | 'cwiczenia' | 'masaz'; title: string; text: string }
 export function lead(k: Case, c: Condition, hands: boolean, steps: boolean, worst?: string): Lead | null {
   const i = irritable(k); if (!i && !k.since) return null; const change = k.signs.includes('zmiana-treningu') && (k.since === 'swiezy' || k.since === 'tygodnie');
   if (freshInjury(k)) return { id: 'odciazenie', title: 'Najpierw: chroń to miejsce', text: daily(k.sport) ? 'Przez pierwsze dni bez dźwigania i mocnych ruchów. Potem dokładaj po trochu, póki ból nie przekracza 2 na 10.' : 'Na razie bez biegania, skoków i siły. Gdy zwykły chód jest równy i nie boli, wracaj stopniowo, póki ból nie przekracza 2 na 10.' };
   if (i === 'duza' || k.about?.includes('kuleje') || (i !== 'mala' && (change || k.trend === 'gorzej'))) return { id: 'odciazenie', title: 'Najpierw: uspokój to', text: `${!daily(k.sport) && halt(k) ? 'Nie trenuj tym miejscem, dopóki rano nie będzie 0–2 na 10 dwa dni z rzędu.' : daily(k.sport) ? 'Przez 1–2 tygodnie rób o połowę mniej tego, co boli.' : 'Przez 1–2 tygodnie trenuj o połowę mniej.'}${worst && !freshInjury(k) ? ` Ogranicz na co dzień: ${worst}.` : ''} Resztę ruchu zostaw.${hands ? ' Lekki masaż i wolne ćwiczenia z planu to dodatek.' : ''}` };
+  if (ROOT.test(c.id)) return { id: 'odciazenie', title: 'Najpierw: zostań w ruchu', text: `Chodź krótko, ale często, i wracaj do pozycji, w której ból cofa się z nogi ku plecom.${daily(k.sport) ? ' Ogranicz długie siedzenie.' : ' Bieganie i dźwiganie poczekają, aż ból nogi zniknie.'}${hands ? ' Masaż tylko lekko, dla wytchnienia.' : ''}` };
   if (steps && (trainFirst(k) || k.since === 'miesiace' || !MUSCLE.test(c.id))) return { id: 'cwiczenia', title: 'Najpierw: ćwiczenia', text: `To one dają trwałą zmianę.${hands ? ' Masaż zrób wtedy, gdy chcesz ulgi na dziś.' : ''}` };
   return hands ? { id: 'masaz', title: 'Najpierw: masaż', text: `To najpewniej zmęczony mięsień, więc praca rękami ma tu sens.${steps ? ' Ćwiczenie tego samego dnia przedłuża ulgę.' : ''}` } : null;
 }

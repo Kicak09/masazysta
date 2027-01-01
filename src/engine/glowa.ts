@@ -29,7 +29,8 @@ const MIEJSCA = ['czolo', 'skron', 'ciemie', 'potylica', 'oko'];
 /** Pytania alarmowe dla głowy, bez względu na to, gdzie dokładnie boli. */
 const W_GLOWIE: Record<string, Partial<Gate>> = {
   'g-najgorszy': { note: 'Nie chodzi o krótkie strzały trwające sekundy ani o ból klasterowy rozpoznany przez lekarza, taki sam jak zawsze.' },
-  'g-udar': { note: 'Nie chodzi o aurę rozpoznaną przez lekarza, taką samą jak zawsze.' },
+  /* W dziale bólu głowy o objawy narastające od dni pyta osobno g-neuro. */
+  'g-udar': { head: 'Nagle, w kilka minut', note: 'Nie chodzi o aurę rozpoznaną przez lekarza, taką samą jak zawsze.' },
   /* Zwykły katar i ból głowy to nie powód, żeby jechać na SOR. */
   'g-neuro': { note: 'Nie chodzi o rozpoznaną aurę ani o wymioty w napadzie migreny takim jak zawsze.' },
   'g-goraczka': { any: ['gorączka lub dreszcze', 'skóra na głowie lub twarzy jest gorąca, czerwona albo ma ropę', 'wysypka lub pęcherzyki'] },

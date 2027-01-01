@@ -19,17 +19,20 @@ export const PRESSURE_SCALE: { v: string; t: string; d: string }[] = [
   { v: '7–10', t: 'Zły ból', d: 'Wstrzymany oddech, grymas, odsuwanie się. Puść od razu. Zbyt mocny ucisk sprawia, że mięsień się broni, a badania nie pokazują, że mocniej znaczy lepiej.' },
 ];
 
+/** Ramy IFOMPT 2020, przypadek F: po zabiegu na szyi zawroty i wymioty to wezwanie pogotowia, a nie przerwa i dalszy masaż. */
+export const NECK_STOP = 'Silne zawroty, wymioty, chwianie się, podwójne widzenie, opadła powieka, kłopot z mową lub połykaniem, drętwa twarz albo słaba ręka: zdejmij ręce, nie ruszaj szyi i dzwoń pod 112. Nie czekaj, aż przejdzie, i nie wracaj do masażu, nawet gdy zrobi się lżej.';
+
 /** Sygnały, przy których przerywasz, i co wtedy zrobić. */
 export const STOP_SIGNALS: { t: string; d: string }[] = [
   { t: 'Słowo „stop”', d: 'W każdej formie i bez pytania o powód. Od razu zdejmij ręce.' },
-  { t: 'Podwójne widzenie, bełkotliwa mowa, opadający kącik ust, słabość jednej strony, najgorszy ból głowy w życiu', d: 'Dzwoń pod 112, także wtedy, gdy zaczęło się kilka godzin lub dni po pracy przy szyi. Nie ruszaj i nie „nastawiaj” szyi.' },
+  { t: 'Podwójne widzenie, bełkotliwa mowa, opadający kącik ust, słabość jednej strony, najgorszy ból głowy w życiu, a przy szyi też silne zawroty, wymioty lub kłopot z połykaniem', d: 'Zdejmij ręce i dzwoń pod 112. Nie wracaj do masażu, nawet gdy zrobi się lżej. Tak samo wtedy, gdy zaczęło się kilka godzin lub dni po pracy przy szyi. Nie ruszaj i nie „nastawiaj” szyi.' },
   { t: 'Ból w klatce piersiowej, nagła duszność, omdlenie', d: 'Dzwoń pod 112. Po masażu nogi może to być skrzep, który dotarł do płuc.' },
   { t: 'Ostry ból, prąd, strzelanie', d: 'Puść od razu i przesuń się o co najmniej 2–3 cm. Jeśli wróci, zostaw tę okolicę na dziś.' },
   { t: 'Mrowienie albo drętwienie', d: 'Puść i zmień ułożenie ręki lub nogi. Jeśli nie mija w kilka minut, zakończ. Drętwienie lub osłabienie, które zostaje: lekarz jeszcze dziś.' },
   { t: 'Nowe osłabienie obu nóg, drętwienie krocza, utrata kontroli nad moczem lub stolcem', d: 'Dzwoń pod 112 albo jedź od razu na SOR.' },
   { t: 'Tętno pod palcem', d: 'Palec leży na naczyniu. Zdejmij nacisk i zmień miejsce.' },
   { t: 'Ból narasta podczas trzymania', d: 'Osoba wstrzymuje oddech albo się napina: zmniejsz nacisk o połowę. Jeśli nie słabnie, przestań.' },
-  { t: 'Bladość, zimny pot, mdłości, zawroty', d: 'Przerwij. Osoba leży płasko, nogi wyżej, rozmawiajcie i poczekajcie, potem wstaje powoli. Jeśli zemdleje i szybko się nie ocknie albo boli ją w klatce: 112.' },
+  { t: 'Bladość, zimny pot, mdłości, zawroty', d: 'Przerwij. Osoba leży płasko, nogi wyżej, rozmawiajcie i poczekajcie, potem wstaje powoli. Jeśli praca była przy szyi, a zawroty nie mijają w kilka minut: 112. Jeśli zemdleje i szybko się nie ocknie albo boli ją w klatce: 112.' },
   { t: 'Ból większy niż przed pracą, twardy obrzęk lub ból brzucha po masażu', d: 'Nie masuj ponownie. Twarde, puchnące miejsce, silny ból brzucha lub boku w godzinach po masażu: SOR dziś.' },
 ];
 

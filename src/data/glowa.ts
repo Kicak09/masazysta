@@ -72,7 +72,7 @@ export const DODATKI: Record<Dokladka, { n: string; t: string }> = {
   leki: { n: 'Leki mogą podtrzymywać ból', t: 'Zwykły lek przeciwbólowy przez 15 dni w miesiącu, a tryptan, lek złożony albo kilka różnych leków razem przez 10 dni, może sam wywoływać ból głowy. Zapytaj lekarza, jak bezpiecznie to zmniejszyć. Nie odstawiaj nagle samodzielnie.' },
   przewlekly: { n: 'Ból jest przewlekły', t: '15 dni w miesiącu lub więcej przez ponad 3 miesiące to powód, żeby lekarz dobrał leczenie. Sam masaż tu nie wystarczy.' },
   szyja: { n: 'Szyja może się dokładać', t: 'Kark często boli razem z głową, także przy migrenie. Szyję można ćwiczyć w spokojniejsze dni, ale samej migreny to zwykle nie zatrzymuje.' },
-  zuchwa: { n: 'Szczęka może się dokładać', t: 'Rozłącz zęby kilka razy dziennie i rozluźnij szczękę. Lekkie koła na skroni i policzku są w porządku między napadami.' },
+  zuchwa: { n: 'Szczęka może się dokładać', t: 'Rozłącz zęby kilka razy dziennie i rozluźnij szczękę. Lekkie koła na skroni i policzku są w porządku między napadami. Gdy boli i szyja, i szczęka, zajmij się też szczęką: w małych badaniach dawało to więcej niż praca przy samej szyi.' },
   aura: { n: 'Masz aurę: powiedz o tym lekarzowi', t: 'Przy aurze tabletki, plaster lub krążek z estrogenem wyraźnie zwiększają ryzyko udaru, choć nadal jest on rzadki. Lekarz dobierze inną metodę. Objaw, który pojawia się nagle, dotyczy mowy lub siły ręki albo trwa ponad godzinę: 112.' },
   zatoki: { n: '„Zatokowy” ból to często migrena', t: 'Zatoki bolą zwykle przy gorączce i gęstym, żółtym katarze. Gdy tego nie ma, a ból wraca, częściej jest to migrena.' },
 };

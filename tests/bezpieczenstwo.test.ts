@@ -3,7 +3,7 @@ import { CONDITION } from '../src/data';
 import { CRISIS } from '../src/data/emotions';
 import { GATES } from '../src/data/gates';
 import { PLACES } from '../src/data/places';
-import { STOP_SIGNALS } from '../src/data/techniques';
+import { NECK_STOP, STOP_SIGNALS } from '../src/data/techniques';
 import { SPORTS } from '../src/data/vocab';
 import { decide, gatesFor, newCase, nextTest, type Case, type Verdict } from '../src/engine/triage';
 
@@ -160,4 +160,13 @@ describe('znane braki silnika i opisów (opis zmian w docs/research/weryfikacja-
 describe('sygnały stop i numery', () => {
   it('na pierwszym ekranie (pięć pierwszych) są stop, udar, serce i mrowienie', () => { const t = STOP_SIGNALS.slice(0, 5).map((s) => `${s.t} ${s.d}`).join(' '); for (const re of [/stop/, /kącik ust/, /klatce/, /Mrowienie/, /112/]) expect(t).toMatch(re); });
   it('numery kryzysowe są kompletne', () => { expect(CRISIS[0]!.num).toBe('112'); expect(CRISIS.map((c) => c.num)).toEqual(expect.arrayContaining(['116 123', '800 70 2222', '116 111', '800 12 12 12'])); for (const c of CRISIS.slice(1, 5)) expect(c.when, c.num).toMatch(/Całą dobę/); });
+});
+
+describe('wnioski z pełnych tekstów: szyja i kręgosłup (docs/research/21)', () => {
+  const g = (id: string) => { const x = GATES.find((y) => y.id === id)!; return `${x.head} ${x.any.join(' ')} ${x.q} ${x.what} ${x.note ?? ''}`; };
+  it.each([
+    ['g-udar', [/kilku dni/, /przełknąć/, /zawroty z wymiotami/]], ['g-uraz-glowa', [/szarpnięci/, /65\. roku/, /kołnierz/]], ['g-ogon-konski', [/na obie/, /wzwod/]],
+    ['g-uraz-tulow', [/potknięci/, /sterydy/, /65 lat/]], ['g-powazna-choroba', [/obręcz/, /leżeć płasko/, /po niedawnym zakażeniu/, /bez gorączki/, /5% w pół roku/]],
+  ] as [string, RegExp[]][])('%s', (id, l) => { for (const r of l) expect(g(id)).toMatch(r); });
+  it('każdy krok przy szyi i głowie mówi, kiedy przerwać', () => { expect(NECK_STOP).toMatch(/wymioty.*połykaniem.*112.*nie wracaj do masażu/); });
 });

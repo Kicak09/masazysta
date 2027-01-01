@@ -28,10 +28,10 @@ export const GATES: Gate[] = [
   },
   {
     id: 'g-udar', groups: ['glowa', 'szyja'], urgency: 'teraz',
-    q: 'Nagle opadł kącik ust lub powieka, bełkocze mowa, słabnie lub drętwieje jedna strona ciała, gorzej widzisz, zatacza Cię albo był napad drgawek, omdlenie czy splątanie?',
-    head: 'Nagle, w kilka minut', any: ['opadł kącik ust lub powieka', 'mowa bełkocze', 'słabnie lub drętwieje jedna strona ciała', 'gorzej widzisz, widzisz podwójnie albo źrenice są nierówne', 'zatacza Cię', 'był napad drgawek, omdlenie albo splątanie'],
+    q: 'Nagle albo w ciągu kilku dni razem z bólem szyi: opadł kącik ust lub powieka, bełkocze mowa, trudno przełknąć, słabnie lub drętwieje jedna strona ciała, gorzej widzisz, zatacza Cię, są silne zawroty z wymiotami albo był napad drgawek, omdlenie czy splątanie?',
+    head: 'Nagle albo razem z bólem szyi w ciągu kilku dni', any: ['opadł kącik ust lub powieka', 'mowa bełkocze albo trudno przełknąć', 'słabnie lub drętwieje jedna strona ciała', 'gorzej widzisz, widzisz podwójnie albo źrenice są nierówne', 'zatacza Cię albo są silne zawroty z wymiotami', 'był napad drgawek, omdlenie albo splątanie'],
     title: 'Podejrzenie udaru lub rozwarstwienia tętnicy',
-    what: 'Dzwoń pod 112, nawet jeśli objawy już słabną albo minęły. Zapamiętaj godzinę, o której się zaczęło. Nie masuj, nie skręcaj i nie nastawiaj szyi.',
+    what: 'Dzwoń pod 112, nawet jeśli objawy już słabną albo minęły. Przy pękniętej ścianie tętnicy mogą dochodzić przez kilka dni, a na początku boli sama szyja. Zapamiętaj godzinę, o której się zaczęło. Nie masuj, nie skręcaj i nie nastawiaj szyi.',
   },
   {
     id: 'g-opony', groups: ['glowa', 'szyja'], places: ['czolo', 'skron', 'ciemie', 'potylica', 'podstawa-czaszki', 'oko', 'kark', 'szyja-bok', 'kat-szyi'], urgency: 'teraz',
@@ -78,8 +78,8 @@ export const GATES: Gate[] = [
   },
   {
     id: 'g-ogon-konski', groups: ['plecy', 'biodro', 'udo'], places: ['miedzy-lopatkami', 'plecy-srodek', ...LEDZWIE, ...POSLADEK, 'udo-tyl'], urgency: 'teraz',
-    q: 'Drętwieje Ci krocze (nie tylko na rowerze), masz nowy kłopot z moczem, stolcem lub czuciem przy seksie, nagle słabnie noga albo drętwieją obie nogi?',
-    head: 'Nerwy w dole kręgosłupa', any: ['drętwieje krocze, nie tylko na rowerze', 'nowy kłopot z moczem, stolcem lub czuciem przy seksie', 'nagle słabnie noga', 'drętwieją obie nogi'],
+    q: 'Drętwieje Ci krocze (nie tylko na rowerze), masz nowy kłopot z moczem, stolcem, czuciem lub wzwodem przy seksie, nagle słabnie noga, drętwieją obie nogi albo ból z krzyża przeszedł z jednej nogi na obie?',
+    head: 'Nerwy w dole kręgosłupa', any: ['drętwieje krocze, nie tylko na rowerze', 'nowy kłopot z moczem, stolcem, czuciem lub wzwodem przy seksie', 'nagle słabnie noga', 'drętwieją obie nogi', 'ból z krzyża przeszedł z jednej nogi na obie, poniżej kolan'],
     title: 'Podejrzenie ucisku nerwów w kręgosłupie (zespół ogona końskiego)',
     what: 'Jedź natychmiast na SOR albo dzwoń pod 112, liczą się godziny. Powiedz wprost o kroczu, moczu, stolcu i sile nóg. Jeśli słabnie tylko jedna stopa lub noga i nic więcej się nie dzieje, zgłoś się na SOR jeszcze dziś. Bez masażu.',
   },
@@ -129,17 +129,17 @@ export const GATES: Gate[] = [
   // ----- DZIŚ: urazy, jedno pytanie na okolicę -----
   {
     id: 'g-uraz-glowa', groups: ['glowa', 'szyja'], urgency: 'dzis',
-    q: 'Zaczęło się po upadku, wypadku, uderzeniu w głowę lub duszeniu na treningu, to nowy ból jednej strony szyi lub głowy, inny niż wszystkie dotąd, albo pierwszy silny ból głowy w trakcie wysiłku lub seksu?',
-    head: 'Głowa i szyja', any: ['upadek, wypadek, uderzenie w głowę lub duszenie na treningu', 'nowy ból jednej strony szyi lub głowy, inny niż wszystkie dotąd', 'pierwszy silny ból głowy w trakcie wysiłku lub seksu'],
+    q: 'Zaczęło się po upadku, wypadku, uderzeniu w głowę, mocnym szarpnięciu szyją lub duszeniu na treningu, to nowy ból jednej strony szyi lub głowy, inny niż wszystkie dotąd, albo pierwszy silny ból głowy w trakcie wysiłku lub seksu?',
+    head: 'Głowa i szyja', any: ['upadek, wypadek, uderzenie w głowę, mocne szarpnięcie szyją lub duszenie na treningu', 'nowy ból jednej strony szyi lub głowy, inny niż wszystkie dotąd', 'pierwszy silny ból głowy w trakcie wysiłku lub seksu'],
     title: 'Możliwy uraz głowy, szyi lub tętnicy szyjnej',
-    what: 'Bez masażu i bez ruszania szyją. Jedź dziś na SOR, najlepiej z kimś. Dzwoń pod 112, gdy była utrata przytomności lub luka w pamięci, są wymioty, drgawki, senność, splątanie, zawroty, drętwienie lub osłabienie, boli środek karku na kościach albo bierzesz leki na krzepliwość. Także po wypadku na rowerze, skoku do wody i upadku z ponad metra.',
+    what: 'Bez masażu i bez ruszania szyją. Jedź dziś na SOR, najlepiej z kimś. Dzwoń pod 112, gdy była utrata przytomności lub luka w pamięci, są wymioty, drgawki, senność, splątanie, zawroty, drętwienie lub osłabienie, boli środek karku na kościach albo bierzesz leki na krzepliwość. Także po wypadku na rowerze, skoku do wody, upadku z ponad metra i po każdym urazie szyi od 65. roku życia. Gdy lekarz wykluczy uraz: ruszaj szyją łagodnie i wracaj do zwykłych zajęć, a kołnierz noś tylko, jeśli go zalecił.',
   },
   {
     id: 'g-uraz-tulow', groups: ['plecy', 'przod'], places: [...KREGOSLUP, 'klatka', 'mostek', 'pod-zebrami'], urgency: 'dzis',
-    q: 'Zaczęło się od wypadku, upadku lub uderzenia, a przy osteoporozie choćby od schylenia, i boli sama kość kręgosłupa albo żebro?',
-    head: 'Boli sama kość kręgosłupa albo żebro, po', any: ['wypadku, upadku lub uderzeniu', 'samym schyleniu, gdy masz osteoporozę'],
+    q: 'Zaczęło się od wypadku, upadku lub uderzenia, a przy słabszych kościach choćby od schylenia lub potknięcia, i boli sama kość kręgosłupa albo żebro?',
+    head: 'Boli sama kość kręgosłupa albo żebro, po', any: ['wypadku, upadku lub uderzeniu', 'samym schyleniu, potknięciu lub podniesieniu czegoś, gdy masz osteoporozę, dawne złamanie kręgu, ponad 65 lat albo od miesięcy bierzesz sterydy'],
     title: 'Podejrzenie złamania kręgu lub żebra',
-    what: 'Bez masażu. Jedź dziś na SOR po badanie i zdjęcie. Po dużym wypadku, przy drętwieniu lub słabości nóg, duszności albo krwi w moczu po ciosie w bok dzwoń pod 112 i nie wstawaj. Długie leczenie sterydami osłabia kości tak jak osteoporoza.',
+    what: 'Bez masażu. Jedź dziś na SOR po badanie i zdjęcie. Po dużym wypadku, przy drętwieniu lub słabości nóg, duszności albo krwi w moczu po ciosie w bok dzwoń pod 112 i nie wstawaj. Palenie, dużo alkoholu i wczesna menopauza też osłabiają kości: powiedz o nich lekarzowi.',
   },
   {
     id: 'g-uraz-reka', groups: ['bark', 'reka', 'przod'], places: [...BARK, 'klatka', ...REKA], urgency: 'dzis',
@@ -264,10 +264,10 @@ export const GATES: Gate[] = [
   },
   {
     id: 'g-powazna-choroba', groups: ['szyja', 'plecy', 'bark', 'biodro', 'przod'], places: ['kark', 'szyja-przod', 'szyja-bok', 'kat-szyi', 'bark-gora', ...KREGOSLUP, 'posladek', 'posladek-gora', 'biodro-gora', 'mostek', 'brzuch', 'podbrzusze'], urgency: 'tydzien',
-    q: 'Chudniesz bez powodu, masz nocne poty, był u Ciebie nowotwór, rośnie tu guzek albo silny ból co noc nie puszcza w żadnej pozycji?',
-    head: 'Coś poważniejszego', any: ['chudniesz bez powodu lub masz nocne poty', 'był u Ciebie nowotwór', 'rośnie tu guzek', 'silny ból co noc nie puszcza w żadnej pozycji'],
+    q: 'Chudniesz bez powodu, masz nocne poty, był u Ciebie nowotwór, rośnie tu guzek, silny ból co noc nie puszcza w żadnej pozycji, ból opasuje tułów jak obręcz albo stale narasta po niedawnym zakażeniu lub operacji?',
+    head: 'Coś poważniejszego', any: ['chudniesz bez powodu lub masz nocne poty', 'był u Ciebie nowotwór', 'rośnie tu guzek', 'silny ból co noc nie puszcza w żadnej pozycji', 'ból opasuje tułów jak obręcz albo nie możesz przez niego leżeć płasko', 'ból stale narasta po niedawnym zakażeniu lub operacji'], note: 'Chudnięcie liczy się od około 5% w pół roku, na przykład 4 kg z 75. Jeśli po zmianie pozycji zasypiasz dalej, to zwykły ból w nocy.',
     title: 'Trzeba wykluczyć poważną chorobę',
-    what: 'Umów lekarza rodzinnego w tym tygodniu i opowiedz o tych objawach. Do tego czasu bez masażu. Jeśli był nowotwór, a teraz boli kręgosłup, zadzwoń do lekarza jeszcze dziś. Słabnące nogi, chwiejny chód albo kłopot z moczem lub stolcem: SOR teraz. Chrypkę, która nie mija po kilku tygodniach, też pokaż lekarzowi.',
+    what: 'Umów lekarza rodzinnego w tym tygodniu i opowiedz o tych objawach. Do tego czasu bez masażu. Jeśli był nowotwór, a teraz boli kręgosłup, zadzwoń do lekarza jeszcze dziś. Zakażenie kręgosłupa u około połowy osób przebiega bez gorączki. Słabnące nogi, chwiejny chód albo kłopot z moczem lub stolcem: SOR teraz. Chrypkę, która nie mija po kilku tygodniach, też pokaż lekarzowi.',
   },
   {
     id: 'g-leki', groups: 'all', urgency: 'tydzien',

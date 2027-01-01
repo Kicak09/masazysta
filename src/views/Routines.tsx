@@ -12,6 +12,7 @@ import { useAwake, useStage } from '../hooks/stage';
 import { POINT_MUSCLE } from '../data';
 import { selfMotion } from '../motion/sobie';
 import { emoClip } from '../motion/solo';
+import { NECK_STOP } from '../data/techniques';
 import { SPEC, SPEC_COVER, SPEC_STOP, SPEC_STOP_AT } from '../data/specjalne';
 import { scenes } from '../engine/droga';
 import { gentle, hasLeg } from '../engine/prowadz';
@@ -178,6 +179,7 @@ export function Guided({ cond, r, back, side, mid, start: intro, hold, end: outr
       {s.grip === 'kolyska' && !seek && !wide && <Under key={i} stage={stage} />}
       {s.point && <button type="button" className="btn btn-quiet w-full" aria-pressed={seek} onClick={() => { if (!seek) { ran.current = run; setRun(false); } else if (ran.current) setRun(true); setSeek(!seek); }}><Icon name={seek ? 'back' : 'target'} className="size-5" />{seek ? 'Wróć do pracy' : 'Pokaż, gdzie to jest'}</button>}
       {!seek && <>{s.warn && cue && !wait && <Note tone="warn">{s.warn}</Note>}{cue && !wait && r.masaz ? <Fold title="Cały opis kroku"><p>{s.t}</p></Fold> : <p className="text-lg">{s.t}</p>}{s.warn && !(cue && !wait) && <Note tone="warn">{s.warn}</Note>}</>}
+      {!seek && (id.startsWith('glowa-') || /kark|szyj|czaszk|„kaptur/i.test(`${s.name} ${s.sub ?? ''} ${s.t}`)) && <Fold title="Kiedy przerwać i dzwonić"><p>{NECK_STOP}</p></Fold>}
       <div className="flex items-center gap-3"><p className="flex-1 text-base text-mute">{next ? `Potem: ${next.n === t.n ? (next.side === t.side ? 'jeszcze raz to samo' : 'ta sama praca, lewa strona') : `${low(next.step.name)}${next.both && next.side !== t.side ? `, ${next.side === 'R' ? 'prawa' : 'lewa'} strona` : ''}`}` : 'To ostatni krok'}{next && rest_ > 90 ? `. Zostało około ${Math.round(rest_ / 60)} min` : ''}</p><Sound /></div>
     </div></Sheet></>;
 }

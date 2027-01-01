@@ -140,6 +140,8 @@ Notatka `docs/research/05` podaje operację z ostatnich 4 tygodni jako punkt w s
 
 ## Prace za opłatą, których pełny tekst coś by rozstrzygnął
 
+Pozycje 1 i 2 przeczytano w całości 1.01.2027. Wnioski i zmiany: [21-pelne-teksty-szyja-kregoslup.md](21-pelne-teksty-szyja-kregoslup.md).
+
 1. International IFOMPT Cervical Framework, J Orthop Sports Phys Ther, 2023, https://doi.org/10.2519/jospt.2022.11147. Zależy od niej pytanie `g-uraz-glowa` i lista zakazów przy szyi.
 2. International Framework for Red Flags for Potential Serious Spinal Pathologies, J Orthop Sports Phys Ther, 2020, https://doi.org/10.2519/jospt.2020.9971. Zależą: `g-ogon-konski`, `g-uraz-tulow` i `g-powazna-choroba`.
 3. Femoral Neck Stress Fractures, J Am Acad Orthop Surg, 2022, https://doi.org/10.5435/JAAOS-D-21-00398. Zależy pilność „dziś” w `g-kosc-biodro` i w `k-zmeczeniowe-szyjka`.

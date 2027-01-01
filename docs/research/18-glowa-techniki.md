@@ -50,14 +50,14 @@ Skróty: TTH = napięciowy ból głowy, CTTH = przewlekły napięciowy, CGH = sz
 ## 2. Bezpieczeństwo szyi
 
 ### 2.1. Ramy IFOMPT 2020 (Rushton i in.)
-Stanowisko ekspertów, JOSPT 2023;53(1):7–22, DOI [10.2519/jospt.2022.11147](https://doi.org/10.2519/jospt.2022.11147), PMID 36099171. Streszczenie [S], szczegóły [W]. **Pełnego dokumentu nie przeczytałem**, bo sieć blokuje ifompt.org i jospt.org.
+Stanowisko ekspertów, JOSPT 2023;53(1):7–22, DOI [10.2519/jospt.2022.11147](https://doi.org/10.2519/jospt.2022.11147), PMID 36099171. Streszczenie [S], szczegóły [W]. **Przeczytane w całości 1.01.2027**, szczegóły i zmiany w [21-pelne-teksty-szyja-kregoslup.md](21-pelne-teksty-szyja-kregoslup.md).
 
 - [S] Chorób naczyń szyi szuka się głównie **dobrze zebranym wywiadem**, badanie fizykalne to uzupełnienie. Zdarzenia naczyniowe są rzadkie, ale ważne.
 - [W] Ramy obejmują manipulacje, mobilizacje **i ćwiczenia** szyi.
 - [W] W wersji 2020 usunięto testy pozycyjne; prowokacyjne ustawianie głowy nie jest zalecane.
 - [W] Stosowanie ram nie gwarantuje wykrycia każdej choroby naczyń.
 - [W] Przy podejrzeniu przyczyny naczyniowej: pomiar ciśnienia, badanie nerwów czaszkowych, unikanie prowokujących ruchów głowy.
-- Pełnej listy przeciwwskazań z dokumentu **nie udało się potwierdzić**.
+- Dokument **nie zawiera** zamkniętej listy przeciwwskazań. Podaje tabele czynników ryzyka i objawów oraz zasadę: gdy są wątpliwości, rozważ niepodejmowanie pracy.
 
 ### 2.2. Dlaczego test „patrz w górę i w bok, czy nie robi się słabo” nie uspokaja
 

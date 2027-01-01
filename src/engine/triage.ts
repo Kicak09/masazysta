@@ -53,6 +53,8 @@ export interface Verdict {
   spots?: number;
   /** Ból, który nie zachowuje się jak przeciążenie: do badania bez masażu i bez ćwiczeń siłowych. */
   odd?: boolean;
+  /** Jak wyżej, ale przez mocny ból przy każdym kroku, a nie w spoczynku. */
+  step?: boolean;
   /** Omijać trzeba wszystkie punkty, więc zostają same ćwiczenia. */
   bare?: boolean;
 }
@@ -192,8 +194,8 @@ function settle(k: Case): Verdict {
   const v = wet(judge(k), k), c = v.top?.c;
   // Narasta i nie cichnie w spoczynku: najpierw lekarz, nawet gdy reszta pasuje do przeciążenia.
   const strange = odd(k), step = !strange && eachStep(k);
-  if ((strange || step) && (v.kind === 'praca' || (strange && v.kind === 'nie-wiem'))) { const may = v.kind === 'praca' && v.hands; if (k.seen && may) return { ...v, waits: true }; return { ...v, kind: 'lekarz', hands: false, odd: true, soon: 'tydzien', waits: may, because: strange ? 'Ból narasta i nie cichnie w spoczynku. Zwykłe przeciążenie tak się nie zachowuje, więc najpierw niech zbada to lekarz. To, że tabletka pomaga, niczego nie wyklucza.' : 'Mocny i narastający ból przy każdym kroku może być początkiem pęknięcia zmęczeniowego kości. Najpierw badanie, potem masaż i trening.' }; }
-  if (strange && v.kind === 'lekarz' && !v.hands) return { ...v, odd: true };
+  if ((strange || step) && (v.kind === 'praca' || (strange && v.kind === 'nie-wiem'))) { const may = v.kind === 'praca' && v.hands; if (k.seen && may) return { ...v, waits: true }; return { ...v, kind: 'lekarz', hands: false, odd: true, step, soon: 'tydzien', waits: may, ...(strange ? { fit: 'slabo' as const } : {}), because: strange ? `${k.trend === 'gorzej' ? 'Ból narasta i nie cichnie w spoczynku' : 'Ból jest mocny, stały i budzi w nocy'}. Zwykłe przeciążenie tak się nie zachowuje, więc najpierw niech zbada to lekarz.${k.ease?.includes('tabletka') ? ' To, że tabletka pomaga, niczego nie wyklucza.' : ''}` : 'Mocny i narastający ból przy każdym kroku może być początkiem pęknięcia zmęczeniowego kości. Najpierw badanie, potem masaż i trening.' }; }
+  if (strange && v.kind === 'lekarz' && !v.hands) return { ...v, odd: true, fit: v.fit === 'mocno' ? 'dosc' : v.fit };
   if (!v.hands || !c || v.fluid) return v;
   if (freshInjury(k)) return { ...v, hands: false, fresh: true };
   const unsure = Object.entries(k.tests).find(([t, a]) => a === 'nie-wiem' && ALARM.has(t)); if (unsure) return { ...v, kind: 'lekarz', hands: false, because: `Test „${TEST[unsure[0]]!.name}” to pytania o coś poważnego, a odpowiedź brzmi „nie wiem”. Bez jasnej odpowiedzi nie pokażę masażu. Cofnij się i odpowiedz, a jeśli dalej nie masz pewności, zapytaj lekarza.` };

@@ -1,6 +1,7 @@
 import type { Condition } from '../types';
 import type { Case } from './triage';
 import { daily } from '../data/biurko';
+import { PLACE } from '../data/places';
 
 /** Od kiedy boli, dokąd to zmierza, jak długo się uspokaja i czy masaż już był. Puste pole znaczy „nie wiem”. */
 export type Since = 'swiezy' | 'tygodnie' | 'miesiace' | 'dlugo';
@@ -43,8 +44,19 @@ export function history(c: Condition, k: Case): { s: number; why: string[] } {
 /** Świeży uraz: przez pierwsze dni ucisk i rozciąganie mogą zwiększyć krwawienie w tkance. Tak samo później, dopóki puchnie i ktoś utyka. */
 export const freshInjury = (k: Case): boolean => k.onset === 'nagle' && (k.since === 'swiezy' || (k.since === 'tygodnie' && !!k.about?.includes('kuleje') && k.signs.includes('obrzek'))) && (k.signs.includes('siniak') || k.signs.includes('obrzek') || (k.signs.includes('trzask') && !k.places.some((p) => /ledzwi|krzyz|plecy|kregoslup|kark|szyj/.test(p))));
 const TRUNK = /kark|szyj|ledzwi|krzyz|plec|kregoslup|lopatk|zebra?|klatk|mostek|brzuch|podbrzusze|bok-/;
-/** Narasta i nie cichnie w spoczynku: tak zwykłe przeciążenie się nie zachowuje. Przy kręgosłupie wystarczą noce, przy ręce i nodze (gdzie w nocy boli też od leżenia) potrzeba stałego bólu albo tego, że nic nie pomaga. Tabletka niczego tu nie zmienia, bo tłumi każdy ból. */
-export const odd = (k: Case): boolean => { if (k.trend !== 'gorzej') return false; const night = k.when.includes('noc') && k.night !== 'bok', all = k.when.includes('ciagle'), none = !!k.ease?.includes('nic'); return k.places.some((p) => TRUNK.test(p)) ? night || all : none ? night || all : all && k.since !== 'swiezy'; };
+/**
+ * Ból, który nie cichnie w spoczynku tak, jak cichnie przeciążenie. Tabletka niczego tu nie zmienia, bo tłumi każdy ból.
+ * Kręgosłup i tułów: budzi w nocy i narasta, albo jest mocno rozdrażniony i stały (po pierwszych dniach), albo naraz stały, nocny i mocny, gdy nie mija.
+ * Świeży, ostry ból krzyża też bywa stały, więc w pierwszych dniach alarmuje dopiero razem z nocą i tym, że nic nie pomaga.
+ * Ręka i noga: w nocy boli też od leżenia, więc potrzeba stałego bólu albo tego, że nic nie pomaga.
+ */
+export const odd = (k: Case): boolean => {
+  const night = k.when.includes('noc') && k.night !== 'bok', all = k.when.includes('ciagle'), none = !!k.ease?.includes('nic'), up = k.trend === 'gorzej', i = irritable(k), fresh = k.since === 'swiezy';
+  if (k.trend === 'lepiej') return false;
+  if (!k.places.some((p) => TRUNK.test(p))) return up && (none ? night || all : all && !fresh && i !== 'mala');
+  if (fresh) return night && none && i === 'duza';
+  return (up && (night || (all && (none || i === 'duza')))) || (night && all && i === 'duza');
+};
 /** Każdy krok boli, mocno i coraz mocniej, a ktoś biega lub skacze: najpierw kość. */
 export const eachStep = (k: Case): boolean => k.moves.includes('kazdy-krok') && irritable(k) === 'duza' && k.trend === 'gorzej' && k.onset !== 'nagle';
 /** Trwa długo i nie schodzi: ktoś powinien obejrzeć to na żywo. */
@@ -60,7 +72,7 @@ export const halt = (k: Case): boolean => irritable(k) === 'duza' || !!k.about?.
 export interface Lead { id: 'odciazenie' | 'cwiczenia' | 'masaz'; title: string; text: string }
 export function lead(k: Case, c: Condition, hands: boolean, steps: boolean, worst?: string): Lead | null {
   const i = irritable(k); if (!i && !k.since) return null; const change = k.signs.includes('zmiana-treningu') && (k.since === 'swiezy' || k.since === 'tygodnie');
-  if (freshInjury(k) || i === 'duza' || k.about?.includes('kuleje') || (i !== 'mala' && (change || k.trend === 'gorzej'))) return { id: 'odciazenie', title: 'Najpierw: uspokój to', text: `${!daily(k.sport) && halt(k) ? 'Nie trenuj tym miejscem, dopóki rano nie będzie 0–2 na 10 dwa dni z rzędu.' : daily(k.sport) ? 'Przez 1–2 tygodnie rób o połowę mniej tego, co boli.' : 'Przez 1–2 tygodnie trenuj o połowę mniej.'}${worst ? ` Ogranicz na co dzień: ${worst}.` : ''} Resztę ruchu zostaw.${hands ? ' Lekki masaż i wolne ćwiczenia z planu to dodatek.' : ''}` };
+  if (freshInjury(k) || i === 'duza' || k.about?.includes('kuleje') || (i !== 'mala' && (change || k.trend === 'gorzej'))) return { id: 'odciazenie', title: 'Najpierw: uspokój to', text: `${!daily(k.sport) && halt(k) ? 'Nie trenuj tym miejscem, dopóki rano nie będzie 0–2 na 10 dwa dni z rzędu.' : daily(k.sport) ? 'Przez 1–2 tygodnie rób o połowę mniej tego, co boli.' : 'Przez 1–2 tygodnie trenuj o połowę mniej.'}${worst && !freshInjury(k) ? ` Ogranicz na co dzień: ${worst}.` : ''} Resztę ruchu zostaw.${hands ? ' Lekki masaż i wolne ćwiczenia z planu to dodatek.' : ''}` };
   if (steps && (trainFirst(k) || k.since === 'miesiace' || !MUSCLE.test(c.id))) return { id: 'cwiczenia', title: 'Najpierw: ćwiczenia', text: `To one dają trwałą zmianę.${hands ? ' Masaż zrób wtedy, gdy chcesz ulgi na dziś.' : ''}` };
   return hands ? { id: 'masaz', title: 'Najpierw: masaż', text: `To najpewniej zmęczony mięsień, więc praca rękami ma tu sens.${steps ? ' Ćwiczenie tego samego dnia przedłuża ulgę.' : ''}` } : null;
 }
@@ -73,7 +85,7 @@ const TRY: Record<string, string> = {
 /** Przy nerwie i przy kości ruch z opisu jest ważniejszy niż ten najbardziej bolesny. */
 const OWN = /rwa|korzen|nerw|kanal|ciesn|guyon|meralgia|zlamanie|zmeczeniowe|naderwanie|kregoszczelina|niestabilny|zwyrodnienie-szyi/;
 export const canTry = (id: string): boolean => id in TRY;
-export const retestFor = (c: Condition, k: Case | null | undefined): string => (k?.main && TRY[k.main] && k.moves.includes(k.main) && !OWN.test(c.id) ? `${TRY[k.main]}${irritable(k) === 'duza' ? ', tylko do pierwszego bólu' : ''}` : c.retest);
+export const retestFor = (c: Condition, k: Case | null | undefined): string => (k?.main && TRY[k.main] && k.moves.includes(k.main) && !OWN.test(c.id) ? `${TRY[k.main]}${irritable(k) === 'duza' ? ', tylko do pierwszego bólu' : ''}` : k?.places.length && k.places.every((p) => PLACE[p]?.mid) ? c.retest.replace('w stronę przeciwną do bólu', 'w tę stronę, w którą ciągnie mocniej') : c.retest);
 
 /** Co z odpowiedzi wynika dla planu. `p`: im mniej, tym ważniejsze. */
 export interface Fact { p: number; fact: string; so: string; href?: string }

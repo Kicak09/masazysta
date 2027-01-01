@@ -39,7 +39,7 @@ export const EASES: Opt[] = [
   o('siad', 'Usiąść albo pochylić się w przód', ['plecy', 'biodro', 'udo', 'podudzie']), o('polozenie', 'Położyć się', ['plecy', 'biodro', 'udo', 'przod', 'szyja']), o('reka-na-glowie', 'Położyć dłoń na głowie', ['szyja', 'bark', 'reka']), o('strzepanie', 'Strzepnąć dłoń', ['reka']), o('bez-buta', 'Zdjąć but', ['stopa']), o('noga-wyzej', 'Położyć nogę wyżej', ['podudzie', 'stopa', 'kolano']),
   o('tabletka', 'Tabletka przeciwbólowa', 'all'), o('nic', 'Nic nie pomaga', 'all'),
 ];
-export const SINCE: { id: Since; name: string }[] = [{ id: 'swiezy', name: 'Do 3 dni' }, { id: 'tygodnie', name: 'Do 6 tygodni' }, { id: 'miesiace', name: 'Od 6 tygodni do 3 miesięcy' }, { id: 'dlugo', name: 'Ponad 3 miesiące' }];
+export const SINCE: { id: Since; name: string }[] = [{ id: 'swiezy', name: 'Do 3 dni' }, { id: 'tygodnie', name: 'Od 4 dni do 6 tygodni' }, { id: 'miesiace', name: 'Od 6 tygodni do 3 miesięcy' }, { id: 'dlugo', name: 'Ponad 3 miesiące' }];
 export const TRENDS: { id: Trend; name: string }[] = [{ id: 'lepiej', name: 'Powoli mija' }, { id: 'tak-samo', name: 'Stoi w miejscu' }, { id: 'gorzej', name: 'Narasta' }];
 export const CALMS: { id: Calm; name: string }[] = [{ id: 'chwila', name: 'Kilka minut' }, { id: 'godzina', name: 'Do godziny' }, { id: 'dlugo', name: 'Kilka godzin albo do jutra' }, { id: 'nie-wiem', name: 'Nie wiem' }];
 export const RUBBED: { id: Rubbed; name: string }[] = [{ id: 'nie-bylo', name: 'Nie było' }, { id: 'pomogl', name: 'Pomógł' }, { id: 'nic', name: 'Nic nie dał' }, { id: 'gorzej', name: 'Gorzej przez kilka dni' }];

@@ -33,6 +33,11 @@ describe('odpowiedzi zmieniają decyzję', () => {
 describe('uwagi krytyków z rundy 10', () => {
   const BACK: Partial<Case> = { sport: 'biurko', onset: 'stopniowo', since: 'tygodnie', trend: 'gorzej', when: ['ciagle', 'noc'], moves: ['siedzenie'], pain: 8, calm: 'dlugo', ease: ['tabletka'] };
   it('narastający, stały ból krzyża i karku: lekarz, także gdy tabletka pomaga, i bez ćwiczeń siłowych', () => { for (const p of ['ledzwie', 'kark', 'plecy-srodek']) for (const ease of [['tabletka'], ['cieplo'], []]) { const v = decide(newCase({ ...BACK, places: [p], ease, head: false })); expect(v.hands, p).toBe(false); expect(['lekarz', 'pilne'], p).toContain(v.kind); if (v.kind === 'lekarz') expect(v.odd, p).toBe(true); } });
+  it('mocny ból stały i nocny prowadzi do lekarza także bez „narasta”, a zwykły ból biurowy i świeże lumbago nie', () => {
+    for (const trend of ['tak-samo', undefined] as const) { const v = decide(newCase({ ...BACK, places: ['ledzwie'], trend, ease: ['nic'] })); expect(v.hands).toBe(false); expect(v.fit).not.toBe('mocno'); expect(v.because ?? '').not.toContain('tabletka'); }
+    expect(decide(newCase({ ...BACK, places: ['kark'], when: ['ciagle'], pain: 3, calm: 'chwila', ease: ['cieplo', 'ruch'], head: false, moves: ['ekran'] })).odd).toBeUndefined();
+    expect(decide(newCase({ ...BACK, places: ['ledzwie'], onset: 'nagle', since: 'swiezy', when: ['ciagle'], pain: 6, calm: 'dlugo', ease: ['odpoczynek'] })).odd).toBeUndefined();
+  });
   it('po badaniu zostaje to samo rozpoznanie i można to cofnąć', () => { const k: Partial<Case> = { ...BACK, places: ['ledzwie'], when: ['ciagle'] }, a = decide(newCase(k)), b = decide(newCase({ ...k, seen: true })); expect(a.waits).toBe(true); expect(b.hands).toBe(true); expect(b.waits).toBe(true); expect(b.top!.c.id).toBe(a.top!.c.id); });
   it('po masażu, który zaszkodził, plan ma jedno miejsce', () => { const v = decide(newCase({ ...KNEE, pain: 4, calm: 'godzina', rubbed: 'gorzej' })); expect(plan(v)).toHaveLength(1); });
   it('dodatnie reguły z Ottawy kończą testy', () => { let k = newCase({ sport: 'bieganie', places: ['kostka-zewn'], onset: 'nagle', moves: ['na-boki'], signs: ['obrzek', 'siniak'] }); k = { ...k, tests: { 'ts-ottawa': 'tak' } }; expect(decide(k).kind).toBe('pilne'); expect(nextTest(k)).toBeNull(); });

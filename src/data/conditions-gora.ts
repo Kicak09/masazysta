@@ -401,7 +401,7 @@ export const CONDITIONS_GORA: Condition[] = [
     retest: 'Obrót głowy w obie strony: dokąd dochodzi wzrok i ile boli 0–10.',
     ev: 'C', evNote: 'Nie znaleźliśmy badań masażu przy świeżym kręczu. Dwa badania ucisku tego mięśnia, 60 i 80 osób, nie miały grupy bez leczenia. Przy przewlekłym bólu szyi masaż po 12 tygodniach daje niewiele więcej niż pozorowany.',
     doctorIf: 'Do fizjoterapeuty: brak wyraźnej poprawy po tygodniu. Dziś: nowe osłabienie ręki, niezgrabne dłonie lub chwiejny chód. Od razu 112: silny ból po urazie, gorączka ze sztywnym karkiem i światłowstrętem, podwójne widzenie, bełkotliwa mowa.' },
-  { id: 'g-trapez', name: 'Przeciążony „kaptur”, ciężkie barki', med: 'Ból mięśniowy części górnej mięśnia czworobocznego',
+  { id: 'g-trapez', name: 'Spięty kark i barki, czyli „kaptur”', med: 'Ból mięśniowy części górnej mięśnia czworobocznego',
     places: { 'bark-gora': 3, 'kat-szyi': 3, kark: 2, 'szyja-bok': 1, 'miedzy-lopatkami': 1 },
     spread: ['dlon', 'miesien'], onset: 'stopniowo', moves: ['ekran', 'siedzenie', 'dzwiganie', 'reka-w-gore'], when: ['pod-koniec', 'po', 'ciagle'], signs: ['obie-strony'],
     tests: { 'tg-ucisk-trapez': [3, -3], 'tg-szyja-czy-bark': [1, 0], 'tg-bark-rano': [-3, 0] },

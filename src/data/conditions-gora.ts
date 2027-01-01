@@ -165,7 +165,7 @@ export const TESTS_GORA: Test[] = [
     positive: 'Skręt w jedną stronę jest krótszy albo budzi znajomy ból środka pleców.',
     worth: 'Pokazuje sztywność i zmianę po pracy. Nie mówi, z której tkanki płynie ból.' },
   { id: 'tg-serce', name: 'Pytania o ból w klatce', who: 'sam', pose: 'stoi', focus: 'mostek',
-    how: ['Czy ból jest nowy albo inny niż dotąd?', 'Czy uciska, gniecie, nie mija albo idzie do ręki, szyi, żuchwy lub pleców?', 'Czy masz duszność, poty, mdłości, osłabienie albo kaszel z krwią?', 'Czy pojawia się przy wysiłku i słabnie w spoczynku?'],
+    how: ['Czy uciska, gniecie, trwa bez przerwy także w bezruchu albo idzie do ręki, szyi, żuchwy lub pleców?', 'Czy masz duszność, poty, mdłości, osłabienie albo kaszel z krwią?', 'Czy pojawia się przy wysiłku całego ciała, na przykład na schodach, i słabnie w spoczynku?'],
     positive: 'Choć jedno „tak”.',
     worth: 'To pytania bezpieczeństwa. Tkliwy mięsień nie wyklucza serca: około 8% osób z zawałem ma też bolesną ścianę klatki.',
     safety: 'Ból, który nie mija, promieniuje albo łączy się z dusznością, potami lub mdłościami: 112. Nowy ból bez tych objawów: lekarz, zanim ktokolwiek dotknie klatki.' },

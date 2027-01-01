@@ -5,7 +5,7 @@ import { GATES, IMPACT } from '../data/gates';
 import { PLACE, roots } from '../data/places';
 import type { Opt } from '../data/vocab';
 import { daily } from '../data/biurko';
-import { eachStep, freshInjury, history, irritable, odd, spotsFor, type Facts, type Irr } from './wywiad';
+import { calfToday, hipToday, eachStep, freshInjury, history, irritable, odd, spotsFor, type Facts, type Irr } from './wywiad';
 
 /** Odpowiedzi z wywiadu. Puste pole znaczy „nie wiem” i niczego nie odejmuje. */
 export interface Case extends Facts { sport: Sport | null; side: Side; places: string[]; spread: Spread | null; onset: Onset | null; moves: string[]; when: string[]; signs: string[]; gates: string[]; tests: Record<string, 'tak' | 'nie' | 'nie-wiem'>;
@@ -192,6 +192,9 @@ export function decide(k: Case): Verdict {
 }
 function settle(k: Case): Verdict {
   const v = wet(judge(k), k), c = v.top?.c;
+  if (v.kind !== 'pilne' && !v.gate) {
+    const calf = calfToday(k); if (calf || hipToday(k)) { const clot = calf ? rank(k).find((x) => x.c.id === CLOT) : undefined; return { ...v, ...(clot ? { top: clot, also: v.top && v.top.c.id !== CLOT ? [v.top] : [] } : {}), kind: 'pilne', hands: false, soon: 'dzis', fit: 'slabo', because: calf ? 'Łydka boli stale i coraz mocniej, a urazu nie było. Najczęściej to mięsień, ale zakrzep wygląda tak samo, a rozróżnia je dopiero badanie. Do tego czasu bez masażu i bez biegania.' : 'Biodro boli też w spoczynku i zmienia chód. Tak może się zachowywać pęknięta kość albo chory staw, a zwłoka szkodzi. Do badania nie obciążaj tej nogi.' }; }
+  }
   // Narasta i nie cichnie w spoczynku: najpierw lekarz, nawet gdy reszta pasuje do przeciążenia.
   const strange = odd(k), step = !strange && eachStep(k);
   if ((strange || step) && (v.kind === 'praca' || (strange && v.kind === 'nie-wiem'))) { const may = v.kind === 'praca' && v.hands; if (k.seen && may) return { ...v, waits: true }; return { ...v, kind: 'lekarz', hands: false, odd: true, step, soon: 'tydzien', waits: may, ...(strange ? { fit: 'slabo' as const } : {}), because: strange ? `${k.trend === 'gorzej' ? 'Ból narasta i nie cichnie w spoczynku' : 'Ból jest mocny, stały i budzi w nocy'}. Zwykłe przeciążenie tak się nie zachowuje, więc najpierw niech zbada to lekarz.${k.ease?.includes('tabletka') ? ' To, że tabletka pomaga, niczego nie wyklucza.' : ''}` : 'Mocny i narastający ból przy każdym kroku może być początkiem pęknięcia zmęczeniowego kości. Najpierw badanie, potem masaż i trening.' }; }
@@ -223,6 +226,8 @@ function judge(k: Case): Verdict {
   if (rest && top.c.urgency === 'sam') return { kind: 'lekarz', gate, top, also, rule, fit, hands: false, reason: top.c.name, soon: soon.soon ?? 'tydzien', because: 'Boli w nocy lub w spoczynku. Zwykłe przeciążenie wtedy cichnie, więc najpierw trzeba wykluczyć pęknięcie zmęczeniowe kości.' };
   if (top.c.urgency === 'teraz' || top.c.urgency === 'dzis') return { kind: 'pilne', gate, top, also, rule, fit, hands: false, reason: top.c.name, ...soon };
   if (top.c.id === CHEST && k.tests[HEART] !== 'nie') return { kind: 'lekarz', gate, top, also, rule, fit, hands: false, reason: top.c.name, ...soon, ...(k.tests[HEART] === 'tak' ? { soon: 'teraz' as const } : {}), because: k.tests[HEART] === 'tak' ? 'Twoja odpowiedź w teście o serce pasuje do bólu, który idzie z serca lub płuc.' : 'Ból klatki może iść od serca. Bez jasnej odpowiedzi na test o serce nie pokażę pracy na klatce. Cofnij się i odpowiedz.' };
+  // Serce wydaje się spokojne, ale każdy nowy ból klatki najpierw ocenia lekarz. Masaż pokazujemy od razu tylko przy bólu znanym od miesięcy.
+  if (top.c.id === CHEST && k.since !== 'dlugo') return { kind: 'lekarz', gate, top, also, rule, fit: fit === 'mocno' ? 'dosc' : fit, hands: !!k.seen && !block.length, waits: true, reason: top.c.name, soon: 'tydzien', because: 'Objawów zawału nie zaznaczasz, ale nowy ból w klatce najpierw ocenia lekarz. Tkliwy mięsień nie wyklucza serca ani płuc.' };
   // Samo miejsce i sport to za mało, żeby kłaść na kimś ręce.
   if (fit === 'slabo' && (top.score < 5.2 || !top.why.length)) return { ...none, top, also, rule };
   // Skoro trzeba to pokazać komuś w tym tygodniu, masaż czeka na badanie.

@@ -47,16 +47,21 @@ const TRUNK = /kark|szyj|ledzwi|krzyz|plec|kregoslup|lopatk|zebra?|klatk|mostek|
 /**
  * Ból, który nie cichnie w spoczynku tak, jak cichnie przeciążenie. Tabletka niczego tu nie zmienia, bo tłumi każdy ból.
  * Kręgosłup i tułów: budzi w nocy i narasta, albo jest mocno rozdrażniony i stały (po pierwszych dniach), albo naraz stały, nocny i mocny, gdy nie mija.
+ * Ból, który budzi, ale jest słaby i po chwili puszcza, to zwykle pozycja we śnie, więc sam nie alarmuje.
  * Świeży, ostry ból krzyża też bywa stały, więc w pierwszych dniach alarmuje dopiero razem z nocą i tym, że nic nie pomaga.
  * Ręka i noga: w nocy boli też od leżenia, więc potrzeba stałego bólu albo tego, że nic nie pomaga.
  */
 export const odd = (k: Case): boolean => {
-  const night = k.when.includes('noc') && k.night !== 'bok', all = k.when.includes('ciagle'), none = !!k.ease?.includes('nic'), up = k.trend === 'gorzej', i = irritable(k), fresh = k.since === 'swiezy';
+  const night = k.when.includes('noc') && k.night !== 'bok', all = k.when.includes('ciagle'), none = !!k.ease?.includes('nic'), up = k.trend === 'gorzej', i = irritable(k), mild = (k.pain ?? 9) <= 4 && k.calm === 'chwila', fresh = k.since === 'swiezy';
   if (k.trend === 'lepiej') return false;
   if (!k.places.some((p) => TRUNK.test(p))) return up && (none ? night || all : all && !fresh && i !== 'mala');
-  if (fresh) return night && none && i === 'duza';
-  return (up && (night || (all && (none || i === 'duza')))) || (night && all && i === 'duza');
+  if (night && i === 'duza' && (none || (all && !fresh))) return true;
+  return !fresh && up && ((night && (none || !mild)) || (all && (none || i === 'duza')));
 };
+/** Biodro albo pachwina boli w nocy, a ktoś utyka: szyjka kości udowej i staw nie mogą czekać do końca tygodnia. Ból tylko od leżenia na boku się nie liczy. */
+export const hipToday = (k: Case): boolean => !!k.about?.includes('kuleje') && k.places.some((p) => /^(biodro|pachwina)/.test(p)) && ((k.when.includes('noc') && k.night !== 'bok') || k.when.includes('ciagle')) && (k.age === 'od50' || !!k.ease?.includes('nic') || irritable(k) === 'duza');
+/** Łydka boli stale i coraz mocniej, od niedawna i bez urazu: zwykły mięsień i zakrzep wyglądają wtedy tak samo. */
+export const calfToday = (k: Case): boolean => k.places.some((p) => /^(lydka|kolano-tyl)/.test(p)) && k.onset !== 'nagle' && k.trend === 'gorzej' && (k.since === 'swiezy' || k.since === 'tygodnie') && k.when.includes('ciagle') && !k.signs.includes('obie-strony');
 /** Każdy krok boli, mocno i coraz mocniej, a ktoś biega lub skacze: najpierw kość. */
 export const eachStep = (k: Case): boolean => k.moves.includes('kazdy-krok') && irritable(k) === 'duza' && k.trend === 'gorzej' && k.onset !== 'nagle';
 /** Trwa długo i nie schodzi: ktoś powinien obejrzeć to na żywo. */
@@ -95,7 +100,7 @@ export function facts(k: Case, hands: boolean, steps: boolean): Fact[] {
   const ex = steps ? (i === 'duza' ? ' Ćwiczenia: połowa serii, tylko pierwszy etap.' : i === 'mala' ? ' W ćwiczeniach można śmiało dokładać.' : '') : '';
   if (i && (how || k.rubbed === 'gorzej')) { const t = how ? how[0]!.toUpperCase() + how.slice(1) : 'Po masażu było gorzej'; const s = hands ? (i === 'duza' ? `Łatwo to rozdrażnić. Nacisk najwyżej 2 na 10 i ${spotsFor(k) === 1 ? 'tylko jedno miejsce' : 'najwyżej dwa miejsca'}.${ex}` : i === 'srednia' ? `Średnio wrażliwe. Nacisk najwyżej 3 na 10.${ex}` : `Mało wrażliwe. Nacisk do 4 na 10.${ex}`) : ex.trim(); if (s) add(1, t, s); }
   if (k.rubbed === 'gorzej' && how) add(2, 'Po masażu było gorzej', hands ? 'Dlatego w planie jest jedno miejsce. Oceń je następnego ranka. Znowu gorzej? Zostań przy ćwiczeniach.' : 'Zostań przy ćwiczeniach.');
-  if (k.rubbed === 'nic') add(2, 'Masaż już był i nic nie dał', steps ? 'Zacznij od ćwiczeń. Masaż zrób raz, na próbę, w miejscach z tego planu.' : 'Zrób go raz, na próbę, w miejscach z tego planu. Bez zmiany? Nie powtarzaj.');
+  if (k.rubbed === 'nic') add(2, 'Masaż już był i nic nie dał', !hands ? 'Nie powtarzaj go, dopóki nie wiadomo, co to jest.' : steps ? 'Zacznij od ćwiczeń. Masaż zrób raz, na próbę, w miejscach z tego planu.' : 'Zrób go raz, na próbę, w miejscach z tego planu. Bez zmiany? Nie powtarzaj.');
   if (k.rubbed === 'pomogl' && hands) add(6, 'Masaż już pomagał', 'Dobry znak. Ulga zwykle jest krótka, więc tego samego dnia zrób ćwiczenie.');
   if (stuck(k)) add(3, k.since === 'dlugo' ? 'Trwa ponad 3 miesiące i nie schodzi' : 'Trwa ponad 6 tygodni i narasta', 'Pokaż to raz fizjoterapeucie. Sam masaż tego nie zmieni, a na efekt ćwiczeń liczy się 6–12 tygodni.');
   else if (k.since === 'dlugo' || k.since === 'miesiace') add(4, k.since === 'dlugo' ? 'Trwa ponad 3 miesiące' : 'Trwa ponad 6 tygodni', 'Tu najwięcej dają ćwiczenia robione regularnie. Daj im 6–12 tygodni.');

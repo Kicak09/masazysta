@@ -38,6 +38,15 @@ describe('uwagi krytyków z rundy 10', () => {
     expect(decide(newCase({ ...BACK, places: ['kark'], when: ['ciagle'], pain: 3, calm: 'chwila', ease: ['cieplo', 'ruch'], head: false, moves: ['ekran'] })).odd).toBeUndefined();
     expect(decide(newCase({ ...BACK, places: ['ledzwie'], onset: 'nagle', since: 'swiezy', when: ['ciagle'], pain: 6, calm: 'dlugo', ease: ['odpoczynek'] })).odd).toBeUndefined();
   });
+  it('trzecia tura: biodro, klatka, łopatki, kark i łydka', () => {
+    const hip: Partial<Case> = { sport: 'biurko', places: ['biodro-przod'], onset: 'stopniowo', since: 'tygodnie', trend: 'tak-samo', when: ['noc'], moves: ['stanie'], pain: 6, calm: 'dlugo', ease: ['nic'], about: ['kuleje'], age: 'od50' };
+    const a = decide(newCase(hip)); expect(a.kind).toBe('pilne'); expect(a.soon).toBe('dzis'); expect(a.hands).toBe(false);
+    const chest: Partial<Case> = { sport: 'silownia', places: ['klatka'], onset: 'stopniowo', since: 'swiezy', trend: 'tak-samo', moves: ['wyciskanie'], when: ['ruch'], pain: 3, calm: 'chwila', tests: { 'tg-serce': 'nie', 'tg-ucisk-klatka': 'tak' } };
+    const b = decide(newCase(chest)); expect(b.hands).toBe(false); expect(b.soon).toBe('tydzien'); expect(decide(newCase({ ...chest, seen: true })).hands).toBe(true); expect(decide(newCase({ ...chest, tests: { 'tg-serce': 'tak' } })).soon).toBe('teraz');
+    const d = decide(newCase({ ...BACK, places: ['miedzy-lopatkami'], trend: 'tak-samo', since: 'miesiace', when: ['noc'], ease: ['nic'] })); expect(d.hands).toBe(false);
+    expect(decide(newCase({ ...BACK, places: ['kark'], when: ['noc'], pain: 3, calm: 'chwila', ease: ['cieplo', 'ruch', 'masaz'], head: false, moves: ['ekran'] })).odd).toBeUndefined();
+    const e = decide(newCase({ sport: 'bieganie', places: ['lydka-wewn'], onset: 'stopniowo', since: 'swiezy', trend: 'gorzej', when: ['ciagle'], moves: ['stanie'], pain: 5, calm: 'dlugo' })); expect(e.soon).toBe('dzis'); expect(e.hands).toBe(false); expect(e.top!.c.id).toBe('s-zakrzep');
+  });
   it('po badaniu zostaje to samo rozpoznanie i można to cofnąć', () => { const k: Partial<Case> = { ...BACK, places: ['ledzwie'], when: ['ciagle'] }, a = decide(newCase(k)), b = decide(newCase({ ...k, seen: true })); expect(a.waits).toBe(true); expect(b.hands).toBe(true); expect(b.waits).toBe(true); expect(b.top!.c.id).toBe(a.top!.c.id); });
   it('po masażu, który zaszkodził, plan ma jedno miejsce', () => { const v = decide(newCase({ ...KNEE, pain: 4, calm: 'godzina', rubbed: 'gorzej' })); expect(plan(v)).toHaveLength(1); });
   it('dodatnie reguły z Ottawy kończą testy', () => { let k = newCase({ sport: 'bieganie', places: ['kostka-zewn'], onset: 'nagle', moves: ['na-boki'], signs: ['obrzek', 'siniak'] }); k = { ...k, tests: { 'ts-ottawa': 'tak' } }; expect(decide(k).kind).toBe('pilne'); expect(nextTest(k)).toBeNull(); });

@@ -8,6 +8,7 @@ import { ZONES } from '../data/zones';
 import { GEAR_FOR, GEAR_NEVER, GEAR } from '../data/gear';
 import { PRESSURE_SCALE } from '../data/techniques';
 import { outcome } from '../engine/triage';
+import { irritable } from '../engine/wywiad';
 import { doseFor, oneGo, topAt } from '../engine/dawka';
 import { LegAsk, legsToday } from '../components/Clot';
 import { tearPart } from '../engine/noga';
@@ -62,7 +63,7 @@ function Work({ point, side0, from, cond }: Way) {
   const lies = useMemo(() => { if (!stage || !SIDE_WAY[m.id]) return null; const p = stage.point(point, 'R'); return sideMotion(m.id, { s: v3(p.s), d: v3(p.d) }); }, [stage, m, point]);
   const [clear, setClear] = useState(() => legsToday(tearPart(m.id))), asks = isLeg(m.id), part = tearPart(m.id), held = asks && (!!state.clot || (!!part && state.tear?.part === part)), clot = held ? true : clear ? false : null;
   const ask: PStep[] = asks ? [{ t: 'Zanim naciśniesz nogę', gate: true, pose: m.pose, at: point, d: 1.3, block: clot !== false, ...(clot === null ? { pass: { label: 'Nic z tego', on: () => { setClear(true); legsToday(part, true); } } } : {}), body: <LegAsk part={part} ok={clear} /> }] : [];
-  const c = cond ? CONDITION[cond] : undefined, dose = c ? doseFor(c, m) : null, top = Math.min(dose?.top ?? 10, topAt(m, point)), lim = (l: string[]) => l.map((x) => x.replace(/(Powyżej|[Nn]ajwyżej|najwyżej do) \d na 10/, `$1 ${top} na 10`));
+  const c = cond ? CONDITION[cond] : undefined, dose = c ? doseFor(c, m, state.draft && state.draft.k.places.length ? irritable(state.draft.k) : null) : null, top = Math.min(dose?.top ?? 10, topAt(m, point)), lim = (l: string[]) => l.map((x) => x.replace(/(Powyżej|[Nn]ajwyżej|najwyżej do) \d na 10/, `$1 ${top} na 10`));
   // Nad zegarem najwyżej jedno zdanie. Opis całego planu stoi pod przyciskiem Start.
   const today = dose?.light && <p className="rounded-xl border-2 border-warn px-3 py-2 font-semibold">Przy tym bólu lżej: do {dose.top} na 10, {czas(dose.sec)}</p>, whole = c && dose && <Note tone="main" title="W Twoim planie"><p>{dose.note}</p></Note>;
   const again = solo ? m.retest.replace('Zapytaj też o ból', 'Oceń też ból') : m.retest;

@@ -1,6 +1,7 @@
+import { irritable } from '../engine/wywiad';
 import { useState, type ReactNode } from 'react';
 import { CONDITION } from '../data';
-import { EXERCISE, EXERCISES, EX_AREAS, KITS, LESS, PLANS, stagesFor, dose, fitted, kitMinutes, usedIn, type Exercise, type Trial } from '../data/exercises';
+import { EXERCISE, EXERCISES, EX_AREAS, KITS, LESS, PLANS, stagesFor, dose, fitted, gentler, kitMinutes, usedIn, type Exercise, type Trial } from '../data/exercises';
 import { clipOf } from '../motion/clips';
 import { Mover, type Variant } from '../components/Mover';
 import { Peek } from '../components/Figure';
@@ -39,10 +40,10 @@ function trail(id: string, from?: string): { back: { href: string; label: string
   return { back: { href: '/cwiczenia', label: 'Ćwiczenia' }, list: [], head: '' };
 }
 export function ExerciseGuide({ id, from }: { id: string; from?: string | undefined }) {
-  const { state } = useApp(), e = fitted(EXERCISE[id]!, from, state.draft ? (score(state.draft.k.places).text('proba') as Trial | null) : null), t = trail(id, from), i = t.list.indexOf(id), nx = i >= 0 ? t.list[i + 1] : undefined; const hurt = !!from && !!PLANS[from] && state.draft ? state.draft.k.side : null, [side, setSide] = useState<'R' | 'L'>(hurt ?? 'R');   // z planu: zaczynamy od nogi, która boli
+  const { state } = useApp(), soft = !!from && !!state.draft && irritable(state.draft.k) === 'duza' && PLANS[from]?.[0]?.ex.includes(id), e = soft ? gentler(EXERCISE[id]!) : fitted(EXERCISE[id]!, from, state.draft ? (score(state.draft.k.places).text('proba') as Trial | null) : null), t = trail(id, from), i = t.list.indexOf(id), nx = i >= 0 ? t.list[i + 1] : undefined; const hurt = !!from && !!PLANS[from] && state.draft ? state.draft.k.side : null, [side, setSide] = useState<'R' | 'L'>(hurt ?? 'R');   // z planu: zaczynamy od nogi, która boli
   const variants: Variant[] = [{ name: 'Dobrze', move: clipOf(id)!, glow: e.muscles }, ...(e.bad ? [{ name: 'Częsty błąd', bad: true, move: clipOf(e.bad)!, glow: e.muscles }] : [])]; const sets = KITS.find((k) => from === `zestaw-${k.id}`)?.sets; const [v, setV] = useState(0); const uses = usedIn(id);
   return <Mover id={`cw-${id}`} title={e.name} back={t.back} variants={variants} at={v} onAt={setV} speed={2} coach={sets ? { ...e, sets } : e} next={nx ? { href: `/cwiczenia/${nx}/${from}`, name: EXERCISE[nx]!.name } : undefined} {...(e.each ? { side, onSide: setSide } : {})} {...(t.head ? { top: <p className="text-base font-semibold text-mute">{t.head}{t.list.length > 1 && i >= 0 && <span className="font-normal">, ćwiczenie {i + 1} z {t.list.length}</span>}</p> } : {})}>
-    {e.sets * (e.reps ?? 0) !== EXERCISE[id]!.sets * (EXERCISE[id]!.reps ?? 0) && <p className="font-semibold">Dawka na start z Twojej próby: {dose(e)}{e.sets === 4 ? ', z plecakiem 3–5 kg' : ''}.</p>}
+    {e.sets * (e.reps ?? 0) !== EXERCISE[id]!.sets * (EXERCISE[id]!.reps ?? 0) && <p className="font-semibold">{soft ? <>Ból łatwo się rozkręca, więc na start połowa serii: {dose(e)}.</> : <>Dawka na start z Twojej próby: {dose(e)}{e.sets === 4 ? ', z plecakiem 3–5 kg' : ''}.</>}</p>}
     {v === 1 ? <Note tone="stop" title="Tak nie">{e.wrong}</Note> : <p className="text-lg font-semibold text-deep">{e.cue}</p>}
     <Past e={e} /><Dose e={e} />{e.stop && <Note tone="warn">{e.stop}</Note>}
     <Items list={e.how} num />

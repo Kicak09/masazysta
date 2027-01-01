@@ -169,6 +169,8 @@ const CUFF: Entry = { q: 'Zrób 15 obrotów ręki na zewnątrz z lekką gumą, �
 export const trialStage = (cond: string): number => (cond === 'g-stozek' ? 1 : /^(s-achilles-(srodek|przyczep)|s-plaszczkowaty|s-piszczelowy-tylny|i-fhl)$/.test(cond) ? PLANS[cond]!.findIndex((x) => x.ex.includes('wspiecia-jedna')) : -1);
 export const entryOf = (cond: string): Entry | null => (trialStage(cond) < 1 ? null : cond === 'g-stozek' ? CUFF : CALF);
 export const startAt = (cond: string, t: Trial): number => (t === 'malo' ? 0 : Math.max(0, trialStage(cond)));
+/** Połowa serii, gdy ból łatwo się rozkręca i długo trzyma. */
+export const gentler = (e: Exercise): Exercise => ({ ...e, sets: Math.max(1, Math.ceil(e.sets / 2)) });
 /** Dawka na start z wyniku próby: około 70% tego, co wyszło. Reszta karty zostaje bez zmian. */
 export const fitted = (e: Exercise, cond: string | undefined, t: Trial | null): Exercise => {
   if (!cond || !t || t === 'malo' || entryOf(cond) !== CALF || !/^wspiecia-(ugiete-)?jedna$/.test(e.id)) return e;

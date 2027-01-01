@@ -1,4 +1,5 @@
 import type { Group, Onset, Sport, Spread } from '../types';
+import type { Calm, Rubbed, Since, Trend } from '../engine/wywiad';
 /** Wspólny słownik wywiadu. Identyfikatorów używają reguły w conditions-*.ts. */
 export interface Opt { id: string; name: string; groups: Group[] | 'all'; sports?: Sport[]; day?: string | null }   // day: brzmienie bez sportu, null: pytanie tylko dla trenujących
 const LEG: Group[] = ['biodro', 'udo', 'kolano', 'podudzie', 'stopa'], ARM: Group[] = ['bark', 'reka', 'szyja'], NECK: Group[] = ['glowa', 'szyja', 'bark'], TRUNK: Group[] = ['plecy', 'przod', 'biodro'];
@@ -32,6 +33,17 @@ export const SIGNS: Opt[] = [
   o('mrowienie', 'Mrowienie albo drętwienie', 'all'), o('slabosc', 'Osłabienie, coś nie chce się ruszyć', 'all'), o('promieniuje', 'Ból idzie w dół ręki lub nogi', 'all'), o('obie-strony', 'Tak samo po obu stronach', 'all'), o('kosc', 'Boli sama kość pod palcem', 'all'),
   o('palce-1-3', 'Drętwieje kciuk i dwa kolejne palce', ['reka', 'szyja', 'bark']), o('palce-4-5', 'Drętwieje mały i serdeczny palec', ['reka', 'szyja', 'bark']), o('pulsuje', 'Pulsuje, jednostronnie, z mdłościami', ['glowa']), o('opaska', 'Uciska jak opaska z obu stron', ['glowa']), o('zmiana-treningu', 'Ostatnio więcej kilometrów, nowe buty albo sprzęt', LEG.concat('bark', 'reka', 'plecy'), undefined, 'Ostatnio więcej chodzenia, dźwigania albo nowe buty'), o('malo-energii', 'Rzadkie lub zanikłe miesiączki, jem mało albo kość już kiedyś pękła od treningu', LEG.concat('plecy'), ['bieganie', 'gory', 'skoki', 'pilka', 'rakieta', 'taniec', 'walka', 'wiosla']),
 ];
+/** Co przynosi ulgę. Część odpowiedzi rozróżnia problemy, reszta ustawia plan. */
+export const EASES: Opt[] = [
+  o('odpoczynek', 'Odpoczynek', 'all'), o('ruch', 'Rozruszanie się', 'all'), o('cieplo', 'Ciepło', 'all'), o('zimno', 'Zimny okład', 'all'), o('masaz', 'Uciśnięcie, rozmasowanie', 'all'), o('rozciagniecie', 'Rozciągnięcie', LEG.concat('reka')),
+  o('siad', 'Usiąść albo pochylić się w przód', ['plecy', 'biodro', 'udo', 'podudzie']), o('polozenie', 'Położyć się', ['plecy', 'biodro', 'udo', 'przod', 'szyja']), o('reka-na-glowie', 'Położyć dłoń na głowie', ['szyja', 'bark', 'reka']), o('strzepanie', 'Strzepnąć dłoń', ['reka']), o('bez-buta', 'Zdjąć but', ['stopa']), o('noga-wyzej', 'Położyć nogę wyżej', ['podudzie', 'stopa', 'kolano']),
+  o('tabletka', 'Tabletka przeciwbólowa', 'all'), o('nic', 'Nic nie pomaga', 'all'),
+];
+export const SINCE: { id: Since; name: string }[] = [{ id: 'swiezy', name: 'Do 3 dni' }, { id: 'tygodnie', name: 'Do 6 tygodni' }, { id: 'miesiace', name: 'Od 6 tygodni do 3 miesięcy' }, { id: 'dlugo', name: 'Ponad 3 miesiące' }];
+export const TRENDS: { id: Trend; name: string }[] = [{ id: 'lepiej', name: 'Powoli mija' }, { id: 'tak-samo', name: 'Stoi w miejscu' }, { id: 'gorzej', name: 'Narasta' }];
+export const CALMS: { id: Calm; name: string }[] = [{ id: 'chwila', name: 'Kilka minut' }, { id: 'godzina', name: 'Do godziny' }, { id: 'dlugo', name: 'Kilka godzin albo do jutra' }, { id: 'nie-wiem', name: 'Nie wiem' }];
+export const RUBBED: { id: Rubbed; name: string }[] = [{ id: 'nie-bylo', name: 'Nie było' }, { id: 'pomogl', name: 'Pomógł' }, { id: 'nic', name: 'Nic nie dał' }, { id: 'gorzej', name: 'Gorzej przez kilka dni' }];
+export const ABOUT: Opt[] = [o('kuleje', 'Utykam', LEG), ...[{ id: 'wraca', name: 'To wraca, już kiedyś bolało' }, { id: 'boje', name: 'Boję się, że ruch zaszkodzi' }, { id: 'sen', name: 'Źle śpię' }, { id: 'stres', name: 'Mam dużo stresu' }, { id: 'wiele', name: 'Boli w wielu miejscach naraz' }].map((x) => o(x.id, x.name, 'all'))];
 export const SPORTS: { id: Sport; name: string; loc: string }[] = [
   { id: 'bieganie', name: 'Bieganie', loc: 'po bieganiu' }, { id: 'plywanie', name: 'Pływanie', loc: 'po pływaniu' }, { id: 'rower', name: 'Rower', loc: 'po rowerze' }, { id: 'silownia', name: 'Siłownia', loc: 'po siłowni' }, { id: 'pilka', name: 'Piłka nożna', loc: 'po meczu' }, { id: 'rakieta', name: 'Tenis, padel, squash', loc: 'po tenisie' }, { id: 'wspinaczka', name: 'Wspinaczka', loc: 'po wspinaniu' },
   { id: 'skoki', name: 'Siatkówka, kosz, ręczna', loc: 'po grze' }, { id: 'narty', name: 'Narty, snowboard', loc: 'po nartach' }, { id: 'walka', name: 'Sztuki walki', loc: 'po treningu walki' }, { id: 'gory', name: 'Góry, długi marsz', loc: 'po górach' }, { id: 'wiosla', name: 'Wiosła, kajak', loc: 'po wiosłowaniu' }, { id: 'taniec', name: 'Taniec, joga', loc: 'po tańcu' },

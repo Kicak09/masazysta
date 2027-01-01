@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { CONDITIONS, POINT_MUSCLE } from '../src/data';
+import { ABOUT, EASES, MOVES } from '../src/data/vocab';
+import { PLACES } from '../src/data/places';
+import { doseFor, topOf } from '../src/engine/dawka';
+import { planRoutine } from '../src/engine/prowadz';
+import { decide, newCase, nextTest, plan, rank, retestMove, type Case } from '../src/engine/triage';
+import { canTry, facts, irritable, retestFor, TOP, type Irr } from '../src/engine/wywiad';
+
+const KNEE: Partial<Case> = { sport: 'bieganie', places: ['rzepka'], spread: 'dlon', onset: 'stopniowo', moves: ['schody-dol', 'przysiad', 'siedzenie'], when: ['pod-koniec'] };
+const c = (id: string) => CONDITIONS.find((x) => x.id === id)!;
+describe('wrażliwość bólu', () => {
+  it.each<[string, Partial<Case>, Irr | null]>([
+    ['bez odpowiedzi nic nie zgaduje', {}, null], ['lekki i krótki', { pain: 2, calm: 'chwila' }, 'mala'], ['średni', { pain: 5, calm: 'godzina' }, 'srednia'], ['silny i długi', { pain: 8, calm: 'dlugo' }, 'duza'], ['lekki, ale trzyma do jutra', { pain: 3, calm: 'dlugo' }, 'srednia'], ['utyka', { pain: 2, calm: 'chwila', about: ['kuleje'] }, 'srednia'],
+    ['silny tylko w jednym ruchu, mija od razu', { pain: 7, calm: 'chwila', when: ['ruch'] }, 'srednia'], ['silny i budzi w nocy', { pain: 7, calm: 'chwila', when: ['noc'] }, 'duza'], ['po masażu było gorzej', { pain: 2, calm: 'chwila', rubbed: 'gorzej' }, 'duza'], ['boli w wielu miejscach', { pain: 2, calm: 'chwila', about: ['wiele'] }, 'srednia'],
+  ])('%s', (_, k, want) => expect(irritable(newCase({ ...KNEE, ...k }))).toBe(want));
+  it('dawka maleje z wrażliwością i nigdy nie rośnie, a opis nie podaje większej siły niż plan', () => {
+    for (const x of CONDITIONS) for (const p of new Set(x.hands)) { const m = POINT_MUSCLE[p]!, base = doseFor(x, m); for (const i of ['duza', 'srednia', 'mala'] as const) { const d = doseFor(x, m, i); expect(d.top, `${x.id} ${p} ${i}`).toBeLessThanOrEqual(Math.min(base.top, TOP[i])); expect(topOf(d.press.replace(/ na 10/g, '/10') + (/\d(\/| na )10/.test(d.press) ? '' : ` ${d.top}/10`)), `${x.id} ${p} ${d.press}`).toBeLessThanOrEqual(d.top); expect(d.sec).toBeLessThanOrEqual(base.sec); } }
+  });
+  it('przy mocno rozdrażnionym bólu: dwa miejsca, ćwiczenie do 2 na 10 i najwyżej dwa zwykłe testy', () => {
+    const hot = newCase({ ...KNEE, pain: 8, calm: 'dlugo' }), v = decide(hot), cool = decide(newCase({ ...KNEE, pain: 2, calm: 'chwila' })); expect(v.hands).toBe(true); expect(plan(v).length).toBeLessThanOrEqual(2); expect(plan(cool).length).toBeGreaterThan(2);
+    const r = planRoutine(v.top!.c, plan(v), false, () => true, false, v.irr); expect(r.steps.filter((s) => s.move).every((s) => s.warn!.includes('ponad 2'))).toBe(true);
+    let k = hot, n = 0; for (; n < 9; n++) { const t = nextTest(k); if (!t) break; k = { ...k, tests: { ...k.tests, [t.id]: 'nie' } }; } let q = newCase({ ...KNEE, pain: 2, calm: 'chwila' }), m = 0; for (; m < 9; m++) { const t = nextTest(q); if (!t) break; q = { ...q, tests: { ...q.tests, [t.id]: 'nie' } }; } expect(n).toBeLessThanOrEqual(m);
+  });
+});
+describe('odpowiedzi zmieniają decyzję', () => {
+  it('świeży uraz z obrzękiem: masaż czeka trzy dni, po tygodniu wolno', () => { const k = { places: ['kostka-zewn'], onset: 'nagle' as const, moves: ['na-boki'], signs: ['obrzek', 'siniak'] }; const a = decide(newCase({ ...k, since: 'swiezy' })); expect(a.hands).toBe(false); if (a.kind === 'praca') expect(a.fresh).toBe(true); expect(decide(newCase({ ...k, since: 'tygodnie' })).fresh).toBeUndefined(); });
+  it('narasta, nic nie pomaga i boli w spoczynku: lekarz', () => { const k: Partial<Case> = { sport: 'biurko', places: ['ledzwie'], onset: 'stopniowo', moves: ['siedzenie', 'sklon'], when: ['ciagle'] }; expect(decide(newCase(k)).hands).toBe(true); const v = decide(newCase({ ...k, trend: 'gorzej', ease: ['nic'] })); expect(v.kind).toBe('lekarz'); expect(v.hands).toBe(false); });
+  it('zakwasy nie trwają trzech miesięcy, a zamrożony bark nie powstaje w trzy dni', () => { const s = (id: string, k: Partial<Case>) => rank(newCase(k)).find((x) => x.c.id === id)?.score ?? -9; const a: Partial<Case> = { sport: 'silownia', places: ['udo-przod'], spread: 'miesien', when: ['po'] }, b: Partial<Case> = { places: ['bark-przod'], moves: ['reka-za-plecy'], when: ['noc'] }; expect(s('s-zakwasy', { ...a, since: 'dlugo' })).toBeLessThan(s('s-zakwasy', { ...a, since: 'swiezy' })); expect(s('g-zamrozony-bark', { ...b, since: 'swiezy' })).toBeLessThan(s('g-zamrozony-bark', { ...b, since: 'dlugo' })); });
+  it('czas trwania i ulga nigdy nie odejmują punktów stanom nagłym', () => { for (const x of CONDITIONS.filter((y) => y.urgency === 'teraz' || y.urgency === 'dzis')) { const k = newCase({ places: [Object.keys(x.places)[0]!], sport: x.sports?.[0] ?? null, moves: x.moves ?? [], when: x.when ?? [], signs: x.signs ?? [], onset: x.onset ?? null, head: true }); const was = rank(k).find((y) => y.c === x)?.score; if (was === undefined) continue; for (const since of ['swiezy', 'tygodnie', 'miesiace', 'dlugo'] as const) for (const e of EASES) expect(rank({ ...k, since, ease: [e.id] }).find((y) => y.c === x)!.score, `${x.id} ${since} ${e.id}`).toBeGreaterThanOrEqual(was); } });
+  it('ruch kontrolny to ten, który dana osoba wskazała, ale nie przy nerwie', () => { expect(retestFor(c('k-rzepkowo-udowy'), newCase({ ...KNEE, main: 'schody-dol' }))).toBe('Zejdź wolno z jednego stopnia'); expect(retestFor(c('k-rzepkowo-udowy'), newCase({ ...KNEE, main: 'sklon' }))).toBe(c('k-rzepkowo-udowy').retest); expect(retestFor(c('g-rwa'), newCase({ moves: ['sklon'], main: 'sklon' }))).toBe(c('g-rwa').retest); for (const m of MOVES.filter((x) => canTry(x.id))) { const t = retestFor(c('k-rzepkowo-udowy'), newCase({ moves: [m.id], main: m.id, pain: 9, calm: 'dlugo' })); expect(retestMove(t)).toBe(t); expect(t.length).toBeLessThan(75); } });
+});
+describe('wynik mówi, co z odpowiedzi wynika', () => {
+  it('każda odpowiedź o osobie daje zdanie, a pytania nic nie obiecują tam, gdzie nie ma masażu', () => { for (const a of ABOUT) expect(facts(newCase({ about: [a.id] }), true, true).length, a.id).toBe(1); for (const f of facts(newCase({ pain: 8, calm: 'dlugo', rubbed: 'gorzej', since: 'miesiace', trend: 'gorzej', ease: ['tabletka', 'cieplo'] }), false, true)) expect(f.so).not.toMatch(/[Nn]acisk najwyżej/); });
+  it('bez nowych odpowiedzi nic się nie zmienia', () => { expect(facts(newCase(KNEE), true, true)).toEqual([]); const v = decide(newCase(KNEE)); expect(v.irr).toBeUndefined(); });
+  it('każde miejsce ma kilka odpowiedzi o uldze', () => { for (const p of PLACES) expect(EASES.filter((o) => o.groups === 'all' || o.groups.includes(p.group)).length).toBeGreaterThanOrEqual(7); });
+});

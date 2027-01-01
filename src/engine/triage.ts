@@ -5,7 +5,7 @@ import { GATES, IMPACT } from '../data/gates';
 import { PLACE, roots } from '../data/places';
 import type { Opt } from '../data/vocab';
 import { daily } from '../data/biurko';
-import { freshInjury, history, irritable, odd, SPOTS, type Facts, type Irr } from './wywiad';
+import { eachStep, freshInjury, history, irritable, odd, spotsFor, type Facts, type Irr } from './wywiad';
 
 /** Odpowiedzi z wywiadu. Puste pole znaczy „nie wiem” i niczego nie odejmuje. */
 export interface Case extends Facts { sport: Sport | null; side: Side; places: string[]; spread: Spread | null; onset: Onset | null; moves: string[]; when: string[]; signs: string[]; gates: string[]; tests: Record<string, 'tak' | 'nie' | 'nie-wiem'>;
@@ -49,6 +49,10 @@ export interface Verdict {
   irr?: Irr;
   /** Pierwsze dni po urazie: masaż poczeka, a ruch bez bólu nie. */
   fresh?: boolean;
+  /** Ile miejsc najwyżej na jeden raz. */
+  spots?: number;
+  /** Ból, który nie zachowuje się jak przeciążenie: do badania bez masażu i bez ćwiczeń siłowych. */
+  odd?: boolean;
   /** Omijać trzeba wszystkie punkty, więc zostają same ćwiczenia. */
   bare?: boolean;
 }
@@ -99,6 +103,7 @@ const NEEDS: Record<string, (k: Case) => boolean> = {
 const unsaid = (c: Condition, k: Case): boolean => (NEEDS[c.id] ? !NEEDS[c.id]!(k) && !tested(c.id)(k) : BONE.test(c.id) && daily(k.sport) && !k.moves.some((x) => LOAD.includes(x)) && !k.signs.some((x) => x === 'kosc' || x === 'zmiana-treningu' || x === 'malo-energii') && !Object.entries(k.tests).some(([t, r]) => r === 'tak' && (c.tests?.[t]?.[0] ?? 0) > 0));
 export function score(c: Condition, k: Case): Match | null {
   if (unsaid(c, k)) return null;
+  if (c.id === 'g-tetnica-skroniowa' && k.head === false) return null;
   if ((HEADACHE.has(c.id) && !k.head && !groupsOf(k.places).includes('glowa')) || (SPORTY.has(c.id) && daily(k.sport))) return null;
   const place = placeWeight(c, k.places, k.dots); if (!place) return null; if (denied(c.id, k) && !Object.entries(k.tests).some(([t, r]) => r === 'tak' && (c.tests?.[t]?.[0] ?? 0) > 0)) return null; let s = place * 1.6; const why: string[] = [];
   // „Tylko gdy na tym leżę” to ból od ucisku, nie ból nocny, który każe myśleć o pękniętej kości. Chyba że boli też lądowanie albo każdy krok.
@@ -150,7 +155,8 @@ export const swollen = (k: Case): boolean => puffy(k) && (k.onset !== 'nagle' ||
 export const testsFor = (k: Case): number => (irritable(k) === 'duza' ? 2 : 4);
 export function nextTest(k: Case, max = 4): Test | null {
   const done = Object.keys(k.tests).filter((t) => !TEST[t]?.part).length, spare = done >= testsFor(k); if (done >= max || puffy(k)) return null;   // spuchniętej łydki nie ściskamy, nie szukamy na niej palcem i nie obciążamy
-  const cs = candidates(k); if (!cs.length) return null; if (k.places.some(leg) && k.onset !== 'nagle' && !(PAIR in k.tests)) return TEST[PAIR]!; if (cs[0]!.c.id === CHEST && !(HEART in k.tests)) return TEST[HEART]!; const top = cs[0]!.score; let best: { t: Test; v: number } | null = null;
+  const cs = candidates(k); if (!cs.length) return null; const first = cs[0]!.c; if ((first.urgency === 'teraz' || first.urgency === 'dzis') && Object.entries(k.tests).some(([t, a]) => a === 'tak' && (first.tests?.[t]?.[0] ?? 0) > 0)) return null;   // test potwierdził coś pilnego: dalsze sprawdzanie tylko opóźnia pomoc
+  if (k.places.some(leg) && k.onset !== 'nagle' && !(PAIR in k.tests)) return TEST[PAIR]!; if (cs[0]!.c.id === CHEST && !(HEART in k.tests)) return TEST[HEART]!; const top = cs[0]!.score; let best: { t: Test; v: number } | null = null;
   for (const id of new Set(cs.flatMap((x) => Object.keys(x.c.tests ?? {})))) {
     if (id in k.tests || askedBefore(id, k)) continue; const t = TEST[id]!; if (t.part || (id === CRAMP && cs[0]!.c.id !== 's-kurcz')) continue; if (k.alone && t.who === 'para' && !SOLO[id]) continue; if (spare && !cs.some((x) => grave(x.c) && (x.c.tests?.[id]?.[0] ?? 0) > 0)) continue; let v = 0; const pos = cs.map((x) => x.score + (x.c.tests?.[id]?.[0] ?? 0)), neg = cs.map((x) => x.score + (x.c.tests?.[id]?.[1] ?? 0)); const lead = (a: number[]) => { const s = [...a].sort((p, q) => q - p); return s[0]! - (s[1] ?? 0); };
     v = lead(pos) + lead(neg); cs.forEach((x) => { const w = x.c.tests?.[id]; if (!w) return; const near = Math.max(0.2, 1 - (top - x.score) / 5); v += near * (w[0] - w[1]) * 0.5; if (grave(x.c)) v += near * w[0] * 0.9; }); if (t.who === 'para' && !k.alone) v -= 0.4;
@@ -180,12 +186,14 @@ const wet = (v: Verdict, k: Case): Verdict => {
   return { ...v, kind: 'lekarz', fluid: true, fit: v.fit === 'mocno' ? 'dosc' : v.fit, hands: c.massage !== 'nie' && !!k.seen, waits: c.massage !== 'nie', soon: v.soon ?? 'tydzien', because: 'Mięsień ani pasmo nie robią płynu w kolanie. Robi go podrażniony staw: łąkotka, chrząstka albo świeży uraz. Najpierw niech ktoś to zbada, potem masaż.' };
 };
 export function decide(k: Case): Verdict {
-  const v = settle(k), irr = irritable(k); return irr ? { ...v, irr } : v;
+  const v = settle(k), irr = irritable(k); return irr ? { ...v, irr, spots: spotsFor(k) } : v;
 }
 function settle(k: Case): Verdict {
   const v = wet(judge(k), k), c = v.top?.c;
-  // Narasta, nic nie pomaga i boli w spoczynku: najpierw lekarz, nawet gdy reszta pasuje do przeciążenia.
-  if (odd(k) && !k.seen && (v.kind === 'praca' || v.kind === 'nie-wiem')) return { ...v, kind: 'lekarz', hands: false, soon: 'tydzien', waits: !!c && c.massage !== 'nie', because: 'Ból narasta, nic go nie łagodzi i nie cichnie w spoczynku. Zwykłe przeciążenie tak się nie zachowuje, więc najpierw niech zbada to lekarz.' };
+  // Narasta i nie cichnie w spoczynku: najpierw lekarz, nawet gdy reszta pasuje do przeciążenia.
+  const strange = odd(k), step = !strange && eachStep(k);
+  if ((strange || step) && (v.kind === 'praca' || (strange && v.kind === 'nie-wiem'))) { const may = v.kind === 'praca' && v.hands; if (k.seen && may) return { ...v, waits: true }; return { ...v, kind: 'lekarz', hands: false, odd: true, soon: 'tydzien', waits: may, because: strange ? 'Ból narasta i nie cichnie w spoczynku. Zwykłe przeciążenie tak się nie zachowuje, więc najpierw niech zbada to lekarz. To, że tabletka pomaga, niczego nie wyklucza.' : 'Mocny i narastający ból przy każdym kroku może być początkiem pęknięcia zmęczeniowego kości. Najpierw badanie, potem masaż i trening.' }; }
+  if (strange && v.kind === 'lekarz' && !v.hands) return { ...v, odd: true };
   if (!v.hands || !c || v.fluid) return v;
   if (freshInjury(k)) return { ...v, hands: false, fresh: true };
   const unsure = Object.entries(k.tests).find(([t, a]) => a === 'nie-wiem' && ALARM.has(t)); if (unsure) return { ...v, kind: 'lekarz', hands: false, because: `Test „${TEST[unsure[0]]!.name}” to pytania o coś poważnego, a odpowiedź brzmi „nie wiem”. Bez jasnej odpowiedzi nie pokażę masażu. Cofnij się i odpowiedz, a jeśli dalej nie masz pewności, zapytaj lekarza.` };
@@ -198,7 +206,7 @@ function judge(k: Case): Verdict {
   const lead = top.score - (r[1]?.score ?? 0); const against = Object.entries(k.tests).some(([t, a]) => a === 'nie' && (top.c.tests?.[t]?.[1] ?? 0) < 0);   // test, który mówi „raczej nie to”, odbiera najwyższą pewność
   // Najwyższa pewność tylko z dowodem: test, który odtworzył ból, albo objaw typowy dla tego problemu.
   const proof = top.why.some((w) => w[0] === 's') || Object.entries(k.tests).some(([t, a]) => a === 'tak' && (top.c.tests?.[t]?.[0] ?? 0) > 0);
-  const done = Object.entries(k.tests).filter(([t]) => t in (top.c.tests ?? {})), miss = done.filter(([, a]) => a === 'nie').length >= 2 && !done.some(([, a]) => a === 'tak');   // żaden z zrobionych testów nie odtworzył bólu
+  const done = Object.entries(k.tests).filter(([t]) => t in (top.c.tests ?? {})), miss = done.filter(([t, a]) => a === 'nie' && top.c.tests![t]![1] < 0).length >= 2 && !done.some(([, a]) => a === 'tak');   // żaden z zrobionych testów nie odtworzył bólu
   const fit: Fit = top.score >= 10 && lead >= 2 && !against && !miss && proof && !untested(k) ? 'mocno' : top.score >= 7 && !miss ? 'dosc' : 'slabo';
   // Groźny problem blisko czoła, którego nic nie potwierdza poza miejscem, nie blokuje pracy; potwierdzony dwiema odpowiedziami już tak.
   // Przy skąpych odpowiedziach pilny problem z tego samego miejsca i tak dostaje ostrzeżenie, gdy zgadza się sport albo początek bólu.
@@ -220,7 +228,7 @@ function judge(k: Case): Verdict {
   return { kind: block.length ? 'lekarz' : 'praca', gate, top, also, rule, fit, hands: !block.length && top.c.massage !== 'nie', reason: block.length ? block[0]!.c.name : top.c.name, ...soon };
 }
 /** Punkty bezpieczne też wtedy, gdy prawdziwy okaże się drugi na liście problem. */
-export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new Set(v.top.c.hands)].filter((p) => !POINT_MUSCLE[p]?.look && !v.drop?.includes(p)).slice(0, v.irr ? SPOTS[v.irr] : undefined) : []; }
+export function plan(v: Verdict): string[] { return v.top && v.hands ? [...new Set(v.top.c.hands)].filter((p) => !POINT_MUSCLE[p]?.look && !v.drop?.includes(p)).slice(0, v.spots) : []; }
 
 /** Sam ruch do porównania, jednym krótkim zdaniem: skalę widać obok, a dalsze uwagi są niżej. */
 export const retestMove = (t: string): string => t.split(/(?<=[^0-9])\. (?=[A-ZŁŚŻ])/)[0]!.replace(/(?:,? i|[,:])?\s*(?:oceń |jego |trudność i |uczucie )?(?:ból|ile boli|ile ma w skali|ile|siła|twardości|ocen[aę])(?: w guzku| skroni| czoła lub ucha|(?: czubka)? głowy)?\s*(?:od )?0(?:–| do )10.*$/, '').replace(/\.$/, '');

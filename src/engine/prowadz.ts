@@ -2,7 +2,7 @@ import type { Condition, Routine, RoutineStep } from '../types';
 import { LEGS, RIG_LEG } from '../data/masaze';
 import type { Exercise } from '../data/exercises';
 import { POINT_MUSCLE } from '../data';
-import { EXERCISE, gentler, PLANS } from '../data/exercises';
+import { EXERCISE, gentler, PLANS, stagesFor } from '../data/exercises';
 import { INSTEAD, selfPlan } from '../data/sobie';
 import { prosto } from '../data/nazwy';
 import { PART, PARTS } from '../data/grupy';
@@ -59,7 +59,7 @@ export function planRoutine(c: Condition, pts0: string[], solo: boolean, able: (
   const twice = new Set(hands.map((s) => s.name).filter((n, i, l) => l.indexOf(n) !== i)); const full = (s: RoutineStep) => POINT_MUSCLE[s.point!]!.points.find((x) => x.id === s.point)!.name, short = (s: RoutineStep) => full(s).split(',')[0]!;
   for (const s of hands) if (twice.has(s.name)) s.name = `${s.name}: ${low(hands.some((x) => x !== s && x.point !== s.point && short(x) === short(s)) ? full(s) : short(s))}`;
   if (!solo && hands[0] && hands[0].grip !== 'kolyska') hands[0].set = `${hands[0].set ?? ''} Najpierw połóż całą dłoń i poczekaj trzy oddechy.`.trim();
-  const ex = (c.urgency === 'sam' ? PLANS[c.id]?.[0]?.ex ?? [] : []).slice(0, 2).map((id, i): RoutineStep => { const e = EXERCISE[id]!; if (e.gear) pack([e.gear.charAt(0).toLowerCase() + e.gear.slice(1)]); return { name: `${e.name}: ${(irr === 'duza' ? gentler(e).sets : e.sets) > 1 ? 'pierwsza seria' : 'jedna seria'}`, t: `${e.how.slice(0, 2).join(' ')} Pamiętaj: ${e.cue.charAt(0).toLowerCase()}${e.cue.slice(1)}.${e.gear?.startsWith('Guma') ? ' Nie masz gumy? Zrób ten sam ruch bez niej, wolno, i na końcu przytrzymaj 5 sekund.' : ''}`, warn: irr === 'duza' ? 'Ból ponad 2 na 10? Zrób mniejszy ruch albo przerwij.' : 'Ból ponad 3 na 10? Zrób mniejszy ruch albo przerwij.', sec: seriesTime(e), move: id, ...(e.each ? { both: true } : {}), set: `${i || solo ? '' : 'Teraz ćwiczy osoba, którą boli. '}${e.gear ? `Przygotuj: ${e.gear.charAt(0).toLowerCase()}${e.gear.slice(1)}. ` : ''}Ustaw się tak jak na ekranie.` }; });
+  const ex = (c.urgency === 'sam' ? stagesFor(c.id, null, irr === 'duza')[0]?.ex ?? [] : []).slice(0, 2).map((id, i): RoutineStep => { const e = EXERCISE[id]!; if (e.gear) pack([e.gear.charAt(0).toLowerCase() + e.gear.slice(1)]); return { name: `${e.name}: ${(irr === 'duza' ? gentler(e).sets : e.sets) > 1 ? 'pierwsza seria' : 'jedna seria'}`, t: `${e.how.slice(0, 2).join(' ')} Pamiętaj: ${e.cue.charAt(0).toLowerCase()}${e.cue.slice(1)}.${e.gear?.startsWith('Guma') ? ' Nie masz gumy? Zrób ten sam ruch bez niej, wolno, i na końcu przytrzymaj 5 sekund.' : ''}`, warn: irr === 'duza' ? 'Ból ponad 2 na 10? Zrób mniejszy ruch albo przerwij.' : 'Ból ponad 3 na 10? Zrób mniejszy ruch albo przerwij.', sec: seriesTime(e), move: id, ...(e.each ? { both: true } : {}), set: `${i || solo ? '' : 'Teraz ćwiczy osoba, którą boli. '}${e.gear ? `Przygotuj: ${e.gear.charAt(0).toLowerCase()}${e.gear.slice(1)}. ` : ''}Ustaw się tak jak na ekranie.` }; });
   return { id: 'plan', sport: null, who: solo ? 'sam' : 'para', name: solo ? 'Twój plan na dziś' : 'Wasz plan na dziś', claim: c.evNote, need: kit, ask: [], steps: [...hands, ...ex] };
 }
 /** Czy zestaw pracuje na nodze, dłonią albo wałkiem. */

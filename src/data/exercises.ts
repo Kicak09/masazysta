@@ -159,7 +159,8 @@ export const PLANS: Record<string, Stage[]> = {
 };
 /** Dodatek dla sportu: pływak od drugiego etapu lekko ciągnie gumę, bo w wodzie i tak zrobi setki pociągnięć. */
 const SPORT_ADD: Record<string, Record<string, { at: number; ex: string }>> = { plywanie: { 'g-stozek': { at: 1, ex: 'kraul-guma' } } };
-export const stagesFor = (cond: string, sport: string | null): Stage[] => { const l = PLANS[cond] ?? [], x = sport ? SPORT_ADD[sport]?.[cond] : undefined; return x ? l.map((s, i) => (i === x.at ? { ...s, ex: [x.ex, ...s.ex] } : s)) : l; };
+/** `soft`: ból łatwo się rozkręca. Achilles zaczyna wtedy od samego trzymania na palcach, bez powtórzeń. */
+export const stagesFor = (cond: string, sport: string | null, soft = false): Stage[] => { const own = PLANS[cond] ?? [], l = soft && cond === 's-achilles-srodek' ? [{ when: own[0]!.when, ex: ['zatrzymanie-lydka'] }, { ...own[0]!, when: 'Gdy dwa poranki z rzędu są spokojne' }, ...own.slice(1)] : own, x = sport ? SPORT_ADD[sport]?.[cond] : undefined; return x ? l.map((s, i) => (i === x.at ? { ...s, ex: [x.ex, ...s.ex] } : s)) : l; };
 /** Próba na wejściu. Mówi, od którego szczebla i od jakiej dawki zacząć; skoków nigdy nie otwiera. */
 export type Trial = 'malo' | 'srednio' | 'sporo' | 'duzo';
 export interface Entry { q: string; label: string; list: { id: Trial; name: string }[]; again: string }

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CONDITIONS, POINT_MUSCLE } from '../src/data';
-import { ABOUT, EASES, MOVES } from '../src/data/vocab';
-import { PLACES } from '../src/data/places';
+import { ABOUT, EASES, MOVES, SIGNS } from '../src/data/vocab';
+import { PLACE, PLACES } from '../src/data/places';
 import { doseFor, topOf } from '../src/engine/dawka';
 import { planRoutine } from '../src/engine/prowadz';
-import { decide, newCase, nextTest, plan, rank, retestMove, type Case } from '../src/engine/triage';
-import { canTry, facts, irritable, retestFor, TOP, type Irr } from '../src/engine/wywiad';
+import { decide, newCase, nextTest, optionsFor, plan, rank, retestMove, type Case } from '../src/engine/triage';
+import { canTry, facts, irritable, lead, retestFor, TOP, type Irr } from '../src/engine/wywiad';
 
 const KNEE: Partial<Case> = { sport: 'bieganie', places: ['rzepka'], spread: 'dlon', onset: 'stopniowo', moves: ['schody-dol', 'przysiad', 'siedzenie'], when: ['pod-koniec'] };
 const c = (id: string) => CONDITIONS.find((x) => x.id === id)!;
@@ -46,6 +46,17 @@ describe('uwagi krytyków z rundy 10', () => {
     const d = decide(newCase({ ...BACK, places: ['miedzy-lopatkami'], trend: 'tak-samo', since: 'miesiace', when: ['noc'], ease: ['nic'] })); expect(d.hands).toBe(false);
     expect(decide(newCase({ ...BACK, places: ['kark'], when: ['noc'], pain: 3, calm: 'chwila', ease: ['cieplo', 'ruch', 'masaz'], head: false, moves: ['ekran'] })).odd).toBeUndefined();
     const e = decide(newCase({ sport: 'bieganie', places: ['lydka-wewn'], onset: 'stopniowo', since: 'swiezy', trend: 'gorzej', when: ['ciagle'], moves: ['stanie'], pain: 5, calm: 'dlugo' })); expect(e.soon).toBe('dzis'); expect(e.hands).toBe(false); expect(e.top!.c.id).toBe('s-zakrzep');
+  });
+  it('każdy objaw i ruch, który decyduje o problemie, da się zaznaczyć w jego głównym miejscu', () => {
+    for (const x of CONDITIONS) for (const [p] of Object.entries(x.places).filter(([, w]) => w === 3)) { const k = newCase({ places: [p], sport: x.sports?.[0] ?? 'bieganie', head: true }), ids = optionsFor(SIGNS, k, 'signs').map((o) => o.id); for (const s of x.signs ?? []) { const o = SIGNS.find((y) => y.id === s)!; if (o.groups === 'all' || o.groups.includes(PLACE[p]!.group)) expect(ids, `${x.id} ${p}`).toContain(s); } }
+    for (const sport of ['biurko', 'bieganie'] as const) expect(optionsFor(SIGNS, newCase({ places: ['ledzwie'], sport }), 'signs').map((o) => o.id)).toContain('promieniuje');
+    const hand = newCase({ places: ['dlon'], sport: 'rower' }); expect(optionsFor(SIGNS, hand, 'signs').map((o) => o.id)).toContain('palce-4-5'); expect(rank({ ...hand, moves: ['kierownica'], signs: ['mrowienie', 'palce-4-5'] })[0]!.c.id).toBe('g-guyon');
+    const swim = optionsFor(MOVES, newCase({ places: ['bark-przod'], sport: 'plywanie' }), 'moves').map((o) => o.id); expect(swim.slice(0, 3)).toContain('kraul-wejscie'); expect(swim).not.toContain('rzut');
+  });
+  it('pachwina biegacza przy lądowaniu: dziś, a świeżo naderwanego mięśnia nie sprawdza się siłą', () => {
+    const v = decide(newCase({ sport: 'bieganie', places: ['pachwina'], onset: 'stopniowo', since: 'tygodnie', trend: 'tak-samo', moves: ['ladowanie', 'unoszenie-kolana'], when: ['pod-koniec'], pain: 4, calm: 'godzina' })); expect(v.kind).toBe('pilne'); expect(v.soon).toBe('dzis');
+    let k = newCase({ sport: 'bieganie', places: ['udo-tyl'], onset: 'nagle', since: 'swiezy', trend: 'tak-samo', moves: ['wybicie'], signs: ['siniak'], pain: 5, calm: 'godzina', alone: false }); for (let i = 0; i < 6; i++) { const t = nextTest(k); if (!t) break; expect(t.id).not.toMatch(/opor/); k = { ...k, tests: { ...k.tests, [t.id]: 'nie' } }; }
+    const f = decide(k); expect(lead(k, f.top!.c, false, true)!.text).not.toContain('połowę');
   });
   it('po badaniu zostaje to samo rozpoznanie i można to cofnąć', () => { const k: Partial<Case> = { ...BACK, places: ['ledzwie'], when: ['ciagle'] }, a = decide(newCase(k)), b = decide(newCase({ ...k, seen: true })); expect(a.waits).toBe(true); expect(b.hands).toBe(true); expect(b.waits).toBe(true); expect(b.top!.c.id).toBe(a.top!.c.id); });
   it('po masażu, który zaszkodził, plan ma jedno miejsce', () => { const v = decide(newCase({ ...KNEE, pain: 4, calm: 'godzina', rubbed: 'gorzej' })); expect(plan(v)).toHaveLength(1); });

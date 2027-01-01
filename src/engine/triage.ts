@@ -5,7 +5,7 @@ import { GATES, IMPACT } from '../data/gates';
 import { PLACE, roots } from '../data/places';
 import type { Opt } from '../data/vocab';
 import { daily } from '../data/biurko';
-import { calfToday, hipToday, eachStep, freshInjury, history, irritable, odd, spotsFor, type Facts, type Irr } from './wywiad';
+import { calfToday, groinLanding, hipToday, eachStep, freshInjury, history, irritable, odd, spotsFor, type Facts, type Irr } from './wywiad';
 
 /** Odpowiedzi z wywiadu. Puste pole znaczy „nie wiem” i niczego nie odejmuje. */
 export interface Case extends Facts { sport: Sport | null; side: Side; places: string[]; spread: Spread | null; onset: Onset | null; moves: string[]; when: string[]; signs: string[]; gates: string[]; tests: Record<string, 'tak' | 'nie' | 'nie-wiem'>;
@@ -103,8 +103,9 @@ const NEEDS: Record<string, (k: Case) => boolean> = {
   'g-krzyz-wyprost': (k) => k.moves.some((x) => ['odgiecie', 'motylek', 'rzut'].includes(x)) || k.tests['tg-przod-tyl'] === 'tak',
 };
 const unsaid = (c: Condition, k: Case): boolean => (NEEDS[c.id] ? !NEEDS[c.id]!(k) && !tested(c.id)(k) : BONE.test(c.id) && daily(k.sport) && !k.moves.some((x) => LOAD.includes(x)) && !k.signs.some((x) => x === 'kosc' || x === 'zmiana-treningu' || x === 'malo-energii') && !Object.entries(k.tests).some(([t, r]) => r === 'tak' && (c.tests?.[t]?.[0] ?? 0) > 0));
-export function score(c: Condition, k: Case): Match | null {
-  if (unsaid(c, k)) return null;
+/** `asking`: lista pytań. Musi objąć też problemy, których typowego objawu nikt jeszcze nie podał, bo inaczej nie byłoby gdzie go zaznaczyć. */
+export function score(c: Condition, k: Case, asking = false): Match | null {
+  if (!asking && unsaid(c, k)) return null;
   if (c.id === 'g-tetnica-skroniowa' && k.head === false) return null;
   if ((HEADACHE.has(c.id) && !k.head && !groupsOf(k.places).includes('glowa')) || (SPORTY.has(c.id) && daily(k.sport))) return null;
   const place = placeWeight(c, k.places, k.dots); if (!place) return null; if (denied(c.id, k) && !Object.entries(k.tests).some(([t, r]) => r === 'tak' && (c.tests?.[t]?.[0] ?? 0) > 0)) return null; let s = place * 1.6; const why: string[] = [];
@@ -118,6 +119,8 @@ export function score(c: Condition, k: Case): Match | null {
   for (const [t, v] of Object.entries(c.tests ?? {})) if (v[1] < 0 && askedBefore(t, k)) s += v[1];
   // Jedna spuchnięta łydka bez wyraźnego powodu: najpierw zakrzep, a rozpad mięśni tylko z drugą nogą albo ciemnym moczem.
   if (k.signs.includes('obrzek') && !k.signs.includes('obie-strony') && k.places.some(CALF) && k.onset !== 'nagle') { if (c.id === 's-zakrzep') s += 4; if (c.id === 'i-rabdo' && k.tests['ti-mocz'] !== 'tak') s -= 4; }
+  // Które palce drętwieją, rozstrzyga, który nerw.
+  const a = k.signs.includes('palce-4-5'), b = k.signs.includes('palce-1-3'); if (a !== b) { if (a && c.id === 'g-ciesn') s -= 5; if (b && (c.id === 'g-guyon' || c.id === 'g-nerw-lokciowy')) s -= 5; }
   const h = history(c, k); s += h.s; why.push(...h.why);
   if (c.key && !c.key.some((x) => k.signs.includes(x) || k.tests[x] === 'tak')) s -= 3.5;
   if (c.id === 'g-krzyz-zapalny' && !k.when.includes('noc') && k.tests['tg-krzyz-rano'] !== 'tak') s -= 3;   // sama poranna sztywność zdarza się przy zwykłym bólu krzyża
@@ -131,8 +134,8 @@ export const groupsOf = (places: string[]): Group[] => [...new Set(places.map((p
 export function gatesFor(at: string[], sport: Sport | null = null, head = false): Gate[] { const g = groupsOf(head ? [...at, 'potylica'] : at), places = roots(head ? [...at, 'potylica'] : at); return GATES.filter((x) => (!x.sports || (!!sport && x.sports.includes(sport))) && (x.groups === 'all' || x.groups.some((y) => g.includes(y))) && (!x.places || x.places.some((p) => places.includes(p)))); }
 /** Tylko te odpowiedzi, które mają sens dla tego miejsca i sportu. Najpierw te, które coś rozróżniają. */
 export function optionsFor(list: Opt[], k: Case, field: 'moves' | 'when' | 'signs'): Opt[] {
-  const g = groupsOf(k.places), near = rank({ ...newCase(), places: k.places, ...(k.dots ? { dots: k.dots } : {}), sport: k.sport, ...(k.head ? { head: true } : {}) }), none = daily(k.sport); const use = (id: string) => near.reduce((n, x) => n + (x.c[field]?.includes(id) ? x.place : 0), 0);
-  return list.filter((o) => !(none && o.day === null) && (o.groups === 'all' || o.groups.some((x) => g.includes(x))) && (!o.sports || !k.sport || o.sports.includes(k.sport)) && (!o.sports || !!k.sport)).map((o) => ({ o, n: use(o.id) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).map((x) => x.o);
+  const g = groupsOf(k.places), near = CONDITIONS.map((c) => score(c, { ...newCase(), places: k.places, ...(k.dots ? { dots: k.dots } : {}), sport: k.sport, ...(k.head ? { head: true } : {}) }, true)).filter((x): x is Match => !!x), none = daily(k.sport); const use = (id: string) => near.reduce((n, x) => n + (x.c[field]?.includes(id) ? x.place : 0), 0), own = (o: Opt) => (k.sport && o.sports?.includes(k.sport) ? 100 : 0);   // ruchy z własnego sportu zawsze są i zawsze na początku
+  return list.filter((o) => !(none && o.day === null) && (o.groups === 'all' || o.groups.some((x) => g.includes(x))) && (!o.sports || !k.sport || o.sports.includes(k.sport)) && (!o.sports || !!k.sport)).map((o) => ({ o, n: use(o.id) + own(o) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).map((x) => x.o);
 }
 
 const grave = (c: Condition) => c.urgency !== 'sam';
@@ -158,9 +161,9 @@ export const testsFor = (k: Case): number => (irritable(k) === 'duza' ? 2 : 4);
 export function nextTest(k: Case, max = 4): Test | null {
   const done = Object.keys(k.tests).filter((t) => !TEST[t]?.part).length, spare = done >= testsFor(k); if (done >= max || puffy(k)) return null;   // spuchniętej łydki nie ściskamy, nie szukamy na niej palcem i nie obciążamy
   const cs = candidates(k); if (!cs.length) return null; const first = cs[0]!.c; if ((first.urgency === 'teraz' || first.urgency === 'dzis') && Object.entries(k.tests).some(([t, a]) => a === 'tak' && (first.tests?.[t]?.[0] ?? 0) > 0)) return null;   // test potwierdził coś pilnego: dalsze sprawdzanie tylko opóźnia pomoc
-  if (k.places.some(leg) && k.onset !== 'nagle' && !(PAIR in k.tests)) return TEST[PAIR]!; if (cs[0]!.c.id === CHEST && !(HEART in k.tests)) return TEST[HEART]!; const top = cs[0]!.score; let best: { t: Test; v: number } | null = null;
+  if (k.places.some(leg) && k.onset !== 'nagle' && !(PAIR in k.tests)) return TEST[PAIR]!; if (cs[0]!.c.id === CHEST && !(HEART in k.tests)) return TEST[HEART]!; const top = cs[0]!.score; let best: { t: Test; v: number } | null = null; const torn = k.onset === 'nagle' && k.signs.some((x) => x === 'siniak' || x === 'trzask');   // świeżo naderwanego mięśnia nie sprawdza się siłą
   for (const id of new Set(cs.flatMap((x) => Object.keys(x.c.tests ?? {})))) {
-    if (id in k.tests || askedBefore(id, k)) continue; const t = TEST[id]!; if (t.part || (id === CRAMP && cs[0]!.c.id !== 's-kurcz')) continue; if (k.alone && t.who === 'para' && !SOLO[id]) continue; if (spare && !cs.some((x) => grave(x.c) && (x.c.tests?.[id]?.[0] ?? 0) > 0)) continue; let v = 0; const pos = cs.map((x) => x.score + (x.c.tests?.[id]?.[0] ?? 0)), neg = cs.map((x) => x.score + (x.c.tests?.[id]?.[1] ?? 0)); const lead = (a: number[]) => { const s = [...a].sort((p, q) => q - p); return s[0]! - (s[1] ?? 0); };
+    if (id in k.tests || askedBefore(id, k)) continue; const t = TEST[id]!; if (torn && /opor/.test(id) && !cs.some((x) => grave(x.c) && (x.c.tests?.[id]?.[0] ?? 0) > 1)) continue; if (t.part || (id === CRAMP && cs[0]!.c.id !== 's-kurcz')) continue; if (k.alone && t.who === 'para' && !SOLO[id]) continue; if (spare && !cs.some((x) => grave(x.c) && (x.c.tests?.[id]?.[0] ?? 0) > 0)) continue; let v = 0; const pos = cs.map((x) => x.score + (x.c.tests?.[id]?.[0] ?? 0)), neg = cs.map((x) => x.score + (x.c.tests?.[id]?.[1] ?? 0)); const lead = (a: number[]) => { const s = [...a].sort((p, q) => q - p); return s[0]! - (s[1] ?? 0); };
     v = lead(pos) + lead(neg); cs.forEach((x) => { const w = x.c.tests?.[id]; if (!w) return; const near = Math.max(0.2, 1 - (top - x.score) / 5); v += near * (w[0] - w[1]) * 0.5; if (grave(x.c)) v += near * w[0] * 0.9; }); if (t.who === 'para' && !k.alone) v -= 0.4;
     if (!best || v > best.v) best = { t, v };
   }
@@ -193,7 +196,7 @@ export function decide(k: Case): Verdict {
 function settle(k: Case): Verdict {
   const v = wet(judge(k), k), c = v.top?.c;
   if (v.kind !== 'pilne' && !v.gate) {
-    const calf = calfToday(k); if (calf || hipToday(k)) { const clot = calf ? rank(k).find((x) => x.c.id === CLOT) : undefined; return { ...v, ...(clot ? { top: clot, also: v.top && v.top.c.id !== CLOT ? [v.top] : [] } : {}), kind: 'pilne', hands: false, soon: 'dzis', fit: 'slabo', because: calf ? 'Łydka boli stale i coraz mocniej, a urazu nie było. Najczęściej to mięsień, ale zakrzep wygląda tak samo, a rozróżnia je dopiero badanie. Do tego czasu bez masażu i bez biegania.' : 'Biodro boli też w spoczynku i zmienia chód. Tak może się zachowywać pęknięta kość albo chory staw, a zwłoka szkodzi. Do badania nie obciążaj tej nogi.' }; }
+    const land = groinLanding(k), calf = calfToday(k); if (calf || land || hipToday(k)) { const clot = calf ? rank(k).find((x) => x.c.id === CLOT) : undefined; return { ...v, ...(clot ? { top: clot, also: v.top && v.top.c.id !== CLOT ? [v.top] : [] } : {}), kind: 'pilne', hands: false, soon: 'dzis', fit: 'slabo', because: calf ? 'Łydka boli stale i coraz mocniej, a urazu nie było. Najczęściej to mięsień, ale zakrzep wygląda tak samo, a rozróżnia je dopiero badanie. Do tego czasu bez masażu i bez biegania.' : land ? 'Głęboki ból z przodu biodra przy lądowaniu, bez jednego urazu, u kogoś, kto biega lub skacze, traktuje się jak możliwe pęknięcie zmęczeniowe, dopóki badanie go nie wykluczy. Do tego czasu bez biegania, podskoków i ćwiczeń.' : 'Biodro boli też w spoczynku i zmienia chód. Tak może się zachowywać pęknięta kość albo chory staw, a zwłoka szkodzi. Do badania nie obciążaj tej nogi.' }; }
   }
   // Narasta i nie cichnie w spoczynku: najpierw lekarz, nawet gdy reszta pasuje do przeciążenia.
   const strange = odd(k), step = !strange && eachStep(k);

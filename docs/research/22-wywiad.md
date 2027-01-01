@@ -39,6 +39,18 @@ Dwa zestawy po 40 zmyślonych pacjentów napisano bez wglądu w reguły apki (`t
 | Wrażliwość zgodna z opisem | 35/40 | 36/40 |
 | Główne zalecenie zgodne (przed zmianą nie było go wcale) | 32/40 | 32/40 |
 
+Liczby są z końcowej wersji. Poprawki po uwagach krytyków powstały już po policzeniu zestawu 2, więc nie jest on teraz całkiem „ślepy”.
+
 To nie są prawdziwi pacjenci, a ocenę wystawił model, nie fizjoterapeuta. Wynik mówi, że reguły są spójne i ostrożne, a nie że apka trafia tak samo na żywo. Gdy się myli, zwykle w stronę ostrożności: lekarz zamiast lekkiego masażu.
 
 Rozważone i odłożone: osobne pytanie, ile wysiłku potrzeba, żeby rozbolało (częściowo mówi o tym „Kiedy boli?”), i długość porannej sztywności (pyta o nią test przy krzyżu). Wiek, leki i choroby są w pytaniach bezpieczeństwa.
+
+## Oceny
+
+| Kto (role odgrywane przez model) | Na początku | Na końcu |
+|---|---|---|
+| Fizjoterapeuta sportowy 1 | 5 | 7 |
+| Osoba bez wiedzy medycznej | 6 | 8 |
+| Fizjoterapeuta sportowy 2, bez wglądu w poprzednie rundy | 6,5 | 8 |
+
+Najważniejsze znalezione błędy, dziś pilnowane testami (`tests/wywiad.test.ts`): masaż przy bólu, który narasta i nie cichnie w spoczynku; brak pytania o ból schodzący w nogę i o drętwiejące palce; test siły na świeżo naderwanym mięśniu; kilka sprzecznych terminów „do lekarza” na jednym ekranie.
